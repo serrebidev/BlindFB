@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.117 - 2026-11-29
+
+### Fixed
+- On Czech and Slovak accounts, a chat whose title or preview merely starts with "Aktivní před …" (for example a group named "Aktivní před důchodem", or a preview like "Aktivní před obědem, potom už ne") was mistaken for an activity status: the text vanished from the list, and for a group the preview took the title's place, so the chat could no longer be found by name. The backend (0.1.5-blindfb.101) now counts "před"/"pred" as a status only with a real time expression after it — a number plus a time unit, or "chvílí"/"chvíľou". Real statuses ("Aktivní před 5 min", "Aktivní před chvílí", "Aktívne teraz") work as before.
+
 ## v0.7.116 - 2026-11-29
 
 ### Fixed
