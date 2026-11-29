@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.118 - 2026-11-29
+
+### Fixed
+- On a slower account the chat list, a conversation's history, and Active contacts could all come up short — the same slow-loading problem as the earlier fixes, in the places they did not reach (Michal's report: 23 unarchived chats shown instead of 26, a chat stopping at 27 messages even after Load all, and no active contacts). The backend (0.1.5-blindfb.102) now waits out a full 8 seconds of no growth — with nothing still loading — before calling a list or a conversation finished (was 3.5 seconds, and one path gave up after about 2.4 seconds even mid-fetch), and the chat scan's overall budget rises from 20 to 60 seconds so the longer waits fit. A Czech or Slovak chat last active an hour ago ("Aktivní před hodinou") now also counts as carrying a status.
+
 ## v0.7.117 - 2026-11-29
 
 ### Fixed
