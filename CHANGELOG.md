@@ -9,6 +9,7 @@ same fix stream, they are combined with a version range such as
 ### Fixed
 - Active contacts no longer comes up empty on a Czech or Slovak Facebook account. The backend only recognised the English and French wording of Facebook's activity line ("Active now", "Active 5m ago"), so on Michal's Czech account no chat ever carried a status and the Active contacts view filtered every chat out. Backend 0.1.5-blindfb.100 now recognises the Czech forms ("Aktivní teď", "Aktivní před 5 min", "Aktivní dnes", "Aktivní včera") and the Slovak ones alongside, so active contacts list with their status like they should. The Czech activity text also no longer leaks into the chat preview in the plain Chats list.
 - This release also moves to backend 0.1.5-blindfb.100, which carries the backend 99 fixes: deleting a chat works on Czech Messenger (its menu names the item "Odstranit chat"), and reading a long conversation's history no longer stops at the first screenful when Messenger is slow to fetch the next part.
+- Archiving or deleting a chat now refreshes the chat list right away, so the chat you just dealt with no longer sits in the list until you reload the view.
 
 ## v0.7.115 - 2026-11-28
 
