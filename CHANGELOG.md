@@ -4,6 +4,12 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.119 - 2026-11-29
+
+### Fixed
+- Chats, messages and Active contacts load in full again (issue #35, reported by Michal). Facebook changed where the chat list and the conversation scroll: the scrolling part now sits inside the list, not around it. BlindFB only looked for it around the list, found nothing, and never scrolled. So the Chats view stopped at the chats shown on first load (23 of 26 for Michal), and Load more or Load all messages never got past the first screen of a conversation (27 messages). The longer waits in v0.7.118 could not help, because nothing was ever asked to load. Archiving or deleting a chat far down the list could fail for the same reason. The backend (0.1.5-blindfb.103) now finds the inner scrolling part. Tested on a live account: the chat list went from 14 chats to 100, and a full conversation from 14 messages to all 170.
+- Active contacts works on Czech and Slovak accounts. The Czech and Slovak activity wording added in v0.7.116 to v0.7.118 was a guess and never matched. Facebook writes "Právě aktivní" and "Aktivní před 5 min" in Czech, and "Teraz aktívne" and "Aktívny/-a pred 5 min" in Slovak. Because "Právě aktivní" was not recognised, it was also shown as the chat's name, and the real name moved into the preview. BlindFB now uses Facebook's own wording, read from Facebook in each language, so statuses show and Active contacts lists the people who are online. French ("En ligne", "En ligne il y a 3 j") is corrected the same way. English statuses older than a week ("Active 1w ago") now count too.
+
 ## v0.7.118 - 2026-11-29
 
 ### Fixed
