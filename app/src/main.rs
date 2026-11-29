@@ -375,6 +375,10 @@ enum Tag {
     /// A group leave finished: refresh the joined-groups list if it is on
     /// screen, since the group is gone from it now.
     GroupLeave,
+    /// A chat archive or delete finished: refresh the chat list if it is
+    /// on screen, since the chat is gone from it now (issue #33 — the
+    /// archived chat stayed listed until a manual refresh).
+    ChatRemoved,
     ReloadChat(String, String, u64),
     ChatSent(u64),
     UnlockRetry {
@@ -4372,6 +4376,20 @@ fn apply_done(ui: &Ui, done: Done) {
                 show_error(parent, error, &t("Invite friends"));
             }
         },
+        Tag::ChatRemoved => match done.result {
+            Ok(text) => {
+                set_details(ui, text.trim(), None);
+                ui.status(&t("Done"));
+                let view = ui.state.borrow().view.clone();
+                if matches!(view, View::Chats | View::ArchivedChats | View::ActiveChats) {
+                    load_view(ui, view);
+                }
+            }
+            Err(e) => {
+                ui.status(&t("Error"));
+                show_error(parent, &e, "BlindFB");
+            }
+        },
         Tag::GroupLeave => match done.result {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
@@ -5303,7 +5321,7 @@ fn archive_selected(ui: &Ui) {
     ui.status(&tf!("Archiving {name}…", name = record.field(3)));
     ui.send(Job {
         task: Task::Fb(archive_args(&target), None),
-        tag: Tag::Text,
+        tag: Tag::ChatRemoved,
     });
 }
 
@@ -5331,7 +5349,7 @@ fn delete_chat_selected(ui: &Ui) {
     ui.status(&tf!("Deleting {name}…", name = record.field(3)));
     ui.send(Job {
         task: Task::Fb(deletechat_args(&target), None),
-        tag: Tag::Text,
+        tag: Tag::ChatRemoved,
     });
 }
 
