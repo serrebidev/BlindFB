@@ -422,7 +422,7 @@ fn open_categories(ui: &Ui, title: &str, spec: String, sections: Vec<Section>) {
         let kind = window.state.lock().unwrap().sections[section].kind;
         if matches!(kind, Kind::Posts | Kind::Read) {
             let w = window.clone();
-            let list = lists[section].clone();
+            let list = lists[section];
             list.bind_internal(EventType::CONTEXT_MENU, move |event| {
                 event.skip(false);
                 let Some(record) = w.selected(section) else {
