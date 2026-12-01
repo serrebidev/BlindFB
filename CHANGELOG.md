@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.121 - 2026-11-30
+
+### Fixed
+- The new group and profile categories (v0.7.120) got a review pass, and backend 0.1.5-blindfb.105 fixes what it found. A photo, video or album that scrolled back into view under a slightly different web address could be listed twice — the lists now recognise items by their ID, not their address. A group's Files tab only showed files whose names ended in a short extension, so README, module.c, design.sketch and Budget.numbers were silently missing — a file now counts by the details in its row, not its name. A caption or About text with line breaks could split one list row across two lines — rows now stay on one line. A short About section (Privacy: Public) was skipped entirely. Group photos show their description text instead of a blank column. And a profile whose web address carries extra parameters now opens its Photos, Albums and Reels tabs properly.
+
 ## v0.7.120 - 2026-11-30
 
 ### Added
