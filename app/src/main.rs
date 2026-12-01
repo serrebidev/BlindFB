@@ -54,7 +54,7 @@ use blindfb_core::fb::{
     follow_args, friend_add_args, friends_args, group_apply_args, group_invite_args, group_join_args,
     group_leave_args,
     groups_args, link_url, listing_message_args, marketplace_args, msg_react_args, notifs_args,
-    pages_args, parse_feed, parse_notifications, parse_records, places_args, post_args,
+    pages_args, parse_feed, parse_notifications, parse_records, places_args, poke_args, pokes_args, post_args,
     post_done_message, post_unconfirmed_message,
     posts_args, profile_args,
     profile_url_from_post_url, react_args, read_args, recent_feed_args, reply_args, search_args,
@@ -94,6 +94,8 @@ const ID_ARCHIVED_CHATS: i32 = 10019;
 const ID_ARCHIVE_CHAT: i32 = 10022;
 const ID_DELETE_CHAT: i32 = 10023;
 const ID_ACTIVE_CHATS: i32 = 10024;
+const ID_POKES: i32 = 10025;
+const ID_POKE_BACK: i32 = 10026;
 const ID_GROUPS_VIEW: i32 = 10008;
 const ID_RECENT_FEED: i32 = 10009;
 const ID_MORE: i32 = 10016;
@@ -298,6 +300,9 @@ enum View {
     /// status for, in the same rows as Chats. Its own view for the same
     /// reason as ArchivedChats — Refresh must not fall back to the inbox.
     ActiveChats,
+    /// The pokes view (issue #39): who poked you, with a poke-back
+    /// action per row, over Facebook's suggested pokes.
+    Pokes,
     Groups,
     Marketplace,
     Events,
@@ -333,6 +338,7 @@ impl View {
             View::Chats => t("Chats"),
             View::ArchivedChats => t("Archived chats"),
             View::ActiveChats => t("Active contacts"),
+            View::Pokes => t("Pokes"),
             View::Groups => t("My groups"),
             View::Marketplace => t("Marketplace"),
             View::Events => t("Events"),
@@ -389,6 +395,9 @@ enum Tag {
     /// on screen, since the chat is gone from it now (issue #33 — the
     /// archived chat stayed listed until a manual refresh).
     ChatRemoved,
+    /// A poke finished: refresh the pokes view if it is on screen, since
+    /// the row's state changed on Facebook's side (issue #39).
+    PokeDone,
     ReloadChat(String, String, u64),
     ChatSent(u64),
     UnlockRetry {
@@ -1887,6 +1896,11 @@ fn build_menus(frame: &Frame) {
             &shortcuts_dialog::menu_label(ID_ACTIVE_CHATS, t("&Active contacts")),
             &t("Contacts Facebook shows as active now or recently"),
         )
+        .append_item(
+            ID_POKES,
+            &shortcuts_dialog::menu_label(ID_POKES, t("Po&kes")),
+            &t("People who poked you, and suggested pokes"),
+        )
         .append_separator()
         .append_item(ID_REFRESH, &shortcuts_dialog::menu_label(ID_REFRESH, t("&Refresh")), &t("Reload the current view"))
         .append_item(
@@ -2513,6 +2527,7 @@ fn cacheable(view: &View, args: &[String]) -> bool {
             | View::Chats
             | View::ArchivedChats
             | View::ActiveChats
+            | View::Pokes
             | View::Groups
             | View::Events
             | View::Pages
@@ -2536,6 +2551,7 @@ fn default_args(view: &View) -> Option<Vec<String>> {
         View::Chats => chats_args(PAGE, false),
         View::ArchivedChats => archived_chats_args(PAGE),
         View::ActiveChats => active_chats_args(PAGE),
+        View::Pokes => pokes_args(PAGE),
         View::Groups => groups_args(PAGE),
         View::Marketplace => marketplace_args(PAGE),
         View::Events => events_args(PAGE),
@@ -2788,6 +2804,7 @@ fn more_args(
         | View::Chats
         | View::ArchivedChats
         | View::ActiveChats
+        | View::Pokes
         | View::ChatWith(..)
         | View::SearchResults
         | View::Marketplace
@@ -3101,6 +3118,18 @@ fn display_for(view: &View, record: &Record) -> String {
                 record.raw.clone()
             }
         }
+        View::Pokes => {
+            if record.fields.len() >= 4 {
+                let info = record.field(2);
+                if info.is_empty() {
+                    record.field(0).to_owned()
+                } else {
+                    format!("{} — {}", record.field(0), info)
+                }
+            } else {
+                record.raw.clone()
+            }
+        }
         View::Chats | View::ArchivedChats | View::ActiveChats => {
             if record.fields.len() >= 5 {
                 let flags = record.field(1);
@@ -3181,6 +3210,11 @@ fn details_for(view: &View, record: &Record) -> String {
             "Name: {name}\nRef: {reference}\n{info}",
             name = record.field(0),
             reference = record.field(1),
+            info = record.field(2)
+        ),
+        View::Pokes => tf!(
+            "Name: {name}\n{info}",
+            name = record.field(0),
             info = record.field(2)
         ),
         View::Chats | View::ArchivedChats | View::ActiveChats => {
@@ -4459,6 +4493,20 @@ fn apply_done(ui: &Ui, done: Done) {
                 show_error(parent, error, &t("Invite friends"));
             }
         },
+        Tag::PokeDone => match done.result {
+            Ok(text) => {
+                set_details(ui, text.trim(), None);
+                ui.status(&t("Done"));
+                let view = ui.state.borrow().view.clone();
+                if matches!(view, View::Pokes) {
+                    load_view(ui, view);
+                }
+            }
+            Err(e) => {
+                ui.status(&t("Error"));
+                show_error(parent, &e, "BlindFB");
+            }
+        },
         Tag::ChatRemoved => match done.result {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
@@ -4899,6 +4947,7 @@ fn open_selected(ui: &Ui) {
             }
         }
         View::Chats | View::ArchivedChats | View::ActiveChats => chat_dialog::open(ui, &record),
+        View::Pokes => poke_selected(ui),
         View::Friends | View::FriendsOf(_) => profile_selected(ui),
         View::Groups => group_dialog::open(ui, &record),
         View::Pages => {
@@ -5443,6 +5492,31 @@ fn delete_chat_selected(ui: &Ui) {
     });
 }
 
+/// Poke the selected person in the Pokes view: poke back someone who
+/// poked you, or poke a suggested friend. No confirmation — a poke is
+/// harmless and expected. The backend finds the row by profile URL
+/// when the row has one, else by name (issue #39).
+fn poke_selected(ui: &Ui) {
+    if !matches!(ui.state.borrow().view, View::Pokes) {
+        return;
+    }
+    let Some((_, record)) = selected(ui) else {
+        show_warning(&ui.frame, t("Select a person first."), &t("Poke"));
+        return;
+    };
+    let url = record.field(1);
+    let target = if url.is_empty() {
+        record.field(0).to_owned()
+    } else {
+        url.to_owned()
+    };
+    ui.status(&tf!("Poking {name}…", name = record.field(0)));
+    ui.send(Job {
+        task: Task::Fb(poke_args(&target), None),
+        tag: Tag::PokeDone,
+    });
+}
+
 fn delete_selected(ui: &Ui) {
     let Some(post) = selected_post_ref(ui) else {
         show_warning(&ui.frame, t("Select one of your posts first."), &t("Delete post"));
@@ -5714,6 +5788,8 @@ fn handle_menu(ui: &Ui, id: i32) {
         ID_UNREAD_CHATS => load_args(ui, View::Chats, chats_args(PAGE, true)),
         ID_ARCHIVED_CHATS => load_view(ui, View::ArchivedChats),
         ID_ACTIVE_CHATS => load_view(ui, View::ActiveChats),
+        ID_POKES => load_view(ui, View::Pokes),
+        ID_POKE_BACK => poke_selected(ui),
         ID_ARCHIVE_CHAT => archive_selected(ui),
         ID_DELETE_CHAT => delete_chat_selected(ui),
         ID_REFRESH => refresh(ui),
@@ -6138,6 +6214,16 @@ fn show_item_menu(ui: &Ui) {
                 (ID_WEB_CHAT, t("Open in &Messenger (web)")),
             ],
         ),
+        View::Pokes => {
+            let back = selected(ui).is_some_and(|(_, r)| r.field(3) != "poke");
+            add(
+                &menu,
+                &[(
+                    ID_POKE_BACK,
+                    if back { t("Poke &back") } else { t("&Poke") },
+                )],
+            )
+        }
         View::ChatWith(..) => {
             let replying = ui.state.borrow().reply_to.is_some();
             add(

@@ -759,6 +759,17 @@ pub fn active_chats_args(count: u32) -> Vec<String> {
 }
 
 /// The archived chats view: same list shape as the inbox, another page.
+/// `fb pokes -n N`: who poked you, plus suggested pokes.
+pub fn pokes_args(count: u32) -> Vec<String> {
+    vec!["pokes".to_owned(), "-n".to_owned(), count.to_string()]
+}
+
+/// `fb poke <who>`: poke a person back (or poke a suggested friend).
+/// The app passes the profile URL when the row has one, else the name.
+pub fn poke_args(who: &str) -> Vec<String> {
+    vec!["poke".to_owned(), who.to_owned()]
+}
+
 pub fn archived_chats_args(count: u32) -> Vec<String> {
     vec![
         "chats".to_owned(),
@@ -1243,6 +1254,16 @@ pub fn places_args(count: u32) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn poke_args_match_the_backend_commands() {
+        assert_eq!(pokes_args(50), ["pokes", "-n", "50"]);
+        assert_eq!(
+            poke_args("https://www.facebook.com/danielle.foulds/"),
+            ["poke", "https://www.facebook.com/danielle.foulds/"]
+        );
+        assert_eq!(poke_args("Wendy Bracey"), ["poke", "Wendy Bracey"]);
+    }
 
     #[test]
     fn category_args_match_the_backend_commands() {
