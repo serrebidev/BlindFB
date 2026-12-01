@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.120 - 2026-11-30
+
+### Added
+- Group and profile categories (issue #36). Groups and profiles on Facebook show category tabs — Featured, Posts, Photos, Reels and more — and BlindFB now has them too, on backend 0.1.5-blindfb.104. In a group window, the new Categories button opens the group's other tabs: Featured posts, Videos, Files, Events and About, each as its own list. On a profile, the context menu's new Categories item opens a picker tying the tabs together: Posts, About and Friends open their views (a person's friends now have their own view), and Photos of you, Your photos, Albums and Reels load as lists that open in the reader. Desktop Facebook has no profile Videos tab (a profile's videos live under Reels), so the picker goes to Reels for video.
+
 ## v0.7.119 - 2026-11-29
 
 ### Fixed
