@@ -33,6 +33,7 @@ const ID_POST_COPY: i32 = 12216;
 const ID_POST_COPY_LINK: i32 = 12217;
 const ID_POST_WEB: i32 = 12218;
 const ID_POST_REACT: i32 = 12220; // + index into REACTIONS
+const ID_GROUP_CATEGORIES: i32 = 12230;
 const MEMBER_CAP: u32 = 500;
 /// The window opens with a small first page per list and grows only by
 /// manual "Load more", so photo-heavy groups stay fast to open.
@@ -241,6 +242,10 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     status.change_value(&t("Loading posts and members…"));
     let new_post = Button::builder(&dialog).with_label(&t("&New post")).build();
     let copy_photo = Button::builder(&dialog).with_label(&t("Copy photo &link")).build();
+    let categories = Button::builder(&dialog)
+        .with_id(ID_GROUP_CATEGORIES)
+        .with_label(&t("Cate&gories…"))
+        .build();
     let close = Button::builder(&dialog)
         .with_id(ID_CANCEL)
         .with_label(&t("C&lose"))
@@ -255,6 +260,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     root.add(&status, 0, SizerFlag::Expand | SizerFlag::All, 4);
     root.add(&new_post, 0, SizerFlag::All, 4);
     root.add(&copy_photo, 0, SizerFlag::All, 4);
+    root.add(&categories, 0, SizerFlag::All, 4);
     root.add(&close, 0, SizerFlag::All, 4);
     dialog.set_sizer(root, true);
 
@@ -470,6 +476,14 @@ pub(super) fn open(ui: &Ui, record: &Record) {
             task: Task::Fb(blindfb_core::fb::group_post_args(&text, &url, &[], &[], anonymous), None),
             tag: Tag::GroupPost(name),
         });
+    });
+    let (w, u) = (window.clone(), ui.clone());
+    categories.on_click(move |_| {
+        let (name, url) = {
+            let state = w.state.lock().unwrap();
+            (state.name.clone(), state.url.clone())
+        };
+        super::categories_dialog::open_group_categories(&u, &name, &url);
     });
     let w = window.clone();
     copy_photo.on_click(move |_| {

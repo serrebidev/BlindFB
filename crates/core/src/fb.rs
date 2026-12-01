@@ -963,6 +963,46 @@ pub fn group_photos_args(group: &str, n: u32) -> Vec<String> {
     vec!["group-photos".to_owned(), group.to_owned(), "-n".to_owned(), n.to_string()]
 }
 
+/// A group's Videos tab (issue #36): title, video URL, uploader rows.
+pub fn group_videos_args(group: &str, n: u32) -> Vec<String> {
+    vec!["group-videos".to_owned(), group.to_owned(), "-n".to_owned(), n.to_string()]
+}
+
+/// A group's Files tab (issue #36): name, sharing-post URL, info rows.
+pub fn group_files_args(group: &str, n: u32) -> Vec<String> {
+    vec!["group-files".to_owned(), group.to_owned(), "-n".to_owned(), n.to_string()]
+}
+
+/// A group's Events tab (issue #36): title, event URL, date/creator rows.
+pub fn group_events_args(group: &str, n: u32) -> Vec<String> {
+    vec!["group-events".to_owned(), group.to_owned(), "-n".to_owned(), n.to_string()]
+}
+
+/// A group's About tab (issue #36): section, blank, section-text rows.
+pub fn group_about_args(group: &str) -> Vec<String> {
+    vec!["group-about".to_owned(), group.to_owned()]
+}
+
+/// A profile's Photos tab (issue #36); `by` reads their own uploads
+/// ("Your photos") instead of "Photos of you".
+pub fn profile_photos_args(who: &str, n: u32, by: bool) -> Vec<String> {
+    let mut args = vec!["profile-photos".to_owned(), who.to_owned(), "-n".to_owned(), n.to_string()];
+    if by {
+        args.push("--by".to_owned());
+    }
+    args
+}
+
+/// A profile's Albums tab (issue #36): name, album URL, count rows.
+pub fn profile_albums_args(who: &str, n: u32) -> Vec<String> {
+    vec!["profile-albums".to_owned(), who.to_owned(), "-n".to_owned(), n.to_string()]
+}
+
+/// A profile's Reels tab (issue #36): name, reel URL, view-count rows.
+pub fn profile_reels_args(who: &str, n: u32) -> Vec<String> {
+    vec!["profile-reels".to_owned(), who.to_owned(), "-n".to_owned(), n.to_string()]
+}
+
 pub fn group_invite_args(group: &str, names: &[String]) -> Vec<String> {
     let mut args = vec!["group-invite".to_owned(), group.to_owned()];
     args.extend(names.iter().cloned());
@@ -1203,6 +1243,21 @@ pub fn places_args(count: u32) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn category_args_match_the_backend_commands() {
+        assert_eq!(group_videos_args("g", 50), vec!["group-videos", "g", "-n", "50"]);
+        assert_eq!(group_files_args("g", 50), vec!["group-files", "g", "-n", "50"]);
+        assert_eq!(group_events_args("g", 50), vec!["group-events", "g", "-n", "50"]);
+        assert_eq!(group_about_args("g"), vec!["group-about", "g"]);
+        assert_eq!(profile_photos_args("w", 50, false), vec!["profile-photos", "w", "-n", "50"]);
+        assert_eq!(
+            profile_photos_args("w", 50, true),
+            vec!["profile-photos", "w", "-n", "50", "--by"]
+        );
+        assert_eq!(profile_albums_args("w", 50), vec!["profile-albums", "w", "-n", "50"]);
+        assert_eq!(profile_reels_args("w", 50), vec!["profile-reels", "w", "-n", "50"]);
+    }
 
     #[test]
     fn copyable_links_require_a_real_web_target() {

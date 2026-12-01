@@ -21,6 +21,7 @@
 //! any other posts here.
 
 mod about_dialog;
+mod categories_dialog;
 mod chat_dialog;
 mod create_group_dialog;
 mod group_dialog;
@@ -153,6 +154,7 @@ const ID_QUIT_DAEMON: i32 = 10063;
 const ID_ABOUT: i32 = 10070;
 const ID_GITHUB: i32 = 10071;
 const ID_REPORT_ISSUE: i32 = 10136;
+const ID_CATEGORIES: i32 = 10137;
 const ID_DEBUG_LOGGING: i32 = 10073;
 const ID_DEBUG_REPORT: i32 = 10074;
 const ID_VOICE_ALERTS: i32 = 10075;
@@ -306,6 +308,9 @@ enum View {
     Saved,
     SearchResults,
     PostsOf(String),
+    /// Someone's friends list (the Categories picker's Friends entry):
+    /// same people rows as Friends, but for the profile being viewed.
+    FriendsOf(String),
     /// A group's posts, by group home URL (`https://www.facebook.com/groups/<id>`).
     GroupPosts(String),
     CommentsOf(String),
@@ -336,6 +341,7 @@ impl View {
             View::Saved => t("Saved posts"),
             View::SearchResults => t("Search results"),
             View::PostsOf(who) => tf!("Posts by {who}", who = who),
+            View::FriendsOf(who) => tf!("Friends of {who}", who = who),
             View::GroupPosts(group) => tf!("Posts in group {group}", group = group),
             View::CommentsOf(_) => t("Post and comments"),
             View::ProfileOf(who) => tf!("Profile of {who}", who = who),
@@ -350,6 +356,10 @@ enum Tag {
     GroupCreated(String),
     GroupInvited { group: String },
     GroupPhotos(u64),
+    /// One section of the categories dialog (issue #36).
+    Category { session: u64, section: usize },
+    /// The profile Categories picker's media results (issue #36).
+    ProfileCategory(u64),
     List {
         view: View,
         request: u64,
@@ -963,6 +973,8 @@ fn run() {
         post_reader: Rc::new(RefCell::new(None)),
         group_modal: Rc::new(RefCell::new(None)),
         group_window: Arc::new(Mutex::new(None)),
+        categories_window: Arc::new(Mutex::new(None)),
+        profile_categories_window: Arc::new(Mutex::new(None)),
         chat_window: Arc::new(Mutex::new(None)),
         latest_list,
     };
@@ -1206,6 +1218,9 @@ struct Ui {
     post_reader: Rc<RefCell<Option<post_dialog::PostReader>>>,
     group_modal: Rc<RefCell<Option<Dialog>>>,
     group_window: Arc<Mutex<Option<group_dialog::GroupWindow>>>,
+    categories_window: Arc<Mutex<Option<categories_dialog::CategoriesWindow>>>,
+    profile_categories_window:
+        Arc<Mutex<Option<categories_dialog::ProfileCategoriesWindow>>>,
     chat_window: Arc<Mutex<Option<chat_dialog::ChatWindow>>>,
     /// The list request the user is waiting for; the worker skips older ones.
     latest_list: Arc<Mutex<ListRequests>>,
@@ -1346,6 +1361,8 @@ fn spawn_worker(
                     | Tag::GroupPosts(_)
                     | Tag::GroupMembers(_)
                     | Tag::GroupPhotos(_)
+                    | Tag::Category { .. }
+                    | Tag::ProfileCategory(_)
             ) && matches!(job.task, Task::Fb(_, None));
             if read && fb.is_none() {
                 fb = Fb::discover();
@@ -2469,6 +2486,7 @@ fn cacheable(view: &View, args: &[String]) -> bool {
             | View::Reels(_)
             | View::Notifications
             | View::Friends
+            | View::FriendsOf(_)
             | View::MyPosts
             | View::Chats
             | View::ArchivedChats
@@ -2491,6 +2509,7 @@ fn default_args(view: &View) -> Option<Vec<String>> {
         View::RecentFeed => recent_feed_args(PAGE),
         View::Notifications => notifs_args(PAGE),
         View::Friends => friends_args(None, PAGE),
+        View::FriendsOf(who) => friends_args(Some(who), PAGE),
         View::MyPosts => posts_args("me", MY_POSTS_FIRST, true),
         View::Chats => chats_args(PAGE, false),
         View::ArchivedChats => archived_chats_args(PAGE),
@@ -2743,6 +2762,7 @@ fn more_args(
         | View::PostsOf(_)
         | View::GroupPosts(_)
         | View::Friends
+        | View::FriendsOf(_)
         | View::Chats
         | View::ArchivedChats
         | View::ActiveChats
@@ -2882,7 +2902,7 @@ fn merge_records(view: &View, mut existing: Vec<Record>, incoming: Vec<Record>) 
         }
     };
     let key = |record: &Record| match view {
-        View::Friends | View::Groups | View::Events | View::Pages | View::Places => {
+        View::Friends | View::FriendsOf(_) | View::Groups | View::Events | View::Pages | View::Places => {
             id_or_raw(record.field(1), record)
         }
         View::Chats | View::ArchivedChats | View::ActiveChats => id_or_raw(record.field(0), record),
@@ -3047,7 +3067,7 @@ fn display_for(view: &View, record: &Record) -> String {
                 record.raw.clone()
             }
         }
-        View::Friends | View::Events | View::Pages | View::Places => {
+        View::Friends | View::FriendsOf(_) | View::Events | View::Pages | View::Places => {
             if record.fields.len() >= 3 {
                 let info = record.field(2);
                 if info.is_empty() {
@@ -3135,7 +3155,7 @@ fn details_for(view: &View, record: &Record) -> String {
                 record.raw.clone()
             }
         }
-        View::Friends => tf!(
+        View::Friends | View::FriendsOf(_) => tf!(
             "Name: {name}\nRef: {reference}\n{info}",
             name = record.field(0),
             reference = record.field(1),
@@ -3243,7 +3263,7 @@ fn post_target<'a>(view: &View, record: &'a Record) -> Option<&'a str> {
 fn record_key(view: &View, record: &Record) -> String {
     post_target(view, record)
         .unwrap_or_else(|| match view {
-            View::Friends | View::Groups | View::Events | View::Pages | View::Places => {
+            View::Friends | View::FriendsOf(_) | View::Groups | View::Events | View::Pages | View::Places => {
                 record.field(1)
             }
             View::Feed
@@ -3595,7 +3615,7 @@ fn more_row_label(view: &View, count: usize) -> Option<String> {
         | View::SearchResults => Some(t("Load more posts")),
         View::Reels(_) => Some(t("Load more reels")),
         View::Notifications => Some(t("Load more notifications")),
-        View::Friends => Some(t("Load more friends")),
+        View::Friends | View::FriendsOf(_) => Some(t("Load more friends")),
         View::Groups => Some(t("Load more groups")),
         View::Marketplace => Some(t("Load more listings")),
         View::Chats | View::ArchivedChats | View::ActiveChats => Some(t("Load more conversations")),
@@ -3773,13 +3793,13 @@ fn refresh_controls(ui: &Ui) {
             | View::GroupPosts(_)
             | View::SearchResults
     );
-    let people = post_list || matches!(view, View::Friends);
+    let people = post_list || matches!(view, View::Friends | View::FriendsOf(_));
     let comments = matches!(view, View::CommentsOf(_));
     let in_chat = matches!(view, View::ChatWith(..));
     let openable = post_list
         || matches!(
             view,
-            View::Notifications | View::Friends | View::Chats | View::ArchivedChats | View::ActiveChats | View::Groups
+            View::Notifications | View::Friends | View::FriendsOf(_) | View::Chats | View::ArchivedChats | View::ActiveChats | View::Groups
         );
     ui.open_btn.enable(has && openable);
     ui.react_btn.enable(has && post_list);
@@ -3806,15 +3826,28 @@ fn refresh_controls(ui: &Ui) {
 enum ModalKind {
     GroupForm,
     Reader,
+    Categories,
+    ProfileCategories,
     Group,
     Chat,
 }
 
-fn modal_kind(form: bool, reader: bool, group: bool, chat: bool) -> Option<ModalKind> {
+fn modal_kind(
+    form: bool,
+    reader: bool,
+    categories: bool,
+    profile_categories: bool,
+    group: bool,
+    chat: bool,
+) -> Option<ModalKind> {
     if form {
         Some(ModalKind::GroupForm)
     } else if reader {
         Some(ModalKind::Reader)
+    } else if categories {
+        Some(ModalKind::Categories)
+    } else if profile_categories {
+        Some(ModalKind::ProfileCategories)
     } else if group {
         Some(ModalKind::Group)
     } else if chat {
@@ -3843,15 +3876,36 @@ fn modal_dialog(ui: &Ui) -> Option<Dialog> {
         .unwrap()
         .as_ref()
         .map(|window| window.dialog());
+    let categories = ui
+        .categories_window
+        .lock()
+        .unwrap()
+        .as_ref()
+        .map(|window| window.dialog());
+    let profile_categories = ui
+        .profile_categories_window
+        .lock()
+        .unwrap()
+        .as_ref()
+        .map(|window| window.dialog());
     let chat = ui
         .chat_window
         .lock()
         .unwrap()
         .as_ref()
         .map(|window| window.dialog());
-    match modal_kind(form.is_some(), reader.is_some(), group.is_some(), chat.is_some()) {
+    match modal_kind(
+        form.is_some(),
+        reader.is_some(),
+        categories.is_some(),
+        profile_categories.is_some(),
+        group.is_some(),
+        chat.is_some(),
+    ) {
         Some(ModalKind::GroupForm) => form,
         Some(ModalKind::Reader) => reader,
+        Some(ModalKind::Categories) => categories,
+        Some(ModalKind::ProfileCategories) => profile_categories,
         Some(ModalKind::Group) => group,
         Some(ModalKind::Chat) => chat,
         None => None,
@@ -4038,6 +4092,12 @@ fn apply_done(ui: &Ui, done: Done) {
         Tag::GroupPosts(session) => group_dialog::deliver_posts(ui, session, done.result),
         Tag::GroupMembers(session) => group_dialog::deliver_members(ui, session, done.result),
         Tag::GroupPhotos(session) => group_dialog::deliver_photos(ui, session, done.result),
+        Tag::Category { session, section } => {
+            categories_dialog::deliver_category(ui, session, section, done.result)
+        }
+        Tag::ProfileCategory(session) => {
+            categories_dialog::deliver_profile_category(ui, session, done.result)
+        }
         Tag::ChatVoice(session, action) => chat_dialog::deliver_voice(ui, session, action, done.result),
         Tag::ChatMembers(session) => chat_dialog::deliver_members(ui, session, done.result),
         Tag::ChatWindowSent(session) => chat_dialog::deliver_sent(ui, session, done.result),
@@ -4816,7 +4876,7 @@ fn open_selected(ui: &Ui) {
             }
         }
         View::Chats | View::ArchivedChats | View::ActiveChats => chat_dialog::open(ui, &record),
-        View::Friends => profile_selected(ui),
+        View::Friends | View::FriendsOf(_) => profile_selected(ui),
         View::Groups => group_dialog::open(ui, &record),
         View::Pages => {
             // A page's posts read like a profile's posts.
@@ -4970,7 +5030,7 @@ fn person_of(ui: &Ui, record: &Record) -> Option<String> {
     let view = ui.state.borrow().view.clone();
     match view {
         View::ProfileOf(who) => Some(who.clone()),
-        View::Friends => Some(record.field(1).to_owned()),
+        View::Friends | View::FriendsOf(_) => Some(record.field(1).to_owned()),
         View::Chats | View::ArchivedChats | View::ActiveChats => Some(record.field(3).to_owned()),
         View::CommentsOf(_) => {
             let ref_ = record.field(1);
@@ -4994,6 +5054,13 @@ fn person_of(ui: &Ui, record: &Record) -> Option<String> {
                 Some(poster_name(author).to_owned())
             }
         }
+    }
+}
+
+fn categories_selected(ui: &Ui) {
+    let view = ui.state.borrow().view.clone();
+    if let View::ProfileOf(who) = view {
+        categories_dialog::open_profile_categories(ui, &who);
     }
 }
 
@@ -5083,7 +5150,7 @@ fn posts_selected(ui: &Ui) {
 fn message_target(view: &View, record: &Record) -> (String, String) {
     match view {
         View::ProfileOf(who) => (who.clone(), who.clone()),
-        View::Friends => (record.field(1).to_owned(), record.field(0).to_owned()),
+        View::Friends | View::FriendsOf(_) => (record.field(1).to_owned(), record.field(0).to_owned()),
         View::SearchResults => (record.field(1).to_owned(), record.field(0).to_owned()),
         View::Chats | View::ArchivedChats | View::ActiveChats => (record.field(0).to_owned(), record.field(3).to_owned()),
         View::CommentsOf(_) => {
@@ -5256,7 +5323,7 @@ fn open_person_web(ui: &Ui) {
         return;
     }
     let name = match view {
-        View::Friends => record.field(0).to_owned(),
+        View::Friends | View::FriendsOf(_) => record.field(0).to_owned(),
         View::Chats | View::ArchivedChats | View::ActiveChats => record.field(3).to_owned(),
         _ => record.field(1).to_owned(),
     };
@@ -5644,6 +5711,7 @@ fn handle_menu(ui: &Ui, id: i32) {
             }
         }
         ID_PROFILE => profile_selected(ui),
+        ID_CATEGORIES => categories_selected(ui),
         ID_COMMENT_FRIEND => friend_selected(ui),
         ID_FOLLOW => follow_selected(ui, false),
         ID_UNFOLLOW => follow_selected(ui, true),
@@ -5874,7 +5942,7 @@ fn item_link_target(view: &View, record: &Record) -> Option<String> {
         View::CommentsOf(_) => return None,
         View::ProfileOf(person) => person.as_str(),
         View::Notifications => record.field(3),
-        View::Marketplace | View::SearchResults | View::Friends | View::Groups => record.field(1),
+        View::Marketplace | View::SearchResults | View::Friends | View::FriendsOf(_) | View::Groups => record.field(1),
         _ => record.field(0),
     };
     (!target.is_empty() && target != "-").then(|| target.to_owned())
@@ -6022,7 +6090,7 @@ fn show_item_menu(ui: &Ui) {
                 (ID_WEB_POST, t("Open on &Facebook (web)")),
             ],
         ),
-        View::Friends => add(
+        View::Friends | View::FriendsOf(_) => add(
             &menu,
             &[
                 (ID_PROFILE, t("&Profile")),
@@ -6099,6 +6167,7 @@ fn show_item_menu(ui: &Ui) {
         View::ProfileOf(_) => add(
             &menu,
             &[
+                (ID_CATEGORIES, t("Cate&gories…")),
                 (ID_AUTHOR_POSTS, t("P&osts")),
                 (ID_MESSAGE, t("&Message")),
                 (ID_COMMENT_FRIEND, t("Add &friend")),
@@ -6773,13 +6842,15 @@ mod tests {
     fn modal_priority_is_reader_then_group_then_chat() {
         // The reader opens over the group and chat windows, so it owns
         // input while it lasts; popups must parent to the topmost modal.
-        assert_eq!(modal_kind(true, true, true, true), Some(ModalKind::GroupForm));
-        assert_eq!(modal_kind(true, false, false, false), Some(ModalKind::GroupForm));
-        assert_eq!(modal_kind(false, true, true, true), Some(ModalKind::Reader));
-        assert_eq!(modal_kind(false, true, false, false), Some(ModalKind::Reader));
-        assert_eq!(modal_kind(false, false, true, true), Some(ModalKind::Group));
-        assert_eq!(modal_kind(false, false, false, true), Some(ModalKind::Chat));
-        assert_eq!(modal_kind(false, false, false, false), None);
+        assert_eq!(modal_kind(true, true, true, true, true, true), Some(ModalKind::GroupForm));
+        assert_eq!(modal_kind(true, false, false, false, false, false), Some(ModalKind::GroupForm));
+        assert_eq!(modal_kind(false, true, true, true, true, true), Some(ModalKind::Reader));
+        assert_eq!(modal_kind(false, true, false, false, false, false), Some(ModalKind::Reader));
+        assert_eq!(modal_kind(false, false, true, true, true, true), Some(ModalKind::Categories));
+        assert_eq!(modal_kind(false, false, false, true, true, true), Some(ModalKind::ProfileCategories));
+        assert_eq!(modal_kind(false, false, false, false, true, true), Some(ModalKind::Group));
+        assert_eq!(modal_kind(false, false, false, false, false, true), Some(ModalKind::Chat));
+        assert_eq!(modal_kind(false, false, false, false, false, false), None);
     }
 
     #[test]
