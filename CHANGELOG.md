@@ -4,6 +4,12 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.124 - 2026-12-01
+
+### New
+
+- Pokes (issue #39, backend 0.1.5-blindfb.106). The View menu gains a Pokes view listing everyone who has poked you — with Facebook's own words for each, like "poked you 8 times in a row! March 21" — over Facebook's suggested pokes. Press Enter on a person, or use the row's context menu, to poke them back (or poke a suggested friend); the list refreshes afterwards. Rows read "Name — poked you …" so the state is clear without opening anything.
+
 ## v0.7.123 - 2026-12-01
 
 ### Added
