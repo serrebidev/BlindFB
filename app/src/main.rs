@@ -408,6 +408,8 @@ enum Tag {
         target: String,
     },
     PostVideo(u64, u64),
+    /// A video/audio download from the reader finished (session).
+    PostDownload(u64),
     /// The step the photo viewer asked for: 0 opens, 1 or -1 moves.
     Photo(i32),
     PostReelReacted(u64),
@@ -473,6 +475,12 @@ enum Task {
     PostVideo {
         page: String,
         target: String,
+    },
+    /// Download the reader's video (or its audio only) to the Downloads folder.
+    DownloadVideo {
+        page: String,
+        target: String,
+        audio_only: bool,
     },
     /// Download a photo page's full-size picture for the viewer, `step` photos on.
     Photo { url: String, step: i32 },
@@ -1439,8 +1447,22 @@ fn spawn_worker(
                 });
                 continue;
             }
+            if let Task::DownloadVideo { page, target, audio_only } = &job.task {
+                // Downloads can take minutes: keep the worker free meanwhile.
+                let (fb, page, target, audio_only, tag, done) =
+                    (fb.clone(), page.clone(), target.clone(), *audio_only, job.tag, done.clone());
+                thread::spawn(move || {
+                    let result = match fb {
+                        Some(fb) => blindfb_core::media::download(&fb, &page, &target, audio_only),
+                        None => Err(t("The Facebook backend is not installed")),
+                    };
+                    let _ = done.send(Done { tag, result });
+                });
+                continue;
+            }
             let result = match job.task {
                 Task::ReelsLoad { .. } => unreachable!("reel reads run independently"),
+                Task::DownloadVideo { .. } => unreachable!("downloads run independently"),
                 Task::InstallBackend => {
                     let installed = blindfb_core::backend::install_or_update();
                     if installed.is_ok() {
@@ -4064,6 +4086,7 @@ fn apply_done(ui: &Ui, done: Done) {
             }
         }
         Tag::PostVideo(session, request) => post_dialog::stream(ui, session, request, done.result),
+        Tag::PostDownload(session) => post_dialog::downloaded(ui, session, done.result),
         Tag::Photo(step) => photo_viewer::show(ui, modal, step, done.result),
         Tag::PostReelReacted(session) => {
             post_dialog::apply(ui, session, done.result, &t("Reaction set."), false, false)

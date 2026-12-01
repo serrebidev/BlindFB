@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.123 - 2026-12-01
+
+### Added
+- Download videos and reels (issue #38). The post reader's video player now has Download video and Download audio only buttons next to Play video, enabled whenever the post or reel has a video. Downloads land in a BlindFB folder inside your Downloads folder, named after the video, so a saved video or a reel with music you like stays on your computer even if Facebook removes it. Audio only saves the sound track as its own file, with no video. Saved posts already had their own view (Saved posts, since v0.7.53) — open a saved video there and download it the same way.
+
 ## v0.7.122 - 2026-12-01
 
 ### Added

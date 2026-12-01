@@ -415,16 +415,7 @@ pub fn stream_details(fb: &Fb, page: &str, video: &str) -> Result<String, String
     }
     // Only a Facebook video gets here, and only it carries the browser's session.
     let program = ensure()?;
-    let cookies: serde_json::Value = serde_json::from_str(&fb.run(&[
-        "page",
-        page,
-        "cdp",
-        "Network.getCookies",
-        r#"{"urls":["https://www.facebook.com/"]}"#,
-    ])?)
-    .map_err(|_| t("could not read your Facebook session for the video helper"))?;
-    let dir = data_dir().ok_or_else(|| t("could not find BlindFB's data folder"))?;
-    let file = CookieFile::create(&dir, &netscape_cookies(&cookies["cookies"]))?;
+    let file = session_cookie_file(fb, page)?;
     let mut command = video_command(&program, video, Some(&file.0));
     let output = run_helper(&mut command, Duration::from_secs(60))?;
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -469,9 +460,139 @@ pub fn stream_url(fb: &Fb, page: &str, video: &str) -> Result<String, String> {
     Ok(parse_stream(&stream_details(fb, page, video)?)?.url)
 }
 
+/// The browser tab's Facebook session as a private yt-dlp cookie file,
+/// deleted when the returned handle drops.
+fn session_cookie_file(fb: &Fb, page: &str) -> Result<CookieFile, String> {
+    let cookies: serde_json::Value = serde_json::from_str(&fb.run(&[
+        "page",
+        page,
+        "cdp",
+        "Network.getCookies",
+        r#"{"urls":["https://www.facebook.com/"]}"#,
+    ])?)
+    .map_err(|_| t("could not read your Facebook session for the video helper"))?;
+    let dir = data_dir().ok_or_else(|| t("could not find BlindFB's data folder"))?;
+    CookieFile::create(&dir, &netscape_cookies(&cookies["cookies"]))
+}
+
+/// Where downloaded videos and audio land: a BlindFB folder inside the
+/// user's Downloads folder, so the files stay theirs even if Facebook
+/// removes the post.
+pub fn download_dir() -> Option<PathBuf> {
+    let home = std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("USERPROFILE").map(PathBuf::from))?;
+    Some(home.join("Downloads").join("BlindFB"))
+}
+
+fn download_command(program: &Path, video: &str, cookies: Option<&Path>, dir: &Path, audio_only: bool) -> Command {
+    let mut command = Command::new(program);
+    command.args([
+        "--ignore-config",
+        "--no-playlist",
+        "--no-warnings",
+        "--no-progress",
+        "--socket-timeout",
+        "15",
+        "-f",
+        // A single combined/audio-only format: no ffmpeg merge or conversion,
+        // which BlindFB does not ship.
+        if audio_only { "bestaudio/best" } else { FORMAT },
+        "-o",
+    ]);
+    command.arg(dir.join("%(title).100s [%(id)s].%(ext)s"));
+    command.args(["--print", "after_move:filepath"]);
+    if let Some(cookies) = cookies {
+        command.arg("--cookies").arg(cookies);
+    }
+    command.args(["--", video]);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    command
+}
+
+/// The saved file's path from a download run's output: the last line
+/// `--print after_move:filepath` emitted.
+fn downloaded_path(output: &str) -> Option<String> {
+    output
+        .lines()
+        .rev()
+        .map(str::trim)
+        .find(|line| !line.is_empty())
+        .map(str::to_owned)
+}
+
+/// Download a Facebook video or reel (or a supported external video) to
+/// [`download_dir`], as a video file or as an audio-only file, using the
+/// browser tab's session for Facebook pages. Returns the saved file's
+/// path. Blocking; downloads can take minutes.
+pub fn download(fb: &Fb, page: &str, video: &str, audio_only: bool) -> Result<String, String> {
+    if !is_playable_video_url(video) {
+        return Err(t("This video is not on Facebook or a video site BlindFB can download."));
+    }
+    let program = ensure()?;
+    let dir = download_dir().ok_or_else(|| t("could not find your Downloads folder"))?;
+    fs::create_dir_all(&dir)
+        .map_err(|e| tf!("could not create the downloads folder: {error}", error = e))?;
+    // Only a Facebook video carries the browser's session; other sites get none.
+    let cookies = is_facebook_url(video).then(|| session_cookie_file(fb, page)).transpose()?;
+    let mut command = download_command(
+        &program,
+        video,
+        cookies.as_ref().map(|file| file.0.as_path()),
+        &dir,
+        audio_only,
+    );
+    let output = run_helper(&mut command, Duration::from_secs(30 * 60))?;
+    if output.status.success() {
+        if let Some(path) = downloaded_path(&String::from_utf8_lossy(&output.stdout)) {
+            return Ok(path);
+        }
+    }
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let reason = stderr
+        .lines()
+        .rev()
+        .find(|line| !line.trim().is_empty())
+        .map_or_else(
+            || t("no video found"),
+            |line| line.trim_start_matches("ERROR: ").to_owned(),
+        );
+    Err(tf!("The download failed. {reason}", reason = reason))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn download_command_picks_format_and_prints_saved_path() {
+        let dir = Path::new("/tmp/downloads");
+        let args = |audio: bool| {
+            download_command(Path::new("yt-dlp"), "https://www.facebook.com/watch/?v=1", None, dir, audio)
+                .get_args()
+                .map(|arg| arg.to_string_lossy().into_owned())
+                .collect::<Vec<_>>()
+        };
+        let video = args(false);
+        assert!(video.windows(2).any(|pair| pair == ["-f", FORMAT]));
+        assert!(video.iter().any(|arg| arg == "after_move:filepath"));
+        assert!(video.iter().any(|arg| arg.contains("BlindFB") || arg.starts_with("/tmp/downloads")));
+        let audio = args(true);
+        assert!(audio.windows(2).any(|pair| pair == ["-f", "bestaudio/best"]));
+    }
+
+    #[test]
+    fn downloaded_path_takes_last_nonempty_line() {
+        assert_eq!(
+            downloaded_path("\n/some/dir/My Video [123].mp4\n"),
+            Some("/some/dir/My Video [123].mp4".to_owned())
+        );
+        assert_eq!(downloaded_path("  \n"), None);
+    }
 
     #[test]
     fn saved_volume_parses_and_clamps() {

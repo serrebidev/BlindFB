@@ -94,6 +94,8 @@ pub(super) struct PostReader {
     view_photo: Button,
     media: Player,
     play: Button,
+    download_video: Button,
+    download_audio: Button,
     stop: Button,
     back: Button,
     forward: Button,
@@ -215,6 +217,8 @@ impl PostReader {
                 && !state.video_requested
                 && state.media_loading.is_none(),
         );
+        self.download_video.enable(state.video.is_some());
+        self.download_audio.enable(state.video.is_some());
         self.stop.enable(
             state.playback.is_some()
                 || state.video_requested
@@ -454,6 +458,30 @@ impl PostReader {
             tag: Tag::PostVideo(self.session, request),
         });
         self.message(ui, &t("Preparing video…"));
+    }
+
+    /// Save this post's video (or its audio only) into Downloads/BlindFB,
+    /// so it survives Facebook removing the post (issue #38).
+    fn download(&self, ui: &Ui, audio_only: bool) {
+        let Some(target) = self.state.borrow().video.clone() else {
+            return;
+        };
+        ui.send(Job {
+            task: Task::DownloadVideo {
+                page: self.page.clone(),
+                target,
+                audio_only,
+            },
+            tag: Tag::PostDownload(self.session),
+        });
+        self.message(
+            ui,
+            &if audio_only {
+                t("Downloading audio…")
+            } else {
+                t("Downloading video…")
+            },
+        );
     }
 
     fn load_stream(&self, ui: &Ui, data: &str) {
@@ -924,6 +952,8 @@ fn open_requested(
     let media = Player::new(&dialog);
     let player_buttons = BoxSizer::builder(Orientation::Horizontal).build();
     let play = Button::builder(&dialog).with_label(&t("&Play video")).build();
+    let download_video = Button::builder(&dialog).with_label(&t("Download &video")).build();
+    let download_audio = Button::builder(&dialog).with_label(&t("Download &audio only")).build();
     let stop = Button::builder(&dialog).with_label(&t("S&top video")).build();
     let back = Button::builder(&dialog)
         .with_label(&t("Back 10 seconds"))
@@ -931,7 +961,7 @@ fn open_requested(
     let forward = Button::builder(&dialog)
         .with_label(&t("Forward 10 seconds"))
         .build();
-    for button in [&play, &stop, &back, &forward] {
+    for button in [&play, &download_video, &download_audio, &stop, &back, &forward] {
         // set_name overrides wx's own accessible name, so strip the mnemonic
         // marker: a raw label becomes "and Play video" for a screen reader.
         button.set_name(&button.get_label().replace('&', ""));
@@ -1046,6 +1076,8 @@ fn open_requested(
         view_photo,
         media,
         play,
+        download_video,
+        download_audio,
         stop,
         back,
         forward,
@@ -1157,6 +1189,10 @@ fn open_requested(
     });
     let (r, u) = (reader.clone(), ui.clone());
     play.on_click(move |_| r.play(&u));
+    let (r, u) = (reader.clone(), ui.clone());
+    download_video.on_click(move |_| r.download(&u, false));
+    let (r, u) = (reader.clone(), ui.clone());
+    download_audio.on_click(move |_| r.download(&u, true));
     let (r, u) = (reader.clone(), ui.clone());
     stop.on_click(move |_| r.stop(&u));
     let (r, u) = (reader.clone(), ui.clone());
@@ -1547,6 +1583,17 @@ pub(super) fn stream(ui: &Ui, session: u64, request: u64, result: Result<String,
     match result {
         Ok(url) => reader.load_stream(ui, &url),
         Err(error) => reader.message(ui, &tf!("{error} Press Play to retry.", error = error)),
+    }
+    reader.controls();
+}
+
+pub(super) fn downloaded(ui: &Ui, session: u64, result: Result<String, String>) {
+    let Some(reader) = active(ui, session) else {
+        return;
+    };
+    match result {
+        Ok(path) => reader.message(ui, &tf!("Saved to {path}", path = path)),
+        Err(error) => reader.message(ui, &error),
     }
     reader.controls();
 }
