@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.122 - 2026-12-01
+
+### Added
+- Reactions for group category posts (issue #37). In a group's Categories window, post rows — Featured, Videos and Files — had no actions at all, so a post chosen there could not be reacted to. Those lists now carry the group window's post context menu (Applications or Shift+F10): Open, Share, Comment and the React submenu, with your current reaction checked. The list names say the menu is there.
+
 ## v0.7.121 - 2026-11-30
 
 ### Fixed
