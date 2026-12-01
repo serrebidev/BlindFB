@@ -4,8 +4,11 @@
 //! dialogs in the group window's shape (labelled lists, a status line,
 //! manual "Load more" rows). The profile picker also ties the existing
 //! Posts / About / Friends views together in one list.
+//! Post rows (Featured, Videos, Files) carry the group window's post
+//! actions — open, react, comment, share — on their context menu
+//! (issue #37: reactions were unreachable from a category).
 use super::post_dialog::Over;
-use super::{load_view, open_url, Job, Tag, Task, Ui, View};
+use super::{load_view, open_url, Job, Tag, Task, Ui, View, REACTIONS};
 use blindfb_core::fb::{
     group_about_args, group_events_args, group_files_args, group_videos_args, parse_feed,
     parse_records, posts_args, profile_albums_args, profile_photos_args, profile_reels_args,
@@ -18,6 +21,11 @@ use std::sync::{Arc, Mutex};
 use wxdragon::prelude::*;
 
 static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
+
+const ID_CAT_OPEN: i32 = 12410;
+const ID_CAT_COMMENT: i32 = 12411;
+const ID_CAT_SHARE: i32 = 12412;
+const ID_CAT_REACT: i32 = 12420; // + index into REACTIONS
 
 const FIRST: u32 = 50;
 const CAP: u32 = 200;
@@ -87,6 +95,9 @@ pub(super) struct CategoriesWindow {
     lists: Vec<ListBox>,
     status: TextCtrl,
     state: Arc<Mutex<CatState>>,
+    /// The section whose context menu is open; menu commands arrive on
+    /// the dialog, not the list, so the section travels separately.
+    menu_section: Arc<Mutex<usize>>,
 }
 
 impl CategoriesWindow {
@@ -176,11 +187,25 @@ impl CategoriesWindow {
                     open_url(&url);
                 }
             }
+            Kind::Read | Kind::Posts => self.open_post(ui, dialog, section, Over::Read),
+        }
+    }
+
+    /// Opens the reader over this window on the selected post row, doing
+    /// `what` first (read, react, comment, share) — the same actions the
+    /// group window's post menu offers (issue #37).
+    fn open_post(&self, ui: &Ui, dialog: &Dialog, section: usize, what: Over) {
+        let Some(record) = self.selected(section) else {
+            return;
+        };
+        let kind = self.state.lock().unwrap().sections[section].kind;
+        let reading = matches!(what, Over::Read);
+        match kind {
             Kind::Read => {
                 let url = record.field(1).trim().to_owned();
                 if url.is_empty() {
                     self.note(&t("This row has no link to open."));
-                } else if super::post_dialog::open_over(ui, &url, Over::Read) {
+                } else if super::post_dialog::open_over(ui, &url, what) {
                     self.lists[section].set_focus();
                 } else {
                     dialog.end_modal(ID_OK);
@@ -188,21 +213,21 @@ impl CategoriesWindow {
             }
             Kind::Posts => {
                 let spec = self.state.lock().unwrap().spec.clone();
-                let Some(target) = super::post_target(&View::PostsOf(spec), &record)
-                    .map(str::to_owned)
+                let Some(target) =
+                    super::post_target(&View::PostsOf(spec), &record).map(str::to_owned)
                 else {
                     self.note(&t("This post row has no link, so it cannot be opened."));
                     return;
                 };
                 match blindfb_core::posts::reader_url(&target) {
                     Some(url) => {
-                        if super::post_dialog::open_over(ui, &url, Over::Read) {
+                        if super::post_dialog::open_over(ui, &url, what) {
                             self.lists[section].set_focus();
                         } else {
                             dialog.end_modal(ID_OK);
                         }
                     }
-                    None => {
+                    None if reading => {
                         if wx_utils::confirm(
                             dialog,
                             t("BlindFB cannot read this kind of item yet (for example a photo album). Open it in your web browser?"),
@@ -211,8 +236,31 @@ impl CategoriesWindow {
                             open_url(&blindfb_core::fb::web_url(&target));
                         }
                     }
+                    None => {
+                        self.note(&t(
+                            "BlindFB cannot open this kind of item in the reader, so it cannot be reacted to, commented on or shared here.",
+                        ));
+                    }
                 }
             }
+            Kind::Browser | Kind::Info => {}
+        }
+    }
+
+    /// A post context-menu command on the section whose menu is open.
+    fn post_action(&self, ui: &Ui, dialog: &Dialog, id: i32) {
+        let section = *self.menu_section.lock().unwrap();
+        match id {
+            ID_CAT_OPEN => self.open_post(ui, dialog, section, Over::Read),
+            ID_CAT_SHARE => self.open_post(ui, dialog, section, Over::Share),
+            ID_CAT_COMMENT => self.open_post(ui, dialog, section, Over::Comment),
+            _ if (ID_CAT_REACT..ID_CAT_REACT + REACTIONS.len() as i32).contains(&id) => {
+                let index = (id - ID_CAT_REACT) as usize;
+                if let Some(reaction) = REACTIONS.get(index) {
+                    self.open_post(ui, dialog, section, Over::React(reaction));
+                }
+            }
+            _ => {}
         }
     }
 }
@@ -247,14 +295,14 @@ pub(super) fn open_group_categories(ui: &Ui, name: &str, url: &str) {
     let sections = vec![
         Section {
             label: t("Featured"),
-            list_name: t("Featured posts in this group. Enter opens the selected post"),
+            list_name: t("Featured posts in this group. Enter opens the selected post. Applications or Shift+F10 for post actions, including react"),
             more_label: t("Load more posts"),
             kind: Kind::Posts,
             args: featured_args,
         },
         Section {
             label: t("Videos"),
-            list_name: t("Videos in this group. Enter opens the selected video"),
+            list_name: t("Videos in this group. Enter opens the selected video. Applications or Shift+F10 for post actions, including react"),
             more_label: t("Load more videos"),
             kind: Kind::Read,
             args: group_videos_args,
@@ -262,7 +310,7 @@ pub(super) fn open_group_categories(ui: &Ui, name: &str, url: &str) {
         Section {
             label: t("Files"),
             list_name: t(
-                "Files in this group. Enter opens the post that shared the selected file",
+                "Files in this group. Enter opens the post that shared the selected file. Applications or Shift+F10 for post actions, including react",
             ),
             more_label: t("Load more files"),
             kind: Kind::Read,
@@ -346,6 +394,7 @@ fn open_categories(ui: &Ui, title: &str, spec: String, sections: Vec<Section>) {
             sections,
             data,
         })),
+        menu_section: Arc::new(Mutex::new(0)),
     };
     *ui.categories_window.lock().unwrap() = Some(window.clone());
 
@@ -368,7 +417,53 @@ fn open_categories(ui: &Ui, title: &str, spec: String, sections: Vec<Section>) {
             }
         });
         super::type_ahead::attach(list, |_| {});
+        // Post rows carry the group window's post menu (issue #37):
+        // open, share, comment and the React submenu.
+        let kind = window.state.lock().unwrap().sections[section].kind;
+        if matches!(kind, Kind::Posts | Kind::Read) {
+            let w = window.clone();
+            let list = lists[section].clone();
+            list.bind_internal(EventType::CONTEXT_MENU, move |event| {
+                event.skip(false);
+                let Some(record) = w.selected(section) else {
+                    return;
+                };
+                *w.menu_section.lock().unwrap() = section;
+                let mut menu = Menu::builder()
+                    .append_item(ID_CAT_OPEN, &t("&Open post and comments"), "")
+                    .append_item(ID_CAT_SHARE, &t("S&hare…"), "")
+                    .append_item(ID_CAT_COMMENT, &t("&Comment…"), "")
+                    .build();
+                let current = record.reaction.as_deref();
+                let react = Menu::builder().build();
+                for (i, reaction) in REACTIONS.iter().enumerate() {
+                    let label = super::reaction_label(reaction);
+                    react.append(ID_CAT_REACT + i as i32, &label, "", ItemKind::Check);
+                    react.check_item(
+                        ID_CAT_REACT + i as i32,
+                        *reaction != "none" && current == Some(*reaction),
+                    );
+                }
+                menu.append_submenu(react, &super::react_submenu_title(current), "");
+                w.lists[section].popup_menu(&mut menu, None);
+            });
+        }
     }
+    let (w, u) = (window.clone(), ui.clone());
+    let d = dialog;
+    dialog.bind_internal(EventType::MENU, move |event| {
+        let id = event.get_id();
+        if id == ID_CAT_OPEN
+            || id == ID_CAT_COMMENT
+            || id == ID_CAT_SHARE
+            || (ID_CAT_REACT..ID_CAT_REACT + REACTIONS.len() as i32).contains(&id)
+        {
+            event.skip(false);
+            w.post_action(&u, &d, id);
+        } else {
+            event.skip(true);
+        }
+    });
 
     let d = dialog;
     close.on_click(move |_| d.end_modal(ID_CANCEL));
