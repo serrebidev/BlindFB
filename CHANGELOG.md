@@ -4,6 +4,12 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.125 - 2026-12-02
+
+### Fixed
+
+- Pokes got a review pass (backend 0.1.5-blindfb.107). Poking someone whose profile address is the numeric profile.php form could match a different person's row, because the number was thrown away before matching — the match now keeps it, so a poke can only land on the person listed. Poking also waits for the pokes page to finish drawing its rows, and keeps scrolling while it looks for the person, so someone far down the suggested list can be poked too (a dry check sees the same rows).
+
 ## v0.7.124 - 2026-12-01
 
 ### New
