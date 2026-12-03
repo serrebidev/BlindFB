@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.127 - 2026-12-02
+
+- Sending a message to someone by name is faster. Looking up a person who is not in your recent chats used to scan your whole chat list twice in a row before checking your friends; it now reuses the scan it just did, so name lookups finish noticeably sooner, especially on slower computers.
+
 ## v0.7.126 - 2026-12-02
 
 - Messenger unlock no longer mistakes chat text for a failed restore. If a message or chat preview happened to say something like "could not restore", unlock could declare the restore failed and stop it, quoting your own conversation back as the error. Restore failures are now only read from Facebook's own restore screens and alerts, so a restore in progress keeps running and only a real failure is reported.
