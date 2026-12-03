@@ -2650,7 +2650,15 @@ fn offer_sign_in(ui: &Ui, tag: Tag) -> bool {
     if let Some(SignIn::Browser(browser)) = &sign {
         // An open Chromium browser cannot be switched over to share its
         // session (it shows a blank tab instead of its inspect page).
-        if browsers::must_close_first(browser)
+        let must_close = match browsers::must_close_first(browser) {
+            Ok(must_close) => must_close,
+            Err(error) => {
+                show_error(&ui.frame, String::from(error), &t("Sign in"));
+                ui.status(&t("Sign-in failed. Use Backend → Sign in to retry."));
+                return false;
+            }
+        };
+        if must_close
             && !confirm(
                 &ui.frame,
                 tf!(

@@ -5,12 +5,11 @@
 //! - Chromium (Chrome, Chromium, Brave, Edge): every Chromium browser can
 //!   expose the same remote-debugging endpoint `fb` already uses for Chrome
 //!   (a `DevToolsActivePort` file in its user-data dir, gated by the user's
-//!   "Allow remote debugging" consent). `fb` only enumerates the stable
-//!   Chrome and Chromium data dirs, so for Brave, Edge and every channel
-//!   build (Brave Beta/Nightly, Chrome Beta/Dev/Canary, Edge Beta/Dev —
-//!   each with its own user-data dir) BlindFB performs fb's own steps —
-//!   enable the setting in `Local State`, open the inspect page, wait for
-//!   the endpoint — and then hands the port to `fb login --from <port>`.
+//!   "Allow remote debugging" consent). On macOS, BlindFB connects to the
+//!   selected browser's endpoint directly. This is also how Brave, Edge and
+//!   channel builds are imported elsewhere when cookie-file import is unavailable.
+//!   If necessary, BlindFB enables the setting in `Local State` and starts
+//!   that browser to expose its endpoint.
 //! - Firefox: no debugging-endpoint import exists, so BlindFB reads the
 //!   Facebook cookies out of the Firefox profile's `cookies.sqlite`
 //!   (values are stored in clear text) and sets them in the backend's own
@@ -29,6 +28,7 @@
 //! BlindFB can run another installed Chromium browser in its own profile.
 //! Firefox cookies are now sent directly over CDP, never on a command line.
 
+use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -87,7 +87,7 @@ pub struct Browser {
 }
 
 impl Browser {
-    pub fn name(&self) -> &str {
+    pub fn name(&self) -> &'static str {
         if self.label.is_empty() {
             self.kind.name()
         } else {
@@ -95,11 +95,96 @@ impl Browser {
         }
     }
 
-    /// fb's own guided login only enumerates the stable Chrome and
-    /// Chromium data dirs; every other install (Brave, Edge, and every
-    /// channel build) goes through BlindFB's import instead.
-    pub fn uses_fb_login(&self) -> bool {
+    /// Whether fb can run its own dedicated profile with this executable.
+    fn is_native_engine(&self) -> bool {
         self.label.is_empty() && matches!(self.kind, BrowserKind::Chrome | BrowserKind::Chromium)
+    }
+
+    /// The macOS picker always imports the exact browser it was given.
+    pub fn uses_fb_login(&self) -> bool {
+        !cfg!(target_os = "macos") && self.is_native_engine()
+    }
+}
+
+/// Browser data access denied by macOS, or the operation's usual error.
+#[derive(Debug)]
+pub enum BrowserDataError {
+    AccessDenied {
+        browser: &'static str,
+        operation: &'static str,
+        reason: String,
+    },
+    Other(String),
+}
+
+impl std::fmt::Display for BrowserDataError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::AccessDenied { browser, .. } => f.write_str(&tf!(
+                "macOS is blocking access to {browser}’s browser data. Open System Settings, go to Privacy & Security, then Full Disk Access, and enable BlindFB. Quit and reopen BlindFB, then try signing in again.",
+                browser = browser
+            )),
+            Self::Other(message) => f.write_str(message),
+        }
+    }
+}
+
+impl From<BrowserDataError> for String {
+    fn from(error: BrowserDataError) -> Self {
+        if let BrowserDataError::AccessDenied {
+            browser,
+            operation,
+            reason,
+        } = &error
+        {
+            crate::debug::note_failure(&format!(
+                "macOS browser data access denied for {browser} ({operation}): {reason}"
+            ));
+        }
+        error.to_string()
+    }
+}
+
+fn access_denied(
+    browser: &'static str,
+    operation: &'static str,
+    error: impl std::fmt::Display,
+) -> BrowserDataError {
+    BrowserDataError::AccessDenied {
+        browser,
+        operation,
+        reason: error.to_string(),
+    }
+}
+
+fn is_macos_permission_denial(error: &io::Error) -> bool {
+    cfg!(target_os = "macos") && error.kind() == io::ErrorKind::PermissionDenied
+}
+
+fn browser_io_error(
+    browser: &'static str,
+    operation: &'static str,
+    error: io::Error,
+    message: impl FnOnce(io::Error) -> String,
+) -> BrowserDataError {
+    if is_macos_permission_denial(&error) {
+        access_denied(browser, operation, error)
+    } else {
+        BrowserDataError::Other(message(error))
+    }
+}
+
+fn optional_browser_io<T>(
+    browser: &'static str,
+    operation: &'static str,
+    result: io::Result<T>,
+) -> Result<Option<T>, BrowserDataError> {
+    match result {
+        Ok(value) => Ok(Some(value)),
+        Err(error) if is_macos_permission_denial(&error) => {
+            Err(access_denied(browser, operation, error))
+        }
+        Err(_) => Ok(None),
     }
 }
 
@@ -417,20 +502,26 @@ fn specs() -> Vec<Spec> {
 
 /// Every browser installed on this machine, default browser flagged.
 pub fn detect_browsers() -> Vec<Browser> {
-    let default = default_browser_kind();
+    installed_browsers(specs(), default_browser_kind())
+}
+
+fn installed_browsers(specs: Vec<Spec>, default: Option<BrowserKind>) -> Vec<Browser> {
     // The default is known only to family level, so the flag goes to the
     // first entry of that family (stable sorts before its channels).
     let mut default_claimed = false;
     let mut found = Vec::new();
-    for spec in specs() {
+    for spec in specs {
         let exe = spec
             .exe_candidates
             .iter()
             .find(|p| p.is_file())
             .cloned()
             .or_else(|| spec.exe_names.iter().find_map(|name| on_path(name)));
-        // A Chromium data dir counts once it holds a Local State file (the
-        // browser ran at least once); Firefox once its profile root exists.
+        // On macOS, even metadata may be denied. Probe profile data only
+        // after the user has selected an installed browser.
+        #[cfg(target_os = "macos")]
+        let data_dir = spec.data_dir;
+        #[cfg(not(target_os = "macos"))]
         let data_dir = spec.data_dir.filter(|dir| {
             if spec.kind == BrowserKind::Firefox {
                 dir.is_dir()
@@ -456,7 +547,7 @@ pub fn detect_browsers() -> Vec<Browser> {
 pub(crate) fn fallback_engine(browsers: &[Browser]) -> Option<Browser> {
     if browsers
         .iter()
-        .any(|b| b.uses_fb_login() && b.exe.is_some())
+        .any(|b| b.is_native_engine() && b.exe.is_some())
     {
         return None;
     }
@@ -589,35 +680,55 @@ pub fn devtools_endpoint(data_dir: &Path) -> Option<(u16, String)> {
 /// Whether a browser is running on this user-data dir. On Windows Chromium
 /// holds `lockfile` open exclusively; elsewhere `SingletonLock` links to
 /// "host-pid" and outlives a crash, so the pid must still be alive.
-fn profile_in_use(dir: &Path) -> bool {
+fn profile_in_use(_browser: &Browser, dir: &Path) -> Result<bool, BrowserDataError> {
     #[cfg(windows)]
     {
         let lock = dir.join("lockfile");
-        lock.exists() && std::fs::OpenOptions::new().write(true).open(&lock).is_err()
+        Ok(lock.exists() && std::fs::OpenOptions::new().write(true).open(&lock).is_err())
     }
     #[cfg(unix)]
     {
-        let Ok(target) = std::fs::read_link(dir.join("SingletonLock")) else {
-            return false;
+        let Some(target) = optional_browser_io(
+            _browser.name(),
+            "read SingletonLock",
+            std::fs::read_link(dir.join("SingletonLock")),
+        )?
+        else {
+            return Ok(false);
         };
-        let target = target.to_string_lossy().into_owned();
+        let target = target.to_string_lossy();
         let pid = target.rsplit('-').next().unwrap_or_default();
-        pid.parse::<u32>().is_err()
+        Ok(pid.parse::<u32>().is_err()
             || Command::new("kill")
                 .args(["-0", pid])
                 .stderr(Stdio::null())
                 .status()
-                .is_ok_and(|s| s.success())
+                .is_ok_and(|s| s.success()))
     }
 }
 
-/// Whether the dir's `DevToolsActivePort` names a socket that still answers
-/// (Chromium leaves the file behind when it stops).
-fn endpoint_live(dir: &Path) -> bool {
-    devtools_endpoint(dir).is_some_and(|(port, _)| {
-        let addr = (std::net::Ipv4Addr::LOCALHOST, port).into();
-        std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(300)).is_ok()
-    })
+fn browser_devtools_endpoint(
+    browser: &Browser,
+    dir: &Path,
+) -> Result<Option<(u16, String)>, BrowserDataError> {
+    Ok(optional_browser_io(
+        browser.name(),
+        "read DevToolsActivePort",
+        std::fs::read_to_string(dir.join("DevToolsActivePort")),
+    )?
+    .as_deref()
+    .and_then(parse_active_port))
+}
+
+/// Chromium leaves the endpoint file behind when it stops. Reuse only a
+/// socket that still answers.
+fn live_endpoint(browser: &Browser, dir: &Path) -> Result<Option<(u16, String)>, BrowserDataError> {
+    Ok(
+        browser_devtools_endpoint(browser, dir)?.filter(|(port, _)| {
+            let addr = (std::net::Ipv4Addr::LOCALHOST, *port).into();
+            std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(300)).is_ok()
+        }),
+    )
 }
 
 /// A Chromium browser that is open without a debugging endpoint cannot hand
@@ -626,19 +737,22 @@ fn endpoint_live(dir: &Path) -> bool {
 /// sees the "Allow remote debugging" checkbox), and it rewrites `Local State`
 /// from memory, dropping the remote-debugging switch. It has to be closed
 /// first; the import then starts it again with the switch on.
-pub fn must_close_first(browser: &Browser) -> bool {
-    browser.kind.is_chromium()
-        && browser
-            .data_dir
-            .as_deref()
-            .is_some_and(|dir| profile_in_use(dir) && !endpoint_live(dir))
+pub fn must_close_first(browser: &Browser) -> Result<bool, BrowserDataError> {
+    let Some(dir) = browser
+        .data_dir
+        .as_deref()
+        .filter(|_| browser.kind.is_chromium())
+    else {
+        return Ok(false);
+    };
+    Ok(profile_in_use(browser, dir)? && live_endpoint(browser, dir)?.is_none())
 }
 
 /// Wait up to three minutes for the user to close a browser that
 /// [`must_close_first`].
 pub fn wait_until_closed(browser: &Browser) -> Result<(), String> {
     let deadline = Instant::now() + Duration::from_secs(180);
-    while must_close_first(browser) {
+    while must_close_first(browser)? {
         if Instant::now() > deadline {
             return Err(tf!(
                 "{browser} is still open. Close every {browser} window, including one left running in the notification area, then sign in again.",
@@ -650,26 +764,41 @@ pub fn wait_until_closed(browser: &Browser) -> Result<(), String> {
     Ok(())
 }
 
-/// Set `devtools.remote_debugging.user-enabled` in a Chromium browser's
-/// `Local State`, backing the file up first — the same careful edit fb
-/// makes for Chrome. Only takes effect on the browser's next start.
-pub fn enable_remote_debugging(data_dir: &Path) -> Result<(), String> {
+/// Set `devtools.remote_debugging.user-enabled` in the selected browser's
+/// `Local State`, backing the file up first. Takes effect at next start.
+fn enable_remote_debugging(
+    browser: &Browser,
+    data_dir: &Path,
+    read: impl FnOnce(&Path) -> io::Result<String>,
+) -> Result<(), BrowserDataError> {
     let path = data_dir.join("Local State");
-    let text = std::fs::read_to_string(&path)
-        .map_err(|e| tf!("cannot read {path}: {error}", path = path.display(), error = e))?;
-    let mut root: serde_json::Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+    let browser = browser.name();
+    let text = read(&path).map_err(|error| {
+        browser_io_error(browser, "read Local State", error, |error| {
+            tf!(
+                "cannot read {path}: {error}",
+                path = path.display(),
+                error = error
+            )
+        })
+    })?;
+    let mut root: serde_json::Value =
+        serde_json::from_str(&text).map_err(|error| BrowserDataError::Other(error.to_string()))?;
     root["devtools"]["remote_debugging"]["user-enabled"] = serde_json::Value::Bool(true);
-    std::fs::write(data_dir.join("Local State.blindfb-backup"), &text)
-        .map_err(|e| tf!("cannot back up Local State: {error}", error = e))?;
+    std::fs::write(data_dir.join("Local State.blindfb-backup"), &text).map_err(|error| {
+        browser_io_error(browser, "back up Local State", error, |error| {
+            tf!("cannot back up Local State: {error}", error = error)
+        })
+    })?;
     let tmp = data_dir.join("Local State.blindfb-tmp");
-    let write = std::fs::write(
-        &tmp,
-        serde_json::to_string(&root).map_err(|e| e.to_string())?,
-    )
-    .and_then(|()| std::fs::rename(&tmp, &path));
-    write.map_err(|e| {
+    let updated =
+        serde_json::to_string(&root).map_err(|error| BrowserDataError::Other(error.to_string()))?;
+    let write = std::fs::write(&tmp, updated).and_then(|()| std::fs::rename(&tmp, &path));
+    write.map_err(|error| {
         let _ = std::fs::remove_file(&tmp);
-        tf!("cannot update Local State: {error}", error = e)
+        browser_io_error(browser, "update Local State", error, |error| {
+            tf!("cannot update Local State: {error}", error = error)
+        })
     })
 }
 
@@ -688,15 +817,19 @@ fn launch_url(browser: &Browser, url: &str) -> Result<(), String> {
         .map_err(|e| tf!("cannot start {browser}: {error}", browser = browser.name(), error = e))
 }
 
-fn wait_endpoint(data_dir: &Path, secs: u64) -> Option<(u16, String)> {
+fn wait_endpoint(
+    browser: &Browser,
+    data_dir: &Path,
+    secs: u64,
+) -> Result<Option<(u16, String)>, BrowserDataError> {
     let start = Instant::now();
     while start.elapsed() < Duration::from_secs(secs) {
-        if let Some(endpoint) = devtools_endpoint(data_dir) {
-            return Some(endpoint);
+        if let Some(endpoint) = browser_devtools_endpoint(browser, data_dir)? {
+            return Ok(Some(endpoint));
         }
         std::thread::sleep(Duration::from_millis(400));
     }
-    None
+    Ok(None)
 }
 
 pub fn signed_in(status: &str) -> bool {
@@ -707,9 +840,7 @@ fn status(fb: &Fb) -> Result<String, String> {
     fb.run(&["status"])
 }
 
-/// Import the Facebook session from a Chromium browser fb does not
-/// enumerate itself — Brave, Edge, and every channel build (Brave
-/// Nightly, Chrome Beta, …), each with its own user-data dir.
+/// Import the Facebook session from the selected Chromium browser.
 pub fn import_chromium(fb: &Fb, browser: &Browser) -> Result<String, String> {
     #[cfg(windows)]
     {
@@ -745,24 +876,37 @@ fn combined_import_error(browser: &str, cookie_error: &str, debugging_error: &st
 
 fn import_chromium_debugging(fb: &Fb, browser: &Browser) -> Result<String, String> {
     let kind = browser.kind;
-    let data_dir = browser.data_dir.clone().ok_or_else(|| {
-        tf!(
+    let has_profile = |dir: &Path| {
+        optional_browser_io(
+            browser.name(),
+            "inspect Local State",
+            std::fs::metadata(dir.join("Local State")),
+        )
+        .map(|metadata| metadata.is_some_and(|metadata| metadata.is_file()))
+    };
+    let data_dir = match browser.data_dir.as_deref() {
+        Some(dir) if !cfg!(target_os = "macos") || has_profile(dir)? => dir,
+        _ => {
+            return Err(tf!(
             "{browser} has not run yet — open it once, sign in to Facebook there, then try again",
             browser = browser.name()
-        )
-    })?;
-
-    let endpoint = if endpoint_live(&data_dir) {
-        devtools_endpoint(&data_dir)
+        ))
+        }
+    };
+    // Wait until the browser closes or starts offering a live endpoint.
+    // Editing Local State while it runs would be lost on exit.
+    wait_until_closed(browser)?;
+    let (endpoint, launched) = if let Some(endpoint) = live_endpoint(browser, data_dir)? {
+        (Some(endpoint), false)
     } else {
-        // An open browser cannot be switched over (see must_close_first):
-        // wait until it is closed, switch the setting on in Local State,
-        // start it, and wait for a fresh endpoint (fb waits 40s here).
-        wait_until_closed(browser)?;
-        let _ = std::fs::remove_file(data_dir.join("DevToolsActivePort"));
-        enable_remote_debugging(&data_dir)?;
+        enable_remote_debugging(browser, data_dir, |path| std::fs::read_to_string(path))?;
+        let _ = optional_browser_io(
+            browser.name(),
+            "remove stale DevToolsActivePort",
+            std::fs::remove_file(data_dir.join("DevToolsActivePort")),
+        )?;
         launch_url(browser, "about:blank")?;
-        wait_endpoint(&data_dir, 40)
+        (wait_endpoint(browser, data_dir, 40)?, true)
     };
     let endpoint = endpoint.ok_or_else(|| {
         tf!(
@@ -773,11 +917,18 @@ fn import_chromium_debugging(fb: &Fb, browser: &Browser) -> Result<String, Strin
             page = kind.inspect_url()
         )
     })?;
-    // Transfer the cookies over the websocket directly. Handing fb only
-    // the port (`fb login --from <port>`) makes it rediscover the socket
-    // through /json/version, which consent-mode browsers (the current
-    // Edge and Brave) answer with 404, so that path reports "no browser
-    // ws path" even while the socket itself works.
+    if cfg!(target_os = "macos") && browser.is_native_engine() {
+        // Keep the backend's multi-profile session handling for stable Chrome
+        // and Chromium. An explicit endpoint bypasses its browser discovery.
+        let (port, path) = &endpoint;
+        let source = format!("ws://127.0.0.1:{port}{path}");
+        let mut args = vec!["login", "--from", &source];
+        if launched {
+            args.push("--close-source");
+        }
+        fb.run(&args)?;
+        return verify_import(fb);
+    }
     import_cookies_from_endpoint(fb, &endpoint)
 }
 
@@ -970,7 +1121,8 @@ pub struct FfCookie {
 }
 
 /// Registered profiles, with Firefox's install defaults first.
-fn firefox_profiles(root: &Path) -> Vec<PathBuf> {
+fn firefox_profiles(root: &Path) -> Result<Vec<PathBuf>, BrowserDataError> {
+    const FIREFOX: &str = "Firefox";
     let resolve = |raw: &str| -> Option<PathBuf> {
         let rel = raw.trim().replace('\\', "/");
         if rel.is_empty() {
@@ -981,18 +1133,42 @@ fn firefox_profiles(root: &Path) -> Vec<PathBuf> {
         } else {
             root.join(&rel)
         };
-        candidate.canonicalize().ok().filter(|path| path.is_dir())
+        // Keep a potentially protected path in search order. The cookie
+        // read reports access denied if the search needs that profile.
+        let path = match candidate.canonicalize() {
+            Ok(path) => path,
+            Err(error) if is_macos_permission_denial(&error) => return Some(candidate),
+            Err(_) => return None,
+        };
+        match path.metadata() {
+            Ok(metadata) if metadata.is_dir() => Some(path),
+            Err(error) if is_macos_permission_denial(&error) => Some(path),
+            _ => None,
+        }
     };
     let mut profiles = Vec::new();
-    if let Ok(text) = std::fs::read_to_string(root.join("installs.ini")) {
-        profiles.extend(text.lines().filter_map(|line| {
-            resolve(line.trim().strip_prefix("Default=")?)
-        }));
+    if let Some(text) = optional_browser_io(
+        FIREFOX,
+        "read installs.ini",
+        std::fs::read_to_string(root.join("installs.ini")),
+    )? {
+        profiles.extend(
+            text.lines()
+                .filter_map(|line| resolve(line.trim().strip_prefix("Default=")?)),
+        );
     }
-    if let Ok(text) = std::fs::read_to_string(root.join("profiles.ini")) {
+    if let Some(text) = optional_browser_io(
+        FIREFOX,
+        "read profiles.ini",
+        std::fs::read_to_string(root.join("profiles.ini")),
+    )? {
         let mut others = Vec::new();
         for section in text.split("\n[") {
-            let value = |key| section.lines().find_map(|line| line.trim().strip_prefix(key));
+            let value = |key| {
+                section
+                    .lines()
+                    .find_map(|line| line.trim().strip_prefix(key))
+            };
             if let Some(path) = value("Path=").and_then(resolve) {
                 if value("Default=") == Some("1") {
                     profiles.push(path);
@@ -1007,38 +1183,105 @@ fn firefox_profiles(root: &Path) -> Vec<PathBuf> {
     }
     if profiles.is_empty() {
         // Preserve the fallback for installations without registered profiles.
-        profiles.extend(std::fs::read_dir(root).into_iter().flatten().filter_map(|entry| {
-            let path = entry.ok()?.path();
-            path.join("cookies.sqlite").is_file().then_some(path)
-        }));
+        for entry in optional_browser_io(FIREFOX, "list Firefox profiles", std::fs::read_dir(root))?
+            .into_iter()
+            .flatten()
+        {
+            let Some(entry) = optional_browser_io(FIREFOX, "read profile directory entry", entry)?
+            else {
+                continue;
+            };
+            let path = entry.path();
+            match path.join("cookies.sqlite").metadata() {
+                Ok(metadata) if metadata.is_file() => profiles.push(path),
+                Err(error) if is_macos_permission_denial(&error) => profiles.push(path),
+                _ => {}
+            }
+        }
         profiles.sort();
     }
     let mut seen = std::collections::HashSet::new();
     profiles.retain(|path| seen.insert(path.clone()));
-    profiles
+    Ok(profiles)
 }
 
 /// Read a consistent Facebook cookie snapshot through SQLite, including Firefox's WAL.
 pub fn extract_firefox_cookies(profile: &Path) -> Result<Vec<FfCookie>, String> {
+    Ok(read_firefox_profile(profile)?)
+}
+
+fn read_firefox_profile(profile: &Path) -> Result<Vec<FfCookie>, BrowserDataError> {
     let source = profile.join("cookies.sqlite");
-    if !source.is_file() {
-        return Err(t(
-            "this Firefox profile has no cookie database — sign in to Facebook in Firefox first"
-        ));
+    if !optional_browser_io("Firefox", "inspect cookies.sqlite", source.metadata())?
+        .is_some_and(|metadata| metadata.is_file())
+    {
+        return Err(BrowserDataError::Other(t(
+            "this Firefox profile has no cookie database — sign in to Facebook in Firefox first",
+        )));
     }
     read_cookie_db(&source)
 }
 
-fn read_cookie_db(db: &Path) -> Result<Vec<FfCookie>, String> {
+fn firefox_db_error(
+    db: &Path,
+    operation: &'static str,
+    error: rusqlite::Error,
+    message: impl FnOnce(rusqlite::Error) -> String,
+) -> BrowserDataError {
+    if cfg!(target_os = "macos") {
+        use rusqlite::ErrorCode;
+        match error.sqlite_error_code() {
+            Some(ErrorCode::PermissionDenied) => return access_denied("Firefox", operation, error),
+            Some(ErrorCode::CannotOpen | ErrorCode::SystemIoFailure | ErrorCode::ReadOnly) => {
+                // SQLite may return a generic error without the underlying errno.
+                // Check for a definite OS denial on the database or its WAL files.
+                for path in [
+                    db.to_path_buf(),
+                    db.with_file_name("cookies.sqlite-wal"),
+                    db.with_file_name("cookies.sqlite-shm"),
+                ] {
+                    if let Err(error) = std::fs::File::open(path) {
+                        if is_macos_permission_denial(&error) {
+                            return access_denied("Firefox", operation, error);
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    BrowserDataError::Other(message(error))
+}
+
+fn read_cookie_db(db: &Path) -> Result<Vec<FfCookie>, BrowserDataError> {
     let conn =
         rusqlite::Connection::open_with_flags(db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
-            .map_err(|e| tf!("cannot open the Firefox cookie database: {error}", error = e))?;
+            .map_err(|error| {
+                firefox_db_error(db, "open cookies.sqlite", error, |error| {
+                    tf!(
+                        "cannot open the Firefox cookie database: {error}",
+                        error = error
+                    )
+                })
+            })?;
     let mut stmt = conn
         .prepare(
             "SELECT name, value, host, path, expiry, isSecure, isHttpOnly, originAttributes \
              FROM moz_cookies WHERE host LIKE '%facebook.com'",
         )
-        .map_err(|e| tf!("cannot query the Firefox cookie database: {error}", error = e))?;
+        .map_err(|error| {
+            firefox_db_error(db, "query cookies.sqlite", error, |error| {
+                tf!(
+                    "cannot query the Firefox cookie database: {error}",
+                    error = error
+                )
+            })
+        })?;
+    let read_error = |error| {
+        firefox_db_error(db, "read cookies.sqlite", error, |error| {
+            tf!("cannot read the Firefox cookies: {error}", error = error)
+        })
+    };
     let rows = stmt
         .query_map([], |row| {
             Ok((
@@ -1054,11 +1297,10 @@ fn read_cookie_db(db: &Path) -> Result<Vec<FfCookie>, String> {
                 row.get::<_, String>(7)?,
             ))
         })
-        .map_err(|e| tf!("cannot read the Firefox cookies: {error}", error = e))?;
+        .map_err(read_error)?;
     let mut groups: Vec<(String, Vec<FfCookie>)> = Vec::new();
     for row in rows {
-        let (cookie, attributes) =
-            row.map_err(|e| tf!("cannot read the Firefox cookies: {error}", error = e))?;
+        let (cookie, attributes) = row.map_err(read_error)?;
         if !valid_facebook_cookie(&cookie) {
             continue;
         }
@@ -1081,9 +1323,9 @@ fn read_cookie_db(db: &Path) -> Result<Vec<FfCookie>, String> {
         .or_else(|| groups.iter().find(|(_, list)| has(list, "c_user")));
     match pick {
         Some((_, list)) => Ok(list.clone()),
-        None => Err(
-            t("Firefox is not signed in to Facebook — sign in there first, then try again"),
-        ),
+        None => Err(BrowserDataError::Other(t(
+            "Firefox is not signed in to Facebook — sign in there first, then try again",
+        ))),
     }
 }
 
@@ -1167,35 +1409,63 @@ pub(crate) fn cdp_call(
 /// Import the Facebook session from Firefox: extract its cookies, set
 /// them in the backend's browser, and verify with `fb status`.
 pub fn import_firefox(fb: &Fb, firefox: &Browser) -> Result<String, String> {
-    let root = firefox.data_dir.clone().ok_or_else(|| {
-        t("Firefox has not run yet — open it once, sign in to Facebook there, then try again")
-    })?;
-    let cookies = firefox_session_cookies(&root)?;
+    let root =
+        match firefox.data_dir.as_deref() {
+            Some(root)
+                if !cfg!(target_os = "macos")
+                    || optional_browser_io(
+                        firefox.name(),
+                        "inspect Firefox profile root",
+                        root.metadata(),
+                    )?
+                    .is_some_and(|metadata| metadata.is_dir()) =>
+            {
+                root
+            }
+            _ => return Err(t(
+                "Firefox has not run yet — open it once, sign in to Facebook there, then try again",
+            )),
+        };
+    let cookies = firefox_session_cookies(root)?;
     import_cookies(fb, &cookies)
 }
 
 fn firefox_session_cookies(root: &Path) -> Result<Vec<FfCookie>, String> {
-    let mut profiles = firefox_profiles(root).into_iter();
+    let mut profiles = firefox_profiles(root)?.into_iter();
     let preferred = profiles
         .next()
         .ok_or_else(|| t("no Firefox profile found — sign in to Facebook in Firefox first"))?;
-    let preferred = extract_firefox_cookies(&preferred);
-    if preferred.as_ref().is_ok_and(|cookies| has_facebook_session(cookies)) {
-        return preferred;
+    let preferred = read_firefox_profile(&preferred);
+    if preferred
+        .as_ref()
+        .is_ok_and(|cookies| has_facebook_session(cookies))
+    {
+        return Ok(preferred?);
     }
 
     let mut session = None;
+    let mut access_error = None;
     for profile in profiles {
-        if let Ok(cookies) = extract_firefox_cookies(&profile) {
-            if has_facebook_session(&cookies) {
+        match read_firefox_profile(&profile) {
+            Ok(cookies) if has_facebook_session(&cookies) => {
                 if session.is_some() {
                     return Err(t("Several Firefox profiles are signed in to Facebook. Choose a new browser window to sign in directly."));
                 }
                 session = Some(cookies);
             }
+            Err(error @ BrowserDataError::AccessDenied { .. }) => {
+                access_error.get_or_insert(error);
+            }
+            _ => {}
         }
     }
-    session.map_or(preferred, Ok)
+    if let Some(cookies) = session {
+        return Ok(cookies);
+    }
+    if let Some(error) = access_error {
+        return Err(error.into());
+    }
+    Ok(preferred?)
 }
 
 // ---------------------------------------------------------------- install
@@ -1532,8 +1802,11 @@ mod tests {
             browser(BrowserKind::Brave, "Brave Nightly").name(),
             "Brave Nightly"
         );
-        assert!(browser(BrowserKind::Chrome, "").uses_fb_login());
-        assert!(browser(BrowserKind::Chromium, "").uses_fb_login());
+        for kind in [BrowserKind::Chrome, BrowserKind::Chromium] {
+            let browser = browser(kind, "");
+            assert!(browser.is_native_engine());
+            assert_eq!(browser.uses_fb_login(), !cfg!(target_os = "macos"));
+        }
         assert!(!browser(BrowserKind::Chrome, "Google Chrome Beta").uses_fb_login());
         assert!(!browser(BrowserKind::Brave, "Brave Nightly").uses_fb_login());
         assert!(!browser(BrowserKind::Firefox, "").uses_fb_login());
@@ -1554,9 +1827,9 @@ mod tests {
             is_default: false,
         };
         // closed (no lockfile, or a leftover one nobody holds)
-        assert!(!must_close_first(&browser));
+        assert!(!must_close_first(&browser).unwrap());
         std::fs::write(dir.join("lockfile"), "").unwrap();
-        assert!(!must_close_first(&browser));
+        assert!(!must_close_first(&browser).unwrap());
         // running: Chromium holds lockfile exclusively
         let held = std::fs::OpenOptions::new()
             .read(true)
@@ -1564,9 +1837,9 @@ mod tests {
             .share_mode(0)
             .open(dir.join("lockfile"))
             .unwrap();
-        assert!(must_close_first(&browser));
+        assert!(must_close_first(&browser).unwrap());
         drop(held);
-        assert!(!must_close_first(&browser));
+        assert!(!must_close_first(&browser).unwrap());
         wait_until_closed(&browser).unwrap();
         let _ = std::fs::remove_dir_all(dir);
     }
@@ -1668,6 +1941,109 @@ mod tests {
         );
     }
 
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn local_state_eperm_has_full_disk_access_instructions() {
+        let dir = Path::new("/unused/Brave Nightly");
+        let browser = Browser {
+            kind: BrowserKind::Brave,
+            label: "Brave Nightly",
+            data_dir: Some(dir.to_owned()),
+            exe: None,
+            is_default: false,
+        };
+        let error = enable_remote_debugging(&browser, dir, |path| {
+            assert_eq!(path, dir.join("Local State"));
+            Err(std::io::Error::from_raw_os_error(1))
+        })
+        .unwrap_err();
+        assert!(matches!(
+            error,
+            BrowserDataError::AccessDenied {
+                browser: "Brave Nightly",
+                ..
+            }
+        ));
+        assert_eq!(
+            error.to_string(),
+            "macOS is blocking access to Brave Nightly’s browser data. Open System Settings, go to Privacy & Security, then Full Disk Access, and enable BlindFB. Quit and reopen BlindFB, then try signing in again."
+        );
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn selecting_a_browser_skips_an_unreadable_unselected_profile() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root = std::env::temp_dir().join(format!("blindfb-selected-{}", std::process::id()));
+        let denied = root.join("Chrome");
+        let selected = root.join("Brave");
+        std::fs::create_dir_all(&denied).unwrap();
+        std::fs::create_dir_all(&selected).unwrap();
+        std::fs::write(denied.join("Local State"), "{}").unwrap();
+        std::fs::write(selected.join("Local State"), "{}").unwrap();
+        std::fs::set_permissions(&denied, std::fs::Permissions::from_mode(0o000)).unwrap();
+
+        let exe = root.join("browser");
+        std::fs::write(&exe, "").unwrap();
+        let spec = |kind, dir: &Path| Spec {
+            kind,
+            label: "",
+            data_dir: Some(dir.to_owned()),
+            exe_candidates: vec![exe.clone()],
+            exe_names: vec![],
+        };
+        let installed = installed_browsers(
+            vec![
+                spec(BrowserKind::Chrome, &denied),
+                spec(BrowserKind::Brave, &selected),
+            ],
+            Some(BrowserKind::Chrome),
+        );
+        let unselected = installed.iter().find(|browser| browser.is_default).unwrap();
+        let chosen = installed
+            .iter()
+            .find(|browser| browser.kind == BrowserKind::Brave)
+            .unwrap();
+        let result = enable_remote_debugging(chosen, chosen.data_dir.as_deref().unwrap(), |path| {
+            if path.starts_with(&denied) {
+                return Err(io::Error::from_raw_os_error(1));
+            }
+            std::fs::read_to_string(path)
+        });
+        let unselected_dir = unselected.data_dir.as_deref();
+        std::fs::set_permissions(&denied, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let state: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(selected.join("Local State")).unwrap())
+                .unwrap();
+        let unselected_state = std::fs::read_to_string(denied.join("Local State")).unwrap();
+        std::fs::remove_dir_all(&root).unwrap();
+
+        assert_eq!(unselected_dir, Some(denied.as_path()));
+        assert!(result.is_ok(), "{result:?}");
+        assert_eq!(state["devtools"]["remote_debugging"]["user-enabled"], true);
+        assert_eq!(unselected_state, "{}");
+    }
+
+    #[test]
+    fn local_state_non_permission_io_error_keeps_its_message() {
+        let dir = Path::new("/unused/Chromium");
+        let browser = Browser {
+            kind: BrowserKind::Chromium,
+            label: "",
+            data_dir: Some(dir.to_owned()),
+            exe: None,
+            is_default: false,
+        };
+        let error = enable_remote_debugging(&browser, dir, |_| {
+            Err(io::Error::other("fixture I/O error"))
+        })
+        .unwrap_err();
+        assert!(matches!(error, BrowserDataError::Other(_)));
+        assert!(error.to_string().contains("fixture I/O error"));
+        assert!(error.to_string().contains("cannot read "));
+    }
+
     #[test]
     fn local_state_flip_preserves_other_keys() {
         let dir = std::env::temp_dir().join(format!("blindfb-test-{}", std::process::id()));
@@ -1677,7 +2053,14 @@ mod tests {
             r#"{"devtools":{"other":1},"profile":{"last_used":"Default"}}"#,
         )
         .unwrap();
-        enable_remote_debugging(&dir).unwrap();
+        let browser = Browser {
+            kind: BrowserKind::Chrome,
+            label: "",
+            data_dir: Some(dir.clone()),
+            exe: None,
+            is_default: false,
+        };
+        enable_remote_debugging(&browser, &dir, |path| std::fs::read_to_string(path)).unwrap();
         let after: serde_json::Value =
             serde_json::from_str(&std::fs::read_to_string(dir.join("Local State")).unwrap())
                 .unwrap();
@@ -1698,7 +2081,10 @@ mod tests {
             "[Profile0]\nName=default-release\nIsRelative=1\nPath=abcd.default-release\nDefault=1\n",
         )
         .unwrap();
-        assert_eq!(firefox_profiles(&root), [profile.canonicalize().unwrap()]);
+        assert_eq!(
+            firefox_profiles(&root).unwrap(),
+            [profile.canonicalize().unwrap()]
+        );
         let _ = std::fs::remove_dir_all(&root);
     }
 
@@ -1712,8 +2098,11 @@ mod tests {
         std::fs::write(root.join("profiles.ini"),
             "[Profile0]\nPath=old.default\n\n[Profile1]\nPath=selected.default-release\nDefault=1\n").unwrap();
         assert_eq!(
-            firefox_profiles(&root),
-            [selected.canonicalize().unwrap(), old.canonicalize().unwrap()]
+            firefox_profiles(&root).unwrap(),
+            [
+                selected.canonicalize().unwrap(),
+                old.canonicalize().unwrap()
+            ]
         );
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -1745,8 +2134,56 @@ mod tests {
         set_session(&other);
         assert!(firefox_session_cookies(&root).unwrap_err().contains("Several Firefox profiles"));
         set_session(&unused);
-        assert!(has_facebook_session(&firefox_session_cookies(&root).unwrap()));
+        assert!(has_facebook_session(
+            &firefox_session_cookies(&root).unwrap()
+        ));
+
+        #[cfg(target_os = "macos")]
+        {
+            use std::io::Write;
+            use std::os::unix::fs::PermissionsExt;
+
+            let blocked = root.join("blocked");
+            std::fs::create_dir_all(blocked.join("other-profile")).unwrap();
+            let mut profiles = std::fs::OpenOptions::new()
+                .append(true)
+                .open(root.join("profiles.ini"))
+                .unwrap();
+            writeln!(profiles, "[Profile2]\nPath=blocked/other-profile").unwrap();
+            std::fs::set_permissions(&blocked, std::fs::Permissions::from_mode(0o000)).unwrap();
+            let result = firefox_session_cookies(&root);
+            std::fs::set_permissions(&blocked, std::fs::Permissions::from_mode(0o700)).unwrap();
+            assert!(has_facebook_session(&result.unwrap()));
+        }
+
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn firefox_cookie_database_permission_error_names_firefox() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let profile =
+            std::env::temp_dir().join(format!("blindfb-ff-denied-{}", std::process::id()));
+        std::fs::create_dir_all(&profile).unwrap();
+        let db = profile.join("cookies.sqlite");
+        rusqlite::Connection::open(&db).unwrap();
+        std::fs::set_permissions(&db, std::fs::Permissions::from_mode(0o000)).unwrap();
+        let result = read_firefox_profile(&profile);
+        std::fs::remove_dir_all(profile).unwrap();
+
+        let error = result.unwrap_err();
+        assert!(matches!(
+            error,
+            BrowserDataError::AccessDenied {
+                browser: "Firefox",
+                ..
+            }
+        ));
+        assert!(error
+            .to_string()
+            .contains("Full Disk Access, and enable BlindFB"));
     }
 
     #[test]

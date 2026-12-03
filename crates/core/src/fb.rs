@@ -424,6 +424,9 @@ impl Fb {
 
     fn command(&self, args: &[&str]) -> Result<Command, String> {
         let mut command = Command::new(&self.program);
+        // macOS sign-in imports only the profile the user picked in BlindFB.
+        #[cfg(target_os = "macos")]
+        command.env("FB_NO_AUTO_IMPORT", "1");
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
