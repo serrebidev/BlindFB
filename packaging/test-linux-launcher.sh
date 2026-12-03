@@ -41,6 +41,13 @@ chmod +x "$work"/tools/* "$work/app with spaces/blindfb-bin"
 
 touch "$work/installed"
 sh "$work/app with spaces/blindfb" 'argument with spaces' --flag
+[ "$(cat "$work/arguments")" = "$(printf 'argument with spaces
+--flag')" ]
+
+# Started through a symlink elsewhere, it still finds the app beside its real file.
+rm "$work/arguments"
+ln -s "$work/app with spaces/blindfb" "$work/tools/blindfb"
+sh "$work/tools/blindfb" 'argument with spaces' --flag
 [ "$(cat "$work/arguments")" = "$(printf 'argument with spaces\n--flag')" ]
 [ ! -f "$work/actions" ]
 

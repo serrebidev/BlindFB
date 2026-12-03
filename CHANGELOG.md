@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.129 - 2026-12-03
+
+- Linux screen readers no longer read BlindFB's hidden browser. With a screen reader running, the invisible Chrome that BlindFB drives in the background showed up as "about:blank - Google Chrome" and Facebook pages, and could pull the screen reader's focus away from BlindFB while it loaded. The hidden browser now stays off the accessibility bus; the visible sign-in window keeps its accessibility.
+- Starting BlindFB through a link to its launcher (for example one in /usr/local/bin) now works. The launcher used to look for the app next to the link instead of next to itself.
+
 ## v0.7.128 - 2026-12-02
 
 - Mac sign-in fixed for browsers like Brave. BlindFB used to read browser profile data before you had picked a browser, and when macOS blocked that read you got a raw system error. Browsers are now found from the apps themselves, your profile is only read after you choose one, and if macOS is still blocking access, the sign-in dialog says so in plain words: it names the browser and tells you to enable BlindFB under Full Disk Access in Privacy & Security settings, then quit and reopen BlindFB.

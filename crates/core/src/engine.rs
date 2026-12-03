@@ -54,6 +54,9 @@ pub(crate) fn ensure(browser: &Browser, visible: bool) -> Result<((u16, String),
         ]);
     if !visible {
         command.arg("--headless=new");
+        // Linux: Chromium joins the accessibility bus when the session runs a screen reader,
+        // and the screen reader then reads the hidden pages. Only an explicit 0 keeps it off.
+        command.env("ACCESSIBILITY_ENABLED", "0");
     }
     command
         .arg("about:blank")

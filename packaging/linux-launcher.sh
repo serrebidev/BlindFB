@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 
-app_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# Resolve a symlink (such as one in /usr/local/bin) to the real app folder.
+app_dir=$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)
 packages='libgtk-3-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav gstreamer1.0-x'
 
 installed() {
