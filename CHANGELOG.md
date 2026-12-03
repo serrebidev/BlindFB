@@ -7,6 +7,7 @@ same fix stream, they are combined with a version range such as
 ## v0.7.129 - 2026-12-03
 
 - Linux screen readers no longer read BlindFB's hidden browser. With a screen reader running, the invisible Chrome that BlindFB drives in the background showed up as "about:blank - Google Chrome" and Facebook pages, and could pull the screen reader's focus away from BlindFB while it loaded. The hidden browser now stays off the accessibility bus; the visible sign-in window keeps its accessibility.
+- BlindFB now runs on Fedora, not only Ubuntu and Debian. The Linux launcher used to stop with "This Linux download requires Ubuntu or Debian"; it now installs the media libraries through dnf on Fedora (tested on Fedora 45 and Debian 13), and on other distributions it starts BlindFB and says which packages videos need.
 - Starting BlindFB through a link to its launcher (for example one in /usr/local/bin) now works. The launcher used to look for the app next to the link instead of next to itself.
 
 ## v0.7.128 - 2026-12-02

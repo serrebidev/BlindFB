@@ -69,4 +69,41 @@ rm "$work/actions"
 BLINDFB_TEST_UID=0 sh "$work/app with spaces/blindfb"
 ! grep -q '^authentication$' "$work/actions"
 [ -f "$work/arguments" ]
+# Fedora: no apt, so the launcher installs through dnf, and rpm says what is there.
+# PATH holds only the mocks and the few tools the launcher runs, hiding the host's apt.
+shell=$(command -v sh)
+mkdir "$work/fedora"
+for tool in dirname readlink touch; do
+    ln -s "$(command -v "$tool")" "$work/fedora/$tool"
+done
+cp "$work/tools/id" "$work/tools/pkexec" "$work/fedora/"
+cat > "$work/fedora/rpm" <<'EOF'
+#!/bin/sh
+[ -f "$BLINDFB_TEST_DIR/installed" ]
+EOF
+cat > "$work/fedora/dnf" <<'EOF'
+#!/bin/sh
+printf 'dnf %s\n' "$*" >> "$BLINDFB_TEST_DIR/actions"
+touch "$BLINDFB_TEST_DIR/installed"
+EOF
+chmod +x "$work/fedora/rpm" "$work/fedora/dnf"
+
+rm -f "$work/installed" "$work/arguments" "$work/actions"
+PATH="$work/fedora" "$shell" "$work/app with spaces/blindfb" --flag
+grep -q '^authentication$' "$work/actions"
+grep -q '^dnf install -y .*gstreamer1-plugin-libav' "$work/actions"
+[ "$(cat "$work/arguments")" = --flag ]
+
+rm "$work/arguments" "$work/actions"
+PATH="$work/fedora" "$shell" "$work/app with spaces/blindfb"
+[ ! -f "$work/actions" ]
+[ -f "$work/arguments" ]
+
+# Another distribution: no package manager the launcher knows, so it starts anyway.
+rm "$work/fedora/rpm" "$work/fedora/dnf" "$work/installed" "$work/arguments"
+PATH="$work/fedora" "$shell" "$work/app with spaces/blindfb" 2> "$work/error"
+[ -f "$work/arguments" ]
+[ ! -f "$work/actions" ]
+grep -q 'GStreamer' "$work/error"
+
 printf 'Linux launcher checks passed.\n'
