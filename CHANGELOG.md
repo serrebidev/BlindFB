@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.128 - 2026-12-02
+
+- Mac sign-in fixed for browsers like Brave. BlindFB used to read browser profile data before you had picked a browser, and when macOS blocked that read you got a raw system error. Browsers are now found from the apps themselves, your profile is only read after you choose one, and if macOS is still blocking access, the sign-in dialog says so in plain words: it names the browser and tells you to enable BlindFB under Full Disk Access in Privacy & Security settings, then quit and reopen BlindFB.
+
 ## v0.7.127 - 2026-12-02
 
 - Sending a message to someone by name is faster. Looking up a person who is not in your recent chats used to scan your whole chat list twice in a row before checking your friends; it now reuses the scan it just did, so name lookups finish noticeably sooner, especially on slower computers.
