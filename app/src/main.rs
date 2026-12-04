@@ -2866,12 +2866,32 @@ fn load_more(ui: &Ui) {
             ui.status(&t("Wait for this section to load before requesting more items."));
             return;
         }
-        let loading = ui.latest_list.lock().unwrap().pending.contains(&state.view);
+        let loading = {
+            let mut requests = ui.latest_list.lock().unwrap();
+            let loading = requests.pending.contains(&state.view);
+            // The feed's read-ahead is already fetching the next posts (reaching the end
+            // starts it): the user now waits for it, so it lands like a Load more.
+            if loading && requests.background.remove(&state.view) {
+                let view = state.view.clone();
+                drop(requests);
+                drop(state);
+                label_more_row(ui, &view, true);
+                // TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
+                ui.status(&tf!("Loading more {view}…", view = view.title()));
+                return;
+            }
+            loading
+        };
         let Some(args) = more_args(&state.view, &state.last_args, state.records.len(), loading)
         else {
-            ui.status(&if loading { t("Items are already loading…") } else {
-                t("Load more is available for feeds, posts, search results, notifications, friends and chat lists.")
-            });
+            if loading {
+                let view = state.view.clone();
+                drop(state);
+                label_more_row(ui, &view, true);
+                ui.status(&t("Items are already loading…"));
+            } else {
+                ui.status(&t("Load more is available for feeds, posts, search results, notifications, friends and chat lists."));
+            }
             return;
         };
         (state.view.clone(), args)
@@ -2887,8 +2907,35 @@ fn load_more(ui: &Ui) {
             append: true,
         },
     });
+    label_more_row(ui, &view, true);
     // TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
     ui.status(&tf!("Loading more {view}…", view = view.title()));
+}
+
+/// Relabel the showing list's trailing "Load more" row. While the next batch loads it
+/// says so, because a screen reader on that row hears the row and not the status bar;
+/// otherwise an Enter there seemed to do nothing until the posts arrived.
+fn label_more_row(ui: &Ui, view: &View, loading: bool) {
+    let (index, label) = {
+        let state = ui.state.borrow();
+        if state.view != *view || state.records_view != *view {
+            return;
+        }
+        let count = state.records.len();
+        let Some(label) = more_row_label(view, count) else {
+            return;
+        };
+        let label = if loading {
+            // TRANSLATORS: {action} is a "Load more…" row label such as "Load more posts".
+            tf!("{action}: loading…", action = label)
+        } else {
+            label
+        };
+        (count as u32, label)
+    };
+    if index < ui.items.get_count() && ui.items.get_string(index).as_deref() != Some(label.as_str()) {
+        ui.items.set_string(index, &label);
+    }
 }
 
 /// The News feed's read-ahead: the next posts arrive while the reader is still
@@ -4002,6 +4049,9 @@ fn apply_done(ui: &Ui, done: Done) {
                 || ui.state.borrow().background == Some(request);
             if !ui.latest_list.lock().unwrap().finish(&view, request) {
                 return;
+            }
+            if append && current {
+                label_more_row(ui, &view, false);
             }
             match done.result.and_then(|raw| parse_for(&view, &raw)) {
                 Ok((records, body)) => {
