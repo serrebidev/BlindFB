@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.130 - 2026-12-03
+
+- Load more works when you reach the end of the news feed. Arriving at the end starts fetching the next posts in the background, and pressing Enter on "Load more posts" while that was running did nothing you could hear, so it seemed broken. Enter now waits for those posts, and the row itself says "Load more posts: loading…" until they arrive, so a screen reader on the row hears it.
+- Estonian, French and Russian are complete again: 57 messages added in recent releases had been left in English.
+
 ## v0.7.129 - 2026-12-03
 
 - Linux screen readers no longer read BlindFB's hidden browser. With a screen reader running, the invisible Chrome that BlindFB drives in the background showed up as "about:blank - Google Chrome" and Facebook pages, and could pull the screen reader's focus away from BlindFB while it loaded. The hidden browser now stays off the accessibility bus; the visible sign-in window keeps its accessibility.
