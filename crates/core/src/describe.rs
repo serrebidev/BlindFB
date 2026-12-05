@@ -80,14 +80,15 @@ pub fn save_api_key(key: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// The model id the user picked in Settings; the cheapest by default, and
-/// whenever a saved id is no longer offered.
+/// The model id the user picked in Settings; the cheapest by default.
+/// The Settings picker lists every model OpenRouter offers, so any
+/// saved id is honoured as written, not only the built-in few.
 pub fn model() -> String {
     let saved = model_path()
         .and_then(|path| std::fs::read_to_string(path).ok())
         .map(|id| id.trim().to_owned());
     match saved {
-        Some(id) if MODELS.iter().any(|(known, _)| known == &id) => id,
+        Some(id) if !id.is_empty() => id,
         _ => DEFAULT_MODEL.to_owned(),
     }
 }
@@ -99,6 +100,145 @@ pub fn save_model(id: &str) -> Result<(), String> {
             .map_err(|e| tf!("could not save the setting: {error}", error = e))?;
     }
     std::fs::write(&path, id).map_err(|e| tf!("could not save the setting: {error}", error = e))
+}
+
+/// One entry of the Settings model picker: a model OpenRouter offers.
+/// `vision` says the model accepts image input; the picker marks the
+/// ones that do not, since a description request to those can only fail.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModelChoice {
+    pub id: String,
+    pub name: String,
+    pub vision: bool,
+}
+
+/// OpenRouter's free router: routes each request to a free model. It
+/// accepts image input (checked against the live model list,
+/// 2026-12-05), and Brandon asked for it by name, so the picker pins
+/// it first instead of burying it among hundreds of models.
+pub const FREE_ROUTER: &str = "openrouter/free";
+
+/// The built-in choices, used when the live model list cannot be
+/// fetched: the three from the first version of this feature, all
+/// verified vision models.
+fn builtin_choices() -> Vec<ModelChoice> {
+    MODELS
+        .iter()
+        .map(|(id, name)| ModelChoice {
+            id: (*id).to_owned(),
+            name: (*name).to_owned(),
+            vision: true,
+        })
+        .collect()
+}
+
+/// The model list out of OpenRouter's `/models` reply: every model,
+/// newest first (its `created` timestamp), the free router pinned to
+/// the front. A model takes images when its architecture's input
+/// modalities include "image".
+pub fn parse_models(value: &Value) -> Vec<ModelChoice> {
+    let mut rows: Vec<(i64, ModelChoice)> = value["data"]
+        .as_array()
+        .map(|data| {
+            data.iter()
+                .filter_map(|row| {
+                    let id = row["id"].as_str().filter(|id| !id.is_empty())?;
+                    let name = row["name"].as_str().unwrap_or(id);
+                    let vision = row["architecture"]["input_modalities"]
+                        .as_array()
+                        .is_some_and(|inputs| inputs.iter().any(|input| input == "image"));
+                    Some((
+                        row["created"].as_i64().unwrap_or(0),
+                        ModelChoice {
+                            id: id.to_owned(),
+                            name: name.to_owned(),
+                            vision,
+                        },
+                    ))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    rows.sort_by_key(|(created, _)| std::cmp::Reverse(*created));
+    let mut choices: Vec<ModelChoice> = rows.into_iter().map(|(_, choice)| choice).collect();
+    if let Some(free) = choices
+        .iter()
+        .position(|choice| choice.id == FREE_ROUTER)
+        .filter(|index| *index > 0)
+    {
+        let router = choices.remove(free);
+        choices.insert(0, router);
+    }
+    choices
+}
+
+/// Every model OpenRouter currently offers, for the Settings picker.
+/// The fetch runs on its own thread with a short wait, so opening
+/// Settings on a dead network falls back to the built-in choices
+/// instead of hanging the dialog.
+pub fn model_choices() -> Vec<ModelChoice> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let fetched = crate::http::agent()
+            .get("https://openrouter.ai/api/v1/models")
+            .call()
+            .and_then(|mut response| {
+                let text = crate::http::download_body(response.body_mut())?;
+                Ok(text)
+            })
+            .ok()
+            .and_then(|text| serde_json::from_slice::<Value>(&text).ok())
+            .map(|value| parse_models(&value))
+            .filter(|choices| !choices.is_empty());
+        let _ = tx.send(fetched);
+    });
+    match rx.recv_timeout(std::time::Duration::from_secs(6)) {
+        Ok(Some(choices)) => choices,
+        _ => builtin_choices(),
+    }
+}
+
+/// The picker list with the saved model guaranteed present: a model
+/// OpenRouter no longer lists (or one picked while the live list was
+/// unreachable) keeps its own row at the front rather than the pick
+/// silently changing under the user.
+pub fn choices_with_saved(mut choices: Vec<ModelChoice>, saved: &str) -> Vec<ModelChoice> {
+    if !saved.is_empty() && !choices.iter().any(|choice| choice.id == saved) {
+        choices.insert(
+            0,
+            ModelChoice {
+                id: saved.to_owned(),
+                name: saved.to_owned(),
+                vision: true,
+            },
+        );
+    }
+    choices
+}
+
+/// Whether post lists describe their photos on their own. On unless
+/// the user turned it off in Settings; it only ever takes effect when
+/// a key is saved.
+pub fn auto_describe_lists() -> bool {
+    let path = match data_dir() {
+        Some(dir) => dir.join("describe-auto"),
+        None => return true,
+    };
+    std::fs::read_to_string(path)
+        .map(|value| value.trim() != "0")
+        .unwrap_or(true)
+}
+
+pub fn save_auto_describe_lists(on: bool) -> Result<(), String> {
+    let path = data_dir()
+        .map(|dir| dir.join("describe-auto"))
+        .ok_or_else(|| t("could not find BlindFB's data folder"))?;
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)
+            .map_err(|e| tf!("could not save the setting: {error}", error = e))?;
+    }
+    std::fs::write(&path, if on { "1" } else { "0" })
+        .map_err(|e| tf!("could not save the setting: {error}", error = e))
 }
 
 /// The image format from its first bytes; the formats Facebook photos and
@@ -208,6 +348,195 @@ pub fn describe_image(bytes: &[u8], key: &str, model: &str) -> Result<String, St
     parse_response(&value)
 }
 
+/// FNV-1a, a small stable hash: cache file names must not change
+/// between runs, which the standard library's hasher does not promise.
+fn fnv1a(text: &str) -> u64 {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in text.bytes() {
+        hash ^= u64::from(byte);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    hash
+}
+
+fn cache_dir() -> Option<PathBuf> {
+    data_dir().map(|dir| dir.join("describe-cache"))
+}
+
+/// A photo's cache identity: its Facebook photo id when the page URL
+/// carries one, else a hash of the URL itself. The same photo reached
+/// from two different posts shares one description.
+pub fn image_key(photo_url: &str) -> String {
+    let id = crate::posts::photo_id(photo_url);
+    if id.is_empty() {
+        format!("url-{:016x}", fnv1a(photo_url))
+    } else {
+        format!("photo-{id}")
+    }
+}
+
+/// A description paid for earlier, from the on-disk cache; results are
+/// kept across sessions so an image is never described twice.
+pub fn cached_description(key: &str) -> Option<String> {
+    let path = cache_dir()?.join(format!("{key}.txt"));
+    let text = std::fs::read_to_string(path).ok()?;
+    let text = text.trim().to_owned();
+    if text.is_empty() {
+        None
+    } else {
+        Some(text)
+    }
+}
+
+fn store_description(key: &str, text: &str) {
+    let Some(dir) = cache_dir() else { return };
+    if std::fs::create_dir_all(&dir).is_err() {
+        return;
+    }
+    let _ = std::fs::write(dir.join(format!("{key}.txt")), text);
+}
+
+/// The photo page URLs a post was already found to carry, so showing
+/// its list again does not reopen the post just to learn them again.
+pub fn cached_post_photos(post_url: &str) -> Option<Vec<String>> {
+    let path = cache_dir()?.join(format!("post-{:016x}.json", fnv1a(post_url)));
+    let text = std::fs::read_to_string(path).ok()?;
+    let urls: Vec<String> = serde_json::from_str(&text).ok()?;
+    Some(urls)
+}
+
+fn store_post_photos(post_url: &str, urls: &[String]) {
+    let Some(dir) = cache_dir() else { return };
+    if std::fs::create_dir_all(&dir).is_err() {
+        return;
+    }
+    if let Ok(text) = serde_json::to_string(urls) {
+        let _ = std::fs::write(
+            dir.join(format!("post-{:016x}.json", fnv1a(post_url))),
+            text,
+        );
+    }
+}
+
+/// At most this many photos of one post are described for its list
+/// row: a post's first photos carry what it is about, and an album of
+/// forty should not queue forty paid calls behind one list.
+pub const MAX_POST_PHOTOS: usize = 4;
+
+/// The reader page background descriptions open posts on: its own
+/// name, so a description never disturbs a post the user is reading.
+fn describe_page() -> String {
+    format!("blindfb-autodescribe-{}", std::process::id())
+}
+
+/// A post's photo page URLs, read by opening the post on the
+/// background page and closing it again. Blocking; call off the UI
+/// thread.
+pub fn post_photo_urls(fb: &crate::Fb, post_url: &str) -> Result<Vec<String>, String> {
+    let page = describe_page();
+    let loaded = crate::posts::load(fb, &page, post_url)
+        .and_then(|raw| crate::posts::parse_detail(&raw));
+    let _ = crate::posts::close(fb, &page);
+    let detail = loaded?;
+    let mut urls: Vec<String> = Vec::new();
+    for link in &detail.links {
+        if crate::posts::is_photo_url(&link.url) && !urls.contains(&link.url) {
+            urls.push(link.url.clone());
+        }
+    }
+    urls.truncate(MAX_POST_PHOTOS);
+    Ok(urls)
+}
+
+/// One photo's description: the cached one when this photo was
+/// described before, else download it (through the photo page, like
+/// the viewer), describe it, and cache the result. Blocking.
+pub fn describe_photo(
+    fb: &crate::Fb,
+    photo_url: &str,
+    key: &str,
+    model: &str,
+) -> Result<String, String> {
+    let id = image_key(photo_url);
+    if let Some(text) = cached_description(&id) {
+        return Ok(text);
+    }
+    let found: Value =
+        serde_json::from_str(&crate::posts::photo(fb, photo_url, 0)?).unwrap_or(Value::Null);
+    let path = found["path"]
+        .as_str()
+        .ok_or_else(|| t("Facebook did not show this photo."))?;
+    let bytes = std::fs::read(path)
+        .map_err(|e| tf!("could not read the photo: {error}", error = e))?;
+    let text = describe_image(&bytes, key, model)?;
+    store_description(&id, &text);
+    Ok(text)
+}
+
+/// Several photos' descriptions as one row text: a single photo reads
+/// bare; several are numbered in order.
+pub fn combine_descriptions(texts: &[String]) -> Option<String> {
+    match texts {
+        [] => None,
+        [one] => Some(one.clone()),
+        many => Some(
+            many.iter()
+                .enumerate()
+                .map(|(index, text)| {
+                    tf!("Photo {n}: {text}", n = index + 1, text = text)
+                })
+                .collect::<Vec<_>>()
+                .join(" "),
+        ),
+    }
+}
+
+/// The combined description for a list row's target: a photo page
+/// describes itself; a post describes each of its photos (up to
+/// MAX_POST_PHOTOS). `Ok(None)` when the post carries no photo. A
+/// photo that fails is skipped; the error is returned only when every
+/// photo failed, and list callers keep even that silent. Blocking;
+/// call off the UI thread.
+pub fn describe_post(
+    fb: &crate::Fb,
+    target: &str,
+    key: &str,
+    model: &str,
+) -> Result<Option<String>, String> {
+    let target = crate::fb::web_url(target);
+    let photos = if crate::posts::is_photo_url(&target) {
+        vec![target.clone()]
+    } else {
+        match cached_post_photos(&target) {
+            Some(urls) => urls,
+            None => {
+                let urls = post_photo_urls(fb, &target)?;
+                store_post_photos(&target, &urls);
+                urls
+            }
+        }
+    };
+    let mut texts = Vec::new();
+    let mut first_error: Option<String> = None;
+    for url in &photos {
+        match describe_photo(fb, url, key, model) {
+            Ok(text) => texts.push(text),
+            Err(error) => {
+                if first_error.is_none() {
+                    first_error = Some(error);
+                }
+            }
+        }
+    }
+    if texts.is_empty() {
+        if let Some(error) = first_error {
+            return Err(error);
+        }
+        return Ok(None);
+    }
+    Ok(combine_descriptions(&texts))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -262,5 +591,66 @@ mod tests {
     fn the_default_model_is_the_cheapest_offered() {
         assert_eq!(MODELS[0].0, DEFAULT_MODEL);
         assert!(MODELS.iter().all(|(id, _)| !id.is_empty()));
+    }
+
+    #[test]
+    fn the_live_model_list_sorts_newest_first_and_pins_the_free_router() {
+        let value = json!({"data": [
+            {"id": "old/text", "name": "Old Text", "created": 100,
+             "architecture": {"input_modalities": ["text"]}},
+            {"id": FREE_ROUTER, "name": "Free Models Router", "created": 50,
+             "architecture": {"input_modalities": ["text", "image"]}},
+            {"id": "new/vision", "name": "New Vision", "created": 300,
+             "architecture": {"input_modalities": ["text", "image"]}},
+            {"id": "mid/text", "name": "Mid Text", "created": 200,
+             "architecture": {"input_modalities": ["text"]}},
+        ]});
+        let choices = parse_models(&value);
+        let ids: Vec<&str> = choices.iter().map(|choice| choice.id.as_str()).collect();
+        assert_eq!(ids, [FREE_ROUTER, "new/vision", "mid/text", "old/text"]);
+        assert!(choices[0].vision);
+        assert!(choices[1].vision);
+        assert!(!choices[2].vision);
+        assert_eq!(choices[1].name, "New Vision");
+        assert!(parse_models(&json!({})).is_empty());
+        assert!(parse_models(&json!({"data": []})).is_empty());
+    }
+
+    #[test]
+    fn a_saved_model_missing_from_the_list_keeps_its_own_row() {
+        let choices = choices_with_saved(builtin_choices(), "gone/model");
+        assert_eq!(choices[0].id, "gone/model");
+        assert_eq!(choices.len(), MODELS.len() + 1);
+        let choices = choices_with_saved(builtin_choices(), DEFAULT_MODEL);
+        assert_eq!(choices.len(), MODELS.len());
+        assert_eq!(choices_with_saved(builtin_choices(), "").len(), MODELS.len());
+    }
+
+    #[test]
+    fn image_keys_use_the_photo_id_and_stay_stable() {
+        assert_eq!(
+            image_key("https://www.facebook.com/photo/?fbid=123&set=pcb.9"),
+            "photo-123"
+        );
+        let a = image_key("https://www.facebook.com/photo.php?x=1");
+        let b = image_key("https://www.facebook.com/photo.php?x=1");
+        assert_eq!(a, b);
+        assert!(a.starts_with("url-"));
+        assert_ne!(a, image_key("https://www.facebook.com/photo.php?x=2"));
+        assert_eq!(fnv1a("same"), fnv1a("same"));
+        assert_ne!(fnv1a("one"), fnv1a("two"));
+    }
+
+    #[test]
+    fn descriptions_combine_numbered_only_when_several() {
+        assert_eq!(combine_descriptions(&[]), None);
+        assert_eq!(
+            combine_descriptions(&["A cat.".to_owned()]),
+            Some("A cat.".to_owned())
+        );
+        assert_eq!(
+            combine_descriptions(&["A cat.".to_owned(), "A dog.".to_owned()]),
+            Some("Photo 1: A cat. Photo 2: A dog.".to_owned())
+        );
     }
 }

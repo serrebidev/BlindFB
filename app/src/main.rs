@@ -378,6 +378,9 @@ enum Tag {
     Text,
     /// An image description finished: shown over the photo viewer.
     DescribeImage,
+    /// A post list row's automatic description finished (or found
+    /// nothing): the row for this target updates in place.
+    AutoDescribe { target: String },
     Reacted { post: String, reaction: String, account: u64, reader: Option<u64> },
     /// A comment sent from the list views: success must say so, not "Done",
     /// and a comments view showing that post refreshes to show it (issue #22).
@@ -497,6 +500,10 @@ enum Task {
     },
     /// Download a photo page's full-size picture for the viewer, `step` photos on.
     Photo { url: String, step: i32 },
+    /// Describe a post list row's photos in the background, with the
+    /// user's own OpenRouter key; the result (or an empty string for
+    /// "no photos") comes back under Tag::AutoDescribe.
+    AutoDescribe { target: String },
     PostReelReact {
         page: String,
         reaction: String,
@@ -595,6 +602,14 @@ struct State {
     /// Author name -> profile URL, learned from post URLs as views load.
     /// Powers the "open on Facebook" link-outs (profiles, Messenger web).
     author_urls: HashMap<String, String>,
+    /// Auto-descriptions that arrived this session, by post target: a
+    /// list shown again re-applies them without paying for them twice
+    /// (the on-disk cache in the core covers the next session).
+    descriptions: HashMap<String, String>,
+    /// Post targets a background description was already queued for
+    /// this session, described or not: a failed or photo-less post is
+    /// not retried on every refresh, and a queued one is not queued twice.
+    describe_attempted: HashSet<String>,
     /// Last parsed backend output and request per section, so switching back is instant.
     cache: HashMap<View, (Vec<Record>, Instant, Vec<String>)>,
     /// Where Backspace/Escape in the list returns to, most recent last.
@@ -963,6 +978,8 @@ fn run() {
         account: 0,
         reel_cache: reel_cache::ReelCache::default(),
         author_urls: HashMap::new(),
+        descriptions: HashMap::new(),
+        describe_attempted: HashSet::new(),
         cache: HashMap::new(),
         history: Vec::new(),
         selection_memory: HashMap::new(),
@@ -1439,6 +1456,29 @@ fn spawn_worker(
                 });
                 continue;
             }
+            if let Task::AutoDescribe { target } = &job.task {
+                // Background descriptions run one pipeline at a time:
+                // each can open a post on the backend and call the
+                // description service, and a list must never stampede
+                // either. Queued pipelines wait on the gate, off the
+                // worker, so the reader never queues behind them.
+                let (fb, target, tag, done) =
+                    (fb.clone(), target.clone(), job.tag, done.clone());
+                thread::spawn(move || {
+                    static GATE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+                    let _gate = GATE.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+                    let result = match (fb, blindfb_core::describe::api_key()) {
+                        (Some(fb), Some(key)) => {
+                            let model = blindfb_core::describe::model();
+                            blindfb_core::describe::describe_post(&fb, &target, &key, &model)
+                                .map(|text| text.unwrap_or_default())
+                        }
+                        _ => Ok(String::new()),
+                    };
+                    let _ = done.send(Done { tag, result });
+                });
+                continue;
+            }
             let video = match &job.task {
                 Task::PostVideo { page, target } => Some((page.clone(), target.clone())),
                 _ => None,
@@ -1529,6 +1569,7 @@ fn spawn_worker(
                 },
                 Task::PostVideo { .. } => unreachable!("video preparation runs independently"),
                 Task::Photo { .. } => unreachable!("photo downloads run independently"),
+                Task::AutoDescribe { .. } => unreachable!("auto-descriptions run independently"),
                 Task::PostReelReact { page, reaction } => match &fb {
                     Some(fb) => blindfb_core::posts::reel_react(fb, &page, &reaction),
                     None => Err(t("The Facebook backend is not installed")),
@@ -3112,6 +3153,28 @@ fn profile_row_label(record: &Record) -> String {
     }
 }
 
+/// A row label with the post's automatic image description appended,
+/// when the background describer has written one: the row itself is
+/// what a screen reader reads, so the description rides on it, behind
+/// a lead-in that says what it is.
+fn with_description(label: String, record: &Record) -> String {
+    let Some(description) = record.description.as_deref() else {
+        return label;
+    };
+    let description = one_line(description);
+    if description.is_empty() {
+        return label;
+    }
+    if label.is_empty() {
+        return tf!("Image description: {description}", description = description);
+    }
+    tf!(
+        "{label}. Image description: {description}",
+        label = label,
+        description = description
+    )
+}
+
 fn display_for(view: &View, record: &Record) -> String {
     if matches!(view, View::ProfileOf(_)) {
         return profile_row_label(record);
@@ -3124,9 +3187,9 @@ fn display_for(view: &View, record: &Record) -> String {
     {
         let info = record.field(2);
         if info.is_empty() {
-            return record.field(0).to_owned();
+            return with_description(record.field(0).to_owned(), record);
         }
-        return format!("{} — {}", record.field(0), info);
+        return with_description(format!("{} — {}", record.field(0), info), record);
     }
     match view {
         View::Feed
@@ -3148,11 +3211,12 @@ fn display_for(view: &View, record: &Record) -> String {
                 } else {
                     [record.field(1), text.as_str(), record.field(2)]
                 };
-                parts
+                let label = parts
                     .into_iter()
                     .filter(|part| !part.is_empty())
                     .collect::<Vec<_>>()
-                    .join(". ")
+                    .join(". ");
+                with_description(label, record)
             } else {
                 record.raw.clone()
             }
@@ -3687,6 +3751,111 @@ fn update_reel_titles(ui: &Ui, target: &str, title: &str) {
     }
 }
 
+/// The target a row's automatic description is keyed and fetched by:
+/// the row's own target when it is a web address. A search "post" row
+/// carries only a daemon ref there, so its web address (the row's
+/// fifth field) stands in; a row with neither cannot be described.
+fn describe_key(view: &View, record: &Record) -> Option<String> {
+    let target = post_target(view, record)?;
+    if target.starts_with("http") || target.starts_with('/') {
+        return Some(target.to_owned());
+    }
+    if *view == View::SearchResults {
+        let web = search_web_target(record);
+        if web.starts_with("http") || web.starts_with('/') {
+            return Some(web.to_owned());
+        }
+    }
+    None
+}
+
+/// Queue background descriptions for a post list's undescribed rows.
+/// Silent by design: with no key saved, or the Settings toggle off,
+/// lists behave exactly as they did before descriptions existed.
+fn queue_auto_describe(ui: &Ui, view: &View, records: &[Record]) {
+    if !matches!(
+        view,
+        View::Feed
+            | View::RecentFeed
+            | View::MyPosts
+            | View::PostsOf(_)
+            | View::GroupPosts(_)
+            | View::Saved
+            | View::SearchResults
+    ) {
+        return;
+    }
+    if blindfb_core::describe::api_key().is_none()
+        || !blindfb_core::describe::auto_describe_lists()
+    {
+        return;
+    }
+    let mut targets = Vec::new();
+    {
+        let mut state = ui.state.borrow_mut();
+        for record in records {
+            if record.description.is_some() {
+                continue;
+            }
+            let Some(key) = describe_key(view, record) else {
+                continue;
+            };
+            if state.describe_attempted.insert(key.clone()) {
+                targets.push(key);
+            }
+        }
+    }
+    for target in targets {
+        let _ = ui.jobs.send(Job {
+            task: Task::AutoDescribe {
+                target: target.clone(),
+            },
+            tag: Tag::AutoDescribe { target },
+        });
+    }
+}
+
+/// A background description arrived: remember it, write it onto every
+/// copy of the post (the rows on screen and the cached sections), and
+/// repaint the rows showing now — the same in-place update reel
+/// titles use, so the selection and the reader's place survive.
+fn apply_description(ui: &Ui, target: &str, text: &str) {
+    let changed = {
+        let mut state = ui.state.borrow_mut();
+        state
+            .descriptions
+            .insert(target.to_owned(), text.to_owned());
+        for (view, (records, _, _)) in &mut state.cache {
+            for record in records {
+                if describe_key(view, record).as_deref() == Some(target) {
+                    record.description = Some(text.to_owned());
+                }
+            }
+        }
+        let current = state.view == state.records_view;
+        let view = state.records_view.clone();
+        state
+            .records
+            .iter_mut()
+            .enumerate()
+            .filter_map(|(index, record)| {
+                if describe_key(&view, record).as_deref() == Some(target) {
+                    record.description = Some(text.to_owned());
+                    current.then(|| (index, list_label(&view, record)))
+                } else {
+                    None
+                }
+            })
+            .collect::<Vec<_>>()
+    };
+    for (index, label) in changed {
+        ui.items.set_string(index as u32, &label);
+        if ui.items.get_selection() == Some(index as u32) {
+            show_details(ui, index);
+        }
+    }
+}
+
 fn show_details(ui: &Ui, index: usize) {
     let state = ui.state.borrow();
     if is_more_row(&state.records_view, state.records.len(), index) {
@@ -3788,6 +3957,21 @@ fn more_selection(
 /// Show a section's backend output in the Items list, updated in place so the
 /// selection and the screen reader's position survive.
 fn show_records(ui: &Ui, view: &View, records: Vec<Record>, body: Option<String>) {
+    // Descriptions that arrived earlier (this session's map; the core's
+    // disk cache covers the rest) ride onto the fresh rows, so a
+    // refreshed or revisited list keeps the ones it already had.
+    {
+        let state = ui.state.borrow();
+        if !state.descriptions.is_empty() {
+            for record in &mut records {
+                if record.description.is_none() {
+                    if let Some(key) = describe_key(view, record) {
+                        record.description = state.descriptions.get(&key).cloned();
+                    }
+                }
+            }
+        }
+    }
     if matches!(
         view,
         View::Feed
@@ -3862,6 +4046,7 @@ fn show_records(ui: &Ui, view: &View, records: Vec<Record>, body: Option<String>
             })
             .or_else(|| (!records.is_empty()).then_some(0))
     });
+    queue_auto_describe(ui, view, &records);
     {
         let mut state = ui.state.borrow_mut();
         state.records = records;
@@ -4482,6 +4667,17 @@ fn apply_done(ui: &Ui, done: Done) {
             }
         },
         Tag::DescribeImage => photo_viewer::show_description(ui, done.result),
+        Tag::AutoDescribe { target } => {
+            // Silent either way: a list row simply gains its description
+            // when one arrives, and a failure (or a post with no photo)
+            // leaves the row exactly as it was. No status, no dialog —
+            // browsing a list must never raise errors.
+            if let Ok(text) = done.result {
+                if !text.is_empty() {
+                    apply_description(ui, &target, &text);
+                }
+            }
+        }
         Tag::Commented { post } => match done.result {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
@@ -4757,6 +4953,7 @@ fn parse_for(view: &View, raw: &str) -> Result<(Vec<Record>, Option<String>), St
                     author_ref: None,
                     reaction: None,
                     links: Vec::new(),
+                    description: None,
                     fields: vec![l.to_owned()],
                     raw: l.to_owned(),
                 })
@@ -4793,6 +4990,7 @@ fn parse_for(view: &View, raw: &str) -> Result<(Vec<Record>, Option<String>), St
                         author_ref: None,
                         reaction: None,
                         links: Vec::new(),
+                        description: None,
                         fields,
                         raw: line.to_owned(),
                     });
@@ -4820,6 +5018,7 @@ fn parse_for(view: &View, raw: &str) -> Result<(Vec<Record>, Option<String>), St
                         author_ref: None,
                         reaction: None,
                         links: Vec::new(),
+                        description: None,
                         fields: vec![key, value],
                         raw: l.to_owned(),
                     }
@@ -7127,6 +7326,7 @@ mod tests {
                 author_ref: None,
                 reaction: None,
                 links: Vec::new(),
+                description: None,
                 fields: vec!["p12345".into(), "Alice".into()],
                 raw: String::new(),
             },
@@ -7134,6 +7334,7 @@ mod tests {
                 author_ref: None,
                 reaction: None,
                 links: Vec::new(),
+                description: None,
                 fields: vec!["p67890".into(), "Bob".into()],
                 raw: String::new(),
             },
@@ -7148,6 +7349,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: vec!["-".into()],
             raw: "-".into(),
         }];
@@ -7187,6 +7389,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: vec![
                 "p1".into(),
                 "Alice".into(),
@@ -7207,6 +7410,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: vec!["c1".into()],
             raw: "c1".into(),
         };
@@ -7215,6 +7419,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: vec![
                 "c1".into(),
                 "!".into(),
@@ -7236,6 +7441,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: vec![
                 "c1".into(),
                 "-".into(),
@@ -7265,6 +7471,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: vec![
                 "Alice Smith".into(),
                 "u1abc".into(),
@@ -7281,6 +7488,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: vec![
                 "c8x2f".into(),
                 "!".into(),
@@ -7463,6 +7671,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: fields.iter().map(|s| (*s).to_owned()).collect(),
             raw: String::new(),
         };
@@ -7831,6 +8040,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: fields.iter().map(|s| s.to_string()).collect(),
             raw: fields.join("\t"),
         };
@@ -7879,6 +8089,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: fields.iter().map(|f| f.to_string()).collect(),
             raw: String::new(),
         };
@@ -7914,6 +8125,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: fields.iter().map(|f| f.to_string()).collect(),
             raw: String::new(),
         };
@@ -7975,6 +8187,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: vec![
                 "Wooden chair".to_owned(),
                 "https://www.facebook.com/marketplace/item/555".to_owned(),
@@ -8017,6 +8230,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: fields.iter().map(|f| f.to_string()).collect(),
             raw: String::new(),
         };
@@ -8071,6 +8285,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: fields.iter().map(|f| f.to_string()).collect(),
             raw: String::new(),
         };

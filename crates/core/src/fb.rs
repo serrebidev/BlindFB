@@ -28,6 +28,10 @@ pub struct Record {
     /// Browsable links carried on `cl` lines after a comment row (the real
     /// targets inside the comment's text), for the details pane's link list.
     pub links: Vec<crate::posts::Link>,
+    /// The AI description of the post's photos, written by the app's
+    /// background describer when the user has it on; the list label
+    /// appends it to the row. Parsers leave it empty.
+    pub description: Option<String>,
 }
 
 /// Read only the action part of Facebook's label, never reaction words in an author's name.
@@ -112,6 +116,7 @@ pub fn parse_records(output: &str) -> Vec<Record> {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
         })
         .collect()
 }
@@ -279,6 +284,7 @@ pub fn parse_notifications(output: &str) -> Result<Vec<Record>, String> {
                 author_ref: None,
                 reaction: None,
                 links: Vec::new(),
+                description: None,
             })
         })
         .collect();

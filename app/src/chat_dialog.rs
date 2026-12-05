@@ -944,6 +944,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: fields.iter().map(|s| s.to_string()).collect(),
             raw: fields.join("\t"),
         }

@@ -89,6 +89,7 @@ pub fn parse(output: &str) -> Result<(Vec<Record>, Option<String>), String> {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             raw: fields.join("\t"),
             fields,
         });
@@ -354,6 +355,7 @@ mod tests {
             author_ref: None,
             reaction: None,
             links: Vec::new(),
+            description: None,
             fields: vec![
                 "3h".into(),
                 "!".into(),
