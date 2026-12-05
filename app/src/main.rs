@@ -3956,7 +3956,7 @@ fn more_selection(
 
 /// Show a section's backend output in the Items list, updated in place so the
 /// selection and the screen reader's position survive.
-fn show_records(ui: &Ui, view: &View, records: Vec<Record>, body: Option<String>) {
+fn show_records(ui: &Ui, view: &View, mut records: Vec<Record>, body: Option<String>) {
     // Descriptions that arrived earlier (this session's map; the core's
     // disk cache covers the rest) ride onto the fresh rows, so a
     // refreshed or revisited list keeps the ones it already had.
