@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.131 - 2026-12-05
+
+- Importing from Brave on Windows works again. The importer now waits for a Brave debugging endpoint that actually answers before reading cookies, and retries once if the browser was still starting. If Brave sealed its saved Facebook sign-in for a different installation of Brave, the error now says that in plain words — sign in to Facebook in Brave again and the import can read the fresh cookies — instead of showing raw error codes.
+
 ## v0.7.130 - 2026-12-03
 
 - Load more works when you reach the end of the news feed. Arriving at the end starts fetching the next posts in the background, and pressing Enter on "Load more posts" while that was running did nothing you could hear, so it seemed broken. Enter now waits for those posts, and the row itself says "Load more posts: loading…" until they arrive, so a screen reader on the row hears it.
