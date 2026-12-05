@@ -3,12 +3,13 @@
 //! loads until asked, so reading posts stays as fast as before. The arrow
 //! keys walk the other photos of the same post or album.
 
-use super::{Job, Tag, Task, Ui, show_error};
+use super::{Done, Job, Tag, Task, Ui, show_error};
+use blindfb_core::describe;
 use blindfb_core::posts::photo_id;
 use blindfb_core::tf;
 use patois::t;
 use std::cell::RefCell;
-use wx_utils::show_info;
+use wx_utils::{show_info, show_warning};
 use wxdragon::keycode::{WXK_ESCAPE, WXK_LEFT, WXK_PAGEDOWN, WXK_PAGEUP, WXK_RIGHT};
 use wxdragon::prelude::*;
 
@@ -17,10 +18,13 @@ struct Open {
     frame: Frame,
     /// The photo page now showing.
     url: String,
+    /// The downloaded photo on disk: what Ctrl+D describes.
+    path: String,
     /// The photo first opened, to tell when the walk has gone all the way round.
     start: String,
     title: String,
     loading: bool,
+    describing: bool,
 }
 
 thread_local! {
@@ -111,6 +115,7 @@ pub(super) fn show(ui: &Ui, modal: Option<Dialog>, step: i32, result: Result<Str
         }
     };
     ui.status(&t("Done"));
+    let saved_path = path.clone();
     let start = match &previous {
         Some(open) if step != 0 => open.start.clone(),
         _ => photo_id(&url).to_owned(),
@@ -118,7 +123,7 @@ pub(super) fn show(ui: &Ui, modal: Option<Dialog>, step: i32, result: Result<Str
     let description =
         if alt.is_empty() { t("Photo") } else { tf!("Photo: {description}", description = alt) };
     let mut title = tf!(
-        "{description}. Right and Left arrows: next and previous photo. Escape closes, Ctrl+C copies the photo, Ctrl+S saves it.",
+        "{description}. Right and Left arrows: next and previous photo. Escape closes, Ctrl+C copies the photo, Ctrl+S saves it, Ctrl+D describes the photo.",
         description = description
     );
     if step != 0 && photo_id(&url) == start {
@@ -171,6 +176,9 @@ pub(super) fn show(ui: &Ui, modal: Option<Dialog>, step: i32, result: Result<Str
         } else if key.control_down() && code == Some('S' as i32) {
             event.skip(false);
             save(&frame, &path);
+        } else if key.control_down() && code == Some('D' as i32) {
+            event.skip(false);
+            self::describe(&u);
         } else {
             event.skip(true);
         }
@@ -191,7 +199,15 @@ pub(super) fn show(ui: &Ui, modal: Option<Dialog>, step: i32, result: Result<Str
     frame.raise();
     frame.set_focus();
     OPEN.with(|open| {
-        *open.borrow_mut() = Some(Open { frame, url, start, title, loading: false });
+        *open.borrow_mut() = Some(Open {
+            frame,
+            url,
+            path: saved_path,
+            start,
+            title,
+            loading: false,
+            describing: false,
+        });
     });
     // Close the old window after the new one has the screen, so focus never drops to the reader.
     if let Some(old) = previous {
@@ -218,5 +234,96 @@ fn save(frame: &Frame, path: &str) {
                 &t("Save photo"),
             );
         }
+    }
+}
+
+/// Ctrl+D: describe the photo on screen with the user's own OpenRouter key.
+/// Without a key the answer is where to add one, not an error dump.
+fn describe(ui: &Ui) {
+    let job = OPEN.with(|open| {
+        let mut open = open.borrow_mut();
+        let open = open.as_mut().filter(|open| !open.loading && !open.describing)?;
+        open.describing = true;
+        open.frame.set_title(&t("Describing the photo…"));
+        Some((open.frame, open.path.clone()))
+    });
+    let Some((frame, path)) = job else { return };
+    let Some(key) = describe::api_key() else {
+        OPEN.with(|open| {
+            if let Some(open) = open.borrow_mut().as_mut() {
+                open.describing = false;
+                open.frame.set_title(&open.title);
+            }
+        });
+        show_warning(
+            &frame,
+            t("To describe a photo, first add your OpenRouter API key under File, Settings."),
+            &t("Describe photo"),
+        );
+        frame.set_focus();
+        return;
+    };
+    let model = describe::model();
+    let done_tx = ui.done_tx.clone();
+    std::thread::spawn(move || {
+        let result = std::fs::read(&path)
+            .map_err(|e| tf!("could not read the photo: {error}", error = e))
+            .and_then(|bytes| describe::describe_image(&bytes, &key, &model));
+        let _ = done_tx.send(Done { tag: Tag::DescribeImage, result });
+    });
+}
+
+/// The finished description, in a dialog over the photo it describes, so it
+/// can be read and copied. Focus lands in the text; closing returns focus
+/// to the photo.
+pub(super) fn show_description(ui: &Ui, result: Result<String, String>) {
+    let frame = OPEN.with(|open| {
+        let mut open = open.borrow_mut();
+        let open = open.as_mut()?;
+        open.describing = false;
+        open.frame.set_title(&open.title);
+        Some(open.frame)
+    });
+    let text = match result {
+        Ok(text) => text,
+        Err(error) => {
+            ui.status(&t("Error"));
+            match &frame {
+                Some(frame) => show_error(frame, &error, &t("Describe photo")),
+                None => show_error(&ui.frame, &error, &t("Describe photo")),
+            }
+            if let Some(frame) = &frame {
+                frame.set_focus();
+            }
+            return;
+        }
+    };
+    ui.status(&t("Done"));
+    let dialog = match &frame {
+        Some(frame) => Dialog::builder(frame, &t("Image description")),
+        None => Dialog::builder(&ui.frame, &t("Image description")),
+    }
+    .with_size(640, 480)
+    .with_style(DialogStyle::DefaultDialogStyle | DialogStyle::ResizeBorder)
+    .build();
+    dialog.set_escape_id(ID_CANCEL);
+    let root = BoxSizer::builder(Orientation::Vertical).build();
+    let body = TextCtrl::builder(&dialog)
+        .with_style(TextCtrlStyle::MultiLine | TextCtrlStyle::ReadOnly)
+        .build();
+    body.set_name(&t("Image description"));
+    body.set_value(&text);
+    body.set_insertion_point(0);
+    root.add(&body, 1, SizerFlag::Expand | SizerFlag::All, 6);
+    let close = Button::builder(&dialog).with_id(ID_CANCEL).with_label(&t("Close")).build();
+    close.set_default();
+    root.add(&close, 0, SizerFlag::AlignRight | SizerFlag::All, 6);
+    dialog.set_sizer_and_fit(root, true);
+    dialog.centre();
+    body.set_focus();
+    dialog.show_modal();
+    dialog.destroy();
+    if let Some(frame) = &frame {
+        frame.set_focus();
     }
 }

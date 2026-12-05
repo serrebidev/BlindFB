@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.133 - 2026-12-05
+
+- Photos can now describe themselves. Open a photo and press Ctrl+D: BlindFB sends it to an AI model and reads back a detailed description, including a transcription of any text in the picture. It uses your own OpenRouter key — BlindFB does not include one. Add your key under File, Settings, where you can also pick the model; the cheapest, DeepSeek V4.1 Flash, describes a photo for about a twentieth of a cent, and Xiaomi's MiMo-V2.6-Pro is there if you prefer it. The key is stored only on your computer, and a photo is sent only when you press Ctrl+D.
+
 ## v0.7.132 - 2026-12-05
 
 - Sending a message from a person's profile works again. A Facebook prompt sitting over the conversation (for example the notice that a chat is now secured) stopped the message box from ever being reached: the send failed with "Messenger dialog blocks input" or "no composer". The app now clears the prompts it can safely clear on its own — including the secured-chat notice — before typing. A prompt that needs your own answer, such as entering a PIN, is never answered for you, and if one ever blocks a send again the error says which prompt it is instead of a code to inspect.

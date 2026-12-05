@@ -33,6 +33,7 @@ mod participation_dialog;
 mod comment_identity_dialog;
 mod post_dialog;
 mod reel_cache;
+mod settings_dialog;
 mod shortcuts_dialog;
 mod type_ahead;
 mod update;
@@ -175,6 +176,7 @@ const ID_LANG_FRENCH: i32 = 10096;
 const ID_LANG_RUSSIAN: i32 = 10120;
 const ID_LANG_ESTONIAN: i32 = 10121;
 const ID_SHORTCUTS: i32 = 10122;
+const ID_SETTINGS: i32 = 10138;
 
 const REACTIONS: [&str; 8] = [
     "like", "love", "care", "haha", "wow", "sad", "angry", "none",
@@ -374,6 +376,8 @@ enum Tag {
         append: bool,
     },
     Text,
+    /// An image description finished: shown over the photo viewer.
+    DescribeImage,
     Reacted { post: String, reaction: String, account: u64, reader: Option<u64> },
     /// A comment sent from the list views: success must say so, not "Done",
     /// and a comments view showing that post refreshes to show it (issue #22).
@@ -1851,6 +1855,11 @@ fn build_menus(frame: &Frame) {
             ID_SHORTCUTS,
             &shortcuts_dialog::menu_label(ID_SHORTCUTS, t("&Keyboard shortcuts…")),
             &t("Give any command a shortcut, or change or remove one"),
+        )
+        .append_item(
+            ID_SETTINGS,
+            &shortcuts_dialog::menu_label(ID_SETTINGS, t("&Settings…")),
+            &t("Your own OpenRouter API key and the model for image descriptions"),
         )
         .append_item(ID_EXIT, &shortcuts_dialog::menu_label(ID_EXIT, t("E&xit")), &t("Close BlindFB"))
         .build();
@@ -4472,6 +4481,7 @@ fn apply_done(ui: &Ui, done: Done) {
                 show_error(parent, &e, "BlindFB");
             }
         },
+        Tag::DescribeImage => photo_viewer::show_description(ui, done.result),
         Tag::Commented { post } => match done.result {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
@@ -5993,6 +6003,7 @@ fn handle_menu(ui: &Ui, id: i32) {
             dialog.show_modal();
             dialog.destroy();
         }
+        ID_SETTINGS => settings_dialog::show(ui),
         ID_ABOUT => about_dialog::show(&ui.frame),
         ID_GITHUB => open_url("https://git.serrebiradio.com/serrebi/BlindFB"),
         ID_REPORT_ISSUE => report_issue(ui),

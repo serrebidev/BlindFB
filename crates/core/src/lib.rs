@@ -11,6 +11,7 @@ pub mod backend;
 pub mod browsers;
 pub mod chat_voice;
 pub mod debug;
+pub mod describe;
 mod engine;
 pub mod fb;
 pub mod i18n;
