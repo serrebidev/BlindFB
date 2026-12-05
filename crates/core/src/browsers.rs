@@ -817,6 +817,10 @@ fn launch_url(browser: &Browser, url: &str) -> Result<(), String> {
         .map_err(|e| tf!("cannot start {browser}: {error}", browser = browser.name(), error = e))
 }
 
+/// Wait for a freshly launched browser's endpoint. The DevToolsActivePort
+/// file can appear before the socket accepts connections, and can name an
+/// instance that has already exited, so only an endpoint whose socket
+/// answers counts — the same liveness check [`live_endpoint`] applies.
 fn wait_endpoint(
     browser: &Browser,
     data_dir: &Path,
@@ -824,7 +828,7 @@ fn wait_endpoint(
 ) -> Result<Option<(u16, String)>, BrowserDataError> {
     let start = Instant::now();
     while start.elapsed() < Duration::from_secs(secs) {
-        if let Some(endpoint) = browser_devtools_endpoint(browser, data_dir)? {
+        if let Some(endpoint) = live_endpoint(browser, data_dir)? {
             return Ok(Some(endpoint));
         }
         std::thread::sleep(Duration::from_millis(400));
@@ -856,6 +860,30 @@ pub fn import_chromium(fb: &Fb, browser: &Browser) -> Result<String, String> {
     }
     #[cfg(not(windows))]
     import_chromium_debugging(fb, browser)
+}
+
+/// User-facing summary of a cookie-extraction failure. An App-Bound
+/// validation failure (HRESULT 0x8004A007, Chromium's kValidationDidNotPass)
+/// gets a plain explanation instead of the raw COM diagnostics: the browser
+/// sealed its sign-in cookies for a different installation of itself — the
+/// profile was carried over from another install or machine — so no
+/// importer can read them; the browser itself discards such cookies too.
+/// Signing in again writes fresh cookies for the current installation.
+/// Only the Windows cookie-file import builds this message; the unit test
+/// uses it on every platform.
+#[cfg(any(windows, test))]
+fn cookie_error_summary(code: &str, message: &str) -> String {
+    if code == "source_inspection_failed" {
+        t("the cookie database could not be read; close this browser normally and retry")
+    } else if message.contains("0x8004a007") || message.contains("0x8004A007") {
+        t("the saved Facebook sign-in was encrypted for a different installation of this browser, so it cannot be imported")
+    } else {
+        tf!(
+            "cookie extraction failed ({code}): {error}",
+            code = code,
+            error = message
+        )
+    }
 }
 
 /// Why both Chromium imports failed, keeping each cause so the user (and a
@@ -929,7 +957,27 @@ fn import_chromium_debugging(fb: &Fb, browser: &Browser) -> Result<String, Strin
         fb.run(&args)?;
         return verify_import(fb);
     }
-    import_cookies_from_endpoint(fb, &endpoint)
+    match import_cookies_from_endpoint(fb, &endpoint) {
+        Ok(status) => Ok(status),
+        Err(error) => {
+            // The endpoint was live when checked, but the browser may still
+            // have been starting (socket accepting, handler not ready) or may
+            // have exited in between — a close-then-relaunch races exactly
+            // that transition. Re-resolve once and retry; a second failure
+            // reports the original error.
+            std::thread::sleep(Duration::from_secs(1));
+            let recovered = match live_endpoint(browser, data_dir)? {
+                Some(endpoint) => Some(endpoint),
+                None => wait_endpoint(browser, data_dir, 10)?,
+            };
+            match recovered {
+                Some(retry_endpoint) => {
+                    import_cookies_from_endpoint(fb, &retry_endpoint).map_err(|_| error)
+                }
+                None => Err(error),
+            }
+        }
+    }
 }
 
 /// The live Facebook cookies in a `Storage.getCookies` result, in the
@@ -1033,17 +1081,7 @@ fn read_chromium_cookies(browser: &Browser) -> Result<Vec<FfCookie>, String> {
                 }
             }
             Err(error) => {
-                last_error = if error.code() == "source_inspection_failed" {
-                    t(
-                        "the cookie database could not be read; close this browser normally and retry"
-                    )
-                } else {
-                    tf!(
-                        "cookie extraction failed ({code}): {error}",
-                        code = error.code(),
-                        error = error
-                    )
-                }
+                last_error = cookie_error_summary(error.code(), &error.to_string());
             }
         }
     }
@@ -1899,6 +1937,64 @@ mod tests {
         assert_eq!(parse_active_port("9222\n"), Some((9222, String::new())));
         assert_eq!(parse_active_port("nope\n"), None);
         assert_eq!(parse_active_port(""), None);
+    }
+
+    #[test]
+    fn cookie_error_summary_explains_app_bound_validation_failure() {
+        // Brandon's Brave report, 2026-12-05: the v20 key was sealed for a
+        // previous installation, so Chromium's elevator refused it with
+        // kValidationDidNotPass. The summary must say that plainly instead
+        // of echoing the COM diagnostics.
+        let summary = cookie_error_summary(
+            "source_extraction_failed",
+            "App-Bound v20 decryption failed: IElevator.DecryptData returned \
+             failure (0x07), hr=0x8004a007, comErr=0xcb",
+        );
+        assert!(summary.contains("different installation"), "{summary}");
+        assert!(!summary.contains("0x8004a007"), "{summary}");
+        let unreadable = cookie_error_summary("source_inspection_failed", "locked");
+        assert!(unreadable.contains("could not be read"), "{unreadable}");
+        let other = cookie_error_summary("source_extraction_failed", "boom");
+        assert!(other.contains("source_extraction_failed"), "{other}");
+        assert!(other.contains("boom"), "{other}");
+    }
+
+    #[test]
+    fn wait_endpoint_requires_a_live_socket() {
+        let dir = std::env::temp_dir().join(format!("blindfb-endpoint-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let browser = Browser {
+            kind: BrowserKind::Brave,
+            label: "",
+            data_dir: Some(dir.clone()),
+            exe: None,
+            is_default: false,
+        };
+        // A port nothing listens on: the file alone must not be enough.
+        let dead = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let dead_port = dead.local_addr().unwrap().port();
+        drop(dead);
+        std::fs::write(
+            dir.join("DevToolsActivePort"),
+            format!("{dead_port}\n/devtools/browser/dead\n"),
+        )
+        .unwrap();
+        assert_eq!(wait_endpoint(&browser, &dir, 1).unwrap(), None);
+        // A listening socket: the endpoint is returned.
+        let live = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let live_port = live.local_addr().unwrap().port();
+        std::fs::write(
+            dir.join("DevToolsActivePort"),
+            format!("{live_port}\n/devtools/browser/live\n"),
+        )
+        .unwrap();
+        assert_eq!(
+            wait_endpoint(&browser, &dir, 5).unwrap(),
+            Some((live_port, "/devtools/browser/live".to_owned()))
+        );
+        drop(live);
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]
