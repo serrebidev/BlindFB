@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.135 - 2026-12-05
+
+- Ctrl+D now works in post lists too, not only in the photo viewer: select a post and press Ctrl+D to describe its photos on demand — the description opens in the same reading dialog as in the viewer, and the row gains it as well. A post with no photo says so, and a failure says why, where before the key simply did nothing in a list. Automatic descriptions in lists are also hardier: a description that fails once (the backend still starting, a rate limit, a page that would not open) no longer silences that post for the rest of the session — it is tried again the next time the list is shown — and photo posts are described ahead of posts whose photos wait on the post being opened.
+
 ## v0.7.134 - 2026-12-05
 
 - Post lists now describe their photos on their own. When you have an OpenRouter key saved, the news feed, Most Recent, your posts, profile and group posts, saved posts and search results describe each post's photos in the background, and the description is added to the post's row — "Image description: …", with several photos numbered in order — so it reads as you arrow through the list. Each photo is described only once: results are kept on your computer and reused across sessions, lists never wait for descriptions, and a failure never interrupts browsing. Turn it off under File, Settings, where the model picker now lists every model OpenRouter offers, newest first — the free models router is pinned at the top, and models that cannot take images are marked (text only).
