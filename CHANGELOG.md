@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.134 - 2026-12-05
+
+- Post lists now describe their photos on their own. When you have an OpenRouter key saved, the news feed, Most Recent, your posts, profile and group posts, saved posts and search results describe each post's photos in the background, and the description is added to the post's row — "Image description: …", with several photos numbered in order — so it reads as you arrow through the list. Each photo is described only once: results are kept on your computer and reused across sessions, lists never wait for descriptions, and a failure never interrupts browsing. Turn it off under File, Settings, where the model picker now lists every model OpenRouter offers, newest first — the free models router is pinned at the top, and models that cannot take images are marked (text only).
+
 ## v0.7.133 - 2026-12-05
 
 - Photos can now describe themselves. Open a photo and press Ctrl+D: BlindFB sends it to an AI model and reads back a detailed description, including a transcription of any text in the picture. It uses your own OpenRouter key — BlindFB does not include one. Add your key under File, Settings, where you can also pick the model; the cheapest, DeepSeek V4.1 Flash, describes a photo for about a twentieth of a cent, and Xiaomi's MiMo-V2.6-Pro is there if you prefer it. The key is stored only on your computer, and a photo is sent only when you press Ctrl+D.
