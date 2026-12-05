@@ -4,6 +4,8 @@
 //! (the debug log records backend commands, and this call is not one).
 
 use std::path::PathBuf;
+use std::sync::Mutex;
+use std::time::Duration;
 
 use patois::t;
 use serde_json::{json, Value};
@@ -286,20 +288,19 @@ pub fn base64_encode(bytes: &[u8]) -> String {
     out
 }
 
-/// The chat-completions request body for one image. Generous max_tokens:
-/// these models reason before answering, and a small cap cuts the visible
-/// description off mid-sentence.
-pub fn request_body(model: &str, data_url: &str) -> Value {
+/// Leave the output budget for the description instead of model reasoning.
+fn request_body(model: &str, data_url: &str, prompt: &str) -> Value {
     json!({
         "model": model,
         "messages": [{
             "role": "user",
             "content": [
-                {"type": "text", "text": PROMPT},
+                {"type": "text", "text": prompt},
                 {"type": "image_url", "image_url": {"url": data_url}},
             ],
         }],
-        "max_tokens": 2048,
+        "reasoning": {"enabled": false},
+        "max_tokens": 4096,
     })
 }
 
@@ -313,24 +314,52 @@ pub fn parse_response(value: &Value) -> Result<String, String> {
             .unwrap_or("unknown error");
         return Err(tf!("OpenRouter said: {message}", message = message));
     }
-    let text = value["choices"][0]["message"]["content"]
-        .as_str()
-        .map(str::trim)
-        .filter(|text| !text.is_empty())
+    let text = description_text(value)
         .ok_or_else(|| t("OpenRouter returned an empty description."))?;
     Ok(text.to_owned())
 }
 
+fn description_text(value: &Value) -> Option<&str> {
+    value["choices"][0]["message"]["content"].as_str().map(str::trim).filter(|text| !text.is_empty())
+}
+
 /// Describe one image with the user's key. Blocking; call off the UI thread.
 pub fn describe_image(bytes: &[u8], key: &str, model: &str) -> Result<String, String> {
+    describe_with_prompt(bytes, key, model, PROMPT)
+}
+
+/// Draft alternative text for a photo the user is about to post.
+pub fn draft_alt_text(bytes: &[u8], key: &str, model: &str) -> Result<String, String> {
+    describe_with_prompt(
+        bytes,
+        key,
+        model,
+        "Write concise alternative text for this image for blind readers. Describe its relevant +        people, objects, and setting, and include important visible text. Use plain text with +        no heading, Markdown, or prefix. Return only the alternative text.",
+    )
+}
+
+fn describe_with_prompt(bytes: &[u8], key: &str, model: &str, prompt: &str) -> Result<String, String> {
     let media = media_type(bytes)
         .ok_or_else(|| t("That picture's format is not one image descriptions can read."))?;
     let data_url = format!("data:{media};base64,{}", base64_encode(bytes));
-    let body = request_body(model, &data_url);
+    let mut body = request_body(model, &data_url, prompt);
+    let value = request_description(&body, key)?;
+    if value.get("error").is_none() && description_text(&value).is_none() {
+        // Some providers still spend the whole budget on reasoning.
+        body["max_tokens"] = json!(8192);
+        return parse_response(&request_description(&body, key)?);
+    }
+    parse_response(&value)
+}
+
+fn request_description(body: &Value, key: &str) -> Result<Value, String> {
     let mut response = crate::http::agent()
         .post("https://openrouter.ai/api/v1/chat/completions")
         .header("Authorization", &format!("Bearer {key}"))
-        .send_json(&body)
+        .config()
+        .timeout_global(Some(Duration::from_secs(90)))
+        .build()
+        .send_json(body)
         .map_err(|e| match e {
             ureq::Error::StatusCode(401 | 403) => {
                 t("OpenRouter rejected the API key. Check the key under File, Settings.")
@@ -343,9 +372,8 @@ pub fn describe_image(bytes: &[u8], key: &str, model: &str) -> Result<String, St
         })?;
     let text = crate::http::download_body(response.body_mut())
         .map_err(|e| tf!("could not read OpenRouter's reply: {error}", error = e))?;
-    let value: Value = serde_json::from_slice(&text)
-        .map_err(|e| tf!("OpenRouter's reply was not understood: {error}", error = e))?;
-    parse_response(&value)
+    serde_json::from_slice(&text)
+        .map_err(|e| tf!("OpenRouter's reply was not understood: {error}", error = e))
 }
 
 /// FNV-1a, a small stable hash: cache file names must not change
@@ -425,15 +453,15 @@ pub const MAX_POST_PHOTOS: usize = 4;
 
 /// The reader page background descriptions open posts on: its own
 /// name, so a description never disturbs a post the user is reading.
-fn describe_page() -> String {
-    format!("blindfb-autodescribe-{}", std::process::id())
+fn describe_page(background: bool) -> String {
+    format!("blindfb-describe-{}-{background}", std::process::id())
 }
 
 /// A post's photo page URLs, read by opening the post on the
 /// background page and closing it again. Blocking; call off the UI
 /// thread.
-pub fn post_photo_urls(fb: &crate::Fb, post_url: &str) -> Result<Vec<String>, String> {
-    let page = describe_page();
+fn post_photo_urls(fb: &crate::Fb, post_url: &str, background: bool) -> Result<Vec<String>, String> {
+    let page = describe_page(background);
     let loaded = crate::posts::load(fb, &page, post_url)
         .and_then(|raw| crate::posts::parse_detail(&raw));
     let _ = crate::posts::close(fb, &page);
@@ -458,6 +486,9 @@ pub fn describe_photo(
     model: &str,
 ) -> Result<String, String> {
     let id = image_key(photo_url);
+    // A manual request can overlap the list worker for the same photo.
+    static PHOTO_GATES: [Mutex<()>; 64] = [const { Mutex::new(()) }; 64];
+    let _permit = PHOTO_GATES[fnv1a(&id) as usize % PHOTO_GATES.len()].lock().unwrap();
     if let Some(text) = cached_description(&id) {
         return Ok(text);
     }
@@ -502,6 +533,7 @@ pub fn describe_post(
     target: &str,
     key: &str,
     model: &str,
+    background: bool,
 ) -> Result<Option<String>, String> {
     let target = crate::fb::web_url(target);
     let photos = if crate::posts::is_photo_url(&target) {
@@ -510,7 +542,7 @@ pub fn describe_post(
         match cached_post_photos(&target) {
             Some(urls) => urls,
             None => {
-                let urls = post_photo_urls(fb, &target)?;
+                let urls = post_photo_urls(fb, &target, background)?;
                 store_post_photos(&target, &urls);
                 urls
             }
@@ -564,8 +596,9 @@ mod tests {
 
     #[test]
     fn request_body_asks_for_description_and_transcription() {
-        let body = request_body(DEFAULT_MODEL, "data:image/jpeg;base64,/9j/");
+        let body = request_body(DEFAULT_MODEL, "data:image/jpeg;base64,/9j/", PROMPT);
         assert_eq!(body["model"], DEFAULT_MODEL);
+        assert_eq!(body["reasoning"]["enabled"], false);
         let content = &body["messages"][0]["content"];
         assert_eq!(content[0]["text"], PROMPT);
         assert!(PROMPT.contains("Text in the image"));

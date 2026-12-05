@@ -33,11 +33,16 @@ pub(super) fn show(ui: &super::Ui) {
 
     let intro = StaticText::builder(&dialog)
         .with_label(&t(
-            "Image descriptions are written by an AI service, OpenRouter, using your own key. BlindFB does not include a key. Get one at openrouter.ai, then paste it here. The key is stored only on this computer. A photo is sent when you describe it from the photo viewer, and — while the setting below is on — automatically for photos in post lists, so their rows read with a description.",
+            "Get an API key at openrouter.ai. BlindFB stores the key on this computer. OpenRouter receives photos you ask BlindFB to describe and photos from post lists when automatic descriptions are enabled.",
         ))
         .build();
     intro.wrap(510);
     root.add(&intro, 0, SizerFlag::Expand | SizerFlag::All, 6);
+    let media_note = StaticText::builder(&dialog)
+        .with_label(&t("Photos you select for a new media post are also sent to OpenRouter to suggest editable alternative text."))
+        .build();
+    media_note.wrap(510);
+    root.add(&media_note, 0, SizerFlag::Expand | SizerFlag::All, 6);
 
     let key_label = StaticText::builder(&dialog)
         .with_label(&t("OpenRouter API &key"))
@@ -77,7 +82,7 @@ pub(super) fn show(ui: &super::Ui) {
 
     let note = StaticText::builder(&dialog)
         .with_label(&t(
-            "Describing a photo costs a fraction of a cent with the cheapest model, and each photo is described only once — results are kept on this computer. Models marked (text only) cannot describe images. Leave the key empty and save to remove a saved key.",
+            "OpenRouter may charge for descriptions. BlindFB saves descriptions of Facebook photos for reuse. Models marked (text only) cannot describe images. Save an empty key to remove it.",
         ))
         .build();
     note.wrap(510);
@@ -109,6 +114,11 @@ pub(super) fn show(ui: &super::Ui) {
             show_error(&ui.frame, &error, &t("Settings"));
         } else {
             ui.status(&t("Settings saved."));
+            let (view, records) = {
+                let state = ui.state.borrow();
+                (state.records_view.clone(), state.records.clone())
+            };
+            super::queue_auto_describe(ui, &view, &records);
         }
     }
     dialog.destroy();

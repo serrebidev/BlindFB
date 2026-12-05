@@ -902,6 +902,14 @@ pub fn group_post_args(
     args
 }
 
+/// The backend expects one value per photo, preserving skipped photos as empty entries.
+pub fn with_image_alt_text(mut args: Vec<String>, alts: &[String]) -> Vec<String> {
+    if alts.iter().any(|alt| !alt.is_empty()) {
+        args.extend(alts.iter().map(|alt| format!("--image-alt={alt}")));
+    }
+    args
+}
+
 /// Why an anonymous group post stopped before Post was pressed, in the user's language.
 pub fn anonymous_post_error(error: &str) -> Option<String> {
     if error.contains("does not offer anonymous posts") {

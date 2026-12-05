@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.136 - 2026-12-05
+
+- OpenRouter requests leave more room for the image description and retry an empty answer once. Ctrl+D can describe the selected post while automatic descriptions continue in the background.
+- New media posts have separate edits for post text and each photo's alternative text. OpenRouter drafts photo descriptions when a key is configured. Review or change each draft before submitting.
+
 ## v0.7.135 - 2026-12-05
 
 - Ctrl+D now works in post lists too, not only in the photo viewer: select a post and press Ctrl+D to describe its photos on demand — the description opens in the same reading dialog as in the viewer, and the row gains it as well. A post with no photo says so, and a failure says why, where before the key simply did nothing in a list. Automatic descriptions in lists are also hardier: a description that fails once (the backend still starting, a rate limit, a page that would not open) no longer silences that post for the rest of the session — it is tried again the next time the list is shown — and photo posts are described ahead of posts whose photos wait on the post being opened.

@@ -91,6 +91,9 @@ pub fn sanitize_args(args: &[&str]) -> String {
     args.iter()
         .enumerate()
         .map(|(index, arg)| {
+            if let Some(text) = arg.strip_prefix("--image-alt=") {
+                return format!("--image-alt=<{} characters>", text.chars().count());
+            }
             let page_verb = index <= 2 && args.first() == Some(&"page") && arg.len() <= 12;
             if index == 0
                 || page_verb
@@ -269,6 +272,10 @@ mod tests {
         let line = sanitize_args(&["post", "my private words", "--img", "C:\\Users\\me\\a.jpg"]);
         assert_eq!(line, "post <16 characters> --img <17 characters>");
         assert_eq!(sanitize_args(&["post", "-secret"]), "post <7 characters>");
+        assert_eq!(
+            sanitize_args(&["post", "", "--image-alt=private"]),
+            "post  --image-alt=<7 characters>"
+        );
         let line = sanitize_args(&["comment", "p3k9a", "hello"]);
         assert_eq!(line, "comment <5 characters> <5 characters>");
         assert_eq!(sanitize_args(&["unlock", "-"]), "unlock -");

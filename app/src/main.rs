@@ -27,6 +27,7 @@ mod create_group_dialog;
 mod group_dialog;
 mod group_picker;
 mod invite_dialog;
+mod media_post_dialog;
 mod photo_viewer;
 mod player;
 mod participation_dialog;
@@ -1381,6 +1382,7 @@ fn spawn_worker(
     thread::spawn(move || {
         let mut fb = fb;
         let read_gate = std::sync::Arc::new(ReadGate::new(2));
+        let describe_gate = std::sync::Arc::new(ReadGate::new(2));
         // Before the first backend command, so an old daemon never serves this session.
         if blindfb_core::backend::managed_outdated() {
             startup_log("setup: updating the Facebook backend");
@@ -1469,23 +1471,23 @@ fn spawn_worker(
                 continue;
             }
             if let Task::AutoDescribe { target } = &job.task {
-                // Background descriptions run one pipeline at a time:
-                // each can open a post on the backend and call the
-                // description service, and a list must never stampede
-                // either. Queued pipelines wait on the gate, off the
-                // worker, so the reader never queues behind them.
+                // Reserve a slot for Ctrl+D while a list is being described.
                 let (fb, target, tag, done) =
                     (fb.clone(), target.clone(), job.tag, done.clone());
+                let gate = describe_gate.clone();
                 thread::spawn(move || {
-                    static GATE: std::sync::Mutex<()> = std::sync::Mutex::new(());
-                    let _gate = GATE.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+                    static MANUAL: Mutex<()> = Mutex::new(());
+                    let background = matches!(tag, Tag::AutoDescribe { .. });
+                    let _manual = (!background).then(|| MANUAL.lock().unwrap());
+                    let _permit = gate.acquire(|| background);
                     let result = match (fb, blindfb_core::describe::api_key()) {
                         (Some(fb), Some(key)) => {
                             let model = blindfb_core::describe::model();
-                            blindfb_core::describe::describe_post(&fb, &target, &key, &model)
+                            blindfb_core::describe::describe_post(&fb, &target, &key, &model, background)
                                 .map(|text| text.unwrap_or_default())
                         }
-                        _ => Ok(String::new()),
+                        (None, _) => Err(t("The Facebook backend is unavailable.")),
+                        (_, None) => Err(t("To describe a photo, first add your OpenRouter API key under File, Settings.")),
                     };
                     let _ = done.send(Done { tag, result });
                 });
@@ -6716,20 +6718,23 @@ fn choose_group_post_identity(parent: &impl WxWidget, group: &str) -> Option<boo
 }
 
 fn new_post(ui: &Ui, with_media: bool) {
-    let Some(text) = prompt_long_text(&ui.frame, t("Post text:"), &t("New post")) else {
-        return;
-    };
-    if text.trim().is_empty() {
-        return;
-    }
-    let (mut images, mut videos) = (Vec::new(), Vec::new());
-    if with_media {
-        let Some((picked_images, picked_videos)) = pick_media(ui) else {
+    let (text, images, videos, alts) = if with_media {
+        let Some((images, videos)) = pick_media(ui) else {
             return;
         };
-        images = picked_images;
-        videos = picked_videos;
-    }
+        let Some((text, alts)) = media_post_dialog::show(ui, &images) else {
+            return;
+        };
+        (text, images, videos, alts)
+    } else {
+        let Some(text) = prompt_long_text(&ui.frame, t("Post text:"), &t("New post")) else {
+            return;
+        };
+        if text.trim().is_empty() {
+            return;
+        }
+        (text, Vec::new(), Vec::new(), Vec::new())
+    };
     let labels = [t("Public"), t("Friends"), t("Only me"), t("Groups")];
     let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
     let dialog =
@@ -6748,8 +6753,9 @@ fn new_post(ui: &Ui, with_media: bool) {
         3 => {
             let Some((name, url)) = group_picker::show(ui) else { return };
             let Some(anonymous) = choose_group_post_identity(&ui.frame, &name) else { return };
+            let args = blindfb_core::fb::group_post_args(&text, &url, &images, &videos, anonymous);
             ui.send(Job {
-                task: Task::Fb(blindfb_core::fb::group_post_args(&text, &url, &images, &videos, anonymous), None),
+                task: Task::Fb(blindfb_core::fb::with_image_alt_text(args, &alts), None),
                 tag: Tag::GroupPost(name),
             });
             return;
@@ -6757,7 +6763,7 @@ fn new_post(ui: &Ui, with_media: bool) {
         _ => return,
     };
     ui.send(Job {
-        task: Task::Fb(post_args(&text, audience, &images, &videos), None),
+        task: Task::Fb(blindfb_core::fb::with_image_alt_text(post_args(&text, audience, &images, &videos), &alts), None),
         tag: Tag::Post,
     });
 }
