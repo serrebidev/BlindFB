@@ -64,7 +64,7 @@ use blindfb_core::fb::{
 };
 use blindfb_core::posts::Link;
 use blindfb_core::reels::{self, ReelSource};
-use wx_utils::{confirm, prompt_text, show_warning};
+use wx_utils::{confirm, prompt_text, show_info, show_warning};
 
 /// An error dialog. Backend errors arrive as "error: <message>"; the
 /// prefix is the command line's, not something to read out in a dialog.
@@ -381,6 +381,10 @@ enum Tag {
     /// A post list row's automatic description finished (or found
     /// nothing): the row for this target updates in place.
     AutoDescribe { target: String },
+    /// A description the user asked for with Ctrl+D on a post list row:
+    /// the same pipeline as the automatic one, but the answer is shown
+    /// (and a failure says why) instead of staying silent.
+    DescribePost { target: String },
     Reacted { post: String, reaction: String, account: u64, reader: Option<u64> },
     /// A comment sent from the list views: success must say so, not "Done",
     /// and a comments view showing that post refreshes to show it (issue #22).
@@ -1086,6 +1090,14 @@ fn run() {
             {
                 event.skip(false);
                 go_back(&ui_enter);
+                return;
+            }
+            if ui_enter.items.has_focus()
+                && key.control_down()
+                && key.get_key_code() == Some('D' as i32)
+            {
+                event.skip(false);
+                describe_selected(&ui_enter);
                 return;
             }
             if ui_enter.links.has_focus()
@@ -3805,6 +3817,11 @@ fn queue_auto_describe(ui: &Ui, view: &View, records: &[Record]) {
             }
         }
     }
+    // Photo pages first: a photo page describes directly, while a
+    // post's photos wait on the post being opened on the background
+    // page — a photo post must not sit behind a queue of text posts
+    // being opened one by one first.
+    targets.sort_by_key(|target| !blindfb_core::posts::is_photo_url(target));
     for target in targets {
         let _ = ui.jobs.send(Job {
             task: Task::AutoDescribe {
@@ -3813,6 +3830,40 @@ fn queue_auto_describe(ui: &Ui, view: &View, records: &[Record]) {
             tag: Tag::AutoDescribe { target },
         });
     }
+}
+
+/// Ctrl+D on a post list row: describe that post's photos now, on
+/// request. The pipeline is the automatic describer's own (same job,
+/// same cache); only the reporting differs — the answer is shown, a
+/// post with no photo says so, and a failure says why, where the
+/// automatic path stays silent. A post already attempted this session
+/// is described anyway: asking again is the point of the key.
+fn describe_selected(ui: &Ui) {
+    let Some((_, record)) = selected(ui) else {
+        return;
+    };
+    if let Some(text) = record.description.clone() {
+        photo_viewer::show_description(ui, Ok(text));
+        return;
+    }
+    let view = ui.state.borrow().records_view.clone();
+    let Some(target) = describe_key(&view, &record) else {
+        ui.status(&t("This item cannot be described."));
+        return;
+    };
+    if blindfb_core::describe::api_key().is_none() {
+        show_warning(
+            &ui.frame,
+            t("To describe a photo, first add your OpenRouter API key under File, Settings."),
+            &t("Describe photo"),
+        );
+        return;
+    }
+    ui.status(&t("Describing…"));
+    let _ = ui.jobs.send(Job {
+        task: Task::AutoDescribe { target: target.clone() },
+        tag: Tag::DescribePost { target },
+    });
 }
 
 /// A background description arrived: remember it, write it onto every
@@ -4672,9 +4723,38 @@ fn apply_done(ui: &Ui, done: Done) {
             // when one arrives, and a failure (or a post with no photo)
             // leaves the row exactly as it was. No status, no dialog —
             // browsing a list must never raise errors.
-            if let Ok(text) = done.result {
-                if !text.is_empty() {
+            match done.result {
+                Ok(text) if !text.is_empty() => apply_description(ui, &target, &text),
+                Ok(_) => {}
+                Err(_) => {
+                    // The attempt failed — the backend still starting,
+                    // a rate limit, a page that would not open. It was
+                    // marked attempted when queued; leaving the mark
+                    // would silence this post for the whole session, so
+                    // take it back: the next time its list is shown, the
+                    // description is tried again.
+                    ui.state.borrow_mut().describe_attempted.remove(&target);
+                }
+            }
+        }
+        Tag::DescribePost { target } => {
+            // Ctrl+D on a list row: the user asked, so the answer is
+            // spoken — the description in its dialog (and on the row),
+            // a plain word when the post has no photo, the error when
+            // the description failed.
+            match done.result {
+                Ok(text) if !text.is_empty() => {
                     apply_description(ui, &target, &text);
+                    photo_viewer::show_description(ui, Ok(text));
+                }
+                Ok(_) => show_info(
+                    &ui.frame,
+                    t("This post has no photo to describe."),
+                    &t("Describe photo"),
+                ),
+                Err(error) => {
+                    ui.status(&t("Error"));
+                    show_error(parent, &error, &t("Describe photo"));
                 }
             }
         }
@@ -7354,6 +7434,40 @@ mod tests {
             raw: "-".into(),
         }];
         assert_eq!(selection_key(&View::Feed, &dash, Some(0)), None);
+    }
+
+    #[test]
+    fn describe_key_takes_feed_rows_by_their_url_only() {
+        // Feed and Most Recent rows are addressed by URL (the lists load
+        // with --urls): a post permalink and a photo page both describe.
+        // A row still carrying a daemon ref, or a "-" display row, has
+        // no page to open and is skipped — never described by ref.
+        let row = |first: &str| Record {
+            author_ref: None,
+            reaction: None,
+            links: Vec::new(),
+            description: None,
+            fields: vec![first.into(), "Judy Macdonald".into()],
+            raw: String::new(),
+        };
+        assert_eq!(
+            describe_key(
+                &View::Feed,
+                &row("https://www.facebook.com/judyglen100/posts/pfbid02MH6")
+            )
+            .as_deref(),
+            Some("https://www.facebook.com/judyglen100/posts/pfbid02MH6")
+        );
+        assert_eq!(
+            describe_key(
+                &View::RecentFeed,
+                &row("https://www.facebook.com/photo/?fbid=123456")
+            )
+            .as_deref(),
+            Some("https://www.facebook.com/photo/?fbid=123456")
+        );
+        assert_eq!(describe_key(&View::Feed, &row("p12345")), None);
+        assert_eq!(describe_key(&View::Feed, &row("-")), None);
     }
 
     #[test]
