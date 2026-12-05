@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.132 - 2026-12-05
+
+- Sending a message from a person's profile works again. A Facebook prompt sitting over the conversation (for example the notice that a chat is now secured) stopped the message box from ever being reached: the send failed with "Messenger dialog blocks input" or "no composer". The app now clears the prompts it can safely clear on its own — including the secured-chat notice — before typing. A prompt that needs your own answer, such as entering a PIN, is never answered for you, and if one ever blocks a send again the error says which prompt it is instead of a code to inspect.
+
 ## v0.7.131 - 2026-12-05
 
 - Importing from Brave on Windows works again. The importer now waits for a Brave debugging endpoint that actually answers before reading cookies, and retries once if the browser was still starting. If Brave sealed its saved Facebook sign-in for a different installation of Brave, the error now says that in plain words — sign in to Facebook in Brave again and the import can read the fresh cookies — instead of showing raw error codes.
