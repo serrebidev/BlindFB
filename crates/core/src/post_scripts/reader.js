@@ -328,14 +328,19 @@
   // load-more button remains (a post counting 18 comments listed only 12).
   // Switch the sort to "All comments" first when the control is there and
   // unambiguous; any doubt leaves the sort exactly as Facebook left it.
+  // Returns 'switched' | 'already' | 'unavailable': 'unavailable' means a sort
+  // control was present but the switch could not be performed exactly (new
+  // language, layout variant, slow menu), so "Most relevant" is still hiding
+  // comments and the caller must not report the thread as complete.
   async function showAllComments(wait) {
     // Each sort menu item is its name over a description line ("All comments\nShow all
     // comments, including potential spam."): match the name line only.
     const text = element => F.clean((element.innerText || '').split('\n')[0]) || label(element);
     const controls = () => [...root.querySelectorAll('[role=button],button')].filter(element => F.visible(element));
-    if (controls().some(element => W.allComments.test(text(element)))) return;
+    if (controls().some(element => W.allComments.test(text(element)))) return 'already';
     const triggers = controls().filter(element => W.commentSort.test(text(element)));
-    if (triggers.length !== 1) return;
+    // No sort control on this post: nothing to switch, nothing to report.
+    if (triggers.length !== 1) return triggers.length ? 'unavailable' : 'already';
     triggers[0].click();
     const option = await wait(() => {
       const found = [...new Set([...root.querySelectorAll('[role=menuitem],[role=option],[role=button],button'), ...document.querySelectorAll('[role=menuitem],[role=option],[role=button],button')])].filter(element => F.visible(element) && W.allComments.test(text(element)));
@@ -344,11 +349,12 @@
     if (!option) {
       // Close the menu again so it does not stay over the comments.
       if (triggers[0].isConnected) triggers[0].click();
-      return;
+      return 'unavailable';
     }
     option.click();
     // The list reloads under the new sort; wait until the menu is gone.
     await wait(() => !option.isConnected || !F.visible(option), 5000);
+    return 'switched';
   }
 
   // A post dialog's comment pane loads the next batch on scroll, with no
@@ -432,11 +438,14 @@
       }
       if (expand.length && !await F.waitFor(() => expand.every(button => !button.isConnected || !F.visible(button) || !seeMore(button)), 5000)) throw Error('Facebook has not expanded all text. Refresh the reader to retry.');
     };
-    await showAllComments(waitForComments);
+    const sort = await showAllComments(waitForComments);
     await expandText();
     const complete = Date.now() < deadline && await expandReplies(waitForComments);
     await expandText();
-    const incomplete = complete && !deferred ? {} : {comments_incomplete: true};
+    // An unswitched sort leaves "Most relevant" hiding comments even when
+    // everything visible loaded: the thread is incomplete and the reader
+    // says so ("More comments may be available").
+    const incomplete = complete && !deferred && sort !== 'unavailable' ? {} : {comments_incomplete: true};
     const rows = collect().slice(0, commentLimit);
     records = new Map(rows.map(row => [row.value.id, {...row, key: fingerprint(row.value)}]));
     if (card) {

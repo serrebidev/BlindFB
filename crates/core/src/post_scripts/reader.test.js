@@ -55,6 +55,19 @@ function fixture(mode = false) {
   const allOption = {innerText: 'All comments\nShow all comments, including potential spam.', get isConnected() {return menuOpen;}, closest: () => null,
     getAttribute: () => null,
     click() { menuOpen = false; if (!allShown) { allShown = true; const extra = article('2'); extra.lines[2] = 'A filtered comment'; } }};
+  // A sort control whose menu never yields exactly one "All comments" item:
+  // 'sort-dup' renders the option twice (a duplicated menu layer), and
+  // 'sort-foreign' renders the menu in a language labels.js does not know.
+  // The switch can never be performed, so "Most relevant" keeps filtering.
+  let ambMenuOpen = false;
+  const ambSortButton = {get innerText() { return 'Most relevant﻿'; }, isConnected: true, closest: () => null,
+    getAttribute: () => null,
+    click() { ambMenuOpen = !ambMenuOpen; }};
+  const ambOption = text => ({innerText: text, get isConnected() {return ambMenuOpen;}, closest: () => null,
+    getAttribute: () => null, click() {}});
+  const ambOptions = mode === 'sort-dup'
+    ? [ambOption('All comments\nShow all comments, including potential spam.'), ambOption('All comments\nShow all comments, including potential spam.')]
+    : [ambOption('Alle Kommentare\nAlle Kommentare anzeigen, einschließlich möglichem Spam.'), ambOption('Neueste zuerst\nDie neuesten Kommentare zuerst anzeigen.')];
   // A load-more button Facebook never answers: the click changes nothing.
   const stuckButton = {innerText: '', isConnected: true, closest: () => null,
     getAttribute: () => 'View more comments', click() {}};
@@ -63,7 +76,7 @@ function fixture(mode = false) {
     getAttribute: () => '', querySelector: () => ({alt: 'A mountain'})};
   const commentPhoto = {...photoLink, href: 'https://www.facebook.com/photo/?fbid=456', closest: () => ({})};
   const root = {isConnected: true, getAttribute: () => mode === 'ambiguous' ? 'main' : 'dialog', contains: e => e === root || e === list || comments.includes(e) || cards.includes(e) || boxes.includes(e),    querySelector: selector => selector.includes('profile_name') ? profile : isReel && selector.includes('contenteditable') ? {} : null,
-    querySelectorAll: selector => selector === 'video' && mode === 'embedded-video' ? [embeddedVideo] : selector === '[data-ad-rendering-role=like_button]' ? [reactionButton] : selector === ARTICLE ? comments : selector === 'a[href]' && mode === 'post-photo' ? [photoLink, photoLink, commentPhoto] : selector === 'a[href]' && mode === 'external-video' ? [sharedVideo] : selector === 'a[href]' && mode === 'card' ? [linkCard] : selector === '[data-ad-rendering-role=profile_name]' && mode === 'shared-source' ? profiles : selector === '[role=button],button' && mode === 'slow' ? [expand] : selector === '[role=button],button' && mode === 'replies' ? [viewReplies] : selector === '[role=button],button' && mode === 'more' ? [viewMore] : selector === '[role=button],button' && mode === 'sorted' ? [sortButton] : selector === '[role=menuitem],[role=option],[role=button],button' && mode === 'sorted' ? (menuOpen ? [allOption] : []) : selector === '[role=button],button' && mode === 'stuck' ? [stuckButton] : selector.includes('story_message') ? watch ? [] : messages : selector.includes('text-align') && watch ? [{closest: () => null, contains: () => false}] : selector === EDITOR ? boxes : []};
+    querySelectorAll: selector => selector === 'video' && mode === 'embedded-video' ? [embeddedVideo] : selector === '[data-ad-rendering-role=like_button]' ? [reactionButton] : selector === ARTICLE ? comments : selector === 'a[href]' && mode === 'post-photo' ? [photoLink, photoLink, commentPhoto] : selector === 'a[href]' && mode === 'external-video' ? [sharedVideo] : selector === 'a[href]' && mode === 'card' ? [linkCard] : selector === '[data-ad-rendering-role=profile_name]' && mode === 'shared-source' ? profiles : selector === '[role=button],button' && mode === 'slow' ? [expand] : selector === '[role=button],button' && mode === 'replies' ? [viewReplies] : selector === '[role=button],button' && mode === 'more' ? [viewMore] : selector === '[role=button],button' && mode === 'sorted' ? [sortButton] : selector === '[role=menuitem],[role=option],[role=button],button' && mode === 'sorted' ? (menuOpen ? [allOption] : []) : selector === '[role=button],button' && (mode === 'sort-dup' || mode === 'sort-foreign') ? [ambSortButton] : selector === '[role=menuitem],[role=option],[role=button],button' && (mode === 'sort-dup' || mode === 'sort-foreign') ? (ambMenuOpen ? ambOptions : []) : selector === '[role=button],button' && mode === 'stuck' ? [stuckButton] : selector.includes('story_message') ? watch ? [] : messages : selector.includes('text-align') && watch ? [{closest: () => null, contains: () => false}] : selector === EDITOR ? boxes : []};
   const profile = {innerText: 'Post author', closest: () => null, parentElement: {parentElement: {parentElement: {querySelectorAll: () => []}}}};
   let revealed = false;
   const sourceLink = {get href() {return revealed ? 'https://www.facebook.com/bistro/posts/2?__cft__[0]=tracking' : 'https://www.facebook.com/a/posts/1?__cft__[0]=tracking';},
@@ -844,6 +857,20 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   await stuck.api.loadMore();
   assert.equal(stuck.timeSpentWaiting - beforeMore, 5_000, 'explicit load retains its full wait');
   assert.equal(sortedDetail.comments_incomplete, undefined, 'a complete thread carries no flag');
+  // A sort control whose menu never yields exactly one "All comments" item
+  // (duplicated layer, or a language labels.js does not know) leaves "Most
+  // relevant" in charge: what loaded is still shown, but the thread must be
+  // reported incomplete — never as a complete list with comments hidden.
+  // (Checked on loadMore: first open defers waits, which flags incompleteness
+  // either way; an explicit load is where the silent give-up showed.)
+  for (const mode of ['sort-dup', 'sort-foreign']) {
+    const unsorted = fixture(mode);
+    unsorted.article('1');
+    await unsorted.api.initialize('https://www.facebook.com/a/posts/1');
+    const unsortedDetail = JSON.parse(await unsorted.api.loadMore());
+    assert.equal(unsortedDetail.comments.length, 1, mode + ': the filtered comment stays hidden');
+    assert.equal(unsortedDetail.comments_incomplete, true, mode + ': an unswitched sort is reported incomplete');
+  }
   console.log('French Facebook fixtures passed: reel and video comments, reactions, counts, times, badges.');
   console.log('Reader safety fixtures passed: missing, stale, changed, ambiguous, no root fallback, exact-thread confirmation, reply boxes beside comments, prefilled names.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
