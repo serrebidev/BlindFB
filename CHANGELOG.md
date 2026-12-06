@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.150 - 2026-12-06
+
+- Backend 0.1.5-blindfb.117: a shared post's source name stays in the author line when it heads no later message, instead of dropping out of the author line and leaving a stray paragraph.
+
 ## v0.7.149 - 2026-12-06
 
 - Enter opens group and profile category rows and loads more results. Opening a profile category no longer freezes the app.
