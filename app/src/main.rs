@@ -375,10 +375,10 @@ enum Tag {
     PreparingPostDescriptions { view: View, request: u64 },
     PostListPrefix { view: View, request: u64, append: bool, rows: Vec<Record> },
     PreparedPosts { original: Box<Tag>, rows: Vec<Record> },
-    /// A description the user asked for with Ctrl+D on a post list row:
+    /// A description the user asked for in a post list or the reader:
     /// the same pipeline as the automatic one, but the answer is shown
     /// (and a failure says why) instead of staying silent.
-    DescribePost { target: String },
+    DescribePost { target: String, reader: Option<u64> },
     Reacted { post: String, reaction: String, account: u64, reader: Option<u64> },
     /// A comment sent from the list views: success must say so, not "Done",
     /// and a comments view showing that post refreshes to show it (issue #22).
@@ -1475,14 +1475,18 @@ fn spawn_worker(
                 thread::spawn(move || {
                     static MANUAL: Mutex<()> = Mutex::new(());
                     let _manual = MANUAL.lock().unwrap();
-                    let result = match (fb, blindfb_core::describe::api_key()) {
-                        (Some(fb), Some(key)) => {
-                            let model = blindfb_core::describe::model();
-                            blindfb_core::describe::describe_post(&fb, &target, &key, &model)
-                                .map(|text| text.unwrap_or_default())
+                    let result = if let Some(text) = blindfb_core::describe::cached_post_description(&target) {
+                        Ok(text.unwrap_or_default())
+                    } else {
+                        match (fb, blindfb_core::describe::api_key()) {
+                            (Some(fb), Some(key)) => {
+                                let model = blindfb_core::describe::model();
+                                blindfb_core::describe::describe_post(&fb, &target, &key, &model)
+                                    .map(|text| text.unwrap_or_default())
+                            }
+                            (None, _) => Err(t("The Facebook backend is unavailable.")),
+                            (_, None) => Err(t("To describe a photo, first add your OpenRouter API key under File, Settings.")),
                         }
-                        (None, _) => Err(t("The Facebook backend is unavailable.")),
-                        (_, None) => Err(t("To describe a photo, first add your OpenRouter API key under File, Settings.")),
                     };
                     let _ = done.send(Done { tag, result });
                 });
@@ -3983,9 +3987,13 @@ fn describe_selected(ui: &Ui) {
         return;
     }
     ui.status(&t("Describing…"));
+    request_description(ui, target, None);
+}
+
+fn request_description(ui: &Ui, target: String, reader: Option<u64>) {
     let _ = ui.jobs.send(Job {
         task: Task::DescribePost { target: target.clone() },
-        tag: Tag::DescribePost { target },
+        tag: Tag::DescribePost { target, reader },
     });
 }
 
@@ -4928,18 +4936,29 @@ fn apply_done(ui: &Ui, done: Done) {
             }
         },
         Tag::DescribeImage => photo_viewer::show_description(ui, done.result),
-        Tag::DescribePost { target } => {
-            // Ctrl+D on a list row: the user asked, so the answer is
+        Tag::DescribePost { target, reader } => {
+            // The user asked, so the answer is
             // spoken — the description in its dialog (and on the row),
             // a plain word when the post has no photo, the error when
             // the description failed.
+            let reader_window = reader.and_then(|session| post_dialog::active(ui, session));
+            if reader.is_some() && reader_window.is_none() {
+                return;
+            }
+            if let Some(reader) = reader_window {
+                let message = if done.result.is_ok() { t("Done") } else { t("Error") };
+                reader.message(ui, &message);
+            }
             match done.result {
                 Ok(text) if !text.is_empty() => {
                     apply_description(ui, &target, &text);
-                    photo_viewer::show_description(ui, Ok(text));
+                    if reader.is_none() {
+                        ui.status(&t("Done"));
+                    }
+                    photo_viewer::show_description_text(parent, &text);
                 }
                 Ok(_) => show_info(
-                    &ui.frame,
+                    parent,
                     t("This post has no photo to describe."),
                     &t("Describe photo"),
                 ),

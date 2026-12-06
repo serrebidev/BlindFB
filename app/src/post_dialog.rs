@@ -27,6 +27,7 @@ const ID_COMMENT_PROFILE: i32 = 12110;
 const ID_COMMENT_FRIEND: i32 = 12111;
 const ID_COPY_ALL: i32 = 12112;
 const ID_TRANSLATE: i32 = 12113;
+const ID_DESCRIBE: i32 = 12114;
 /// Offered playback speeds; index 2 (1x) is the default.
 const SPEEDS: [f64; 7] = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 const DEFAULT_SPEED_INDEX: u32 = 2;
@@ -207,6 +208,18 @@ impl PostReader {
     pub(super) fn message(&self, ui: &Ui, text: &str) {
         self.status.change_value(text);
         ui.status(text);
+    }
+
+    fn describe(&self, ui: &Ui) {
+        let link = self.links.has_focus().then(|| self.selected_link()).flatten();
+        let target = description_target(
+            &self.url,
+            &self.state.borrow().target,
+            link.as_ref().map(|link| link.url.as_str()),
+        )
+        .to_owned();
+        self.message(ui, &t("Describing…"));
+        super::request_description(ui, target, Some(self.session));
     }
 
     fn controls(&self) {
@@ -1174,9 +1187,16 @@ fn open_requested(
         }
         event.skip(true);
     });
-    let r = reader.clone();
+    let (r, u) = (reader.clone(), ui.clone());
     dialog.on_char_hook(move |event| {
         if let WindowEventData::Keyboard(key) = &event {
+            if key.control_down() && !key.alt_down() && !key.shift_down()
+                && key.get_key_code() == Some('D' as i32)
+            {
+                event.skip(false);
+                r.describe(&u);
+                return;
+            }
             if r.links.has_focus()
                 && matches!(key.get_key_code(), Some(WXK_RETURN | WXK_NUMPAD_ENTER))
             {
@@ -1394,6 +1414,7 @@ fn open_requested(
         }
         menu.append_submenu(react, &blindfb_core::fb::reaction_button_label(r.state.borrow().reaction.as_deref()), "");
         append_links_menu(&u, &menu, &r.state.borrow().post_links);
+        menu.append(ID_DESCRIBE, &format!("{}\tCtrl+D", t("Describe photo")), "", ItemKind::Normal);
         menu.append_separator();
         menu.append(
             ID_TRANSLATE,
@@ -1421,6 +1442,10 @@ fn open_requested(
     translate.on_click(move |_| r.post_action(&u, ID_TRANSLATE));
     let (r, u) = (reader.clone(), ui.clone());
     dialog.bind_internal(EventType::MENU, move |event| match event.get_id() {
+        ID_DESCRIBE => {
+            event.skip(false);
+            r.describe(&u);
+        }
         ID_REPLY | ID_COPY | ID_WEB | ID_LIKE | ID_COMMENT_PROFILE | ID_COMMENT_FRIEND => {
             event.skip(false);
             r.menu_action(&u, event.get_id());
@@ -1657,7 +1682,7 @@ fn selected_index(comments: &[Comment], id: Option<&str>) -> Option<u32> {
 }
 
 /// The open reader, if it is still the one a completion belongs to.
-fn active(ui: &Ui, session: u64) -> Option<PostReader> {
+pub(super) fn active(ui: &Ui, session: u64) -> Option<PostReader> {
     ui.post_reader
         .borrow()
         .as_ref()
@@ -1701,6 +1726,12 @@ pub(super) fn note(ui: &Ui, session: u64, result: Result<String, String>, releas
         Ok(text) => reader.message(ui, &text),
         Err(error) => reader.message(ui, &error),
     }
+}
+
+fn description_target<'a>(opened: &'a str, post: &'a str, link: Option<&'a str>) -> &'a str {
+    link.filter(|url| is_photo_url(url))
+        .or_else(|| is_photo_url(opened).then_some(opened))
+        .unwrap_or(post)
 }
 
 fn describe_reader_photos(
@@ -1895,6 +1926,16 @@ pub(super) fn identity_done(ui: &Ui, session: u64, result: Result<String, String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn describe_shortcut_keeps_the_opened_photo_after_resolving_its_parent_post() {
+        let photo = "https://www.facebook.com/photo/?fbid=12&set=a.34";
+        let parent = "https://www.facebook.com/example/posts/42";
+        let attachment = "https://www.facebook.com/photo/?fbid=43";
+        assert_eq!(description_target(photo, parent, None), photo);
+        assert_eq!(description_target(photo, parent, Some(attachment)), attachment);
+        assert_eq!(description_target(parent, parent, Some("https://example.com/")), parent);
+    }
 
     #[test]
     fn an_uncaptioned_photo_has_readable_text_and_a_photo_link() {

@@ -301,20 +301,25 @@ pub(super) fn show_description(ui: &Ui, result: Result<String, String>) {
         }
     };
     ui.status(&t("Done"));
-    let dialog = match &frame {
-        Some(frame) => Dialog::builder(frame, &t("Image description")),
-        None => Dialog::builder(&ui.frame, &t("Image description")),
+    let parent: &dyn WxWidget = frame.as_ref().map_or(&ui.frame, |frame| frame);
+    show_description_text(parent, &text);
+    if let Some(frame) = &frame {
+        frame.set_focus();
     }
-    .with_size(640, 480)
-    .with_style(DialogStyle::DefaultDialogStyle | DialogStyle::ResizeBorder)
-    .build();
+}
+
+pub(super) fn show_description_text(parent: &dyn WxWidget, text: &str) {
+    let dialog = Dialog::builder(parent, &t("Image description"))
+        .with_size(640, 480)
+        .with_style(DialogStyle::DefaultDialogStyle | DialogStyle::ResizeBorder)
+        .build();
     dialog.set_escape_id(ID_CANCEL);
     let root = BoxSizer::builder(Orientation::Vertical).build();
     let body = TextCtrl::builder(&dialog)
         .with_style(TextCtrlStyle::MultiLine | TextCtrlStyle::ReadOnly)
         .build();
     body.set_name(&t("Image description"));
-    body.set_value(&text);
+    body.set_value(text);
     body.set_insertion_point(0);
     root.add(&body, 1, SizerFlag::Expand | SizerFlag::All, 6);
     let close = Button::builder(&dialog).with_id(ID_CANCEL).with_label(&t("Close")).build();
@@ -325,7 +330,4 @@ pub(super) fn show_description(ui: &Ui, result: Result<String, String>) {
     body.set_focus();
     dialog.show_modal();
     dialog.destroy();
-    if let Some(frame) = &frame {
-        frame.set_focus();
-    }
 }

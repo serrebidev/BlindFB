@@ -27,6 +27,7 @@ BlindFB is a front end for the [`fb` command-line tool](https://github.com/hieu-
 - A shared post's row reads your words, then the original post.
 - Login requests: Enter on a "Someone's trying to log in" notification shows the device, place and time, and Facebook's own two answers (Yes, it's me or No, it's not me; No is selected first).
 - Notifications open their posts in the reader, including group post/comment links. Other destinations open on Facebook in your browser. Photo links follow their parent post when available.
+- Press Ctrl+D in a post list, the post reader, or the full-screen photo viewer to request an image description with your OpenRouter key. In the reader's links list, Ctrl+D describes the selected photo. Elsewhere in the reader, it describes the photo you opened or the post's attachments.
 - Friends list with search: open a profile, read its posts, or jump into a Messenger chat.
 - Groups you belong to, with their posts read and answered the same way as the feed.
 - Your own profile posts, and deleting your own posts.

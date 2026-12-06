@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.145 - 2026-12-05
+
+- Ctrl+D and the Describe photo command work directly in the post reader. A selected photo link or the photo you opened takes priority over the parent post, and the description opens over the reader.
+
 ## v0.7.144 - 2026-12-05
 
 - Photo notifications can show automatic image descriptions in the notification row and details, with discovered photos in the links list.
