@@ -162,50 +162,97 @@ pub fn parse_detail(output: &str) -> Result<PostDetail, String> {
     let rows = value["comments"]
         .as_array()
         .ok_or_else(|| t("Invalid post detail: comments must be a list"))?;
+    // One malformed comment row must not fail an otherwise readable post
+    // (F-M7): skip the row, skip anything parented to it, and flag the
+    // detail incomplete. Only the post's own fields stay hard errors.
     let mut comments = Vec::with_capacity(rows.len());
     let mut ids = HashSet::new();
+    let mut skipped_ids = HashSet::new();
+    let mut skipped_any = false;
     for row in rows {
-        let id = string(row, "id")?;
-        if id.is_empty() || !ids.insert(id.clone()) {
-            return Err(t("Invalid post detail: empty or duplicate comment identity"));
+        // The id is read on its own first so replies to a skipped row can
+        // be recognised (and skipped) below, whatever else is wrong with it.
+        let Some(id) = row["id"].as_str().filter(|id| !id.is_empty()) else {
+            skipped_any = true;
+            continue;
+        };
+        if !ids.insert(id.to_owned()) {
+            // Duplicate identity: the first row with this id wins. Replies
+            // still belong to that kept row, so the id is not skipped.
+            skipped_any = true;
+            continue;
         }
-        // A reel's comments can carry only their author's profile link (with a comment_id),
-        // which leads to the profile, not the comment: drop it instead of failing the post.
-        let url = optional_string(row, "url")?.filter(|url| validate_target(url).is_ok());
-        comments.push(Comment {
-            id,
-            author: string(row, "author")?,
-            author_ref: optional_string(row, "author_ref")?,
-            time: string(row, "time")?,
-            text: string(row, "text")?,
-            parent_id: optional_string(row, "parent_id")?,
-            reply_to: optional_string(row, "reply_to")?,
-            url,
-            links: parse_links(row),
-            reaction: crate::fb::own_reaction(row["reaction_label"].as_str().unwrap_or(""), None)
-                .map(str::to_owned),
-        });
+        let parsed = (|| -> Result<Comment, String> {
+            let author = string(row, "author")?;
+            let time = string(row, "time")?;
+            let text = string(row, "text")?;
+            if author.is_empty() || time.is_empty() || text.is_empty() {
+                return Err(t("Invalid post detail: empty comment field"));
+            }
+            // A reel's comments can carry only their author's profile link (with a comment_id),
+            // which leads to the profile, not the comment: drop it instead of failing the post.
+            let url = optional_string(row, "url")?.filter(|url| validate_target(url).is_ok());
+            Ok(Comment {
+                id: id.to_owned(),
+                author,
+                author_ref: optional_string(row, "author_ref")?,
+                time,
+                text,
+                parent_id: optional_string(row, "parent_id")?,
+                reply_to: optional_string(row, "reply_to")?,
+                url,
+                links: parse_links(row),
+                reaction: crate::fb::own_reaction(row["reaction_label"].as_str().unwrap_or(""), None)
+                    .map(str::to_owned),
+            })
+        })();
+        match parsed {
+            Ok(comment) => comments.push(comment),
+            Err(_) => {
+                skipped_any = true;
+                skipped_ids.insert(id.to_owned());
+            }
+        }
     }
-    let by_id: HashMap<_, _> = comments
-        .iter()
-        .map(|comment| (comment.id.as_str(), comment))
-        .collect();
-    let mut validated = HashSet::new();
-    for comment in &comments {
-        let mut seen = HashSet::new();
-        let mut current = comment;
-        while let Some(parent) = &current.parent_id {
-            if validated.contains(current.id.as_str()) {
-                break;
+    // Drop comments whose parent chain is missing, cyclic, or leads to a
+    // skipped row. A walk that repeats a node or leaves the kept set marks
+    // only the comment it started from; its replies fail their own walks
+    // the same way, so one pass removes the whole broken subtree.
+    {
+        let by_id: HashMap<_, _> = comments
+            .iter()
+            .map(|comment| (comment.id.as_str(), comment))
+            .collect();
+        let mut validated = HashSet::new();
+        let mut broken = HashSet::new();
+        for comment in &comments {
+            let mut seen = HashSet::new();
+            let mut current = comment;
+            let bad = loop {
+                let Some(parent) = &current.parent_id else {
+                    break false;
+                };
+                if validated.contains(current.id.as_str()) {
+                    break false;
+                }
+                if !seen.insert(current.id.as_str())
+                    || skipped_ids.contains(parent.as_str())
+                    || !by_id.contains_key(parent.as_str())
+                {
+                    break true;
+                }
+                current = by_id[parent.as_str()];
+            };
+            if bad {
+                broken.insert(comment.id.clone());
+            } else {
+                validated.extend(seen);
             }
-            if !seen.insert(current.id.as_str()) {
-                return Err(t("Invalid post detail: cyclic comment thread"));
-            }
-            current = by_id
-                .get(parent.as_str())
-                .ok_or_else(|| t("Invalid post detail: missing parent comment"))?;
         }
-        validated.extend(seen);
+        if !broken.is_empty() {
+            skipped_any = true;
+            comments.retain(|comment| !broken.contains(&comment.id));
+        }
     }
     let links = parse_links(&value);
     // The player hands this to yt-dlp, so it must be a Facebook video or a site the player knows.
@@ -218,7 +265,8 @@ pub fn parse_detail(output: &str) -> Result<PostDetail, String> {
         time: string(&value, "time")?,
         text: string(&value, "text")?,
         comments,
-        comments_incomplete: value["comments_incomplete"].as_bool().unwrap_or(false),
+        comments_incomplete: skipped_any
+            || value["comments_incomplete"].as_bool().unwrap_or(false),
         links,
         video,
         comment_identity: match value.get("comment_identity") {
@@ -1366,14 +1414,16 @@ mod tests {
             parse_detail(&data.to_string()).unwrap().comments.len(),
             1000
         );
+        // F-M7: a cyclic chain no longer fails the post — the whole cycle
+        // (here every comment, since the chain is one loop) is dropped.
         data["comments"][0]["parent_id"] = "999".into();
-        assert!(parse_detail(&data.to_string())
-            .unwrap_err()
-            .contains("cyclic"));
+        let detail = parse_detail(&data.to_string()).unwrap();
+        assert!(detail.comments.is_empty());
+        assert!(detail.comments_incomplete);
         data["comments"][0]["parent_id"] = "missing".into();
-        assert!(parse_detail(&data.to_string())
-            .unwrap_err()
-            .contains("missing parent"));
+        let detail = parse_detail(&data.to_string()).unwrap();
+        assert!(detail.comments.is_empty());
+        assert!(detail.comments_incomplete);
     }
 
     #[test]
@@ -1387,15 +1437,87 @@ mod tests {
         assert_eq!(detail.text, text);
         assert_eq!(detail.comments[0].text, text);
         assert_eq!(detail.comments[1].parent_id.as_deref(), Some("1"));
+        // F-M7: each bad row is dropped and flagged, never fatal.
         let mut bad = data.clone();
         bad["comments"][1]["id"] = "1".into();
-        assert!(parse_detail(&bad.to_string()).is_err());
+        let detail = parse_detail(&bad.to_string()).unwrap();
+        assert_eq!(detail.comments.len(), 1);
+        assert!(detail.comments_incomplete);
         bad = data.clone();
         bad["comments"][1]["parent_id"] = "missing".into();
-        assert!(parse_detail(&bad.to_string()).is_err());
+        let detail = parse_detail(&bad.to_string()).unwrap();
+        assert_eq!(detail.comments.len(), 1);
+        assert!(detail.comments_incomplete);
         bad = data;
         bad["comments"][0]["parent_id"] = "2".into();
-        assert!(parse_detail(&bad.to_string()).is_err());
+        let detail = parse_detail(&bad.to_string()).unwrap();
+        assert!(detail.comments.is_empty());
+        assert!(detail.comments_incomplete);
         assert!(parse_detail("{}").is_err());
+    }
+
+    #[test]
+    fn malformed_comment_rows_are_skipped_not_fatal() {
+        // F-M7 regression: one odd comment (sticker-only, missing author,
+        // being deleted mid-read) must not fail the whole post.
+        let comment = |id: &str, parent: Option<&str>| {
+            serde_json::json!({"id": id, "author": "B", "time": "1 h",
+                "text": "fine", "parent_id": parent, "url": null})
+        };
+        let mut bad_text = comment("bad-text", None);
+        bad_text["text"] = "".into(); // sticker-only: no text lines
+        let mut bad_author = comment("bad-author", None);
+        bad_author["author"] = "".into();
+        let mut missing_time = comment("bad-time", None);
+        missing_time.as_object_mut().unwrap().remove("time");
+        let mut wrong_type = comment("bad-type", None);
+        wrong_type["text"] = 42.into();
+        let mut no_id = comment("unused", None);
+        no_id.as_object_mut().unwrap().remove("id");
+        let data = serde_json::json!({"url":"https://www.facebook.com/a/posts/1",
+            "author":"A","time":"now","text":"Post","comments":[
+                comment("good", None),
+                bad_text,
+                comment("reply-to-bad", Some("bad-text")),
+                comment("grandchild-of-bad", Some("reply-to-bad")),
+                bad_author,
+                missing_time,
+                wrong_type,
+                no_id,
+                comment("reply-to-good", Some("good"))
+            ]});
+        let detail = parse_detail(&data.to_string()).unwrap();
+        let kept: Vec<_> = detail.comments.iter().map(|c| c.id.as_str()).collect();
+        assert_eq!(kept, ["good", "reply-to-good"]);
+        assert!(detail.comments_incomplete);
+        assert_eq!(detail.text, "Post");
+    }
+
+    #[test]
+    fn duplicate_comment_id_keeps_the_first_row_and_its_replies() {
+        let data = serde_json::json!({"url":"https://www.facebook.com/a/posts/1",
+            "author":"A","time":"now","text":"Post","comments":[
+                {"id":"1","author":"B","time":"now","text":"first","parent_id":null,"url":null},
+                {"id":"1","author":"C","time":"now","text":"second","parent_id":null,"url":null},
+                {"id":"2","author":"D","time":"now","text":"reply","parent_id":"1","url":null}
+            ]});
+        let detail = parse_detail(&data.to_string()).unwrap();
+        assert_eq!(detail.comments.len(), 2);
+        assert_eq!(detail.comments[0].text, "first");
+        assert_eq!(detail.comments[1].parent_id.as_deref(), Some("1"));
+        assert!(detail.comments_incomplete);
+    }
+
+    #[test]
+    fn bad_comment_rows_do_not_excuse_bad_post_fields() {
+        // The post's own fields stay hard errors even when a comment row
+        // would merely have been skipped.
+        let mut data = serde_json::json!({"url":"https://www.facebook.com/a/posts/1",
+            "author":"A","time":"now","text":"Post","comments":[
+                {"id":"1","author":"","time":"now","text":"x","parent_id":null,"url":null}
+            ]});
+        assert!(parse_detail(&data.to_string()).is_ok());
+        data.as_object_mut().unwrap().remove("author");
+        assert!(parse_detail(&data.to_string()).is_err());
     }
 }
