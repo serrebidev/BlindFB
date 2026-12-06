@@ -271,6 +271,26 @@ pub fn feed_record_key(record: &Record) -> String {
     }
 }
 
+/// Where a remembered selection lands in a refreshed list: the exact key
+/// match first (post-row keys carry the sharer, so two copies of one post
+/// stay distinct), then the first row still carrying the key's post target
+/// when the exact row is gone, so the user lands on another copy of the
+/// same post rather than the top of the list. `target_of` returning `None`
+/// for a row disables the fallback for that row.
+pub fn restore_position<T>(
+    rows: &[T],
+    key: &str,
+    key_of: impl Fn(&T) -> String,
+    target_of: impl Fn(&T) -> Option<String>,
+) -> Option<usize> {
+    if let Some(position) = rows.iter().position(|row| key_of(row) == key) {
+        return Some(position);
+    }
+    let target = key.split('\t').next().filter(|target| !target.is_empty())?;
+    rows.iter()
+        .position(|row| target_of(row).as_deref() == Some(target))
+}
+
 /// Keep notification post URLs instead of replacing them with daemon-local references.
 pub fn parse_notifications(output: &str) -> Result<Vec<Record>, String> {
     let value: serde_json::Value = serde_json::from_str(output).map_err(|_| {
@@ -1292,6 +1312,34 @@ pub fn places_args(count: u32) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn restore_position_prefers_the_exact_sharer_over_the_first_copy() {
+        // One post shared by two friends: same target, different sharers.
+        let rows = [
+            ("p12345", "Alice"),
+            ("p12345", "Bob"),
+            ("p67890", "Carol"),
+        ];
+        let key_of = |row: &(&str, &str)| format!("{}\t{}", row.0, row.1);
+        let target_of = |row: &(&str, &str)| Some(row.0.to_owned());
+        // The exact (target + sharer) key lands on Bob's copy, not Alice's.
+        assert_eq!(
+            restore_position(&rows, "p12345\tBob", key_of, target_of),
+            Some(1)
+        );
+        // Bob's copy is gone after a refresh: fall back to the first row
+        // still carrying the target.
+        assert_eq!(
+            restore_position(&rows[..1], "p12345\tBob", key_of, target_of),
+            Some(0)
+        );
+        // A target-only key (captured with no sharer) still finds the
+        // sharer-carrying row through the fallback.
+        assert_eq!(restore_position(&rows, "p67890", key_of, target_of), Some(2));
+        // The post itself is gone: no restore.
+        assert_eq!(restore_position(&rows, "p99999\tDan", key_of, target_of), None);
+    }
 
     #[test]
     fn poke_args_match_the_backend_commands() {

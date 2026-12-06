@@ -3537,7 +3537,36 @@ fn post_target<'a>(view: &View, record: &'a Record) -> Option<&'a str> {
     (reference || url).then_some(value)
 }
 
+/// Views whose rows are posts in the feed row shape (target in field 0,
+/// author/sharer in field 1, via `parse_feed` or the reels parser).
+fn feed_post_view(view: &View) -> bool {
+    matches!(
+        view,
+        View::Feed
+            | View::RecentFeed
+            | View::Reels(_)
+            | View::MyPosts
+            | View::PostsOf(_)
+            | View::GroupPosts(_)
+            | View::Saved
+    )
+}
+
 fn record_key(view: &View, record: &Record) -> String {
+    // The same post legitimately appears twice in one feed when two
+    // friends share it: the target is identical, only the sharer (field 1)
+    // differs. Keying post rows on the target alone made selection restore
+    // land on the first copy, so include the sharer (F-M3).
+    if feed_post_view(view) {
+        if let Some(target) = post_target(view, record) {
+            let author = record.field(1).trim();
+            return if author.is_empty() {
+                target.to_owned()
+            } else {
+                format!("{target}\t{author}")
+            };
+        }
+    }
     post_target(view, record)
         .unwrap_or_else(|| match view {
             View::Friends | View::FriendsOf(_) | View::Groups | View::Events | View::Pages | View::Places => {
@@ -3564,6 +3593,24 @@ fn selection_key(view: &View, records: &[Record], selected: Option<u32>) -> Opti
         .and_then(|i| records.get(i as usize))
         .map(|r| record_key(view, r))
         .filter(|k| !k.is_empty() && k != "-")
+}
+
+/// Where a remembered selection key lands in a refreshed list: exact key
+/// first, then (post views only) the first row still carrying the key's
+/// post target, per `blindfb_core::fb::restore_position`.
+fn restore_position(view: &View, records: &[Record], key: &str) -> Option<usize> {
+    blindfb_core::fb::restore_position(
+        records,
+        key,
+        |r| record_key(view, r),
+        |r| {
+            if feed_post_view(view) {
+                post_target(view, r).map(str::to_owned)
+            } else {
+                None
+            }
+        },
+    )
 }
 
 // shortcut: extract URLs written in the text; named attachment links are available in the full reader.
@@ -4360,10 +4407,9 @@ fn show_records(ui: &Ui, view: &View, mut records: Vec<Record>, body: Option<Str
     }
     let selected = more_selected.or_else(|| {
         selected_key
-            .and_then(|key| records.iter().position(|r| record_key(view, r) == key))
+            .and_then(|key| restore_position(view, &records, &key))
             .or_else(|| {
-                remembered_key
-                    .and_then(|key| records.iter().position(|r| record_key(view, r) == key))
+                remembered_key.and_then(|key| restore_position(view, &records, &key))
             })
             .or_else(|| (!records.is_empty()).then_some(0))
     });
@@ -7810,7 +7856,7 @@ mod tests {
         ];
         assert_eq!(
             selection_key(&View::Feed, &rows, Some(1)).as_deref(),
-            Some("p67890")
+            Some("p67890\tBob")
         );
         assert_eq!(selection_key(&View::Feed, &rows, None), None);
         assert_eq!(selection_key(&View::Feed, &rows, Some(9)), None);
@@ -7823,6 +7869,41 @@ mod tests {
             raw: "-".into(),
         }];
         assert_eq!(selection_key(&View::Feed, &dash, Some(0)), None);
+    }
+
+    #[test]
+    fn duplicate_post_rows_restore_to_the_same_sharers_copy() {
+        // F-M3: one post shared by two friends appears twice in the feed
+        // with the same target; only the sharer (field 1) differs.
+        let row = |author: &str| Record {
+            author_ref: None,
+            reaction: None,
+            links: Vec::new(),
+            description: None,
+            fields: vec!["p12345".into(), author.into()],
+            raw: format!("p12345\t{author}"),
+        };
+        let rows = vec![row("Alice"), row("Bob"), row("Carol")];
+        assert_ne!(
+            record_key(&View::Feed, &rows[0]),
+            record_key(&View::Feed, &rows[1])
+        );
+        // Leaving on Bob's copy restores to Bob's copy, not the first row.
+        let key = selection_key(&View::Feed, &rows, Some(1)).unwrap();
+        assert_eq!(restore_position(&View::Feed, &rows, &key), Some(1));
+        // Bob's copy vanished in a refresh: fall back to the first row
+        // still carrying the target instead of losing the place entirely.
+        let survivors = vec![row("Alice"), row("Carol")];
+        assert_eq!(restore_position(&View::Feed, &survivors, &key), Some(0));
+        // The post itself is gone: nothing restores.
+        let others = vec![Record {
+            fields: vec!["p99999".into(), "Dan".into()],
+            ..row("Dan")
+        }];
+        assert_eq!(restore_position(&View::Feed, &others, &key), None);
+        // Non-post views keep target-only restore: no sharer fallback.
+        let chats = vec![row("Alice")];
+        assert_eq!(restore_position(&View::Chats, &chats, "p12345\tBob"), None);
     }
 
     #[test]
