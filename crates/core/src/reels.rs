@@ -8,6 +8,47 @@ use std::sync::Mutex;
 
 const BATCH_SIZE: usize = 5;
 
+/// Exact notification sets load at most this many full post previews;
+/// the rest get an immediate fallback row. `load` holds the global
+/// BROWSE lock for the whole call, so an uncapped set of up to 20
+/// sequential post loads blocked all other reel browsing.
+const PREVIEW_LIMIT: usize = 5;
+
+/// One step of the exact-set preview plan: load a real preview for the
+/// URL, or emit the fallback row without touching the backend.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum PreviewStep<'a> {
+    Load(&'a str),
+    Fallback(&'a str),
+}
+
+impl<'a> PreviewStep<'a> {
+    fn url(&self) -> &'a str {
+        match self {
+            Self::Load(url) | Self::Fallback(url) => url,
+        }
+    }
+}
+
+/// Pure cap decision: only the first `PREVIEW_LIMIT` URLs load a
+/// preview; every later URL falls back immediately. Order preserved.
+fn preview_steps<'a>(urls: &[&'a str]) -> Vec<PreviewStep<'a>> {
+    urls.iter()
+        .enumerate()
+        .map(|(index, url)| {
+            if index < PREVIEW_LIMIT {
+                PreviewStep::Load(url)
+            } else {
+                PreviewStep::Fallback(url)
+            }
+        })
+        .collect()
+}
+
+fn fallback_row(url: &str, author: &str, index: usize) -> Value {
+    json!({"url":url,"author":author,"text":tf!("Reel {number}. Preview unavailable; open this reel to retry.", number = index + 1)})
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ReelSource {
     Recommended,
@@ -277,13 +318,18 @@ pub fn load(fb: &Fb, source: &ReelSource, append: bool) -> Result<String, String
                 )?;
                 let preview = format!("blindfb-reel-preview-{}", std::process::id());
                 let mut rows = Vec::new();
-                for (index, url) in urls.iter().enumerate() {
+                for (index, step) in preview_steps(&urls).into_iter().enumerate() {
+                    let url = step.url();
+                    if let PreviewStep::Fallback(_) = step {
+                        rows.push(fallback_row(url, author, index));
+                        continue;
+                    }
                     let detail = posts::load(fb, &preview, url)
                         .and_then(|output| posts::parse_detail(&output));
                     let _ = posts::close(fb, &preview);
                     rows.push(match detail {
                         Ok(detail) => json!({"url":url,"author":detail.author,"text":if detail.text.is_empty() {tf!("Reel {number}", number = index + 1)} else {detail.text}}),
-                        Err(_) => json!({"url":url,"author":author,"text":tf!("Reel {number}. Preview unavailable; open this reel to retry.", number = index + 1)}),
+                        Err(_) => fallback_row(url, author, index),
                     });
                 }
                 return Ok(json!({"rows":rows}).to_string());
@@ -411,6 +457,59 @@ mod tests {
         );
         assert!(owner_reels("https://facebook.com.evil/verge").is_none());
         assert!(owner_reels("https://www.facebook.com/reel/123/").is_none());
+    }
+    #[test]
+    fn exact_set_previews_are_capped_at_five_of_twenty() {
+        let owned: Vec<String> = (1..=20)
+            .map(|n| format!("https://www.facebook.com/reel/{n}/"))
+            .collect();
+        let urls: Vec<&str> = owned.iter().map(String::as_str).collect();
+        let steps = preview_steps(&urls);
+        // Order and URLs preserved across the whole set.
+        assert_eq!(
+            steps.iter().map(|step| step.url()).collect::<Vec<_>>(),
+            urls
+        );
+        let loads: Vec<_> = steps
+            .iter()
+            .filter(|step| matches!(step, PreviewStep::Load(_)))
+            .collect();
+        let fallbacks: Vec<_> = steps
+            .iter()
+            .filter(|step| matches!(step, PreviewStep::Fallback(_)))
+            .collect();
+        assert_eq!(loads.len(), PREVIEW_LIMIT);
+        assert_eq!(fallbacks.len(), 20 - PREVIEW_LIMIT);
+        // The loads are exactly the first five; every later URL falls back.
+        assert!(steps[..PREVIEW_LIMIT]
+            .iter()
+            .all(|step| matches!(step, PreviewStep::Load(_))));
+        assert!(steps[PREVIEW_LIMIT..]
+            .iter()
+            .all(|step| matches!(step, PreviewStep::Fallback(_))));
+    }
+    #[test]
+    fn exact_set_at_or_under_the_cap_loads_every_preview() {
+        for count in [0, 1, PREVIEW_LIMIT] {
+            let owned: Vec<String> = (1..=count)
+                .map(|n| format!("https://www.facebook.com/reel/{n}/"))
+                .collect();
+            let urls: Vec<&str> = owned.iter().map(String::as_str).collect();
+            let steps = preview_steps(&urls);
+            assert_eq!(steps.len(), count);
+            assert!(steps
+                .iter()
+                .all(|step| matches!(step, PreviewStep::Load(_))));
+        }
+    }
+    #[test]
+    fn fallback_row_matches_the_load_error_row_shape() {
+        let row = fallback_row("https://www.facebook.com/reel/7/", "The Verge", 6);
+        assert_eq!(row["url"], "https://www.facebook.com/reel/7/");
+        assert_eq!(row["author"], "The Verge");
+        assert!(row["text"]
+            .as_str()
+            .is_some_and(|text| text.contains('7') && text.contains("Preview unavailable")));
     }
     #[test]
     fn cached_sources_have_distinct_bounded_page_names() {
