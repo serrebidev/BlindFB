@@ -1213,6 +1213,10 @@ fn open_requested(
     let (r, u) = (reader.clone(), ui.clone());
     dialog.on_char_hook(move |event| {
         if let WindowEventData::Keyboard(key) = &event {
+            // Describe's key lives here, hard-coded: it is not in the shortcut
+            // table. The post menu's "Describe photo" item hard-codes the same
+            // Ctrl+D in its label (see the ID_DESCRIBE append below) — change
+            // both together, or make both read the table.
             if key.control_down() && !key.alt_down() && !key.shift_down()
                 && key.get_key_code() == Some('D' as i32)
             {
@@ -1437,6 +1441,12 @@ fn open_requested(
         }
         menu.append_submenu(react, &blindfb_core::fb::reaction_button_label(r.state.borrow().reaction.as_deref()), "");
         append_links_menu(&u, &menu, &r.state.borrow().post_links);
+        // The Ctrl+D in this label is hard-coded because Describe is not in the
+        // shortcut table: the key is bound literally in this dialog's
+        // on_char_hook above (Ctrl+'D'). If Describe ever becomes reassignable,
+        // this label must take its shortcut from the table like the comment
+        // keys do — and the char hook must read it from there too — or the
+        // label will silently name a key that does something else.
         menu.append(ID_DESCRIBE, &format!("{}\tCtrl+D", t("Describe photo")), "", ItemKind::Normal);
         menu.append_separator();
         menu.append(
