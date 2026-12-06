@@ -379,9 +379,8 @@ enum Tag {
     Text,
     /// An image description finished: shown over the photo viewer.
     DescribeImage,
-    /// A post list row's automatic description finished (or found
-    /// nothing): the row for this target updates in place.
-    AutoDescribe { target: String },
+    PreparingPostDescriptions { view: View, request: u64 },
+    PreparedPosts { original: Box<Tag>, rows: Vec<Record> },
     /// A description the user asked for with Ctrl+D on a post list row:
     /// the same pipeline as the automatic one, but the answer is shown
     /// (and a failure says why) instead of staying silent.
@@ -505,10 +504,8 @@ enum Task {
     },
     /// Download a photo page's full-size picture for the viewer, `step` photos on.
     Photo { url: String, step: i32 },
-    /// Describe a post list row's photos in the background, with the
-    /// user's own OpenRouter key; the result (or an empty string for
-    /// "no photos") comes back under Tag::AutoDescribe.
-    AutoDescribe { target: String },
+    /// Describe the selected post with the user's OpenRouter key.
+    DescribePost { target: String },
     PostReelReact {
         page: String,
         reaction: String,
@@ -611,10 +608,6 @@ struct State {
     /// list shown again re-applies them without paying for them twice
     /// (the on-disk cache in the core covers the next session).
     descriptions: HashMap<String, String>,
-    /// Post targets a background description was already queued for
-    /// this session, described or not: a failed or photo-less post is
-    /// not retried on every refresh, and a queued one is not queued twice.
-    describe_attempted: HashSet<String>,
     /// Last parsed backend output and request per section, so switching back is instant.
     cache: HashMap<View, (Vec<Record>, Instant, Vec<String>)>,
     /// Where Backspace/Escape in the list returns to, most recent last.
@@ -984,7 +977,6 @@ fn run() {
         reel_cache: reel_cache::ReelCache::default(),
         author_urls: HashMap::new(),
         descriptions: HashMap::new(),
-        describe_attempted: HashSet::new(),
         cache: HashMap::new(),
         history: Vec::new(),
         selection_memory: HashMap::new(),
@@ -1382,7 +1374,7 @@ fn spawn_worker(
     thread::spawn(move || {
         let mut fb = fb;
         let read_gate = std::sync::Arc::new(ReadGate::new(2));
-        let describe_gate = std::sync::Arc::new(ReadGate::new(2));
+        let describe_gate = std::sync::Arc::new(ReadGate::new(3));
         // Before the first backend command, so an old daemon never serves this session.
         if blindfb_core::backend::managed_outdated() {
             startup_log("setup: updating the Facebook backend");
@@ -1427,21 +1419,25 @@ fn spawn_worker(
                 let (args, tag, done, gate) =
                     (args.clone(), job.tag, done.clone(), read_gate.clone());
                 let requests = latest_list.clone();
+                let descriptions = describe_gate.clone();
                 thread::spawn(move || {
-                    let _permit = gate.acquire(|| match &tag {
-                        Tag::List { view, .. } => {
-                            requests.lock().unwrap().background.contains(view)
+                    let result = {
+                        let _permit = gate.acquire(|| match &tag {
+                            Tag::List { view, .. } => {
+                                requests.lock().unwrap().background.contains(view)
+                            }
+                            // Nobody is waiting on an alert check.
+                            Tag::AlertNotifications | Tag::AlertChats => true,
+                            _ => false,
+                        });
+                        if let Tag::List { view, request, .. } = &tag {
+                            if !requests.lock().unwrap().current(view, *request) {
+                                return;
+                            }
                         }
-                        // Nobody is waiting on an alert check.
-                        Tag::AlertNotifications | Tag::AlertChats => true,
-                        _ => false,
-                    });
-                    if let Tag::List { view, request, .. } = &tag {
-                        if !requests.lock().unwrap().current(view, *request) {
-                            return;
-                        }
-                    }
-                    let result = fb.run(&refs(&args));
+                        fb.run(&refs(&args))
+                    };
+                    let tag = prepare_post_list(&fb, &descriptions, &requests, &done, tag, &result);
                     let _ = done.send(Done { tag, result });
                 });
                 continue;
@@ -1470,20 +1466,19 @@ fn spawn_worker(
                 });
                 continue;
             }
-            if let Task::AutoDescribe { target } = &job.task {
+            if let Task::DescribePost { target } = &job.task {
                 // Reserve a slot for Ctrl+D while a list is being described.
                 let (fb, target, tag, done) =
                     (fb.clone(), target.clone(), job.tag, done.clone());
                 let gate = describe_gate.clone();
                 thread::spawn(move || {
                     static MANUAL: Mutex<()> = Mutex::new(());
-                    let background = matches!(tag, Tag::AutoDescribe { .. });
-                    let _manual = (!background).then(|| MANUAL.lock().unwrap());
-                    let _permit = gate.acquire(|| background);
+                    let _manual = MANUAL.lock().unwrap();
+                    let _permit = gate.acquire(|| false);
                     let result = match (fb, blindfb_core::describe::api_key()) {
                         (Some(fb), Some(key)) => {
                             let model = blindfb_core::describe::model();
-                            blindfb_core::describe::describe_post(&fb, &target, &key, &model, background)
+                            blindfb_core::describe::describe_post(&fb, &target, &key, &model)
                                 .map(|text| text.unwrap_or_default())
                         }
                         (None, _) => Err(t("The Facebook backend is unavailable.")),
@@ -1583,7 +1578,7 @@ fn spawn_worker(
                 },
                 Task::PostVideo { .. } => unreachable!("video preparation runs independently"),
                 Task::Photo { .. } => unreachable!("photo downloads run independently"),
-                Task::AutoDescribe { .. } => unreachable!("auto-descriptions run independently"),
+                Task::DescribePost { .. } => unreachable!("descriptions run independently"),
                 Task::PostReelReact { page, reaction } => match &fb {
                     Some(fb) => blindfb_core::posts::reel_react(fb, &page, &reaction),
                     None => Err(t("The Facebook backend is not installed")),
@@ -3167,10 +3162,7 @@ fn profile_row_label(record: &Record) -> String {
     }
 }
 
-/// A row label with the post's automatic image description appended,
-/// when the background describer has written one: the row itself is
-/// what a screen reader reads, so the description rides on it, behind
-/// a lead-in that says what it is.
+/// Include the description in the native row label that the screen reader reads.
 fn with_description(label: String, record: &Record) -> String {
     let Some(description) = record.description.as_deref() else {
         return label;
@@ -3541,15 +3533,35 @@ fn links_in_text(text: &str, post: Option<&str>) -> Vec<Link> {
 }
 
 fn set_details(ui: &Ui, text: &str, post: Option<&str>) {
-    set_details_linked(ui, text, post, &[]);
+    set_details_linked(ui, text, post, &[], None);
+}
+
+fn details_with_description<'a>(
+    text: &'a str,
+    description: Option<&str>,
+) -> std::borrow::Cow<'a, str> {
+    match description {
+        Some(description) => {
+            let description = tf!("Image description: {description}", description = description);
+            format!("{text}\n\n{description}").into()
+        }
+        None => text.into(),
+    }
 }
 
 /// `extra`: links the record itself carries (a comment's own links from the
 /// backend's `cl` lines), which the details text cannot hold — Facebook
 /// renders a comment link's label trimmed, so the target only exists here.
-fn set_details_linked(ui: &Ui, text: &str, post: Option<&str>, extra: &[Link]) {
-    if ui.details.get_value() != text {
-        ui.details.change_value(text);
+fn set_details_linked(
+    ui: &Ui,
+    text: &str,
+    post: Option<&str>,
+    extra: &[Link],
+    description: Option<&str>,
+) {
+    let rendered = details_with_description(text, description);
+    if ui.details.get_value() != rendered.as_ref() {
+        ui.details.change_value(&rendered);
     }
     let mut links = links_in_text(text, post);
     for link in extra.iter().rev() {
@@ -3783,63 +3795,84 @@ fn describe_key(view: &View, record: &Record) -> Option<String> {
     None
 }
 
-/// Queue background descriptions for a post list's undescribed rows.
-/// Silent by design: with no key saved, or the Settings toggle off,
-/// lists behave exactly as they did before descriptions existed.
-fn queue_auto_describe(ui: &Ui, view: &View, records: &[Record]) {
-    if !matches!(
+/// Post lists whose native rows can carry OpenRouter descriptions.
+fn describes_post_list(view: &View) -> bool {
+    matches!(
         view,
-        View::Feed
-            | View::RecentFeed
-            | View::MyPosts
-            | View::PostsOf(_)
-            | View::GroupPosts(_)
-            | View::Saved
-            | View::SearchResults
-    ) {
-        return;
-    }
-    if blindfb_core::describe::api_key().is_none()
-        || !blindfb_core::describe::auto_describe_lists()
-    {
-        return;
-    }
-    let mut targets = Vec::new();
-    {
-        let mut state = ui.state.borrow_mut();
-        for record in records {
-            if record.description.is_some() {
-                continue;
-            }
-            let Some(key) = describe_key(view, record) else {
-                continue;
-            };
-            if state.describe_attempted.insert(key.clone()) {
-                targets.push(key);
-            }
+        View::Feed | View::RecentFeed | View::MyPosts | View::PostsOf(_)
+            | View::GroupPosts(_) | View::Saved | View::SearchResults
+    )
+}
+
+fn prepare_post_descriptions(
+    view: &View,
+    rows: &mut [Record],
+    describe: impl Fn(&str) -> Option<String> + Sync,
+) {
+    // A slow photo can overlap the other half of the page without reordering rows.
+    let chunk_size = rows.len().div_ceil(2).max(1);
+    thread::scope(|scope| {
+        for chunk in rows.chunks_mut(chunk_size) {
+            let describe = &describe;
+            scope.spawn(move || {
+                for row in chunk {
+                    if row.description.is_none() {
+                        row.description = describe_key(view, row).and_then(|target| describe(&target));
+                    }
+                }
+            });
         }
+    });
+}
+
+/// Prepare the labels on the worker before the UI can publish the new rows.
+/// Keep the existing page selectable during read-ahead or Load more.
+fn prepare_post_list(
+    fb: &Fb,
+    gate: &ReadGate,
+    requests: &Mutex<ListRequests>,
+    done: &Sender<Done>,
+    tag: Tag,
+    result: &Result<String, String>,
+) -> Tag {
+    let (view, request) = match &tag {
+        Tag::List { view, request, .. } if describes_post_list(view) => (view, Some(*request)),
+        Tag::GroupPosts(_) => (&View::Feed, None),
+        _ => return tag,
+    };
+    let Ok(raw) = result else { return tag };
+    if !blindfb_core::describe::auto_describe_lists() {
+        return tag;
     }
-    // Photo pages first: a photo page describes directly, while a
-    // post's photos wait on the post being opened on the background
-    // page — a photo post must not sit behind a queue of text posts
-    // being opened one by one first.
-    targets.sort_by_key(|target| !blindfb_core::posts::is_photo_url(target));
-    for target in targets {
-        let _ = ui.jobs.send(Job {
-            task: Task::AutoDescribe {
-                target: target.clone(),
-            },
-            tag: Tag::AutoDescribe { target },
+    let Some(key) = blindfb_core::describe::api_key() else { return tag };
+    let Ok((mut rows, None)) = parse_for(view, raw) else { return tag };
+    if !rows.iter().any(|row| describe_key(view, row).is_some()) {
+        return tag;
+    }
+    if let Some(request) = request {
+        let _ = done.send(Done {
+            tag: Tag::PreparingPostDescriptions { view: view.clone(), request },
+            result: Ok(String::new()),
         });
     }
+    let model = blindfb_core::describe::model();
+    prepare_post_descriptions(view, &mut rows, |target| {
+        let current = || request.is_none_or(|request| requests.lock().unwrap().current(view, request));
+        if !current() {
+            return None;
+        }
+        let _permit = gate.acquire(|| true);
+        if !current() {
+            return None;
+        }
+        blindfb_core::describe::describe_post(fb, target, &key, &model).ok().flatten()
+    });
+    Tag::PreparedPosts { original: Box::new(tag), rows }
 }
 
 /// Ctrl+D on a post list row: describe that post's photos now, on
 /// request. The pipeline is the automatic describer's own (same job,
-/// same cache); only the reporting differs — the answer is shown, a
-/// post with no photo says so, and a failure says why, where the
-/// automatic path stays silent. A post already attempted this session
-/// is described anyway: asking again is the point of the key.
+/// same cache). The dialog reports the description, a photo-less post, or an error.
 fn describe_selected(ui: &Ui) {
     let Some((_, record)) = selected(ui) else {
         return;
@@ -3863,7 +3896,7 @@ fn describe_selected(ui: &Ui) {
     }
     ui.status(&t("Describing…"));
     let _ = ui.jobs.send(Job {
-        task: Task::AutoDescribe { target: target.clone() },
+        task: Task::DescribePost { target: target.clone() },
         tag: Tag::DescribePost { target },
     });
 }
@@ -3925,8 +3958,9 @@ fn show_details(ui: &Ui, index: usize) {
             .filter(|target| target.starts_with("https://") || target.starts_with('/'))
             .map(web_url);
         let extra = record.links.clone();
+        let description = record.description.clone();
         drop(state);
-        set_details_linked(ui, &text, post.as_deref(), &extra);
+        set_details_linked(ui, &text, post.as_deref(), &extra, description.as_deref());
     }
 }
 
@@ -4099,7 +4133,6 @@ fn show_records(ui: &Ui, view: &View, mut records: Vec<Record>, body: Option<Str
             })
             .or_else(|| (!records.is_empty()).then_some(0))
     });
-    queue_auto_describe(ui, view, &records);
     {
         let mut state = ui.state.borrow_mut();
         state.records = records;
@@ -4280,7 +4313,21 @@ fn apply_done(ui: &Ui, done: Done) {
     } else {
         &ui.frame
     };
-    match done.tag {
+    let (tag, prepared) = match done.tag {
+        Tag::PreparedPosts { original, rows } => (*original, Some(rows)),
+        tag => (tag, None),
+    };
+    match tag {
+        Tag::PreparingPostDescriptions { view, request } => {
+            if current_list(ui, &view, request) {
+                let message = t("Preparing image descriptions…");
+                ui.status(&message);
+                if ui.items.get_count() == 0 {
+                    set_details(ui, &message, None);
+                }
+            }
+        }
+        Tag::PreparedPosts { .. } => unreachable!("prepared posts wrap a list result"),
         Tag::List {
             view,
             request,
@@ -4300,7 +4347,11 @@ fn apply_done(ui: &Ui, done: Done) {
             if append && current {
                 label_more_row(ui, &view, false);
             }
-            match done.result.and_then(|raw| parse_for(&view, &raw)) {
+            let result = match prepared {
+                Some(rows) => Ok((rows, None)),
+                None => done.result.and_then(|raw| parse_for(&view, &raw)),
+            };
+            match result {
                 Ok((records, body)) => {
                     let previous = {
                         let state = ui.state.borrow();
@@ -4451,7 +4502,13 @@ fn apply_done(ui: &Ui, done: Done) {
             post_dialog::prepared(ui, &target, done.result);
             prepare_reels(ui);
         }
-        Tag::GroupPosts(session) => group_dialog::deliver_posts(ui, session, done.result),
+        Tag::GroupPosts(session) => {
+            let result = match prepared {
+                Some(rows) => Ok(rows),
+                None => done.result.map(|raw| parse_feed(&raw)),
+            };
+            group_dialog::deliver_posts(ui, session, result);
+        }
         Tag::GroupMembers(session) => group_dialog::deliver_members(ui, session, done.result),
         Tag::GroupPhotos(session) => group_dialog::deliver_photos(ui, session, done.result),
         Tag::Category { session, section } => {
@@ -4720,25 +4777,6 @@ fn apply_done(ui: &Ui, done: Done) {
             }
         },
         Tag::DescribeImage => photo_viewer::show_description(ui, done.result),
-        Tag::AutoDescribe { target } => {
-            // Silent either way: a list row simply gains its description
-            // when one arrives, and a failure (or a post with no photo)
-            // leaves the row exactly as it was. No status, no dialog —
-            // browsing a list must never raise errors.
-            match done.result {
-                Ok(text) if !text.is_empty() => apply_description(ui, &target, &text),
-                Ok(_) => {}
-                Err(_) => {
-                    // The attempt failed — the backend still starting,
-                    // a rate limit, a page that would not open. It was
-                    // marked attempted when queued; leaving the mark
-                    // would silence this post for the whole session, so
-                    // take it back: the next time its list is shown, the
-                    // description is tried again.
-                    ui.state.borrow_mut().describe_attempted.remove(&target);
-                }
-            }
-        }
         Tag::DescribePost { target } => {
             // Ctrl+D on a list row: the user asked, so the answer is
             // spoken — the description in its dialog (and on the row),
@@ -7440,6 +7478,28 @@ mod tests {
             raw: "-".into(),
         }];
         assert_eq!(selection_key(&View::Feed, &dash, Some(0)), None);
+    }
+
+    #[test]
+    fn prepared_post_rows_have_their_description_in_the_first_label() {
+        let mut rows = parse_feed(concat!(
+            "/photo/?fbid=123\tAuthor\tNow\t0/0/0\tFirst post\n",
+            "-\tAuthor\tNow\t0/0/0\tNo link\n",
+            "/author/posts/456\tAuthor\tNow\t0/0/0\tLast post\n"
+        ));
+        prepare_post_descriptions(&View::Feed, &mut rows, |target| match target {
+            "/photo/?fbid=123" => Some("A mountain.".to_owned()),
+            "/author/posts/456" => None,
+            _ => panic!("unexpected description target"),
+        });
+        assert!(list_label(&View::Feed, &rows[0]).contains("Image description: A mountain."));
+        let details = details_for(&View::Feed, &rows[0]);
+        assert!(details_with_description(&details, rows[0].description.as_deref())
+            .contains("Image description: A mountain."));
+        assert!(display_for(&View::Feed, &rows[0]).contains("Image description: A mountain."));
+        assert!(list_label(&View::Feed, &rows[1]).contains("No link"));
+        assert!(list_label(&View::Feed, &rows[2]).contains("Last post"));
+        assert!(rows[2].description.is_none());
     }
 
     #[test]

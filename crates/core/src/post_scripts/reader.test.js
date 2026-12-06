@@ -201,6 +201,26 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
 }
 
 (async () => {
+  const photoLinks = fs.readFileSync(__dirname + '/photo-links.js', 'utf8');
+  const link = (href, excluded = false) => ({href, closest: () => excluded ? {} : null});
+  const postWithPhotos = {
+    closest: () => null,
+    querySelectorAll: () => [
+      link('https://www.facebook.com/photo/?fbid=123&fbclid=tracking'),
+      link('https://www.facebook.com/photo.php?fbid=123&set=pcb.5'),
+      link('https://www.facebook.com/photo/?fbid=987', true),
+      link('https://example.org/photo/?fbid=999'),
+      link('https://www.facebook.com/photo/?fbid=321&set=pcb.5'),
+    ],
+  };
+  const location = {pathname: '/a/posts/1', href: 'https://www.facebook.com/a/posts/1'};
+  const result = await vm.runInNewContext(photoLinks, {
+    URL, location, window: {__fb: {waitFor: async find => find(), postRoot: () => postWithPhotos, visible: () => true}},
+  });
+  assert.deepEqual(JSON.parse(result), [
+    'https://www.facebook.com/photo/?fbid=123',
+    'https://www.facebook.com/photo/?fbid=321&set=pcb.5',
+  ]);
   for (const [text, expected] of [
     ['React with Like to Love\'s post', 'none'], ["Remove Love from Like's post", 'love'],
     ['Réagir avec J’aime à la publication de X', 'none'], ['Retirer J’adore de la publication de X', 'love'],

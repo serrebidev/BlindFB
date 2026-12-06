@@ -44,7 +44,8 @@ pub(super) fn show(ui: &super::Ui) {
     media_note.wrap(510);
     root.add(&media_note, 0, SizerFlag::Expand | SizerFlag::All, 6);
 
-    let key_name = if describe::api_key().is_some() {
+    let had_key = describe::api_key().is_some();
+    let key_name = if had_key {
         t("OpenRouter API &key (a key is saved)")
     } else {
         t("OpenRouter API &key")
@@ -82,7 +83,8 @@ pub(super) fn show(ui: &super::Ui) {
         .with_label(&t("&Automatically describe images in post lists"))
         .build();
     auto.set_name(&t("Automatically describe images in post lists"));
-    auto.set_value(describe::auto_describe_lists());
+    let automatic_before = describe::auto_describe_lists();
+    auto.set_value(automatic_before);
     root.add(&auto, 0, SizerFlag::All, 6);
 
     let note = StaticText::builder(&dialog)
@@ -128,11 +130,14 @@ pub(super) fn show(ui: &super::Ui) {
     });
     if dialog.show_modal() == ID_OK {
         ui.status(&t("Settings saved."));
-        let (view, records) = {
-            let state = ui.state.borrow();
-            (state.records_view.clone(), state.records.clone())
-        };
-        super::queue_auto_describe(ui, &view, &records);
+        let view = ui.state.borrow().records_view.clone();
+        if (!automatic_before || !had_key)
+            && auto.get_value()
+            && describe::api_key().is_some()
+            && super::describes_post_list(&view)
+        {
+            super::refresh(ui);
+        }
     }
     dialog.destroy();
 }

@@ -475,27 +475,14 @@ fn store_post_photos(post_url: &str, urls: &[String]) {
 /// forty should not queue forty paid calls behind one list.
 pub const MAX_POST_PHOTOS: usize = 4;
 
-/// The reader page background descriptions open posts on: its own
-/// name, so a description never disturbs a post the user is reading.
-fn describe_page(background: bool) -> String {
-    format!("blindfb-describe-{}-{background}", std::process::id())
-}
-
 /// A post's photo page URLs, read by opening the post on the
-/// background page and closing it again. Blocking; call off the UI
-/// thread.
-fn post_photo_urls(fb: &crate::Fb, post_url: &str, background: bool) -> Result<Vec<String>, String> {
-    let page = describe_page(background);
-    let loaded = crate::posts::load(fb, &page, post_url)
-        .and_then(|raw| crate::posts::parse_detail(&raw));
-    let _ = crate::posts::close(fb, &page);
-    let detail = loaded?;
-    let mut urls: Vec<String> = Vec::new();
-    for link in &detail.links {
-        if crate::posts::is_photo_url(&link.url) && !urls.contains(&link.url) {
-            urls.push(link.url.clone());
-        }
-    }
+/// backend's own tab and reading only attachment links. Blocking.
+fn post_photo_urls(fb: &crate::Fb, post_url: &str) -> Result<Vec<String>, String> {
+    crate::posts::validate_target(post_url)?;
+    let raw = fb.run(&["eval", post_url, include_str!("post_scripts/photo-links.js")])?;
+    let mut urls: Vec<String> = serde_json::from_str(&raw)
+        .map_err(|_| t("Facebook did not show this photo."))?;
+    urls.retain(|url| crate::posts::is_photo_url(url));
     urls.truncate(MAX_POST_PHOTOS);
     Ok(urls)
 }
@@ -557,7 +544,6 @@ pub fn describe_post(
     target: &str,
     key: &str,
     model: &str,
-    background: bool,
 ) -> Result<Option<String>, String> {
     let target = crate::fb::web_url(target);
     let photos = if crate::posts::is_photo_url(&target) {
@@ -566,7 +552,7 @@ pub fn describe_post(
         match cached_post_photos(&target) {
             Some(urls) => urls,
             None => {
-                let urls = post_photo_urls(fb, &target, background)?;
+                let urls = post_photo_urls(fb, &target)?;
                 store_post_photos(&target, &urls);
                 urls
             }

@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.138 - 2026-12-05
+
+- With automatic descriptions enabled, each batch of posts includes its available image descriptions before the rows become selectable. You can keep reading the current rows while more posts are prepared.
+- Photo discovery checks attachment links without loading comments. The group window also prepares descriptions before showing its post rows.
+
 ## v0.7.137 - 2026-12-05
 
 - Settings shows when an OpenRouter key is saved. Leaving the key field blank keeps the saved key, and an incomplete replacement is rejected. Use the removal checkbox to clear it.

@@ -8,7 +8,7 @@
 use super::post_dialog::Over;
 use super::{load_view, open_url, Job, Tag, Task, Ui, View, REACTIONS};
 use blindfb_core::fb::{
-    friend_add_args, group_photos_args, link_url, members_args, parse_feed, parse_records,
+    friend_add_args, group_photos_args, link_url, members_args, parse_records,
     posts_args, web_url, Record,
 };
 use blindfb_core::{ntf, tf};
@@ -870,8 +870,7 @@ fn member_label(record: &Record) -> String {
 /// First fill replaces; a manual "Load more" (which re-reads from the top)
 /// appends only rows not already shown, so the user's place in the
 /// list never moves while the rest loads behind them.
-fn fill_posts(window: &GroupWindow, raw: &str) {
-    let records = parse_feed(raw);
+fn fill_posts(window: &GroupWindow, records: Vec<Record>) {
     let first = window.state.lock().unwrap().posts.is_empty();
     if first {
         window.posts.clear();
@@ -950,14 +949,14 @@ fn fill_members(window: &GroupWindow, raw: &str) {
     refresh_note(window);
 }
 
-pub(super) fn deliver_posts(ui: &Ui, session: u64, result: Result<String, String>) {
+pub(super) fn deliver_posts(ui: &Ui, session: u64, result: Result<Vec<Record>, String>) {
     let window = ui.group_window.lock().unwrap().clone();
     let Some(window) = window.filter(|w| w.session == session) else {
         return;
     };
     match result {
-        Ok(raw) => {
-            fill_posts(&window, &raw);
+        Ok(records) => {
+            fill_posts(&window, records);
             let want = window.state.lock().unwrap().posts_want;
             let _ = ui;
             window.state.lock().unwrap().posts_loading = false;
