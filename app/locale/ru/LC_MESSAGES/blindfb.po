@@ -2805,6 +2805,20 @@ msgstr "Сначала выберите одну из своих публика�
 msgid "Delete this post? Facebook moves it to the trash (permanent removal after 30 days)."
 msgstr "Удалить эту публикацию? Facebook переместит её в корзину (окончательное удаление через 30 дней)."
 
+#: app/src\main.rs:6247
+#, rust-format
+msgid "Delete the post by {author}? Facebook moves it to the trash (permanent removal after 30 days)."
+msgstr "Удалить публикацию автора {author}? Facebook переместит её в корзину (окончательное удаление через 30 дней)."
+
+#: app/src\main.rs:6257
+#, rust-format
+msgid "Delete the post by {author}: \"{text}\"? Facebook moves it to the trash (permanent removal after 30 days)."
+msgstr "Удалить публикацию автора {author}: «{text}»? Facebook переместит её в корзину (окончательное удаление через 30 дней)."
+
+#: app/src\main.rs:6267
+msgid "You can only delete your own posts. Switch to My posts to delete a post."
+msgstr "Удалять можно только свои публикации. Чтобы удалить публикацию, откройте «Мои публикации»."
+
 #: app/src\main.rs:6050 app/src\main.rs:6060
 msgid "Attached files"
 msgstr "Прикреплённые файлы"

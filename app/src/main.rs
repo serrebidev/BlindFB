@@ -4438,7 +4438,7 @@ fn refresh_controls(ui: &Ui) {
     ui.profile_btn.enable(has && (people || comments));
     ui.posts_btn.enable(has && people);
     ui.message_btn.enable(has && (people || comments));
-    ui.delete_btn.enable(has && matches!(view, View::MyPosts));
+    ui.delete_btn.enable(has && can_delete_post(&view));
     ui.compose_box.set_editable(in_chat);
     ui.attach_btn.enable(in_chat);
     ui.attachments_btn.enable(in_chat);
@@ -6222,16 +6222,70 @@ fn poke_selected(ui: &Ui) {
     });
 }
 
+/// Posts can be deleted only from My posts — the rule the on-screen
+/// Delete button's enable state uses. The menu bar's Delete item is
+/// never disabled, so delete_selected checks this itself instead of
+/// sending a delete for someone else's post and relying on the
+/// backend refusing it.
+fn can_delete_post(view: &View) -> bool {
+    matches!(view, View::MyPosts)
+}
+
+/// The delete confirmation's wording: it names the post's author and
+/// the start of its text, so the user hears which post is about to go
+/// (the menu's Delete used to ask about an unnamed "this post").
+fn delete_confirm_message(record: &Record) -> String {
+    let author = record.field(1);
+    let text = if record.fields.len() > 4 {
+        one_line(&record.fields[4..].join(" "))
+    } else {
+        String::new()
+    };
+    if text.is_empty() {
+        // TRANSLATORS: {author} is the post's author.
+        return tf!(
+            "Delete the post by {author}? Facebook moves it to the trash (permanent removal after 30 days).",
+            author = author
+        );
+    }
+    let mut snippet: String = text.chars().take(80).collect();
+    if snippet.len() < text.len() {
+        snippet.push('…');
+    }
+    // TRANSLATORS: {author} is the post's author; {text} is the start of the post's text.
+    tf!(
+        "Delete the post by {author}: \"{text}\"? Facebook moves it to the trash (permanent removal after 30 days).",
+        author = author,
+        text = snippet
+    )
+}
+
 fn delete_selected(ui: &Ui) {
-    let Some(post) = selected_post_ref(ui) else {
-        show_warning(&ui.frame, t("Select one of your posts first."), &t("Delete post"));
+    if !can_delete_post(&ui.state.borrow().view) {
+        show_warning(
+            &ui.frame,
+            t("You can only delete your own posts. Switch to My posts to delete a post."),
+            &t("Delete post"),
+        );
+        return;
+    }
+    let Some((_, record)) = selected(ui) else {
+        show_warning(
+            &ui.frame,
+            t("Select one of your posts first."),
+            &t("Delete post"),
+        );
         return;
     };
-    if confirm(
-        &ui.frame,
-        t("Delete this post? Facebook moves it to the trash (permanent removal after 30 days)."),
-        &t("Delete post"),
-    ) {
+    let Some(post) = post_target(&ui.state.borrow().view, &record).map(str::to_owned) else {
+        show_warning(
+            &ui.frame,
+            t("Select one of your posts first."),
+            &t("Delete post"),
+        );
+        return;
+    };
+    if confirm(&ui.frame, delete_confirm_message(&record), &t("Delete post")) {
         ui.send(Job {
             task: Task::Fb(delete_args(&post), None),
             tag: Tag::Text,
@@ -7634,6 +7688,36 @@ mod tests {
         assert_eq!(rows[1].reaction, None);
         update_reaction(&View::Feed, &mut rows, "/a/posts/1", Some("none"));
         assert_eq!(rows[0].reaction.as_deref(), Some("none"));
+    }
+
+    #[test]
+    fn delete_is_only_allowed_from_my_posts() {
+        // The menu bar's Delete item is never disabled, so this gate is
+        // what stops it deleting someone else's post from the feed, a
+        // group, or another person's posts.
+        assert!(can_delete_post(&View::MyPosts));
+        assert!(!can_delete_post(&View::Feed));
+        assert!(!can_delete_post(&View::RecentFeed));
+        assert!(!can_delete_post(&View::Saved));
+        assert!(!can_delete_post(&View::SearchResults));
+        assert!(!can_delete_post(&View::PostsOf("someone".to_owned())));
+        assert!(!can_delete_post(&View::GroupPosts(
+            "https://www.facebook.com/groups/1".to_owned()
+        )));
+    }
+
+    #[test]
+    fn delete_confirmation_names_the_post() {
+        let rows = parse_feed("/a/posts/1\tBrandon\t1h\t0/0/0\tHello world post");
+        let message = delete_confirm_message(&rows[0]);
+        assert!(message.contains("Brandon"), "{message}");
+        assert!(message.contains("Hello world post"), "{message}");
+        // A post with no text (a photo post) still names its author and
+        // quotes nothing.
+        let rows = parse_feed("/a/posts/2\tBrandon\t2h\t0/0/0\t");
+        let message = delete_confirm_message(&rows[0]);
+        assert!(message.contains("Brandon"), "{message}");
+        assert!(!message.contains("\"\""), "{message}");
     }
 
     #[test]

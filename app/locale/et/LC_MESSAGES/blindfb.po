@@ -2792,6 +2792,20 @@ msgstr "Vali esmalt üks oma postitustest."
 msgid "Delete this post? Facebook moves it to the trash (permanent removal after 30 days)."
 msgstr "Kas kustutada see postitus? Facebook viib selle prügikasti (lõplik eemaldamine 30 päeva pärast)."
 
+#: app/src\main.rs:6247
+#, rust-format
+msgid "Delete the post by {author}? Facebook moves it to the trash (permanent removal after 30 days)."
+msgstr "Kas kustutada kasutaja {author} postitus? Facebook teisaldab selle prügikasti (lõplik eemaldamine 30 päeva pärast)."
+
+#: app/src\main.rs:6257
+#, rust-format
+msgid "Delete the post by {author}: \"{text}\"? Facebook moves it to the trash (permanent removal after 30 days)."
+msgstr "Kas kustutada kasutaja {author} postitus: „{text}“? Facebook teisaldab selle prügikasti (lõplik eemaldamine 30 päeva pärast)."
+
+#: app/src\main.rs:6267
+msgid "You can only delete your own posts. Switch to My posts to delete a post."
+msgstr "Saate kustutada ainult enda postitusi. Postituse kustutamiseks avage Minu postitused."
+
 #: app/src\main.rs:6050 app/src\main.rs:6060
 msgid "Attached files"
 msgstr "Lisatud failid"

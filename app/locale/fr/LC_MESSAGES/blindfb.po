@@ -2791,6 +2791,20 @@ msgstr "Sélectionnez d’abord une de vos publications."
 msgid "Delete this post? Facebook moves it to the trash (permanent removal after 30 days)."
 msgstr "Supprimer cette publication ? Facebook la place dans la corbeille (suppression définitive après 30 jours)."
 
+#: app/src\main.rs:6247
+#, rust-format
+msgid "Delete the post by {author}? Facebook moves it to the trash (permanent removal after 30 days)."
+msgstr "Supprimer la publication de {author} ? Facebook la place dans la corbeille (suppression définitive après 30 jours)."
+
+#: app/src\main.rs:6257
+#, rust-format
+msgid "Delete the post by {author}: \"{text}\"? Facebook moves it to the trash (permanent removal after 30 days)."
+msgstr "Supprimer la publication de {author} : « {text} » ? Facebook la place dans la corbeille (suppression définitive après 30 jours)."
+
+#: app/src\main.rs:6267
+msgid "You can only delete your own posts. Switch to My posts to delete a post."
+msgstr "Vous ne pouvez supprimer que vos propres publications. Ouvrez Mes publications pour supprimer une publication."
+
 #: app/src\main.rs:6050 app/src\main.rs:6060
 msgid "Attached files"
 msgstr "Fichiers joints"
