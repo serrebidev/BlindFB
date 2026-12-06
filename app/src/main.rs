@@ -155,6 +155,7 @@ const ID_LISTING_OPEN: i32 = 10092;
 const ID_SHARE_LINK: i32 = 10093;
 const ID_STOP_DAEMON: i32 = 10062;
 const ID_QUIT_DAEMON: i32 = 10063;
+const ID_LOGOUT: i32 = 10064;
 const ID_ABOUT: i32 = 10070;
 const ID_GITHUB: i32 = 10071;
 const ID_REPORT_ISSUE: i32 = 10136;
@@ -370,6 +371,9 @@ enum Tag {
         append: bool,
     },
     Text,
+    /// A real sign-out finished: on success the per-account UI state is reset
+    /// (the same reset a sign-in performs) so nothing of the old account stays on screen.
+    SignOut,
     /// An image description finished for the given photo viewer.
     DescribeImage(u64),
     PreparingPostDescriptions { view: View, request: u64 },
@@ -2156,16 +2160,17 @@ fn build_menus(frame: &Frame) {
         )
         .append_item(ID_STATUS, &shortcuts_dialog::menu_label(ID_STATUS, t("Backend &status")), &t("Show fb daemon status"))
         .append_item(ID_LOGIN, &shortcuts_dialog::menu_label(ID_LOGIN, t("&Sign in…")), &t("Sign in through your browser"))
+        .append_item(ID_LOGOUT, &shortcuts_dialog::menu_label(ID_LOGOUT, t("Sign &out…")), &t("Sign out of Facebook for real: the backend forgets this sign-in"))
         .append_item(
             ID_INSTALL_BROWSER,
             &shortcuts_dialog::menu_label(ID_INSTALL_BROWSER, t("Install a &browser…")),
             &t("Download a browser BlindFB can use (Chrome, Brave, Edge, Firefox)"),
         )
-        .append_item(ID_STOP_DAEMON, &shortcuts_dialog::menu_label(ID_STOP_DAEMON, t("S&top daemon")), &t("Stop the fb daemon"))
+        .append_item(ID_STOP_DAEMON, &shortcuts_dialog::menu_label(ID_STOP_DAEMON, t("S&top daemon")), &t("Stop the fb daemon (your sign-in is kept)"))
         .append_item(
             ID_QUIT_DAEMON,
             &shortcuts_dialog::menu_label(ID_QUIT_DAEMON, t("&Quit daemon and Chrome")),
-            &t("Stop the daemon and close its hidden Chrome"),
+            &t("Stop the daemon and close its hidden Chrome (your sign-in is kept)"),
         )
         .build();
 
@@ -2797,6 +2802,39 @@ fn choose_sign_in(ui: &Ui) -> Option<SignIn> {
     Some(SignIn::Browser(detected[index].clone()))
 }
 
+/// Forget everything the UI holds for the current account: bump the account
+/// generation (in-flight jobs for the old account are dropped), clear the
+/// lists, caches and composer. Used when an account is signed in and when it
+/// is signed out, so neither transition leaves the previous account on screen.
+fn reset_account_ui(ui: &Ui) {
+    ui.latest_list.lock().unwrap().invalidate();
+    {
+        let mut state = ui.state.borrow_mut();
+        state.account = state.account.wrapping_add(1);
+        state.post_links.clear();
+        state.reading_post_links = None;
+        state.reel_cache = reel_cache::ReelCache::default();
+        state.sending = None;
+        state.view = View::Feed;
+        state.records_view = View::Feed;
+        state.attachments.clear();
+        state.cache.clear();
+        state.history.clear();
+        state.pending_details = None;
+        state.reply_to = None;
+        state.prefetched = false;
+        state.background = None;
+        state.author_urls.clear();
+        state.records.clear();
+        state.last_args.clear();
+        state.pending_unlock = None;
+        state.unlocking = false;
+    }
+    ui.items.clear();
+    set_details(ui, "", None);
+    ui.compose_box.clear();
+}
+
 /// Present the sign-in choice and start what the user picked. Returns
 /// whether a job was sent (setup callers load the feed when it was not).
 fn offer_sign_in(ui: &Ui, tag: Tag) -> bool {
@@ -2828,32 +2866,7 @@ fn offer_sign_in(ui: &Ui, tag: Tag) -> bool {
             return false;
         }
     }
-    ui.latest_list.lock().unwrap().invalidate();
-    {
-        let mut state = ui.state.borrow_mut();
-        state.account = state.account.wrapping_add(1);
-        state.post_links.clear();
-        state.reading_post_links = None;
-        state.reel_cache = reel_cache::ReelCache::default();
-        state.sending = None;
-        state.view = View::Feed;
-        state.records_view = View::Feed;
-        state.attachments.clear();
-        state.cache.clear();
-        state.history.clear();
-        state.pending_details = None;
-        state.reply_to = None;
-        state.prefetched = false;
-        state.background = None;
-        state.author_urls.clear();
-        state.records.clear();
-        state.last_args.clear();
-        state.pending_unlock = None;
-        state.unlocking = false;
-    }
-    ui.items.clear();
-    set_details(ui, "", None);
-    ui.compose_box.clear();
+    reset_account_ui(ui);
     match sign {
         Some(SignIn::Install(kind)) => {
             ui.status(&tf!("Installing {browser}…", browser = kind.name()));
@@ -2878,6 +2891,24 @@ fn offer_sign_in(ui: &Ui, tag: Tag) -> bool {
 /// Menu entry point for the same guided sign-in.
 fn start_sign_in(ui: &Ui, tag: Tag) {
     offer_sign_in(ui, tag);
+}
+
+/// Backend → Sign out…: a real sign-out (Backend → Stop/Quit daemon keep the
+/// sign-in). The backend clears the session from its profile; when the job
+/// finishes, Tag::SignOut resets the UI the same way a sign-in does.
+fn sign_out(ui: &Ui) {
+    if !confirm(
+        &ui.frame,
+        &t("Sign out of Facebook? BlindFB will forget this sign-in, and you will need to sign in again before using Facebook."),
+        &t("Sign out"),
+    ) {
+        return;
+    }
+    ui.status(&t("Signing out…"));
+    ui.send(Job {
+        task: Task::Fb(vec!["logout".into()], None),
+        tag: Tag::SignOut,
+    });
 }
 
 /// Backend → Install a browser…: pick a browser to download from its
@@ -5069,6 +5100,17 @@ fn apply_done(ui: &Ui, done: Done) {
                 show_error(parent, &e, "BlindFB");
             }
         },
+        Tag::SignOut => match done.result {
+            Ok(text) => {
+                reset_account_ui(ui);
+                set_details(ui, text.trim(), None);
+                ui.status(&t("Signed out. Use Backend → Sign in when you want to sign in again."));
+            }
+            Err(e) => {
+                ui.status(&t("Error"));
+                show_error(parent, &e, &t("Sign out"));
+            }
+        },
         Tag::DescribeImage(id) => photo_viewer::show_description(ui, id, done.result),
         Tag::ReaderPhotosReady(session) => post_dialog::photos_ready(ui, session),
         Tag::PostLinks { target, account } => {
@@ -6590,6 +6632,7 @@ fn handle_menu(ui: &Ui, id: i32) {
             });
         }
         ID_LOGIN => start_sign_in(ui, Tag::SetupLogin),
+        ID_LOGOUT => sign_out(ui),
         ID_INSTALL_BROWSER => install_browser_menu(ui),
         ID_UNLOCK => {
             if !ui.state.borrow().unlocking {

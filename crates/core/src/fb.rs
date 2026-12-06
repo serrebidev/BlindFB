@@ -438,6 +438,13 @@ impl Fb {
         if self.engine.is_some() && args == ["login", "--visible"] {
             return self.login_visible();
         }
+        if args == ["logout"] && std::env::var_os("FB_CDP").is_some() {
+            // the daemon would clear cookies in whatever browser FB_CDP points at, which may
+            // be the user's own; cookie import takes the same stance (browser_endpoint)
+            return Err(t(
+                "Sign-out is unavailable with a custom FB_CDP browser. Sign out in that browser instead.",
+            ));
+        }
         let output = self
             .command(args)?
             .args(args)
@@ -450,7 +457,7 @@ impl Fb {
                 )
             })?;
         let result = collect(output);
-        if self.engine.is_some() && args == ["quit"] {
+        if self.engine.is_some() && matches!(args, ["quit"] | ["logout"]) {
             crate::engine::close()?;
         }
         result

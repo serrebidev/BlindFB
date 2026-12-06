@@ -90,6 +90,7 @@ fn menu_table() -> Vec<(&'static str, i32, String, &'static str)> {
         ("backend", ID_INSTALL_BACKEND, "install_backend", ""),
         ("backend", ID_STATUS, "backend_status", ""),
         ("backend", ID_LOGIN, "sign_in", ""),
+        ("backend", ID_LOGOUT, "sign_out", ""),
         ("backend", ID_INSTALL_BROWSER, "install_browser", ""),
         ("backend", ID_STOP_DAEMON, "stop_daemon", ""),
         ("backend", ID_QUIT_DAEMON, "quit_daemon", ""),
