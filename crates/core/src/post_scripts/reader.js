@@ -892,10 +892,16 @@
     current();
     if (!['like', 'love', 'care', 'haha', 'wow', 'sad', 'angry', 'none'].includes(kind)) throw Error('Unknown reaction. Nothing was changed.');
     const scope = card || root;
-    const reaction = element => W.reelReaction(label(element), element.getAttribute('aria-pressed'));
+    // In a language labels.js does not know, the Like button's pressed state is
+    // all that can be read: pressed reads as 'like', unpressed as 'none'. Any
+    // other reaction still needs its name from the picker — never a guess.
+    const reaction = element => W.reelReaction(label(element), element.getAttribute('aria-pressed'))
+      ?? (element.getAttribute('aria-pressed') === 'true' ? 'like' : element.getAttribute('aria-pressed') === 'false' ? 'none' : null);
     const like = () => {
       const found = [...scope.querySelectorAll('[role=button][aria-label]')].filter(element => F.visible(element) && !element.closest(ARTICLE) && reaction(element) !== null);
-      return found.length === 1 ? found[0] : null;
+      if (found.length) return found.length === 1 ? found[0] : null;
+      const pressed = [...scope.querySelectorAll('[role=button][aria-label]')].filter(element => F.visible(element) && !element.closest(ARTICLE) && ['true', 'false'].includes(element.getAttribute('aria-pressed')));
+      return pressed.length === 1 ? pressed[0] : null;
     };
     const button = like();
     if (!button) throw Error('This reel has no Like button. Nothing was changed.');

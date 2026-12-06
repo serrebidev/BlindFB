@@ -10,7 +10,7 @@ const ARTICLE = '[role=article][aria-label]';
 const EDITOR = '[role=textbox][contenteditable=true],textarea';
 
 function fixture(mode = false) {
-  const watch = mode === true || mode === 'watch-fr', isReel = mode === 'reel' || mode === 'reel-count' || mode === 'reel-fr' || mode === 'reel-et' || mode === 'video-reel' || mode === 'untitled';
+  const watch = mode === true || mode === 'watch-fr', isReel = mode === 'reel' || mode === 'reel-count' || mode === 'reel-fr' || mode === 'reel-et' || mode === 'reel-de' || mode === 'video-reel' || mode === 'untitled';
   const french = mode === 'reel-fr' || mode === 'watch-fr';
   let comments = [], focus, editor;
   const boxes = [];
@@ -22,7 +22,14 @@ function fixture(mode = false) {
     closest: () => mode === 'slow' ? {} : null,
     click() {if (mode === 'slow') expanding = true; else expanded = true;}};
   const author = {innerText: 'Reel author', href: 'https://www.facebook.com/author', closest: () => null, getAttribute: () => ''};
-  const reelCard = {isConnected: true, closest: () => null, contains: () => true, querySelectorAll: selector => selector === 'a[href]' ? [author] : selector === '[role=button][aria-label]' ? (mode === 'reel-et' ? [moreOptions, openComments] : [openComments]) : selector === '[role=button],button' ? [expand] : []};
+  // German Facebook: a reel whose Like is readable only by its pressed state.
+  const deLike = {closest: () => null, pressed: 'false',
+    getAttribute: name => name === 'aria-label' ? 'Gefällt mir' : name === 'aria-pressed' ? deLike.pressed : null,
+    click() { deLike.pressed = deLike.pressed === 'true' ? 'false' : 'true'; }};
+  const deComment = {closest: () => null,
+    getAttribute: name => name === 'aria-label' ? 'Kommentieren, 3 Kommentare' : name === 'aria-expanded' ? 'false' : null,
+    click() { opened = true; }};
+  const reelCard = {isConnected: true, closest: () => null, contains: () => true, querySelectorAll: selector => selector === 'a[href]' ? [author] : selector === '[role=button][aria-label]' ? (mode === 'reel-de' ? [deLike, deComment] : mode === 'reel-et' ? [moreOptions, openComments] : [openComments]) : selector === '[role=button],button' ? [expand] : []};
   // Estonian Facebook: words labels.js does not know. "More options" also expands, as a popup menu.
   const moreOptions = {closest: () => null, getAttribute: name => ({'aria-label': 'Veel valikuid', 'aria-expanded': 'false', 'aria-haspopup': 'menu'})[name] ?? null, click() { throw Error('pressed the menu'); }};
   video.parentElement = isReel ? reelCard : null;
@@ -171,7 +178,7 @@ function fixture(mode = false) {
   const window = {__fb: F};
   vm.runInNewContext(source, {window, document, location: {href: mode === 'video-reel' ? 'https://www.facebook.com/reel/123/' : 'https://www.facebook.com/a/posts/1'}, Node: {DOCUMENT_POSITION_PRECEDING: 2, DOCUMENT_POSITION_FOLLOWING: 4}, NodeFilter: {SHOW_TEXT: 4, SHOW_ELEMENT: 1}, URL, Date: {now: () => now}, innerHeight: 600,
     getSelection: () => ({selectAllChildren() {}, collapseToEnd() { collapsed = true; }})});
-  return {api: window.__blindfbPost, F, document, scope: isReel ? reelCard : root, article, makeEditor, replyBox, replyAction, remove: e => {e.isConnected = false;}, snapshot: value => { named = value; }, get focused() {return focus;}, get collapsed() {return collapsed;}, set comments(value) {comments = value;}, get paused() {return paused;}, get timeSpentWaiting() {return now;}};
+  return {api: window.__blindfbPost, F, document, scope: isReel ? reelCard : root, article, makeEditor, replyBox, replyAction, deLike, remove: e => {e.isConnected = false;}, snapshot: value => { named = value; }, get focused() {return focus;}, get collapsed() {return collapsed;}, set comments(value) {comments = value;}, get paused() {return paused;}, get timeSpentWaiting() {return now;}};
 }
 
 // Facebook's CometUFIReactButtonBase exposes React only while the Like button has
@@ -975,6 +982,18 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
     const watched = JSON.parse(await deWatch.api.initialize('https://www.facebook.com/page/videos/123/'));
     assert.equal(watched.text, 'Entire post text');
     assert.equal(watched.author, 'Post author');
+  }
+  // A German reel: its Like toggles by pressed state alone.
+  {
+    const deReel = fixture('reel-de');
+    const deView = JSON.parse(await deReel.api.initialize('https://www.facebook.com/reel/123/'));
+    assert.equal(deView.text, 'Entire reel caption');
+    await deReel.api.reelReact('like');
+    assert.equal(deReel.deLike.pressed, 'true');
+    await deReel.api.reelReact('like');
+    assert.equal(deReel.deLike.pressed, 'true', 'repeating a confirmed Like must not toggle it');
+    await deReel.api.reelReact('none');
+    assert.equal(deReel.deLike.pressed, 'false');
   }
   console.log('German Facebook fixtures passed: sort, replies, more comments, time, like, reply, share, watch comments in a language labels.js does not know.');
   console.log('French Facebook fixtures passed: reel and video comments, reactions, counts, times, badges.');
