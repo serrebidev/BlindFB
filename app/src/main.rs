@@ -1384,7 +1384,7 @@ fn spawn_worker(
             }
             fb = Fb::discover();
         }
-        while let Ok(job) = jobs.recv() {
+        while let Ok(mut job) = jobs.recv() {
             // Arrowing through Views queues a load per section; run only the one still wanted for that section.
             let list = match &job.tag {
                 Tag::List { view, request, .. } => Some((view, *request)),
@@ -1554,9 +1554,15 @@ fn spawn_worker(
                         None => Err(t(
                             "the fb backend is not installed — use Backend → Install or update backend"
                         )),
-                        Some(fb) => match &stdin {
-                            Some(input) => fb.run_stdin(&refs(&args), input),
-                            None => fb.run(&refs(&args)),
+                        Some(fb) => match (&stdin, &mut job.tag) {
+                            (Some(input), _) => fb.run_stdin(&refs(&args), input),
+                            (None, Tag::PostMenu { post, path }) => {
+                                blindfb_core::post_menu::open(fb, post, path).map(|(target, output)| {
+                                    *post = target;
+                                    output
+                                })
+                            }
+                            (None, _) => fb.run(&refs(&args)),
                         },
                     }
                 }

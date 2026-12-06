@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.141 - 2026-12-05
+
+- Opening a post sends its reader script to the backend in one call, removing dozens of process launches.
+- When Facebook only exposes a photo's own menu, BlindFB looks for the parent post's menu to recover controls such as Snooze and Hide all.
+
 ## v0.7.140 - 2026-12-05
 
 - News Feed and Most Recent now request three posts first and fill the rest of the first page in the background. Later read-ahead stays one page ahead and continues the existing scan.

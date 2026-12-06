@@ -396,7 +396,8 @@ impl Fb {
     fn run_unlogged(&self, args: &[&str]) -> Result<String, String> {
         if let ["page", page, "eval", script] = args {
             if script.len() > MAX_DIRECT_EVAL {
-                return self.run_chunked_eval(page, script);
+                let batch = page_eval_batch(page, script)?;
+                return page_eval_batch_result(self.run_stdin_unlogged(&["batch", "-"], &batch));
             }
         }
         if self.engine.is_some() && args == ["login", "--visible"] {
@@ -418,14 +419,6 @@ impl Fb {
             crate::engine::close()?;
         }
         result
-    }
-
-    fn run_chunked_eval(&self, page: &str, script: &str) -> Result<String, String> {
-        for (index, chunk) in eval_chunks(script).into_iter().enumerate() {
-            let step = eval_chunk_step(index == 0, chunk);
-            self.run_unlogged(&["page", page, "eval", &step])?;
-        }
-        self.run_unlogged(&["page", page, "eval", "eval(window.__blindfbEvalChunk)"])
     }
 
     fn command(&self, args: &[&str]) -> Result<Command, String> {
@@ -560,34 +553,36 @@ impl Fb {
 }
 
 /// Longest page script still passed to `fb` as one argument. Windows caps
-/// the whole command line at 32,767 characters; longer scripts are chunked.
+/// the whole command line at 32,767 characters; longer scripts go through stdin.
 const MAX_DIRECT_EVAL: usize = 16_000;
-/// Script bytes per chunked-eval step, before JSON escaping.
-const EVAL_CHUNK: usize = 4_000;
 
-/// Split `script` on char boundaries into chunks of at most [`EVAL_CHUNK`]
-/// bytes, so a chunk never cuts a multi-byte character in half.
-fn eval_chunks(script: &str) -> Vec<&str> {
-    let mut chunks = Vec::new();
-    let mut start = 0;
-    while start < script.len() {
-        let mut end = (start + EVAL_CHUNK).min(script.len());
-        while !script.is_char_boundary(end) {
-            end -= 1;
-        }
-        chunks.push(&script[start..end]);
-        start = end;
+fn page_eval_batch(page: &str, script: &str) -> Result<String, String> {
+    if page.is_empty()
+        || page.len() > 32
+        || !page.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    {
+        return Err(t("Invalid backend page name."));
     }
-    chunks
+    // A batch splits stdin into lines, then uses shell-style quoting on each line.
+    let script = serde_json::to_string(script).expect("a string can always be encoded as JSON");
+    Ok(format!("page '{page}' eval 'eval({})'", script.replace('\'', "'\\''")))
 }
 
-/// One step that appends `chunk` to the script the page is assembling.
-fn eval_chunk_step(first: bool, chunk: &str) -> String {
-    format!(
-        "window.__blindfbEvalChunk{}={}",
-        if first { "" } else { "+" },
-        serde_json::to_string(chunk).unwrap_or_else(|_| "\"\"".to_owned())
-    )
+fn page_eval_batch_result(result: Result<String, String>) -> Result<String, String> {
+    // Batch echoes the whole command in its first line. Never return or log it.
+    let (output, success) = match result {
+        Ok(output) => (output, true),
+        Err(error) if error.starts_with("## 1 ") => (error, false),
+        Err(error) => return Err(error),
+    };
+    let Some((_, body)) = output.strip_prefix("## 1 ").and_then(|text| text.split_once('\n')) else {
+        return Err(t("The backend returned an invalid reply."));
+    };
+    if success {
+        Ok(body.to_owned())
+    } else {
+        Err(body.strip_prefix("! error: ").unwrap_or(body).to_owned())
+    }
 }
 
 fn collect(output: std::process::Output) -> Result<String, String> {
@@ -1592,24 +1587,29 @@ mod tests {
     }
 
     #[test]
-    fn long_eval_chunks_reassemble_exactly_and_stay_small() {
-        let script = format!("{}🎉'\"\\{}", "J’aime ".repeat(2_000), "x".repeat(9_000));
-        assert!(script.len() > MAX_DIRECT_EVAL);
-        let chunks = eval_chunks(&script);
-        assert!(chunks.len() > 1);
-        assert_eq!(chunks.concat(), script);
-        for (index, chunk) in chunks.iter().enumerate() {
-            assert!(chunk.len() <= EVAL_CHUNK, "chunk {index} is {} bytes", chunk.len());
-            assert!(eval_chunk_step(index == 0, chunk).len() < MAX_DIRECT_EVAL);
-        }
-        assert!(eval_chunk_step(true, "a").starts_with("window.__blindfbEvalChunk="));
-        assert!(eval_chunk_step(false, "a").starts_with("window.__blindfbEvalChunk+="));
-        assert_eq!(eval_chunks(""), Vec::<&str>::new());
-        assert_eq!(eval_chunks("short"), ["short"]);
+    fn long_eval_batch_keeps_errors_free_of_the_echoed_script() {
+        let batch = page_eval_batch("reader", "const note = 'private';\n42").unwrap();
+        assert!(!batch.contains('\n'));
+        assert!(batch.starts_with("page 'reader' eval "));
+        assert_eq!(
+            page_eval_batch_result(Ok(format!("## 1 {batch}\n42\n"))).unwrap(),
+            "42\n"
+        );
+        assert_eq!(
+            page_eval_batch_result(Err(format!("## 1 {batch}\n! error: page expired"))).unwrap_err(),
+            "page expired"
+        );
+        assert!(!page_eval_batch_result(Err(format!("## 1 {batch}"))).unwrap_err().contains("private"));
     }
 
     #[test]
-    fn shipped_post_reader_script_takes_the_chunked_path() {
+    fn long_eval_rejects_batch_command_separators_in_page_names() {
+        assert!(page_eval_batch("reader-1", "42").is_ok());
+        assert!(page_eval_batch("reader\nother", "42").is_err());
+    }
+
+    #[test]
+    fn shipped_post_reader_script_uses_a_single_batch_line() {
         let script = format!(
             "{};window.__blindfbPost.initialize({})",
             concat!(
@@ -1621,7 +1621,8 @@ mod tests {
             serde_json::json!("https://www.facebook.com/a/posts/1")
         );
         assert!(script.len() > MAX_DIRECT_EVAL, "reader script is {} bytes", script.len());
-        assert_eq!(eval_chunks(&script).concat(), script);
+        let command = page_eval_batch("reader", &script).unwrap();
+        assert_eq!(command.lines().count(), 1);
     }
 
     #[test]

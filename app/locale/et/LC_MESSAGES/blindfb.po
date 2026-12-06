@@ -5516,3 +5516,11 @@ msgstr "Väljas (ilma klahvita)"
 #, rust-format
 #~ msgid "Reply to {author}"
 #~ msgstr "Vasta kasutajale {author}"
+
+#: crates/core/src\fb.rs:564
+msgid "Invalid backend page name."
+msgstr "Vigane taustateenuse lehe nimi."
+
+#: crates/core/src\fb.rs:579
+msgid "The backend returned an invalid reply."
+msgstr "Taustateenus tagastas vigase vastuse."

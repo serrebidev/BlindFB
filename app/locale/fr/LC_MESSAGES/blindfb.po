@@ -5599,3 +5599,11 @@ msgstr "Désactivé (aucun raccourci)"
 #~ "Les flèches sur Volume de la vidéo changent son pourcentage.\n"
 #~ "Applications ou Maj+F10 sur le texte de la publication : commenter, réagir ou partager. Sur un commentaire : répondre ou aimer.\n"
 #~ "Ctrl+Entrée dans la zone de commentaire envoie. Échap ferme le lecteur et arrête la lecture."
+
+#: crates/core/src\fb.rs:564
+msgid "Invalid backend page name."
+msgstr "Nom de page du moteur invalide."
+
+#: crates/core/src\fb.rs:579
+msgid "The backend returned an invalid reply."
+msgstr "Le moteur a renvoyé une réponse invalide."

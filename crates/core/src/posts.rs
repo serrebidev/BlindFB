@@ -439,6 +439,26 @@ pub fn is_photo_url(url: &str) -> bool {
         )
 }
 
+const PHOTO_PARENT_SCRIPT: &str = r#"(async()=>{const links=await window.__fb.waitFor(()=>{const found=[...new Set([...document.querySelectorAll('a[href]')].filter(a=>!a.closest('[role=article][aria-label],[aria-hidden=true],[inert]')&&window.__fb.visible(a)&&/^(View post|Voir la publication|Xem bài viết)$/i.test(window.__fb.clean(a.innerText||''))).map(a=>a.href))];return found.length===1?found[0]:null;},3000);return JSON.stringify(links);})()"#;
+
+fn parse_photo_parent(raw: &str) -> Option<String> {
+    let parent = serde_json::from_str::<Option<String>>(raw).ok()??;
+    let parent = crate::fb::web_url(&parent);
+    if is_photo_url(&parent) {
+        return None;
+    }
+    reader_url(&parent)
+}
+
+/// Read the link Facebook exposes from a photo to its post.
+pub(crate) fn photo_parent(fb: &Fb, target: &str) -> Option<String> {
+    let url = crate::fb::web_url(target);
+    if !is_photo_url(&url) {
+        return None;
+    }
+    parse_photo_parent(&fb.run(&["eval", &url, PHOTO_PARENT_SCRIPT]).ok()?)
+}
+
 /// The photo page's own picture (the largest loaded image, Facebook's media image
 /// first), after `STEP` presses of the page's next (1) or previous (-1) photo button.
 /// Those buttons are found by shape, any language: full-height strips beside the photo.
@@ -550,16 +570,9 @@ pub fn load(fb: &Fb, page: &str, target: &str) -> Result<String, String> {
             Some("photo" | "photo.php")
         )
     }) {
-        let parent = eval(
-            fb,
-            page,
-            r#"(async()=>{const links=await window.__fb.waitFor(()=>{const found=[...document.querySelectorAll('a[href]')].filter(a=>!a.closest('[role=article][aria-label]')&&window.__fb.visible(a)&&/^(View post|Voir la publication|Xem bài viết)$/i.test(window.__fb.clean(a.innerText||'')));return found.length===1?found[0].href:null;},3000);return JSON.stringify(links);})()"#,
-        )?;
-        if let Ok(Some(parent)) = serde_json::from_str::<Option<String>>(&parent) {
-            if let Some(parent) = reader_url(&parent).filter(|parent| !parent.contains("/photo")) {
-                fb.run(&["page", page, "open", &parent])?;
-                target = parent;
-            }
+        if let Some(parent) = parse_photo_parent(&eval(fb, page, PHOTO_PARENT_SCRIPT)?) {
+            fb.run(&["page", page, "open", &parent])?;
+            target = parent;
         }
     }
     // Before the first script: a page lost during load reopens this post, not the last one.

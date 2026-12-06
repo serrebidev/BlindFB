@@ -13,6 +13,42 @@ pub fn args(post: &str, path: &[String]) -> Vec<String> {
     args
 }
 
+/// Use the parent's menu when Facebook can only show an attachment's own controls.
+/// The returned target stays fixed while the user walks that menu.
+pub fn open(fb: &crate::Fb, post: &str, path: &[String]) -> Result<(String, String), String> {
+    menu_with_parent(
+        post,
+        path,
+        |target| {
+            let args = args(target, path);
+            fb.run(&args.iter().map(String::as_str).collect::<Vec<_>>())
+        },
+        || crate::posts::photo_parent(fb, post),
+    )
+}
+
+fn menu_with_parent(
+    post: &str,
+    path: &[String],
+    mut request: impl FnMut(&str) -> Result<String, String>,
+    parent: impl FnOnce() -> Option<String>,
+) -> Result<(String, String), String> {
+    let original = request(post);
+    if path.is_empty()
+        && crate::posts::is_photo_url(&crate::fb::web_url(post))
+        && !original.as_ref().is_ok_and(|output| parse(output).feed_card)
+    {
+        if let Some(parent) = parent() {
+            if let Ok(output) = request(&parent) {
+                if !parse(&output).choices.is_empty() {
+                    return Ok((parent, output));
+                }
+            }
+        }
+    }
+    original.map(|output| (post.to_owned(), output))
+}
+
 #[derive(Debug, Default, PartialEq)]
 pub struct Choice {
     pub label: String,
@@ -62,6 +98,30 @@ pub fn parse(output: &str) -> Step {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_photo_menu_falls_back_to_its_parent_only_before_a_choice_is_made() {
+        let photo = "/photo/?fbid=12&set=pcb.34";
+        let parent = "https://www.facebook.com/permalink.php?story_fbid=34&id=56";
+        let photo_menu = "from\tpost\noption\tDownload\t\t\n";
+        let parent_menu = "from\tpost\noption\tSnooze Example for 30 days\t\t\n";
+        let mut requested = Vec::new();
+        let result = menu_with_parent(
+            photo,
+            &[],
+            |target| {
+                requested.push(target.to_owned());
+                Ok(if target == photo { photo_menu } else { parent_menu }.to_owned())
+            },
+            || Some(parent.to_owned()),
+        ).unwrap();
+        assert_eq!(requested, [photo, parent]);
+        assert_eq!(result, (parent.to_owned(), parent_menu.to_owned()));
+        let feed = "from\tfeed\noption\tNot interested\t\t\n";
+        assert_eq!(menu_with_parent(photo, &[], |_| Ok(feed.to_owned()), || panic!("already on feed")).unwrap().0, photo);
+        assert_eq!(menu_with_parent(photo, &["Save post".to_owned()], |_| Ok(photo_menu.to_owned()), || panic!("must not replay presses")).unwrap().0, photo);
+        assert_eq!(menu_with_parent(photo, &[], |_| Ok(photo_menu.to_owned()), || None).unwrap().0, photo);
+    }
 
     #[test]
     fn args_press_each_label_in_order() {

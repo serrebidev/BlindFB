@@ -5535,3 +5535,11 @@ msgstr "Выкл (без сочетания)"
 #, rust-format
 #~ msgid "Reply to {author}"
 #~ msgstr "Ответ {author}"
+
+#: crates/core/src\fb.rs:564
+msgid "Invalid backend page name."
+msgstr "Недопустимое имя страницы в модуле подключения."
+
+#: crates/core/src\fb.rs:579
+msgid "The backend returned an invalid reply."
+msgstr "Модуль подключения вернул недопустимый ответ."
