@@ -6559,6 +6559,12 @@ fn handle_menu(ui: &Ui, id: i32) {
                 if url.starts_with("http") {
                     open_url(&url);
                     ui.status(&t("Opened the listing in your browser."));
+                } else {
+                    show_warning(
+                        &ui.frame,
+                        t("This listing has no web link."),
+                        &t("Open listing in browser"),
+                    );
                 }
             }
         }
