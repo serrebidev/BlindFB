@@ -27,10 +27,26 @@ fn release_urls() -> [String; 2] {
     ].map(|base| format!("{base}/tags/v{BACKEND_VERSION}"))
 }
 
-/// The managed backend exists but is not the build this BlindFB ships.
-pub fn managed_outdated() -> bool {
+/// What state the managed backend binary is in. "Present but won't run" is
+/// kept apart from "old version": updating fixes the second, never the
+/// first, and retrying a download at every launch just stalls startup.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ManagedState {
+    /// No managed binary installed yet; the first-run install handles it.
+    Missing,
+    /// Installed and reports the shipped version.
+    Current,
+    /// Installed, runs, but reports a different version.
+    Outdated,
+    /// Installed but will not run: it cannot start, exits badly, or reports
+    /// no version at all (a corrupt download, a broken update, …).
+    Broken,
+}
+
+/// Ask the managed backend which state it is in by running `--version`.
+pub fn managed_state() -> ManagedState {
     let Some(bin) = managed_bin().filter(|b| b.is_file()) else {
-        return false;
+        return ManagedState::Missing;
     };
     let mut command = std::process::Command::new(bin);
     #[cfg(windows)]
@@ -38,13 +54,57 @@ pub fn managed_outdated() -> bool {
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     }
-    command.arg("--version").output().map_or(true, |out| {
-        version_outdated(out.status.success(), &out.stdout)
-    })
+    match command.arg("--version").output() {
+        Ok(out) => classify_version(out.status.success(), &out.stdout),
+        Err(_) => ManagedState::Broken,
+    }
 }
 
-fn version_outdated(success: bool, stdout: &[u8]) -> bool {
-    !success || String::from_utf8_lossy(stdout).trim() != format!("fb {BACKEND_VERSION}")
+fn classify_version(success: bool, stdout: &[u8]) -> ManagedState {
+    let text = String::from_utf8_lossy(stdout);
+    let text = text.trim();
+    if !success || text.is_empty() {
+        ManagedState::Broken
+    } else if text == format!("fb {BACKEND_VERSION}") {
+        ManagedState::Current
+    } else {
+        ManagedState::Outdated
+    }
+}
+
+/// File in the data directory recording that the automatic backend update
+/// already failed under this app version, so startup does not retry the
+/// download at every launch. A new app version, or a manual install from
+/// the Backend menu, tries again.
+fn update_failed_marker() -> Option<PathBuf> {
+    data_dir().map(|dir| dir.join("backend-update-failed"))
+}
+
+fn marker_is_current(content: &str) -> bool {
+    content.trim() == env!("CARGO_PKG_VERSION")
+}
+
+/// The automatic update already failed once for this app version.
+pub fn update_failed_before() -> bool {
+    update_failed_marker()
+        .and_then(|path| fs::read_to_string(path).ok())
+        .is_some_and(|content| marker_is_current(&content))
+}
+
+/// Remember that the automatic update failed, until the next app version.
+pub fn note_update_failed() {
+    if let Some(path) = update_failed_marker() {
+        if let Some(dir) = path.parent() {
+            let _ = fs::create_dir_all(dir);
+        }
+        let _ = fs::write(path, env!("CARGO_PKG_VERSION"));
+    }
+}
+
+fn clear_update_failed() {
+    if let Some(path) = update_failed_marker() {
+        let _ = fs::remove_file(path);
+    }
 }
 
 fn exe_name() -> &'static str {
@@ -109,7 +169,21 @@ pub fn asset_name() -> Option<&'static str> {
 }
 
 pub(crate) fn get(url: &str) -> Result<Vec<u8>, String> {
-    let mut response = crate::http::agent()
+    get_with_agent(crate::http::agent(), url)
+}
+
+/// Like `get`, but the request (and the whole update it belongs to) must
+/// finish by `deadline`; the request's own timeout is whatever time is left.
+fn get_within(url: &str, deadline: Instant) -> Result<Vec<u8>, String> {
+    let remaining = deadline.saturating_duration_since(Instant::now());
+    if remaining.is_zero() {
+        return Err(t("the backend update timed out"));
+    }
+    get_with_agent(crate::http::agent_with_timeout(remaining), url)
+}
+
+fn get_with_agent(agent: ureq::Agent, url: &str) -> Result<Vec<u8>, String> {
+    let mut response = agent
         .get(url)
         .header("User-Agent", concat!("BlindFB/", env!("CARGO_PKG_VERSION")))
         .call()
@@ -180,6 +254,11 @@ fn extract(asset: &str, bytes: &[u8]) -> Result<Vec<u8>, String> {
     }
 }
 
+/// The whole install/update attempt — every download from both sources
+/// together — gets at most this long, so a dead network can never stall
+/// the app for the shared HTTP agent's 15 minutes per request.
+pub const UPDATE_BUDGET: Duration = Duration::from_secs(120);
+
 /// Download BlindFB's pinned facebook-cli release and install it as the managed
 /// backend. Stops a running managed daemon first so the binary can be
 /// replaced. Blocking; call from a worker thread. Returns a summary line.
@@ -187,19 +266,28 @@ pub fn install_or_update() -> Result<String, String> {
     let asset = asset_name().ok_or_else(|| t("no prebuilt backend for this platform"))?;
     let target = managed_bin().ok_or_else(|| t("could not find a place to install the backend"))?;
 
+    // One deadline for the whole attempt: the mirror retry shares what is
+    // left of the budget instead of starting a fresh one.
+    let deadline = Instant::now() + UPDATE_BUDGET;
     // The first source's error explains the failure best; the mirror is only a backup.
     let urls = release_urls();
-    let (tag, binary) = match download_backend(&urls[0], asset) {
+    let (tag, binary) = match download_backend(&urls[0], asset, deadline) {
         Ok(found) => found,
-        Err(error) => download_backend(&urls[1], asset).map_err(|_| error)?,
+        Err(error) => download_backend(&urls[1], asset, deadline).map_err(|_| error)?,
     };
-    finish_install(tag, binary, target)
+    let summary = finish_install(tag, binary, target)?;
+    clear_update_failed();
+    Ok(summary)
 }
 
 /// Fetch the release at `release_url`, download `asset`, check it against the
 /// release's SHA256SUMS and unpack the `fb` binary. Returns the tag and binary.
-fn download_backend(release_url: &str, asset: &str) -> Result<(String, Vec<u8>), String> {
-    let json: serde_json::Value = serde_json::from_slice(&get(release_url)?)
+fn download_backend(
+    release_url: &str,
+    asset: &str,
+    deadline: Instant,
+) -> Result<(String, Vec<u8>), String> {
+    let json: serde_json::Value = serde_json::from_slice(&get_within(release_url, deadline)?)
         .map_err(|e| tf!("download failed: {error}", error = e))?;
     let tag = json
         .get("tag_name")
@@ -226,8 +314,8 @@ fn download_backend(release_url: &str, asset: &str) -> Result<(String, Vec<u8>),
     let sums_url = url_of("SHA256SUMS")
         .ok_or_else(|| t("download failed: release has no checksums file"))?;
 
-    let bytes = get(&asset_url)?;
-    let sums = String::from_utf8_lossy(&get(&sums_url)?).into_owned();
+    let bytes = get_within(&asset_url, deadline)?;
+    let sums = String::from_utf8_lossy(&get_within(&sums_url, deadline)?).into_owned();
     let expected = expected_hash(&sums, asset)
         .ok_or_else(|| t("download failed: no checksum for this build"))?;
     if sha256_hex(&bytes) != expected {
@@ -351,10 +439,43 @@ mod tests {
     #[test]
     fn only_a_successful_shipped_version_is_current() {
         let current = format!("fb {BACKEND_VERSION}\r\n");
-        assert!(!version_outdated(true, current.as_bytes()));
-        assert!(version_outdated(false, current.as_bytes()));
-        assert!(version_outdated(true, b"fb 0.1.5\n"));
-        assert!(version_outdated(true, b""));
+        assert_eq!(
+            classify_version(true, current.as_bytes()),
+            ManagedState::Current
+        );
+        assert_eq!(
+            classify_version(true, b"fb 0.1.5\n"),
+            ManagedState::Outdated
+        );
+    }
+
+    #[test]
+    fn a_backend_that_will_not_run_is_broken_not_outdated() {
+        let current = format!("fb {BACKEND_VERSION}\n");
+        // Crashed or failed to start, whatever it managed to print.
+        assert_eq!(
+            classify_version(false, current.as_bytes()),
+            ManagedState::Broken
+        );
+        assert_eq!(classify_version(false, b""), ManagedState::Broken);
+        // Ran "successfully" but said nothing usable: not an old version.
+        assert_eq!(classify_version(true, b""), ManagedState::Broken);
+        assert_eq!(classify_version(true, b"  \n"), ManagedState::Broken);
+    }
+
+    #[test]
+    fn the_failed_update_marker_counts_only_for_this_app_version() {
+        assert!(marker_is_current(env!("CARGO_PKG_VERSION")));
+        assert!(marker_is_current(&format!(" {} \n", env!("CARGO_PKG_VERSION"))));
+        assert!(!marker_is_current("0.0.1"));
+        assert!(!marker_is_current(""));
+    }
+
+    #[test]
+    fn an_expired_update_deadline_fails_before_any_download() {
+        let past = Instant::now() - Duration::from_secs(1);
+        let error = get_within("http://127.0.0.1/", past).unwrap_err();
+        assert!(error.contains("timed out"), "{error}");
     }
 
     #[test]

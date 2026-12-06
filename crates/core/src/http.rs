@@ -9,23 +9,32 @@ pub(crate) fn download_body(body: &mut ureq::Body) -> Result<Vec<u8>, ureq::Erro
     body.with_config().limit(512 * 1024 * 1024).read_to_vec()
 }
 
+fn build_agent(timeout_global: Duration) -> ureq::Agent {
+    let tls = ureq::tls::TlsConfig::builder()
+        .root_certs(ureq::tls::RootCerts::PlatformVerifier)
+        .build();
+    ureq::Agent::config_builder()
+        .tls_config(tls)
+        .timeout_connect(Some(Duration::from_secs(15)))
+        .timeout_per_read(Some(Duration::from_secs(30)))
+        .timeout_per_write(Some(Duration::from_secs(30)))
+        .timeout_global(Some(timeout_global))
+        .build()
+        .into()
+}
+
 pub fn agent() -> ureq::Agent {
     static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
     AGENT
-        .get_or_init(|| {
-            let tls = ureq::tls::TlsConfig::builder()
-                .root_certs(ureq::tls::RootCerts::PlatformVerifier)
-                .build();
-            ureq::Agent::config_builder()
-                .tls_config(tls)
-                .timeout_connect(Some(Duration::from_secs(15)))
-                .timeout_per_read(Some(Duration::from_secs(30)))
-                .timeout_per_write(Some(Duration::from_secs(30)))
-                .timeout_global(Some(Duration::from_secs(15 * 60)))
-                .build()
-                .into()
-        })
+        .get_or_init(|| build_agent(Duration::from_secs(15 * 60)))
         .clone()
+}
+
+/// A one-off agent whose whole request — connect, send, and reading the
+/// body — is capped at `timeout_global`, for callers working to an overall
+/// deadline (the backend update) rather than the shared agent's 15 minutes.
+pub(crate) fn agent_with_timeout(timeout_global: Duration) -> ureq::Agent {
+    build_agent(timeout_global)
 }
 
 #[cfg(test)]
@@ -51,6 +60,15 @@ mod tests {
         assert_eq!(
             first.config().timeouts().connect,
             Some(Duration::from_secs(15))
+        );
+    }
+
+    #[test]
+    fn a_deadline_agent_carries_its_own_global_timeout() {
+        let agent = agent_with_timeout(Duration::from_secs(42));
+        assert_eq!(
+            agent.config().timeouts().global,
+            Some(Duration::from_secs(42))
         );
     }
 }

@@ -448,6 +448,8 @@ enum Tag {
     Silent,
     SetupStatus,
     SetupInstall,
+    /// The deferred startup backend update, run after the first status answer.
+    StartupUpdate,
     SetupLogin,
     BrowserInstalled,
     BrowserInstalledMenu,
@@ -1389,15 +1391,10 @@ fn spawn_worker(
         let mut fb = fb;
         let read_gate = std::sync::Arc::new(ReadGate::new(2));
         let describe_gate = std::sync::Arc::new(ReadGate::new(2));
-        // Before the first backend command, so an old daemon never serves this session.
-        if blindfb_core::backend::managed_outdated() {
-            startup_log("setup: updating the Facebook backend");
-            match blindfb_core::backend::install_or_update() {
-                Ok(summary) => startup_log(&format!("setup: {summary}")),
-                Err(error) => startup_log(&format!("setup: backend update failed: {error}")),
-            }
-            fb = Fb::discover();
-        }
+        // The startup backend update runs only after the first job — the
+        // setup status check — has been answered, so a slow download can
+        // never hold the app on "Checking the Facebook backend…".
+        let mut startup_update_pending = true;
         while let Ok(mut job) = jobs.recv() {
             // Arrowing through Views queues a load per section; run only the one still wanted for that section.
             let list = match &job.tag {
@@ -1740,7 +1737,66 @@ fn spawn_worker(
             {
                 break;
             }
+            if startup_update_pending {
+                startup_update_pending = false;
+                startup_backend_update(&mut fb, &done);
+            }
         }
+    });
+}
+
+/// The startup backend update, deferred until after the first status
+/// answer. The outcome is reported once, as a StartupUpdate result the UI
+/// puts on the status line — never only in the startup log. A backend that
+/// is present but will not run is NOT downloaded over: the user gets an
+/// error naming the path and the Backend menu remedy instead, and a failed
+/// update is remembered so it is not retried until the next app version or
+/// a manual request.
+fn startup_backend_update(fb: &mut Option<Fb>, done: &Sender<Done>) {
+    use blindfb_core::backend::ManagedState;
+    let result = match blindfb_core::backend::managed_state() {
+        ManagedState::Current | ManagedState::Missing => return,
+        ManagedState::Broken => {
+            let path = blindfb_core::backend::managed_bin()
+                .map(|path| path.display().to_string())
+                .unwrap_or_default();
+            startup_log(&format!(
+                "setup: backend at {path} is installed but will not run"
+            ));
+            Err(tf!(
+                "The Facebook backend at {path} is installed but will not run. Reinstall it with Backend → Install or update backend.",
+                path = path
+            ))
+        }
+        ManagedState::Outdated => {
+            if blindfb_core::backend::update_failed_before() {
+                startup_log("setup: backend update skipped; it already failed for this version");
+                Ok(t(
+                    "The Facebook backend is out of date, but updating it failed last time, so it was not retried. Use Backend → Install or update backend to try again.",
+                ))
+            } else {
+                startup_log("setup: updating the Facebook backend");
+                match blindfb_core::backend::install_or_update() {
+                    Ok(summary) => {
+                        startup_log(&format!("setup: {summary}"));
+                        *fb = Fb::discover();
+                        Ok(summary)
+                    }
+                    Err(error) => {
+                        blindfb_core::backend::note_update_failed();
+                        startup_log(&format!("setup: backend update failed: {error}"));
+                        Err(tf!(
+                            "The Facebook backend could not be updated: {error} The old backend is still in use.",
+                            error = error
+                        ))
+                    }
+                }
+            }
+        }
+    };
+    let _ = done.send(Done {
+        tag: Tag::StartupUpdate,
+        result,
     });
 }
 
@@ -5308,6 +5364,11 @@ fn apply_done(ui: &Ui, done: Done) {
                 }
             }
         }
+        Tag::StartupUpdate => match done.result {
+            // Reported once, on the status line; the startup log has the detail.
+            Ok(summary) => ui.status(&summary),
+            Err(error) => ui.status(&error),
+        },
         Tag::SetupStatus => match done.result {
             Ok(out) if out.contains("logged in") && !out.contains("not logged in") => {
                 startup_log("setup: backend present and signed in");
