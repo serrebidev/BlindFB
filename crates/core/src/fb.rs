@@ -692,6 +692,10 @@ pub fn saved_args(count: u32) -> Vec<String> {
         count.to_string(),
         "--full".to_owned(),
         "--reaction-state".to_owned(),
+        // Rows must carry their post URLs like feed rows do: with a short
+        // daemon ref in field 0, `describe_key` finds no web address and
+        // saved posts can never be described (audit Rest H2).
+        "--urls".to_owned(),
     ]
 }
 
@@ -1603,6 +1607,14 @@ mod tests {
             args,
             ["send", "--file=a.pdf", "--", "Weekend plans", "on my way"]
         );
+    }
+
+    #[test]
+    fn builds_saved_with_urls() {
+        // Saved rows load with --urls so field 0 is the post URL, the same
+        // shape feed rows have; without it describe_key skips every row.
+        let args = saved_args(10);
+        assert_eq!(args, ["saved", "-n", "10", "--full", "--reaction-state", "--urls"]);
     }
 
     #[test]

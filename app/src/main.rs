@@ -7929,6 +7929,31 @@ mod tests {
     }
 
     #[test]
+    fn describe_key_takes_saved_rows_by_their_url() {
+        // Saved loads with --urls (saved_args), so a saved row's first
+        // field is its post URL and it describes exactly like a feed row;
+        // a saved row still carrying a daemon ref cannot be described.
+        let row = |first: &str| Record {
+            author_ref: None,
+            reaction: None,
+            links: Vec::new(),
+            description: None,
+            fields: vec![first.into(), "Judy Macdonald".into()],
+            raw: String::new(),
+        };
+        assert_eq!(
+            describe_key(
+                &View::Saved,
+                &row("https://www.facebook.com/judyglen100/posts/pfbid02MH6")
+            )
+            .as_deref(),
+            Some("https://www.facebook.com/judyglen100/posts/pfbid02MH6")
+        );
+        assert_eq!(describe_key(&View::Saved, &row("p12345")), None);
+        assert!(default_args(&View::Saved).unwrap().iter().any(|arg| arg == "--urls"));
+    }
+
+    #[test]
     fn photo_notifications_use_the_canonical_post_and_include_the_description() {
         let mut row = Record {
             author_ref: None,
