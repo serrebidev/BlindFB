@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const source = fs.readFileSync(__dirname + '/questions.js', 'utf8');
 
-function fixture() {
+function fixture(de = false) {
   let submitted = 0, cancelled = 0, enabled = true, closes = true;
   const node = (attrs = {}, extra = {}) => ({
     isConnected: true, visible: true, innerText: '', labels: [],
@@ -24,12 +24,12 @@ function fixture() {
   const check = node({'aria-label': 'I agree to the group rules'}, {
     type: 'checkbox', checked: false, parentElement: d, click() {this.checked = !this.checked;},
   });
-  const submit = node({'aria-label': 'Submit'}, {click() {submitted++; if (closes) d.isConnected = false;}});
-  const cancel = node({'aria-label': 'Close'}, {click() {cancelled++; d.isConnected = false;}});
+  const submit = node({'aria-label': de ? 'Absenden' : 'Submit'}, {click() {submitted++; if (closes) d.isConnected = false;}});
+  const cancel = node({'aria-label': de ? 'Abbrechen' : 'Close'}, {click() {cancelled++; d.isConnected = false;}});
   const fields = [text, ...radios, check]; // Deliberately put a text question before a choice question.
   d.contains = e => fields.includes(e);
   d.querySelector = selector => selector.includes('input[type=radio]') ? text : null;
-  d.querySelectorAll = selector => selector === '[role=button],button' ? [submit, cancel] : fields;
+  d.querySelectorAll = selector => selector === '[role=button],button' ? (de ? [cancel, submit] : [submit, cancel]) : fields;
   const document = {
     querySelectorAll: () => [root, d],
     getElementById: id => ({textContent: id}),
@@ -112,5 +112,18 @@ function fixture() {
   await assert.rejects(f.api.submit(form.token, ['Hope', 0, true]), /did not confirm/);
   await assert.rejects(f.api.submit(form.token, ['Hope', 0, true]), /changed/);
   assert.equal(f.submitted, 1);
+  // German Facebook: neither "Absenden" nor "Abbrechen" is in the word lists.
+  // Submit is found as the form's last action, Cancel as the one before it.
+  f = fixture(true);
+  form = JSON.parse(f.api.read(f.d)).participation;
+  assert.equal(await f.api.submit(form.token, ['Ich diskutiere Hope.', 1, true]), 'submitted');
+  assert.equal(f.submitted, 1);
+  assert.equal(f.cancelled, 0);
+
+  f = fixture(true);
+  form = JSON.parse(f.api.read(f.d)).participation;
+  assert.equal(f.api.cancel(form.token), 'cancelled');
+  assert.equal(f.cancelled, 1);
+  assert.equal(f.submitted, 0);
   console.log('Participation fixtures passed: DOM order, native choices, rules, validation, stale forms, cancel, single submission.');
 })().catch(error => {console.error(error); process.exitCode = 1;});

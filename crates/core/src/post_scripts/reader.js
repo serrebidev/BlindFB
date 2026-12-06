@@ -290,9 +290,15 @@
     const lines = W.textLines(article, element => own(element, article) && !element.closest(EDITOR + ',script,style,[aria-hidden=true]') && F.visible(element)).map(F.clean).filter(Boolean);
     const author = lines[0] || article.getAttribute('aria-label') || '';
     const authorRef = F.profilePath ? [...article.querySelectorAll('a[href]')].filter(a => a.closest(ARTICLE) === article).map(a => F.profilePath(a.href !== undefined ? a.href : a.getAttribute('href'))).find(Boolean) || null : null;
-    const ti = lines.findIndex((text, index) => index < 7 && time.test(text));
+    // The comment's own buttons name themselves in the page's language; their lines are
+    // actions, not text, whatever words Facebook uses for them.
+    const controlTexts = new Set([...article.querySelectorAll('[role=button],button')].filter(element => own(element, article)).map(element => label(element) || F.clean(element.innerText || '')).filter(Boolean));
+    // The timestamp is the text of the comment's own permalink, in any language.
+    const stamp = [...article.querySelectorAll('a[href]')].filter(element => own(element, article)).find(a => { try { const u = new URL(a.href, location.href); return u.searchParams.has('comment_id') || u.searchParams.has('reply_comment_id'); } catch { return false; } });
+    const stampText = stamp ? F.clean(stamp.innerText || '') : '';
+    const ti = lines.findIndex((text, index) => index < 7 && (time.test(text) || (stampText && text === stampText)));
     // A link preview repeats its title (once as text, once as the heading of its link).
-    const body = lines.slice(1).filter((text, index) => index + 1 !== ti && !action.test(text) && !W.commentBadge.test(text)).filter((text, index, all) => text !== all[index - 1]);
+    const body = lines.slice(1).filter((text, index) => index + 1 !== ti && !action.test(text) && !W.commentBadge.test(text) && !controlTexts.has(text)).filter((text, index, all) => text !== all[index - 1]);
     // A bare number after the text is the reaction count.
     if (body.length > 1 && /^\d+$/.test(body[body.length - 1])) body.pop();
     const ancestor = article.parentElement.closest(ARTICLE);
@@ -305,7 +311,14 @@
   }
 
   // A comment's own Like button: "Like" until you react, then "Remove <your reaction>".
-  const likeButtons = article => [...article.querySelectorAll('[role=button],button')].filter(element => own(element, article) && F.visible(element) && W.commentLike.test(label(element) || F.clean(element.innerText || '')));
+  // In a language labels.js does not know, it is the comment action that carries a
+  // pressed state instead (Like toggles, Reply does not).
+  const likeButtons = article => {
+    const buttons = [...article.querySelectorAll('[role=button],button')].filter(element => own(element, article) && F.visible(element));
+    const named = buttons.filter(element => W.commentLike.test(label(element) || F.clean(element.innerText || '')));
+    if (named.length) return named;
+    return buttons.filter(element => ['true', 'false'].includes(element.getAttribute('aria-pressed')));
+  };
 
   const fingerprint = value => JSON.stringify([value.id, value.author, value.author_ref, value.text, value.parent_id, value.url]);
   function collect() {
@@ -335,11 +348,24 @@
     const controls = () => [...root.querySelectorAll('[role=button],button')].filter(element => F.visible(element));
     if (controls().some(element => W.allComments.test(text(element)))) return;
     const triggers = controls().filter(element => W.commentSort.test(text(element)));
-    if (triggers.length !== 1) return;
+    if (triggers.length !== 1) {
+      // Unknown language: the sort control is the one menu trigger outside the
+      // comments themselves; any doubt still leaves the sort as Facebook left it.
+      const structural = controls().filter(element => !element.closest(ARTICLE) && ['menu', 'listbox', 'dialog', 'true'].includes(element.getAttribute('aria-haspopup')));
+      if (structural.length !== 1) return;
+      triggers.splice(0, triggers.length, structural[0]);
+    }
     triggers[0].click();
     const option = await wait(() => {
-      const found = [...new Set([...root.querySelectorAll('[role=menuitem],[role=option],[role=button],button'), ...document.querySelectorAll('[role=menuitem],[role=option],[role=button],button')])].filter(element => F.visible(element) && W.allComments.test(text(element)));
-      return found.length === 1 ? found[0] : null;
+      const items = [...new Set([...root.querySelectorAll('[role=menuitem],[role=option],[role=button],button'), ...document.querySelectorAll('[role=menuitem],[role=option],[role=button],button')])].filter(element => F.visible(element));
+      const named = items.filter(element => W.allComments.test(text(element)));
+      if (named.length === 1) return named[0];
+      if (named.length) return null;
+      // Unknown language: the sort options are radio items; "All comments" is the
+      // last unselected one (the current sort is the selected one).
+      const radios = items.filter(element => ['true', 'false'].includes(element.getAttribute('aria-checked') ?? element.getAttribute('aria-selected')));
+      const open = radios.filter(element => (element.getAttribute('aria-checked') ?? element.getAttribute('aria-selected')) === 'false');
+      return open.length ? open[open.length - 1] : null;
     }, 5000);
     if (!option) {
       // Close the menu again so it does not stay over the comments.
@@ -379,7 +405,27 @@
       const text = F.clean(element.innerText || '') || label(element);
       return W.viewReplies.test(text) || W.viewMoreComments.test(text);
     };
-    const remaining = () => [...root.querySelectorAll('[role=button],button')].filter(element => F.visible(element) && loadsMore(element));
+    // Unknown language: a load control is a button that is not a comment action
+    // (not one of the comment's first two own buttons, not its Like, nothing with
+    // a pressed state or a popup) — outside every comment for more comments, or
+    // after the action row inside one for its replies.
+    const fallbackLoad = element => {
+      const text = F.clean(element.innerText || '') || label(element);
+      if (!text || W.commentAction.test(text) || W.seeMore.test(text)) return false;
+      if (W.allComments.test(text) || W.commentSort.test(text)) return false;
+      if (element.getAttribute('aria-haspopup')) return false;
+      if (['true', 'false'].includes(element.getAttribute('aria-pressed'))) return false;
+      const host = element.closest(ARTICLE);
+      if (!host) return true;
+      if (likeButtons(host).includes(element)) return false;
+      const ownButtons = [...host.querySelectorAll('[role=button],button')].filter(other => other.closest(ARTICLE) === host);
+      return !ownButtons.slice(0, 2).includes(element);
+    };
+    const remaining = () => {
+      const all = [...root.querySelectorAll('[role=button],button')].filter(element => F.visible(element));
+      const named = all.filter(loadsMore);
+      return named.length ? named : all.filter(fallbackLoad);
+    };
     for (let round = 0; round < 25; round++) {
       if (root.querySelectorAll(ARTICLE).length >= commentLimit) return false;
       const buttons = remaining();
@@ -556,7 +602,14 @@
     let thread = null, replyTo = '';
     if (parent !== null) {
       const article = selected(parent);
-      const replies = [...article.querySelectorAll('[role=button],button,a')].filter(element => own(element, article) && F.visible(element) && W.reply.test(label(element) || F.clean(element.innerText || '')));
+      let replies = [...article.querySelectorAll('[role=button],button,a')].filter(element => own(element, article) && F.visible(element) && W.reply.test(label(element) || F.clean(element.innerText || '')));
+      if (!replies.length) {
+        // Unknown language: a comment's Reply is its one action button that is
+        // not its Like button.
+        const likes = likeButtons(article);
+        const rest = [...article.querySelectorAll('[role=button],button')].filter(element => own(element, article) && F.visible(element) && !likes.includes(element));
+        if (rest.length === 1) replies = rest;
+      }
       if (replies.length !== 1) throw Error('The selected comment has no unique Reply action. Nothing was sent.');
       const value = comment(article);
       thread = value.parent_id || value.id;
@@ -627,7 +680,12 @@
     const buttons = likeButtons(article);
     if (buttons.length !== 1) throw Error('The selected comment has no unique Like button. Nothing was changed.');
     const button = buttons[0];
-    const reacted = () => !W.commentUnliked.test(label(button) || F.clean(button.innerText || '')) || button.getAttribute('aria-pressed') === 'true';
+    const reacted = () => {
+      const text = label(button) || F.clean(button.innerText || '');
+      // In a language labels.js does not know, only the pressed state speaks.
+      if (W.commentLike.test(text)) return !W.commentUnliked.test(text) || button.getAttribute('aria-pressed') === 'true';
+      return button.getAttribute('aria-pressed') === 'true';
+    };
     if (want !== undefined && reacted() === (want !== 'none')) return read();
     const state = () => [label(button), button.getAttribute('aria-pressed'), F.clean(button.innerText || ''), button.className].join('|');
     const before = state();
@@ -647,13 +705,32 @@
   const shareControls = (layer, selector) => [...layer.querySelectorAll(selector)]
     .filter(element => shareVisible(element) && element.closest(SHARE_LAYER) === layer);
   const shareName = element => label(element) || F.clean(element.innerText || '');
-  const shareNowButton = dialog => shareControls(dialog, '[role=button],button')
-    .filter(element => W.shareNow.test(shareName(element)));
+  const shareNowButtons = (dialog, structural) => {
+    const buttons = shareControls(dialog, '[role=button],button');
+    const named = buttons.filter(element => W.shareNow.test(shareName(element)));
+    if (named.length || !structural) return named;
+    // Unknown language: the submit is the editor's last action without a popup
+    // (the audience button carries the popup; Close sits first).
+    const plain = buttons.filter(element => !element.getAttribute('aria-haspopup'));
+    return plain.length ? [plain[plain.length - 1]] : [];
+  };
+  const shareNowButton = dialog => shareNowButtons(dialog, true);
 
   function shareButton() {
     current();
-    const buttons = [...(card || root).querySelectorAll('[role=button],button')].filter(element => !element.closest(ARTICLE) && shareVisible(element) && W.share.test(label(element)));
-    if (buttons.length !== 1) throw Error('This post has no unique Share button. Nothing was shared.');
+    const scope = card || root;
+    const buttons = [...scope.querySelectorAll('[role=button],button')].filter(element => !element.closest(ARTICLE) && shareVisible(element) && W.share.test(label(element)));
+    if (buttons.length !== 1) {
+      if (buttons.length) throw Error('This post has no unique Share button. Nothing was shared.');
+      // Unknown language: Share is the last action in the row that holds the
+      // Like marker — Like, Comment, Share, in that order in every language.
+      const like = scope.querySelector('[data-ad-rendering-role=like_button]');
+      for (let row = like, depth = 0; row && depth < 5; depth++, row = row.parentElement) {
+        const actions = [...row.querySelectorAll('[role=button],button')].filter(element => !element.closest(ARTICLE) && shareVisible(element));
+        if (actions.length >= 3) return actions[actions.length - 1];
+      }
+      throw Error('This post has no unique Share button. Nothing was shared.');
+    }
     return buttons[0];
   }
 
@@ -718,7 +795,7 @@
       // The feed target is first in every language recorded (English, French),
       // so press the first row — the editor it opens is verified as usual.
       const sheets = layers.map(layer => ({layer, rows: shareControls(layer, SHARE_ACTION).filter(fresh)}))
-        .filter(({layer, rows}) => rows.length >= 3 && shareNowButton(layer).length === 0
+        .filter(({layer, rows}) => rows.length >= 3 && shareNowButtons(layer, false).length === 0
           && shareControls(layer, EDITOR).length === 0);
       if (sheets.length === 1) {
         wentToFeed = true;
@@ -769,8 +846,14 @@
   async function shareClose() {
     const dialog = sharing && sharing.dialog;
     sharing = null;
-    const close = dialog?.isConnected && shareVisible(dialog)
+    let close = dialog?.isConnected && shareVisible(dialog)
       ? shareControls(dialog, '[role=button],button').filter(element => W.close.test(shareName(element))) : [];
+    if (!close.length && dialog?.isConnected && shareVisible(dialog)) {
+      // Unknown language: Close is the dialog action that is neither the submit
+      // nor the audience (popup) button.
+      const submit = shareNowButton(dialog);
+      close = shareControls(dialog, '[role=button],button').filter(element => !submit.includes(element) && !element.getAttribute('aria-haspopup'));
+    }
     if (close.length !== 1) return 'closed';
     close[0].click();
     const discard = await F.waitFor(() => [...document.querySelectorAll('[role=button],button')].find(element => F.visible(element) && W.discardDraft.test(F.clean(element.innerText || '') || label(element))), 2000);
@@ -861,7 +944,12 @@
       const inReelViewer = () => /^\/reel\//.test(new URL(location.href).pathname);
       const leaveComment = () => {
         const found = buttonLabeled(document, W.leaveComment);
-        return found.length === 1 ? found[0] : null;
+        if (found.length === 1) return found[0];
+        if (found.length) return null;
+        // Unknown language: like a reel's Comment button, it is the one action
+        // that expands a panel in place (More options expands a popup menu).
+        const structural = [...document.querySelectorAll('[role=button][aria-label]')].filter(element => F.visible(element) && element.getAttribute('aria-expanded') !== null && element.getAttribute('aria-haspopup') === null);
+        return structural.length === 1 ? structural[0] : null;
       };
       // Facebook can send a /videos/ link on to the reel viewer once the page has loaded.
       if (isVideo) await F.waitFor(() => inReelViewer() || leaveComment(), 15000);

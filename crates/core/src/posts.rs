@@ -439,7 +439,7 @@ pub fn is_photo_url(url: &str) -> bool {
         )
 }
 
-const PHOTO_PARENT_SCRIPT: &str = r#"(async()=>{const links=await window.__fb.waitFor(()=>{const found=[...new Set([...document.querySelectorAll('a[href]')].filter(a=>!a.closest('[role=article][aria-label],[aria-hidden=true],[inert]')&&window.__fb.visible(a)&&/^(View post|Voir la publication|Xem bài viết)$/i.test(window.__fb.clean(a.innerText||''))).map(a=>a.href))];return found.length===1?found[0]:null;},3000);return JSON.stringify(links);})()"#;
+const PHOTO_PARENT_SCRIPT: &str = r#"(async()=>{const links=await window.__fb.waitFor(()=>{const anchors=[...document.querySelectorAll('a[href]')].filter(a=>!a.closest('[role=article][aria-label],[aria-hidden=true],[inert]')&&window.__fb.visible(a));const named=[...new Set(anchors.filter(a=>/^(View post|Voir la publication|Xem bài viết)$/i.test(window.__fb.clean(a.innerText||''))).map(a=>a.href))];if(named.length===1)return named[0];if(named.length)return null;const shaped=[...new Set(anchors.filter(a=>{try{const u=new URL(a.href);return /(^|\.)facebook\.com$/.test(u.hostname)&&/(?:\/posts\/|\/permalink\/|story\.php)/.test(u.pathname+u.search);}catch{return false;}}).map(a=>a.href))];return shaped.length===1?shaped[0]:null;},3000);return JSON.stringify(links);})()"#;
 
 fn parse_photo_parent(raw: &str) -> Option<String> {
     let parent = serde_json::from_str::<Option<String>>(raw).ok()??;

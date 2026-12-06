@@ -135,7 +135,12 @@
       }
       if (rows.length >= count) break;
       const before = location.href;
-      const next = [...document.querySelectorAll('[role=button][aria-label]')].filter(b => F.visible(b) && W.nextReel.test(label(b)));
+      let next = [...document.querySelectorAll('[role=button][aria-label]')].filter(b => F.visible(b) && W.nextReel.test(label(b)));
+      if (!next.length) {
+        // Unknown language: the Next control is the one labelled button outside
+        // the current card; anything else leaves the list as it is.
+        next = [...document.querySelectorAll('[role=button][aria-label]')].filter(b => F.visible(b) && label(b) && !card.contains(b));
+      }
       if (next.length !== 1) break;
       next[0].click();
       if (!await F.waitFor(() => location.href !== before && currentCard(), 6000)) break;

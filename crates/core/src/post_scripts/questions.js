@@ -86,8 +86,14 @@
     try {
       button = await F.waitFor(() => {
         current(token);
-        const buttons = [...form.d.querySelectorAll('[role=button],button')].filter(e => F.visible(e) && F.enabled(e) && /^(Submit|Submit answers|Send|Gửi|Envoyer|Soumettre|Отправить|Saada)$/i.test(name(e) || text(e)));
-        return buttons.length === 1 ? buttons[0] : null;
+        const buttons = [...form.d.querySelectorAll('[role=button],button')].filter(e => F.visible(e) && F.enabled(e));
+        const named = buttons.filter(e => /^(Submit|Submit answers|Send|Gửi|Envoyer|Soumettre|Отправить|Saada)$/i.test(name(e) || text(e)));
+        if (named.length === 1) return named[0];
+        if (named.length) return null;
+        // Unknown language: Submit is the form's last action button (Cancel sits
+        // first); never a button whose words say Cancel in a known language.
+        const rest = buttons.filter(e => !/^(Cancel|Close|Hủy|Đóng|Annuler|Fermer|Отмена|Закрыть|Tühista|Sulge)$/i.test(name(e) || text(e)));
+        return rest.length ? rest[rest.length - 1] : null;
       }, 3000);
       if (!button) throw Error('Facebook has not enabled Submit. Check your answers and agreement to the group rules.');
     } catch (error) {
@@ -103,7 +109,12 @@
 
   function cancel(token) {
     const {d} = current(token);
-    const buttons = [...d.querySelectorAll('[role=button],button')].filter(e => F.visible(e) && /^(Cancel|Close|Hủy|Đóng|Annuler|Fermer|Отмена|Закрыть|Tühista|Sulge)$/i.test(name(e) || text(e)));
+    const all = [...d.querySelectorAll('[role=button],button')].filter(e => F.visible(e));
+    let buttons = all.filter(e => /^(Cancel|Close|Hủy|Đóng|Annuler|Fermer|Отмена|Закрыть|Tühista|Sulge)$/i.test(name(e) || text(e)));
+    if (!buttons.length && all.length >= 2) {
+      // Unknown language: Cancel is the action that is not the last (Submit) one.
+      buttons = all.slice(0, -1);
+    }
     if (buttons.length !== 1) throw Error('Close the participation review on Facebook before trying again.');
     saved = null;
     buttons[0].click();

@@ -844,6 +844,139 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   await stuck.api.loadMore();
   assert.equal(stuck.timeSpentWaiting - beforeMore, 5_000, 'explicit load retains its full wait');
   assert.equal(sortedDetail.comments_incomplete, undefined, 'a complete thread carries no flag');
+  // German Facebook: no word anywhere in labels.js. Reading a post must still
+  // switch the comment sort (menu trigger + radio options), load replies and
+  // later comments (load controls by shape), read the time from the comment's
+  // permalink, and keep the comment's own action words out of its text.
+  {
+    const de = fixture();
+    const first = de.article('1');
+    first.lines = ['Kommentar Autor', '2 Std.', 'Ein deutscher Kommentartext', 'Gefällt mir', 'Antworten'];
+    const stampQuery = first.querySelectorAll;
+    first.querySelectorAll = selector => selector === 'a[href]' ? stampQuery(selector).map(a => ({...a, innerText: '2 Std.'})) : stampQuery(selector);
+    let pressed = 'false';
+    const deLike = {closest: () => first, isConnected: true, className: '',
+      getAttribute: name => name === 'aria-label' ? 'Gefällt mir' : name === 'aria-pressed' ? pressed : null,
+      click() { pressed = pressed === 'true' ? 'false' : 'true'; }};
+    const deBox = de.makeEditor(first);
+    const deReply = de.replyAction(first, deBox, '', 'Antworten');
+    first.actions = [deLike, deReply];
+    let menuOpen = false, allShown = false;
+    const deSort = {innerText: 'Relevanteste', isConnected: true, closest: () => null,
+      getAttribute: name => name === 'aria-haspopup' ? 'menu' : null,
+      click() { if (!allShown) menuOpen = !menuOpen; }};
+    const deOptions = ['Relevanteste', 'Neueste', 'Alle Kommentare'].map((optionName, index) => ({
+      innerText: optionName, get isConnected() { return menuOpen; }, closest: () => null,
+      getAttribute: key => key === 'aria-checked' ? (index === 0 ? 'true' : 'false') : null,
+      click() { menuOpen = false; if (index === 2 && !allShown) { allShown = true; const extra = de.article('2'); extra.lines = ['Gefilterter Autor', '3 Std.', 'Ein gefilterter Kommentar']; } },
+    }));
+    let repliesShown = false, moreShown = false;
+    const deReplies = {innerText: 'Antworten anzeigen', isConnected: true, closest: () => first,
+      getAttribute: () => null,
+      click() { if (!repliesShown) { repliesShown = true; deReplies.isConnected = false; const reply = de.article('3', first); reply.lines = ['Antwort Autor', '1 Std.', 'Eine versteckte Antwort']; } }};
+    const deMore = {innerText: 'Weitere Kommentare anzeigen', isConnected: true, closest: () => null,
+      getAttribute: () => null,
+      click() { if (!moreShown) { moreShown = true; deMore.isConnected = false; const extra = de.article('4'); extra.lines = ['Später Autor', '4 Std.', 'Ein später Kommentar']; } }};
+    const rootQuery = de.scope.querySelectorAll;
+    de.scope.querySelectorAll = selector => selector === '[role=button],button' ? [deSort, deReplies, deMore].filter(b => b.isConnected)
+      : selector === '[role=menuitem],[role=option],[role=button],button' ? (menuOpen ? deOptions : []) : rootQuery(selector);
+    const detail = JSON.parse(await de.api.initialize('https://www.facebook.com/a/posts/1'));
+    assert.equal(detail.comments_incomplete, undefined, 'the German thread loads completely');
+    assert.deepEqual(detail.comments.map(c => c.id), ['1', '2', '3', '4']);
+    const firstRead = detail.comments.find(c => c.id === '1');
+    assert.equal(firstRead.time, '2 Std.', 'the time is read from the permalink text');
+    assert.equal(firstRead.text, 'Ein deutscher Kommentartext', 'the action words stay out of the text');
+    assert.equal(detail.comments.find(c => c.id === '3').parent_id, '1');
+    // Like is the action with a pressed state; Reply is the one action left.
+    const liked = JSON.parse(await de.api.like('1', 'like'));
+    assert.equal(pressed, 'true');
+    assert.equal(liked.comments.find(c => c.id === '1').reaction_label, 'Gefällt mir');
+    await de.api.like('1', 'like');
+    assert.equal(pressed, 'true', 'repeating a confirmed Like must not toggle it');
+    assert.equal(await de.api.prepare('1', 'Hallo'), '"Hallo"');
+    deBox.innerText = 'Hallo';
+    assert.equal(de.api.check(), true);
+  }
+
+  // The share flow in German: the Share button is the last action of the Like
+  // row, the editor's submit its last popup-free action, Close the one action
+  // that is neither of those. The audience falls back gracefully.
+  {
+    const f = fixture();
+    await f.api.initialize('https://www.facebook.com/a/posts/1');
+    const post = f.scope;
+    post.closest = () => null;
+    let shareClicks = 0, closeClicks = 0, layers = [post];
+    const controls = new Map();
+    const button = (owner, name, click = () => {}) => ({
+      isConnected: true, getAttribute: key => key === 'aria-label' ? name : null,
+      closest: selector => selector.includes('[role=dialog]') ? owner : null, click
+    });
+    const layer = role => ({
+      isConnected: true, getAttribute: key => key === 'role' ? role : null,
+      closest: () => null, contains: () => false, querySelectorAll: () => []
+    });
+    const menu = layer('menu');
+    const editor = layer('dialog');
+    const ebtn = (name, attrs = {}, click = () => {}) => ({
+      isConnected: true, getAttribute: key => key === 'aria-label' ? name : (attrs[key] ?? null),
+      closest: selector => selector.includes('[role=dialog]') ? editor : null, click
+    });
+    const submit = ebtn('Teilen', {}, () => { shareClicks++; editor.isConnected = false; });
+    const privacy = ebtn('Privatsphäre bearbeiten', {'aria-haspopup': 'menu'});
+    const close = ebtn('Schließen', {}, () => { closeClicks++; });
+    const showEditor = () => { controls.set(editor, [close, privacy, submit]); layers = [editor]; };
+    const rows = ['Im Feed teilen', 'In deiner Story teilen', 'Per Messenger senden', 'In einer Gruppe teilen']
+      .map((name, index) => button(menu, name, index === 0 ? showEditor : () => { throw Error('wrong share target'); }));
+    const trigger = button(post, 'Teilen', () => { controls.set(post, []); controls.set(menu, rows); layers = [post, menu]; });
+    const likeMark = {querySelectorAll: () => [], closest: () => null, parentElement: null};
+    const row = {querySelectorAll: () => [button(post, 'Gefällt mir'), button(post, 'Kommentieren'), trigger], parentElement: null};
+    likeMark.parentElement = row;
+    controls.set(post, [trigger]);
+    const postQuery = post.querySelectorAll;
+    post.querySelector = selector => selector.includes('like_button') ? likeMark : null;
+    for (const node of new Set([post, menu, editor])) {
+      const query = node.querySelectorAll;
+      node.querySelectorAll = selector => selector.includes('[role=button]')
+        ? controls.get(node) || [] : query(selector);
+    }
+    f.document.querySelectorAll = selector => selector === '[role=button],button'
+      ? layers.flatMap(node => controls.get(node) || []) : selector.includes('[role=dialog]')
+        ? layers.filter(node => node !== menu || selector.includes('[role=menu]')) : [];
+    f.F.pageSnapshot = name => `ref\tbutton\t${name}\t`;
+    f.F.waitFor = async find => find() || find();
+    assert.equal(JSON.parse(f.api.shareTarget()), 'ref');
+    trigger.click();
+    assert.equal(JSON.parse(await f.api.shareOpen(true)).audience, 'Facebook default', 'unknown audience words degrade gracefully');
+    assert.equal(shareClicks, 0, 'opening a share must never publish');
+    assert.equal(await f.api.shareClose(), 'closed');
+    assert.equal(closeClicks, 1, 'Close is found by elimination');
+    layers = [post]; controls.set(post, [trigger]); editor.isConnected = true;
+    assert.equal(JSON.parse(f.api.shareTarget()), 'ref');
+    trigger.click();
+    await f.api.shareOpen(true);
+    assert.equal(await f.api.shareNow(), 'shared');
+    assert.equal(shareClicks, 1, 'only explicit confirmation publishes the fixture');
+  }
+
+  // A German Watch page: "Kommentar hinterlassen" is found by what it does —
+  // the one action that expands a panel in place.
+  {
+    const deWatch = fixture(true);
+    let openedDe = false;
+    const deLeave = {closest: () => null,
+      getAttribute: name => ({'aria-label': 'Kommentar hinterlassen', 'aria-expanded': 'false'})[name] ?? null,
+      click() { openedDe = true; }};
+    const docQuery = deWatch.document.querySelectorAll;
+    deWatch.document.querySelectorAll = selector => selector === '[role=button][aria-label]' ? [deLeave]
+      : selector === '[role=dialog]' && openedDe ? [deWatch.scope] : docQuery(selector);
+    const docSelect = deWatch.document.querySelector;
+    deWatch.document.querySelector = () => openedDe ? {closest: () => deWatch.scope} : docSelect();
+    const watched = JSON.parse(await deWatch.api.initialize('https://www.facebook.com/page/videos/123/'));
+    assert.equal(watched.text, 'Entire post text');
+    assert.equal(watched.author, 'Post author');
+  }
+  console.log('German Facebook fixtures passed: sort, replies, more comments, time, like, reply, share, watch comments in a language labels.js does not know.');
   console.log('French Facebook fixtures passed: reel and video comments, reactions, counts, times, badges.');
   console.log('Reader safety fixtures passed: missing, stale, changed, ambiguous, no root fallback, exact-thread confirmation, reply boxes beside comments, prefilled names.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
