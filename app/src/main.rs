@@ -4708,6 +4708,7 @@ fn apply_done(ui: &Ui, done: Done) {
             label_more_row(ui, &view, true);
         }
         Tag::PreparedPosts { .. } => unreachable!("prepared posts wrap a list result"),
+        Tag::DaemonDown => unreachable!("stop/quit results are reported as text above"),
         Tag::FeedDescriptions { view, account, rows } => {
             if ui.state.borrow().account == account {
                 for row in rows {
