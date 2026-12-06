@@ -128,6 +128,42 @@ impl ChatState {
             sent.reply_edited = true;
         }
     }
+
+    /// Whether `action` is the class that holds `voice_action_pending`
+    /// while in flight: everything except Read, Pulse and Close.
+    fn voice_action_holds_pending(action: Action) -> bool {
+        !matches!(action, Action::Read(_) | Action::Pulse | Action::Close)
+    }
+
+    /// Admit a voice job, counting it before it is queued. Returns false
+    /// when the guard refuses the action; the caller must then return
+    /// early without queueing anything. Close is never counted.
+    fn begin_voice_job(&mut self, action: Action) -> bool {
+        if action == Action::Close {
+            return true;
+        }
+        match action {
+            Action::Pulse if !self.voice_ready || self.voice_jobs != 0 => return false,
+            Action::Read(_) | Action::Pulse => {}
+            _ if !self.voice_ready || self.voice_action_pending => return false,
+            _ => self.voice_action_pending = true,
+        }
+        self.voice_jobs += 1;
+        true
+    }
+
+    /// Undo `begin_voice_job` for a job that will never run (its queue
+    /// send failed) or that has just been delivered, restoring the
+    /// counters exactly as they were before it began.
+    fn rollback_voice_job(&mut self, action: Action) {
+        if action == Action::Close {
+            return;
+        }
+        self.voice_jobs = self.voice_jobs.saturating_sub(1);
+        if Self::voice_action_holds_pending(action) {
+            self.voice_action_pending = false;
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -244,22 +280,22 @@ impl ChatWindow {
     }
 
     fn voice_action(&self, ui: &Ui, action: Action, clip: String) {
-        {
-            let mut state = self.state.lock().unwrap();
-            if action != Action::Close {
-                match action {
-                    Action::Pulse if !state.voice_ready || state.voice_jobs != 0 => return,
-                    Action::Read(_) | Action::Pulse => {}
-                    _ if !state.voice_ready || state.voice_action_pending => return,
-                    _ => state.voice_action_pending = true,
-                }
-                state.voice_jobs += 1;
-            }
+        if !self.state.lock().unwrap().begin_voice_job(action) {
+            return;
         }
-        let _ = ui.jobs.send(Job {
-            task: Task::ChatVoice { session: self.voice.clone(), action, clip },
-            tag: Tag::ChatVoice(self.session, action),
-        });
+        // A failed send means the job never runs and deliver_voice never
+        // decrements: roll the counters back or every later voice action
+        // would be refused at the guard for the life of this window.
+        if ui
+            .jobs
+            .send(Job {
+                task: Task::ChatVoice { session: self.voice.clone(), action, clip },
+                tag: Tag::ChatVoice(self.session, action),
+            })
+            .is_err()
+        {
+            self.state.lock().unwrap().rollback_voice_job(action);
+        }
     }
 
     fn voice_controls(&self) {
@@ -701,10 +737,7 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
     let reading = matches!(action, Action::Read(_));
     {
         let mut state = window.state.lock().unwrap();
-        state.voice_jobs -= 1;
-        if !reading && action != Action::Pulse {
-            state.voice_action_pending = false;
-        }
+        state.rollback_voice_job(action);
     }
     let mut payload = None;
     let return_focus = match action {
@@ -1135,6 +1168,53 @@ mod tests {
         ]);
         assert_eq!(message_count(&rows), 2);
         assert_eq!(message_count(&[]), 0);
+    }
+
+    #[test]
+    fn a_dropped_voice_job_rolls_back_and_readmits_voice_actions() {
+        // M8 regression: a voice job whose queue send fails never runs, so
+        // its begin must be rolled back or voice stays disabled forever.
+        let mut state = chat_state();
+        state.voice_ready = true;
+        assert!(state.begin_voice_job(Action::Play));
+        assert_eq!(state.voice_jobs, 1);
+        assert!(state.voice_action_pending);
+        state.rollback_voice_job(Action::Play);
+        assert_eq!(state.voice_jobs, 0);
+        assert!(!state.voice_action_pending);
+        // A subsequent voice action is admitted again.
+        assert!(state.begin_voice_job(Action::Play));
+        assert_eq!(state.voice_jobs, 1);
+        assert!(state.voice_action_pending);
+    }
+
+    #[test]
+    fn a_second_non_read_voice_action_is_refused_while_one_is_in_flight() {
+        let mut state = chat_state();
+        state.voice_ready = true;
+        assert!(state.begin_voice_job(Action::Play));
+        assert!(!state.begin_voice_job(Action::Start));
+        assert_eq!(state.voice_jobs, 1);
+        assert!(state.voice_action_pending);
+    }
+
+    #[test]
+    fn read_and_pulse_voice_jobs_do_not_set_pending_and_roll_back_to_zero() {
+        let mut state = chat_state();
+        assert!(state.begin_voice_job(Action::Read(50)));
+        assert_eq!(state.voice_jobs, 1);
+        assert!(!state.voice_action_pending);
+        state.rollback_voice_job(Action::Read(50));
+        assert_eq!(state.voice_jobs, 0);
+        assert!(!state.voice_action_pending);
+
+        state.voice_ready = true;
+        assert!(state.begin_voice_job(Action::Pulse));
+        assert_eq!(state.voice_jobs, 1);
+        assert!(!state.voice_action_pending);
+        state.rollback_voice_job(Action::Pulse);
+        assert_eq!(state.voice_jobs, 0);
+        assert!(!state.voice_action_pending);
     }
 
     #[test]
