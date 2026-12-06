@@ -18,6 +18,7 @@ use blindfb_core::tf;
 use patois::t;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use wxdragon::keycode::{WXK_NUMPAD_ENTER, WXK_RETURN};
 use wxdragon::prelude::*;
 
 static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
@@ -171,8 +172,11 @@ impl CategoriesWindow {
             .cloned()
     }
 
-    /// Enter on a row: open it the way its section's kind opens.
-    fn open_selected(&self, ui: &Ui, dialog: &Dialog, section: usize) {
+    fn activate(&self, ui: &Ui, section: usize) {
+        if self.on_more_row(section) {
+            self.load_more(ui, section);
+            return;
+        }
         let Some(record) = self.selected(section) else {
             return;
         };
@@ -187,7 +191,7 @@ impl CategoriesWindow {
                     open_url(&url);
                 }
             }
-            Kind::Read | Kind::Posts => self.open_post(ui, dialog, section, Over::Read),
+            Kind::Read | Kind::Posts => self.open_post(ui, &self.dialog, section, Over::Read),
         }
     }
 
@@ -408,14 +412,7 @@ fn open_categories(ui: &Ui, title: &str, spec: String, sections: Vec<Section>) {
             tag: Tag::Category { session, section },
         });
         let (w, u) = (window.clone(), ui.clone());
-        let d = dialog;
-        list.on_item_double_clicked(move |_| {
-            if w.on_more_row(section) {
-                w.load_more(&u, section);
-            } else {
-                w.open_selected(&u, &d, section);
-            }
-        });
+        list.on_item_double_clicked(move |_| w.activate(&u, section));
         super::type_ahead::attach(list, |_| {});
         // Post rows carry the group window's post menu (issue #37):
         // open, share, comment and the React submenu.
@@ -449,6 +446,19 @@ fn open_categories(ui: &Ui, title: &str, spec: String, sections: Vec<Section>) {
             });
         }
     }
+    let (w, u) = (window.clone(), ui.clone());
+    dialog.on_char_hook(move |event| {
+        if let WindowEventData::Keyboard(key) = &event {
+            if matches!(key.get_key_code(), Some(WXK_RETURN | WXK_NUMPAD_ENTER)) {
+                if let Some(section) = w.lists.iter().position(|list| list.has_focus()) {
+                    event.skip(false);
+                    w.activate(&u, section);
+                    return;
+                }
+            }
+        }
+        event.skip(true);
+    });
     let (w, u) = (window.clone(), ui.clone());
     let d = dialog;
     dialog.bind_internal(EventType::MENU, move |event| {
@@ -664,7 +674,30 @@ impl ProfileCategoriesWindow {
         ui.send(job);
     }
 
-    fn open_result(&self, ui: &Ui, dialog: &Dialog) {
+    fn activate_category(&self, ui: &Ui, index: usize) {
+        {
+            let mut state = self.state.lock().unwrap();
+            match state.actions.get(index) {
+                Some(CatAction::View(view)) => state.pending = Some(view.clone()),
+                Some(CatAction::Load { .. }) => {
+                    drop(state);
+                    self.load(ui, index, false);
+                    return;
+                }
+                None => return,
+            }
+        }
+        self.dialog.end_modal(ID_OK);
+    }
+
+    fn activate_result(&self, ui: &Ui) {
+        if self.on_more_row() {
+            let current = self.state.lock().unwrap().current;
+            if let Some(action) = current {
+                self.load(ui, action, true);
+            }
+            return;
+        }
         let Some(index) = self.results.get_selection().map(|i| i as usize) else {
             return;
         };
@@ -678,7 +711,7 @@ impl ProfileCategoriesWindow {
         } else if super::post_dialog::open_over(ui, &url, Over::Read) {
             self.results.set_focus();
         } else {
-            dialog.end_modal(ID_OK);
+            self.dialog.end_modal(ID_OK);
         }
     }
 }
@@ -766,36 +799,32 @@ pub(super) fn open_profile_categories(ui: &Ui, who: &str) {
     *ui.profile_categories_window.lock().unwrap() = Some(window.clone());
 
     let (w, u) = (window.clone(), ui.clone());
-    let d = dialog;
     cats.on_item_double_clicked(move |_| {
-        let Some(index) = cats.get_selection().map(|i| i as usize) else {
-            return;
-        };
-        let is_view = matches!(
-            w.state.lock().unwrap().actions.get(index),
-            Some(CatAction::View(_))
-        );
-        if is_view {
-            if let Some(CatAction::View(view)) = w.state.lock().unwrap().actions.get(index) {
-                let view = view.clone();
-                w.state.lock().unwrap().pending = Some(view);
-            }
-            d.end_modal(ID_OK);
-        } else {
-            w.load(&u, index, false);
+        if let Some(index) = cats.get_selection() {
+            w.activate_category(&u, index as usize);
         }
     });
     let (w, u) = (window.clone(), ui.clone());
-    let d = dialog;
-    results.on_item_double_clicked(move |_| {
-        if w.on_more_row() {
-            let current = w.state.lock().unwrap().current;
-            if let Some(action) = current {
-                w.load(&u, action, true);
+    results.on_item_double_clicked(move |_| w.activate_result(&u));
+    let (w, u) = (window.clone(), ui.clone());
+    dialog.on_char_hook(move |event| {
+        if let WindowEventData::Keyboard(key) = &event {
+            if matches!(key.get_key_code(), Some(WXK_RETURN | WXK_NUMPAD_ENTER)) {
+                if cats.has_focus() {
+                    event.skip(false);
+                    if let Some(index) = cats.get_selection() {
+                        w.activate_category(&u, index as usize);
+                    }
+                    return;
+                }
+                if results.has_focus() {
+                    event.skip(false);
+                    w.activate_result(&u);
+                    return;
+                }
             }
-        } else {
-            w.open_result(&u, &d);
         }
+        event.skip(true);
     });
     super::type_ahead::attach(&cats, |_| {});
     super::type_ahead::attach(&results, |_| {});

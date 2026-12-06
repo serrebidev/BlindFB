@@ -88,11 +88,21 @@ pub fn note_failure(error: &str) {
 /// The command as a log line. Only the command, flags, numbers, Facebook links
 /// and command vocabulary survive; anything else may be something the user wrote.
 pub fn sanitize_args(args: &[&str]) -> String {
+    let mut literal = false;
     args.iter()
         .enumerate()
         .map(|(index, arg)| {
-            if let Some(text) = arg.strip_prefix("--image-alt=") {
-                return format!("--image-alt=<{} characters>", text.chars().count());
+            if literal {
+                return format!("<{} characters>", arg.chars().count());
+            }
+            if *arg == "--" {
+                literal = true;
+                return (*arg).to_owned();
+            }
+            if let Some((option, value)) = arg.split_once('=').filter(|(option, _)| {
+                matches!(*option, "--image-alt" | "--file" | "--match")
+            }) {
+                return format!("{option}=<{} characters>", value.chars().count());
             }
             let page_verb = index <= 2 && args.first() == Some(&"page") && arg.len() <= 12;
             if index == 0
@@ -279,6 +289,21 @@ mod tests {
         let line = sanitize_args(&["comment", "p3k9a", "hello"]);
         assert_eq!(line, "comment <5 characters> <5 characters>");
         assert_eq!(sanitize_args(&["unlock", "-"]), "unlock -");
+    }
+
+    #[test]
+    fn messenger_literals_never_reach_the_log() {
+        assert_eq!(
+            sanitize_args(&[
+                "reply", "--match=--private", "--nth", "2", "--file=--photo.png", "--",
+                "--weekend", "--dry",
+            ]),
+            "reply --match=<9 characters> --nth 2 --file=<11 characters> -- <9 characters> <5 characters>"
+        );
+        assert_eq!(
+            sanitize_args(&["send", "--", "/messages/t/42", "--match=private"]),
+            "send -- <14 characters> <15 characters>"
+        );
     }
 
     #[test]

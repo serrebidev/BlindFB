@@ -799,11 +799,10 @@ pub fn read_all_args(chat: &str) -> Vec<String> {
 }
 
 pub fn send_args(chat: &str, text: &str, files: &[String]) -> Vec<String> {
-    let mut args = vec!["send".to_owned(), chat.to_owned(), text.to_owned()];
-    for file in files {
-        args.push("--file".to_owned());
-        args.push(file.clone());
-    }
+    let mut args = vec!["send".to_owned()];
+    args.extend(files.iter().map(|file| format!("--file={file}")));
+    // Message text can look like a CLI flag, including --dry.
+    args.extend(["--".to_owned(), chat.to_owned(), text.to_owned()]);
     args
 }
 
@@ -813,10 +812,9 @@ pub fn msg_react_args(
     match_text: Option<&str>,
     nth: usize,
 ) -> Vec<String> {
-    let mut args = vec!["msgreact".to_owned(), chat.to_owned(), reaction.to_owned()];
+    let mut args = vec!["msgreact".to_owned()];
     if let Some(text) = match_text {
-        args.push("--match".to_owned());
-        args.push(text.to_owned());
+        args.push(format!("--match={text}"));
     }
     // --nth counts matches from the newest (0 = the newest): how a
     // caller showing a list names an older duplicate exactly.
@@ -824,6 +822,7 @@ pub fn msg_react_args(
         args.push("--nth".to_owned());
         args.push(nth.to_string());
     }
+    args.extend(["--".to_owned(), chat.to_owned(), reaction.to_owned()]);
     args
 }
 
@@ -834,29 +833,25 @@ pub fn reply_args(
     match_text: &str,
     nth: usize,
 ) -> Vec<String> {
-    let mut args = vec!["reply".to_owned(), chat.to_owned()];
-    if !text.is_empty() {
-        args.push(text.to_owned());
-    }
-    args.push("--match".to_owned());
-    args.push(match_text.to_owned());
+    let mut args = vec!["reply".to_owned(), format!("--match={match_text}")];
     if nth > 0 {
         args.push("--nth".to_owned());
         args.push(nth.to_string());
     }
-    for file in files {
-        args.push("--file".to_owned());
-        args.push(file.clone());
+    args.extend(files.iter().map(|file| format!("--file={file}")));
+    args.extend(["--".to_owned(), chat.to_owned()]);
+    if !text.is_empty() {
+        args.push(text.to_owned());
     }
     args
 }
 
 pub fn unsend_args(chat: &str, match_text: Option<&str>) -> Vec<String> {
-    let mut args = vec!["unsend".to_owned(), chat.to_owned()];
+    let mut args = vec!["unsend".to_owned()];
     if let Some(text) = match_text {
-        args.push("--match".to_owned());
-        args.push(text.to_owned());
+        args.push(format!("--match={text}"));
     }
+    args.extend(["--".to_owned(), chat.to_owned()]);
     args
 }
 
@@ -1360,23 +1355,23 @@ mod tests {
     fn message_action_args_target_the_matched_message() {
         assert_eq!(
             msg_react_args("/messages/t/42", "love", Some("see you"), 0),
-            ["msgreact", "/messages/t/42", "love", "--match", "see you"]
+            ["msgreact", "--match=see you", "--", "/messages/t/42", "love"]
         );
         assert_eq!(
             msg_react_args("/messages/t/42", "like", None, 0),
-            ["msgreact", "/messages/t/42", "like"]
+            ["msgreact", "--", "/messages/t/42", "like"]
         );
         // An older duplicate is named by its distance from the newest match.
         assert_eq!(
             msg_react_args("/messages/t/42", "wow", Some("ok"), 2),
             [
                 "msgreact",
-                "/messages/t/42",
-                "wow",
-                "--match",
-                "ok",
+                "--match=ok",
                 "--nth",
-                "2"
+                "2",
+                "--",
+                "/messages/t/42",
+                "wow"
             ]
         );
         assert_eq!(
@@ -1389,30 +1384,52 @@ mod tests {
             ),
             [
                 "reply",
+                "--match=see you",
+                "--file=a.png",
+                "--",
                 "/messages/t/42",
-                "on my way",
-                "--match",
-                "see you",
-                "--file",
-                "a.png"
+                "on my way"
             ]
         );
         assert_eq!(
             reply_args("/messages/t/42", "", &[], "see you", 0),
-            ["reply", "/messages/t/42", "--match", "see you"]
+            ["reply", "--match=see you", "--", "/messages/t/42"]
         );
         assert_eq!(
             reply_args("/messages/t/42", "mine", &[], "ok", 1),
             [
                 "reply",
-                "/messages/t/42",
-                "mine",
-                "--match",
-                "ok",
+                "--match=ok",
                 "--nth",
-                "1"
+                "1",
+                "--",
+                "/messages/t/42",
+                "mine"
             ]
         );
+    }
+
+    #[test]
+    fn messenger_args_preserve_option_like_text() {
+        let chat = "--weekend";
+        let files = ["--photo.png".to_owned()];
+        assert_eq!(
+            send_args(chat, "--dry", &files),
+            ["send", "--file=--photo.png", "--", chat, "--dry"]
+        );
+        assert_eq!(
+            reply_args(chat, "-n", &files, "--dry", 2),
+            ["reply", "--match=--dry", "--nth", "2", "--file=--photo.png", "--", chat, "-n"]
+        );
+        assert_eq!(
+            msg_react_args(chat, "love", Some("--dry"), 0),
+            ["msgreact", "--match=--dry", "--", chat, "love"]
+        );
+        assert_eq!(
+            unsend_args(chat, Some("--dry")),
+            ["unsend", "--match=--dry", "--", chat]
+        );
+        assert_eq!(unsend_args("/messages/t/42", None), ["unsend", "--", "/messages/t/42"]);
     }
 
     #[test]
@@ -1555,7 +1572,7 @@ mod tests {
         let args = send_args("Weekend plans", "on my way", &["a.pdf".to_owned()]);
         assert_eq!(
             args,
-            ["send", "Weekend plans", "on my way", "--file", "a.pdf"]
+            ["send", "--file=a.pdf", "--", "Weekend plans", "on my way"]
         );
     }
 

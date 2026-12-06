@@ -50,6 +50,7 @@ struct ChatState {
     files: Vec<String>,
     /// Text of the message the next send replies to (quotes).
     reply_to: Option<(String, usize)>,
+    sending: Option<PendingSend>,
     /// True when the next delivery should land on the newest message
     /// (open, refresh, after sending). Load more sets it false: the reader
     /// is walking history and must keep their place.
@@ -60,6 +61,73 @@ struct ChatState {
     recorder: Recorder,
     message_ids: Vec<String>,
     clips: Vec<bool>,
+}
+
+struct PendingSend {
+    files: Vec<String>,
+    text_edited: bool,
+    reply_edited: bool,
+}
+
+impl ChatState {
+    fn new(id: String, name: String, group: bool) -> Self {
+        Self {
+            id,
+            name,
+            group,
+            count: PAGE,
+            files: Vec::new(),
+            reply_to: None,
+            sending: None,
+            follow_tail: true,
+            voice_ready: false,
+            voice_jobs: 0,
+            voice_action_pending: false,
+            recorder: Recorder::Idle,
+            message_ids: Vec::new(),
+            clips: Vec::new(),
+        }
+    }
+
+    fn begin_send(&mut self, text: &str) -> Option<Vec<String>> {
+        if self.sending.is_some() || (text.trim().is_empty() && self.files.is_empty()) {
+            return None;
+        }
+        let files = std::mem::take(&mut self.files);
+        let args = match &self.reply_to {
+            Some((target, nth)) => reply_args(&self.id, text, &files, target, *nth),
+            None => send_args(&self.id, text, &files),
+        };
+        self.sending = Some(PendingSend { files, text_edited: false, reply_edited: false });
+        Some(args)
+    }
+
+    fn finish_send(&mut self, success: bool) -> Option<bool> {
+        let mut sent = self.sending.take()?;
+        if success {
+            if !sent.reply_edited {
+                self.reply_to = None;
+            }
+            self.follow_tail = true;
+        } else {
+            sent.files.append(&mut self.files);
+            self.files = sent.files;
+        }
+        Some(success && !sent.text_edited)
+    }
+
+    fn mark_text_edited(&mut self) {
+        if let Some(sent) = &mut self.sending {
+            sent.text_edited = true;
+        }
+    }
+
+    fn set_reply(&mut self, reply: Option<(String, usize)>) {
+        self.reply_to = reply;
+        if let Some(sent) = &mut self.sending {
+            sent.reply_edited = true;
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -252,18 +320,17 @@ impl ChatWindow {
 
     fn send_message(&self, ui: &Ui) {
         let text = self.compose.get_value();
-        let (id, files, reply_to) = {
-            let state = self.state.lock().unwrap();
-            (state.id.clone(), state.files.clone(), state.reply_to.clone())
-        };
-        if text.trim().is_empty() && files.is_empty() {
+        let mut state = self.state.lock().unwrap();
+        if state.sending.is_some() {
+            drop(state);
+            self.note(&t("Wait for your message to finish sending."));
             return;
         }
-        self.note(&t("Sending…"));
-        let args = match &reply_to {
-            Some((target, nth)) => reply_args(&id, &text, &files, target, *nth),
-            None => send_args(&id, &text, &files),
+        let Some(args) = state.begin_send(&text) else {
+            return;
         };
+        drop(state);
+        self.note(&t("Sending…"));
         ui.send(Job { task: Task::Fb(args, None), tag: Tag::ChatWindowSent(self.session) });
     }
 
@@ -299,7 +366,7 @@ impl ChatWindow {
             }
             ID_MSG_REPLY => {
                 if self.state.lock().unwrap().reply_to.is_some() {
-                    self.state.lock().unwrap().reply_to = None;
+                    self.state.lock().unwrap().set_reply(None);
                     self.note(&t("Reply cancelled. Your next message sends normally."));
                     return;
                 }
@@ -307,7 +374,7 @@ impl ChatWindow {
                     self.note(&t("That message has no text to reply to."));
                     return;
                 };
-                self.state.lock().unwrap().reply_to = Some((text.clone(), nth));
+                self.state.lock().unwrap().set_reply(Some((text.clone(), nth)));
                 self.note(&tf!(
                     "Replying to: {text}. Write your reply and send as usual.",
                     text = text
@@ -433,21 +500,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
         record_voice,
         send_voice,
         discard_voice,
-        state: Arc::new(Mutex::new(ChatState {
-            id,
-            name: name.clone(),
-            group,
-            count: PAGE,
-            files: Vec::new(),
-            reply_to: None,
-            follow_tail: true,
-            voice_ready: false,
-            voice_jobs: 0,
-            voice_action_pending: false,
-            recorder: Recorder::Idle,
-            message_ids: Vec::new(),
-            clips: Vec::new(),
-        })),
+        state: Arc::new(Mutex::new(ChatState::new(id, name, group))),
     };
     *ui.chat_window.lock().unwrap() = Some(window.clone());
     window.voice_controls();
@@ -535,6 +588,8 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     });
     let (w, u) = (window.clone(), ui.clone());
     compose.on_text_enter(move |_| w.send_message(&u));
+    let state = window.state.clone();
+    compose.on_text_changed(move |_| state.lock().unwrap().mark_text_edited());
     let (w, u) = (window.clone(), ui.clone());
     send.on_click(move |_| w.send_message(&u));
     let (w, u) = (window.clone(), ui.clone());
@@ -563,13 +618,20 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     let (w, parent) = (window.clone(), dialog);
     manage.on_click(move |_| {
         let mut files = w.state.lock().unwrap().files.clone();
-        if files.is_empty() {
+        let original_count = files.len();
+        if original_count == 0 {
             w.note(&t("No files are attached."));
             return;
         }
         super::manage_files_dialog(&parent, &mut files);
-        let count = files.len();
-        w.state.lock().unwrap().files = files;
+        let count = {
+            let mut state = w.state.lock().unwrap();
+            // A failed send can restore its files while the attachment dialog is open.
+            let restored = state.files.len() - original_count;
+            state.files.truncate(restored);
+            state.files.extend(files);
+            state.files.len()
+        };
         w.note(&ntf!("{n} file attached", "{n} files attached", count));
     });
     let (w, parent) = (window.clone(), dialog);
@@ -883,14 +945,15 @@ pub(super) fn deliver_sent(ui: &Ui, session: u64, result: Result<String, String>
     let Some(window) = window.filter(|w| w.session == session) else {
         return;
     };
+    let clear_text = window.state.lock().unwrap().finish_send(result.is_ok());
+    let Some(clear_text) = clear_text else {
+        return;
+    };
     match result {
         Ok(_) => {
-            window.compose.clear();
-            let mut state = window.state.lock().unwrap();
-            state.files.clear();
-            state.reply_to = None;
-            state.follow_tail = true;
-            drop(state);
+            if clear_text {
+                window.compose.change_value("");
+            }
             window.note(&t("Message sent."));
             window.load(ui);
         }
@@ -911,6 +974,44 @@ pub(super) fn deliver_sent(ui: &Ui, session: u64, result: Result<String, String>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn chat_state() -> ChatState {
+        ChatState::new("/messages/t/42".into(), "Alice".into(), false)
+    }
+
+    #[test]
+    fn sending_twice_only_builds_one_command_and_success_keeps_new_draft() {
+        let mut state = chat_state();
+        state.files.push("first.txt".into());
+        state.set_reply(Some(("first".into(), 0)));
+        assert_eq!(
+            state.begin_send("draft"),
+            Some(reply_args("/messages/t/42", "draft", &["first.txt".into()], "first", 0)),
+        );
+        assert_eq!(state.begin_send("draft"), None);
+        state.mark_text_edited();
+        state.files.push("next.txt".into());
+        state.set_reply(Some(("next".into(), 0)));
+        assert_eq!(state.finish_send(true), Some(false));
+        assert_eq!(state.files, ["next.txt"]);
+        assert_eq!(state.reply_to, Some(("next".into(), 0)));
+    }
+
+    #[test]
+    fn sending_failure_keeps_attachments_from_both_drafts_and_allows_retry() {
+        let mut state = chat_state();
+        state.files.push("first.txt".into());
+        state.set_reply(Some(("first".into(), 0)));
+        assert!(state.begin_send("draft").is_some());
+        state.files.push("next.txt".into());
+        assert_eq!(state.finish_send(false), Some(false));
+        assert_eq!(state.files, ["first.txt", "next.txt"]);
+        assert_eq!(state.reply_to, Some(("first".into(), 0)));
+        assert!(state.begin_send("draft").is_some());
+        assert_eq!(state.finish_send(true), Some(true));
+        assert!(state.files.is_empty());
+        assert_eq!(state.reply_to, None);
+    }
 
     #[test]
     fn a_member_line_marks_only_admins() {

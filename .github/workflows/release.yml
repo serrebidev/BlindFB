@@ -74,9 +74,29 @@ jobs:
             . -> target
             . -> package-target
 
-      # No Validate step: CI (push/PR) already runs clippy, the node
-      # fixtures, cargo build and cargo test on the same commit, so
-      # re-running them here would only repeat ~10 minutes per leg.
+      # The Forgejo sync disables push CI on GitHub. Test the checked-out
+      # release tag here, reusing the release dependencies for packaging.
+      - name: Test Rust workspace
+        run: cargo test --locked --release --target-dir package-target --workspace
+
+      - name: Test Linux launcher
+        if: runner.os == 'Linux'
+        run: sh packaging/test-linux-launcher.sh
+
+      - uses: actions/setup-node@v7.1.0
+        if: runner.os == 'Linux'
+        with:
+          node-version: 26
+
+      - name: Test reader, reels and chat fixtures
+        if: runner.os == 'Linux'
+        run: |
+          node crates/core/src/post_scripts/reader.test.js
+          node crates/core/src/post_scripts/questions.test.js
+          node crates/core/src/post_scripts/identities.test.js
+          node crates/core/src/reels.test.js
+          node crates/core/src/chat_voice.test.js
+
 
       - name: Package with shipfitter (cargo xtask package)
         env:

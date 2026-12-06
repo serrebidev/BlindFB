@@ -4,6 +4,14 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.149 - 2026-12-06
+
+- Enter opens group and profile category rows and loads more results. Opening a profile category no longer freezes the app.
+- The chat window blocks duplicate sends and keeps edits and attachments added while a message is sending.
+- Messenger accepts messages that begin with a dash. Replies and reactions count matching messages the same way when their capitalization differs.
+- PNG photos open and save as PNG. A late image description stays associated with the photo that requested it.
+- The release workflow runs automated tests before packaging BlindFB.
+
 ## v0.7.148 - 2026-12-06
 
 - The selected post's Links list loads preview destinations and attached videos and reels in the background.

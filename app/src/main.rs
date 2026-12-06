@@ -370,8 +370,8 @@ enum Tag {
         append: bool,
     },
     Text,
-    /// An image description finished: shown over the photo viewer.
-    DescribeImage,
+    /// An image description finished for the given photo viewer.
+    DescribeImage(u64),
     PreparingPostDescriptions { view: View, request: u64 },
     PostListPrefix { view: View, request: u64, append: bool, rows: Vec<Record> },
     PreparedPosts { original: Box<Tag>, rows: Vec<Record> },
@@ -4012,7 +4012,8 @@ fn describe_selected(ui: &Ui) {
         return;
     };
     if let Some(text) = record.description.clone() {
-        photo_viewer::show_description(ui, Ok(text));
+        ui.status(&t("Done"));
+        photo_viewer::show_description_text(&ui.frame, &text);
         return;
     }
     let view = ui.state.borrow().records_view.clone();
@@ -4997,7 +4998,7 @@ fn apply_done(ui: &Ui, done: Done) {
                 show_error(parent, &e, "BlindFB");
             }
         },
-        Tag::DescribeImage => photo_viewer::show_description(ui, done.result),
+        Tag::DescribeImage(id) => photo_viewer::show_description(ui, id, done.result),
         Tag::ReaderPhotosReady(session) => post_dialog::photos_ready(ui, session),
         Tag::PostLinks { target, account } => {
             let mut state = ui.state.borrow_mut();
@@ -6306,7 +6307,7 @@ fn message_match_text(line: &str) -> String {
 }
 
 /// The picked message's match text plus its `--nth`: how many NEWER
-/// messages (below it in the list) the backend's contains-match would
+/// messages (below it in the list) the backend's case-insensitive match would
 /// count before reaching it. Duplicate texts ("ok", "thanks", a link
 /// sent twice) otherwise always act on the newest copy, not the picked
 /// one.
@@ -6315,9 +6316,10 @@ fn match_nth(texts: &[String], index: usize) -> Option<(String, usize)> {
     if target.is_empty() {
         return None;
     }
+    let lower_target = target.to_lowercase();
     let nth = texts[index + 1..]
         .iter()
-        .filter(|t| !t.is_empty() && t.contains(target.as_str()))
+        .filter(|text| text.to_lowercase().contains(lower_target.as_str()))
         .count();
     Some((target, nth))
 }
@@ -7683,6 +7685,12 @@ mod tests {
         assert_eq!(match_nth(&texts, 9), None);
         let blank: Vec<String> = vec![String::new()];
         assert_eq!(match_nth(&blank, 0), None);
+    }
+
+    #[test]
+    fn match_nth_counts_newer_matches_regardless_of_case() {
+        let texts = ["Café", "CAFÉ", "At the café"].map(str::to_owned);
+        assert_eq!(match_nth(&texts, 0), Some(("Café".to_owned(), 2)));
     }
 
     #[test]

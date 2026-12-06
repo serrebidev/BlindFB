@@ -9,12 +9,15 @@ use blindfb_core::posts::photo_id;
 use blindfb_core::tf;
 use patois::t;
 use std::cell::RefCell;
+use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 use wx_utils::{show_info, show_warning};
 use wxdragon::keycode::{WXK_ESCAPE, WXK_LEFT, WXK_PAGEDOWN, WXK_PAGEUP, WXK_RIGHT};
 use wxdragon::prelude::*;
 
 /// The viewer on screen: where the arrows move from, and the window a new photo replaces.
 struct Open {
+    id: u64,
     frame: Frame,
     /// The photo page now showing.
     url: String,
@@ -26,6 +29,8 @@ struct Open {
     loading: bool,
     describing: bool,
 }
+
+static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
 thread_local! {
     // GUI thread only: every caller is a wx event or the results timer.
@@ -183,12 +188,12 @@ pub(super) fn show(ui: &Ui, modal: Option<Dialog>, step: i32, result: Result<Str
             event.skip(true);
         }
     });
-    let id = photo_id(&url).to_owned();
+    let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
     frame.on_close(move |event| {
         // Escape or Alt+F4: forget this window, unless a newer photo already replaced it.
         OPEN.with(|open| {
             let mut open = open.borrow_mut();
-            if open.as_ref().is_some_and(|open| photo_id(&open.url) == id) {
+            if open.as_ref().is_some_and(|open| open.id == id) {
                 *open = None;
             }
         });
@@ -200,6 +205,7 @@ pub(super) fn show(ui: &Ui, modal: Option<Dialog>, step: i32, result: Result<Str
     frame.set_focus();
     OPEN.with(|open| {
         *open.borrow_mut() = Some(Open {
+            id,
             frame,
             url,
             path: saved_path,
@@ -216,11 +222,16 @@ pub(super) fn show(ui: &Ui, modal: Option<Dialog>, step: i32, result: Result<Str
 }
 
 fn save(frame: &Frame, path: &str) {
+    let (filename, wildcard) = if Path::new(path).extension().is_some_and(|ext| ext == "png") {
+        ("photo.png", format!("{} (*.png)|*.png", t("Photo")))
+    } else {
+        // TRANSLATORS: a file-type filter; translate "JPEG pictures" only, keep "(*.jpg)|*.jpg".
+        ("photo.jpg", t("JPEG pictures (*.jpg)|*.jpg"))
+    };
     let dialog = FileDialog::builder(frame)
         .with_message(&t("Save photo"))
-        .with_default_file("photo.jpg")
-        // TRANSLATORS: a file-type filter; translate "JPEG pictures" only, keep "(*.jpg)|*.jpg".
-        .with_wildcard(&t("JPEG pictures (*.jpg)|*.jpg"))
+        .with_default_file(filename)
+        .with_wildcard(&wildcard)
         .with_style(FileDialogStyle::Save | FileDialogStyle::OverwritePrompt)
         .build();
     if dialog.show_modal() != ID_OK {
@@ -245,11 +256,11 @@ fn describe(ui: &Ui) {
         let open = open.as_mut().filter(|open| !open.loading && !open.describing)?;
         open.describing = true;
         open.frame.set_title(&t("Describing the photo…"));
-        Some((open.frame, open.url.clone(), open.path.clone()))
+        Some((open.id, open.frame, open.url.clone(), open.path.clone()))
     });
-    let Some((frame, url, path)) = job else { return };
+    let Some((id, frame, url, path)) = job else { return };
     if let Some(text) = describe::cached_description(&describe::image_key(&url)) {
-        show_description(ui, Ok(text));
+        show_description(ui, id, Ok(text));
         return;
     }
     let Some(key) = describe::api_key() else {
@@ -270,42 +281,36 @@ fn describe(ui: &Ui) {
     let model = describe::model();
     let done_tx = ui.done_tx.clone();
     std::thread::spawn(move || {
-        let result = describe::describe_photo_file(&url, std::path::Path::new(&path), &key, &model);
-        let _ = done_tx.send(Done { tag: Tag::DescribeImage, result });
+        let result = describe::describe_photo_file(&url, Path::new(&path), &key, &model);
+        let _ = done_tx.send(Done { tag: Tag::DescribeImage(id), result });
     });
 }
 
 /// The finished description, in a dialog over the photo it describes, so it
 /// can be read and copied. Focus lands in the text; closing returns focus
 /// to the photo.
-pub(super) fn show_description(ui: &Ui, result: Result<String, String>) {
-    let frame = OPEN.with(|open| {
+pub(super) fn show_description(ui: &Ui, id: u64, result: Result<String, String>) {
+    let Some(frame) = OPEN.with(|open| {
         let mut open = open.borrow_mut();
-        let open = open.as_mut()?;
+        let open = open.as_mut().filter(|open| open.id == id)?;
         open.describing = false;
         open.frame.set_title(&open.title);
         Some(open.frame)
-    });
+    }) else {
+        return;
+    };
     let text = match result {
         Ok(text) => text,
         Err(error) => {
             ui.status(&t("Error"));
-            match &frame {
-                Some(frame) => show_error(frame, &error, &t("Describe photo")),
-                None => show_error(&ui.frame, &error, &t("Describe photo")),
-            }
-            if let Some(frame) = &frame {
-                frame.set_focus();
-            }
+            show_error(&frame, &error, &t("Describe photo"));
+            frame.set_focus();
             return;
         }
     };
     ui.status(&t("Done"));
-    let parent: &dyn WxWidget = frame.as_ref().map_or(&ui.frame, |frame| frame);
-    show_description_text(parent, &text);
-    if let Some(frame) = &frame {
-        frame.set_focus();
-    }
+    show_description_text(&frame, &text);
+    frame.set_focus();
 }
 
 pub(super) fn show_description_text(parent: &dyn WxWidget, text: &str) {

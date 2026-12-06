@@ -497,10 +497,15 @@ pub fn photo(fb: &Fb, url: &str, step: i32) -> Result<String, String> {
     let bytes = crate::http::download_body(response.body_mut())
         .map_err(|e| tf!("The photo could not be downloaded: {error}", error = e))?;
     // Named by photo, so a viewer still open saves its own picture.
-    let path = std::env::temp_dir().join(format!("blindfb-photo-{}.jpg", photo_id(page)));
+    let path = photo_path(page, &bytes);
     std::fs::write(&path, bytes)
         .map_err(|e| tf!("The photo could not be saved: {error}", error = e))?;
     Ok(json!({"path": path, "alt": found["alt"].as_str().unwrap_or(""), "url": page}).to_string())
+}
+
+fn photo_path(page: &str, bytes: &[u8]) -> std::path::PathBuf {
+    let extension = if crate::describe::media_type(bytes) == Some("image/png") { "png" } else { "jpg" };
+    std::env::temp_dir().join(format!("blindfb-photo-{}.{extension}", photo_id(page)))
 }
 
 /// Only Facebook's image servers: the page could name any address.
@@ -1086,6 +1091,19 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn downloaded_photos_keep_the_format_of_their_bytes() {
+        let page = "https://www.facebook.com/photo/?fbid=42";
+        assert_eq!(
+            photo_path(page, b"\x89PNG\r\n\x1a\n").file_name().unwrap(),
+            "blindfb-photo-42.png"
+        );
+        assert_eq!(
+            photo_path(page, b"\xff\xd8\xff").file_name().unwrap(),
+            "blindfb-photo-42.jpg"
+        );
+    }
 
     #[test]
     fn only_facebook_photo_pages_and_image_servers_reach_the_photo_viewer() {
