@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.142 - 2026-12-05
+
+- The post reader opens with the caption and comments already available after a short loading window. Use Load more comments to continue when Facebook still has comments or replies to fetch.
+
 ## v0.7.141 - 2026-12-05
 
 - Opening a post sends its reader script to the backend in one call, removing dozens of process launches.

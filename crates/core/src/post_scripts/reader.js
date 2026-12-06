@@ -325,7 +325,7 @@
   // load-more button remains (a post counting 18 comments listed only 12).
   // Switch the sort to "All comments" first when the control is there and
   // unambiguous; any doubt leaves the sort exactly as Facebook left it.
-  async function showAllComments() {
+  async function showAllComments(wait) {
     // Each sort menu item is its name over a description line ("All comments\nShow all
     // comments, including potential spam."): match the name line only.
     const text = element => F.clean((element.innerText || '').split('\n')[0]) || label(element);
@@ -334,7 +334,7 @@
     const triggers = controls().filter(element => W.commentSort.test(text(element)));
     if (triggers.length !== 1) return;
     triggers[0].click();
-    const option = await F.waitFor(() => {
+    const option = await wait(() => {
       const found = [...new Set([...root.querySelectorAll('[role=menuitem],[role=option],[role=button],button'), ...document.querySelectorAll('[role=menuitem],[role=option],[role=button],button')])].filter(element => F.visible(element) && W.allComments.test(text(element)));
       return found.length === 1 ? found[0] : null;
     }, 5000);
@@ -345,7 +345,7 @@
     }
     option.click();
     // The list reloads under the new sort; wait until the menu is gone.
-    await F.waitFor(() => !option.isConnected || !F.visible(option), 5000);
+    await wait(() => !option.isConnected || !F.visible(option), 5000);
   }
 
   // A post dialog's comment pane loads the next batch on scroll, with no
@@ -371,7 +371,7 @@
     return scrolled;
   }
 
-  async function expandReplies() {
+  async function expandReplies(wait) {
     const loadsMore = element => {
       const text = F.clean(element.innerText || '') || label(element);
       return W.viewReplies.test(text) || W.viewMoreComments.test(text);
@@ -385,18 +385,18 @@
         // call the thread complete when scrolling loads nothing either.
         const before = root.querySelectorAll(ARTICLE).length;
         if (scrollComments()
-          && await F.waitFor(() => root.querySelectorAll(ARTICLE).length > before || remaining().length ? true : null, 5000)) continue;
+          && await wait(() => root.querySelectorAll(ARTICLE).length > before || remaining().length ? true : null, 5000)) continue;
         // A load replaces its button with a spinner before the next batch's
         // button appears: one short re-check, so a batch still in flight is
         // not mistaken for the end of the thread.
-        if (!await F.waitFor(() => remaining().length ? true : null, 1500)) return true;
+        if (!await wait(() => remaining().length ? true : null, 1500)) return true;
         continue;
       }
       const before = root.querySelectorAll(ARTICLE).length;
       for (const button of buttons.slice(0, commentLimit - before)) {
         if (button.isConnected) button.click();
       }
-      const grew = await F.waitFor(() => root.querySelectorAll(ARTICLE).length > before || buttons.every(button => !button.isConnected || !F.visible(button) || !loadsMore(button)), 5000);
+      const grew = await wait(() => root.querySelectorAll(ARTICLE).length > before || buttons.every(button => !button.isConnected || !F.visible(button) || !loadsMore(button)), 5000);
       // Never hand back a partial thread as if it were complete: a button
       // that is still there and still loads nothing means Facebook did not
       // finish loading, which is how a counted 18 comments became a listed 12.
@@ -407,8 +407,17 @@
     return !remaining().length;
   }
 
-  async function read() {
+  async function read(firstOpen = false) {
     current();
+    // Let the post become readable while Facebook still has comments to fetch.
+    const deadline = firstOpen ? Date.now() + 2000 : Infinity;
+    let deferred = false;
+    const waitForComments = async (predicate, timeout) => {
+      const remaining = Math.min(timeout, deadline - Date.now());
+      const result = remaining > 0 ? await F.waitFor(predicate, remaining) : predicate();
+      if (!result && remaining < timeout) deferred = true;
+      return result;
+    };
     const watch = /\/videos\/|^\/watch\/?/.test(new URL(target).pathname);
     // A photo page's side panel holds only this photo's caption and comments.
     const photo = root.getAttribute('role') === 'complementary';
@@ -420,11 +429,11 @@
       }
       if (expand.length && !await F.waitFor(() => expand.every(button => !button.isConnected || !F.visible(button) || !seeMore(button)), 5000)) throw Error('Facebook has not expanded all text. Refresh the reader to retry.');
     };
-    await showAllComments();
+    await showAllComments(waitForComments);
     await expandText();
-    const complete = await expandReplies();
+    const complete = Date.now() < deadline && await expandReplies(waitForComments);
     await expandText();
-    const incomplete = complete ? {} : {comments_incomplete: true};
+    const incomplete = complete && !deferred ? {} : {comments_incomplete: true};
     const rows = collect().slice(0, commentLimit);
     records = new Map(rows.map(row => [row.value.id, {...row, key: fingerprint(row.value)}]));
     if (card) {
@@ -808,7 +817,7 @@
         // The panel shows its comment box before its comments.
         if (counted) await F.waitFor(() => root.querySelector(ARTICLE), 5000);
         address = location.href;
-        return read();
+        return read(true);
       }
       // Watch only exposes the full post after opening its comments dialog.
       if (isVideo) {
@@ -828,7 +837,7 @@
       address = location.href;
       if (!root) throw Error('The post could not be read.');
       for (const video of document.querySelectorAll('video')) { video.muted = true; video.pause(); }
-      return read();
+      return read(true);
     }, read, prepare, check, confirm,
     identityOpen: parent => commentIdentities.open(parent),
     identityAct: (token, choice, answers) => commentIdentities.act(token, choice, answers),

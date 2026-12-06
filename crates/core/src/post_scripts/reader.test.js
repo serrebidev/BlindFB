@@ -52,7 +52,7 @@ function fixture(mode = false) {
   const sortButton = {get innerText() { return (allShown ? 'All comments' : 'Most relevant') + '﻿'; }, isConnected: true, closest: () => null,
     getAttribute: () => null,
     click() { if (!allShown) menuOpen = !menuOpen; }};
-  const allOption = {innerText: 'All comments\nShow all comments, including potential spam.', isConnected: true, closest: () => null,
+  const allOption = {innerText: 'All comments\nShow all comments, including potential spam.', get isConnected() {return menuOpen;}, closest: () => null,
     getAttribute: () => null,
     click() { menuOpen = false; if (!allShown) { allShown = true; const extra = article('2'); extra.lines[2] = 'A filtered comment'; } }};
   // A load-more button Facebook never answers: the click changes nothing.
@@ -142,16 +142,17 @@ function fixture(mode = false) {
   const replyBox = name => box(null, name, true);
   // Pressing Reply focuses the given box, and Facebook may prefill it with a name.
   const replyAction = (owner, target, prefill = '', text = 'Reply') => ({closest: () => owner, getAttribute: () => text, click() { target.innerText = prefill; focus = target; }});
-  let named = null, collapsed = false;
+  let named = null, collapsed = false, now = 0;
   const F = {
     canon: href => {const url = new URL(href); return url.pathname;},
     profilePath: href => {const m = /^\/([A-Za-z0-9.]{3,})\/?$/.exec(new URL(href).pathname); return m ? '/' + m[1] : null;},
     clean: text => text.trim(), TIME: /^\d+h$/, visible: element => element.visible !== false, enabled: () => true,
     vtext: scope => scope === reelCard ? ['Reel author', expanded ? 'Entire reel caption' : 'Short caption…', 'See more', 'Following', '::-webkit-scrollbar {width: 7px;}'] : ['Post author', '1h'],
     postText: element => element === reelCard ? ['Reel author', expanded ? 'Entire reel caption' : 'Short caption…', 'See more', 'Following'].join('\n') : mode === 'slow' && !expanded ? 'Short caption… See more' : element.text || 'Entire post text',
-    postCards: () => mode === 'ambiguous' ? cards : [root], waitFor: async predicate => {
+    postCards: () => mode === 'ambiguous' ? cards : [root], waitFor: async (predicate, timeout) => {
       const found = predicate();
       if (!found && expanding) {expanded = true; expanding = false; return predicate();}
+      if (!found) now += timeout || 0;
       return found;
     }, sleep: async () => {},
     // The reader names the box it wants; the fixture gives one ref per matching textbox.
@@ -167,9 +168,9 @@ function fixture(mode = false) {
   const snapshot = F.pageSnapshot;
   F.pageSnapshot = name => { F.lastName = name; return snapshot(name); };
   const window = {__fb: F};
-  vm.runInNewContext(source, {window, document, location: {href: mode === 'video-reel' ? 'https://www.facebook.com/reel/123/' : 'https://www.facebook.com/a/posts/1'}, NodeFilter: {SHOW_TEXT: 4, SHOW_ELEMENT: 1}, URL, innerHeight: 600,
+  vm.runInNewContext(source, {window, document, location: {href: mode === 'video-reel' ? 'https://www.facebook.com/reel/123/' : 'https://www.facebook.com/a/posts/1'}, NodeFilter: {SHOW_TEXT: 4, SHOW_ELEMENT: 1}, URL, Date: {now: () => now}, innerHeight: 600,
     getSelection: () => ({selectAllChildren() {}, collapseToEnd() { collapsed = true; }})});
-  return {api: window.__blindfbPost, document, scope: isReel ? reelCard : root, article, makeEditor, replyBox, replyAction, remove: e => {e.isConnected = false;}, snapshot: value => { named = value; }, get focused() {return focus;}, get collapsed() {return collapsed;}, set comments(value) {comments = value;}, get paused() {return paused;}};
+  return {api: window.__blindfbPost, document, scope: isReel ? reelCard : root, article, makeEditor, replyBox, replyAction, remove: e => {e.isConnected = false;}, snapshot: value => { named = value; }, get focused() {return focus;}, get collapsed() {return collapsed;}, set comments(value) {comments = value;}, get paused() {return paused;}, get timeSpentWaiting() {return now;}};
 }
 
 // Facebook's CometUFIReactButtonBase exposes React only while the Like button has
@@ -657,7 +658,10 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   scrolled.article('1');
   const scrolledDetail = JSON.parse(await scrolled.api.initialize('https://www.facebook.com/a/posts/1'));
   assert.equal(scrolledDetail.comments.length, 4);
-  assert.equal(scrolledDetail.comments_incomplete, undefined);
+  assert.equal(scrolledDetail.comments_incomplete, true, 'first open defers the full scroll check');
+  const scrolledComplete = JSON.parse(await scrolled.api.loadMore());
+  assert.equal(scrolledComplete.comments.length, 4);
+  assert.equal(scrolledComplete.comments_incomplete, undefined);
   // Michal: a post counting 18 comments listed only 12. Facebook's default
   // "Most relevant" sort hides the rest and leaves no load-more button, so
   // read() switches to "All comments" when the sort control is unambiguous.
@@ -676,6 +680,11 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   const stuckDetail = JSON.parse(await stuck.api.initialize('https://www.facebook.com/a/posts/1'));
   assert.equal(stuckDetail.comments_incomplete, true);
   assert.equal(stuckDetail.comments.length, 1, 'what did load is still shown');
+  assert.equal(stuckDetail.text, 'Entire post text');
+  assert.ok(stuck.timeSpentWaiting <= 2_000, 'first open bounds comment waits');
+  const beforeMore = stuck.timeSpentWaiting;
+  await stuck.api.loadMore();
+  assert.equal(stuck.timeSpentWaiting - beforeMore, 5_000, 'explicit load retains its full wait');
   assert.equal(sortedDetail.comments_incomplete, undefined, 'a complete thread carries no flag');
   console.log('French Facebook fixtures passed: reel and video comments, reactions, counts, times, badges.');
   console.log('Reader safety fixtures passed: missing, stale, changed, ambiguous, no root fallback, exact-thread confirmation, reply boxes beside comments, prefilled names.');
