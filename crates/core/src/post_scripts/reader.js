@@ -26,6 +26,18 @@
   // The backend's times, plus the languages only labels.js knows (Russian "8 ч.").
   const time = {test: text => !!(F.TIME && F.TIME.test(text)) || W.time.test(text)};
   let commentLimit = Infinity;
+  // Load more raises commentLimit in steps, but never past this cap: past
+  // it, every later Like or reply would re-process the whole list before
+  // the user hears the result. At the cap the app says "first N comments".
+  const COMMENT_CAP = 300;
+  // The last full read expanded everything it could. A mutation re-read
+  // (Like, send, translate) then skips the expansion machinery while the
+  // page shows nothing new collapsed. forceFull is Load more's override.
+  let expandedComplete = false, forceFull = false;
+  // Per-session caches: links reveal() already focused once, and the
+  // shared post's header links, which do not change between reads.
+  const revealed = new WeakSet();
+  let sharedCache = null;
   let root, address, target, serial = 0, records = new Map(), pending;
   // A reel has no post dialog: its card holds the caption and actions, a side panel the comments.
   // Opening its comments hides the card's author and caption, so they are read before that.
@@ -121,7 +133,8 @@
   // card then points at its site (https://13x.audio/…), not at the post itself.
   async function reveal(scope) {
     for (const a of scope.querySelectorAll('a[href]')) {
-      if (a.closest(ARTICLE) || !F.visible(a) || !/^\?/.test(a.getAttribute('href') || '')) continue;
+      if (a.closest(ARTICLE) || !F.visible(a) || !/^\?/.test(a.getAttribute('href') || '') || revealed.has(a)) continue;
+      revealed.add(a);
       a.focus({preventScroll: true});
       await F.waitFor(() => !/^\?/.test(a.getAttribute('href') || ''), 400, 30);
       a.blur();
@@ -222,6 +235,16 @@
       }
     }
     return [...found.values()];
+  }
+
+  // sharedLinks focuses header links one by one (up to 400 ms each); the
+  // shared post's header does not change between reads of one post, so a
+  // read session computes it once instead of on every mutation re-read.
+  async function sharedLinksCached(scope) {
+    if (sharedCache && sharedCache.scope === scope && sharedCache.target === target) return sharedCache.value;
+    const value = await sharedLinks(scope);
+    sharedCache = {scope, target, value};
+    return value;
   }
 
   // The card under a post's photos: a sale's price, place and title, or a shared link's
@@ -374,11 +397,26 @@
     return scrolled;
   }
 
+  // A button that loads replies or more comments when pressed.
+  const loadsMore = element => {
+    const text = F.clean(element.innerText || '') || label(element);
+    return W.viewReplies.test(text) || W.viewMoreComments.test(text);
+  };
+
+  // Anything still collapsed on the page: a load button expandReplies
+  // would press, or a See more expandText would press (in its scope).
+  // One scan, no clicks and no waits — the cheap test that lets a
+  // mutation re-read skip re-expanding a thread already fully open.
+  function anythingCollapsed(watch, photo) {
+    for (const element of root.querySelectorAll('[role=button],button')) {
+      if (!F.visible(element)) continue;
+      if (loadsMore(element)) return true;
+      if (seeMore(element) && (watch || photo || element.closest(ARTICLE + ',[data-ad-rendering-role=story_message]'))) return true;
+    }
+    return false;
+  }
+
   async function expandReplies(wait) {
-    const loadsMore = element => {
-      const text = F.clean(element.innerText || '') || label(element);
-      return W.viewReplies.test(text) || W.viewMoreComments.test(text);
-    };
     const remaining = () => [...root.querySelectorAll('[role=button],button')].filter(element => F.visible(element) && loadsMore(element));
     for (let round = 0; round < 25; round++) {
       if (root.querySelectorAll(ARTICLE).length >= commentLimit) return false;
@@ -432,15 +470,36 @@
       }
       if (expand.length && !await F.waitFor(() => expand.every(button => !button.isConnected || !F.visible(button) || !seeMore(button)), 5000)) throw Error('Facebook has not expanded all text. Refresh the reader to retry.');
     };
-    await showAllComments(waitForComments);
-    await expandText();
-    const complete = Date.now() < deadline && await expandReplies(waitForComments);
-    await expandText();
+    // A mutation re-read whose last full read expanded everything, with
+    // nothing newly collapsed on the page, skips the sort switch and both
+    // expansion passes: they would only re-scan and re-wait over the same
+    // fully open thread. Anything collapsed — a fresh comment's See
+    // more, a new View replies — and Load more (forceFull) take the full
+    // path, so a light read can never hide comments a full read would show.
+    const light = !firstOpen && !forceFull && expandedComplete && !anythingCollapsed(watch, photo);
+    forceFull = false;
+    let complete;
+    if (light) {
+      complete = true;
+    } else {
+      await showAllComments(waitForComments);
+      await expandText();
+      complete = Date.now() < deadline && await expandReplies(waitForComments);
+      await expandText();
+      expandedComplete = complete && !deferred;
+    }
     const incomplete = complete && !deferred ? {} : {comments_incomplete: true};
-    const rows = collect().slice(0, commentLimit);
+    const all = collect();
+    const rows = all.slice(0, commentLimit);
+    // At the Load more cap, the list is the first N of a longer thread —
+    // more articles are on the page, or a load button is still waiting —
+    // and the app says so instead of presenting a shortened thread.
+    const capped = commentLimit >= COMMENT_CAP && (all.length > rows.length
+      || [...root.querySelectorAll('[role=button],button')].some(element => F.visible(element) && loadsMore(element)))
+      ? {comments_capped: true} : {};
     records = new Map(rows.map(row => [row.value.id, {...row, key: fingerprint(row.value)}]));
     if (card) {
-      return JSON.stringify({url: target, ...reel, ...ownReaction(card, true), time: '', comments: rows.map(row => row.value), ...incomplete, video: target});
+      return JSON.stringify({url: target, ...reel, ...ownReaction(card, true), time: '', comments: rows.map(row => row.value), ...incomplete, ...capped, video: target});
     }
     await reveal(root);
     const profile = root.querySelector('[data-ad-rendering-role=profile_name]');
@@ -492,7 +551,7 @@
       return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : position & Node.DOCUMENT_POSITION_PRECEDING ? 1 : 0;
     });
     const text = [...new Set([...ordered.map(([, text]) => text), ...attachments(root, messages)].filter(Boolean))].join('\n');
-    return JSON.stringify({url: target, author, ...ownReaction(root), comment_identity: commentIdentities.state(), time: head.find(text => time.test(text)) || (headRoot ? [...headRoot.querySelectorAll('a[href]')].map(scrambled).find(text => time.test(text)) : '') || '', text, comments: rows.map(row => row.value), ...incomplete, links: [...await sharedLinks(root), ...links(root, messages)], video: videoTarget(root)});
+    return JSON.stringify({url: target, author, ...ownReaction(root), comment_identity: commentIdentities.state(), time: head.find(text => time.test(text)) || (headRoot ? [...headRoot.querySelectorAll('a[href]')].map(scrambled).find(text => time.test(text)) : '') || '', text, comments: rows.map(row => row.value), ...incomplete, ...capped, links: [...await sharedLinksCached(root), ...links(root, messages)], video: videoTarget(root)});
   }
 
   function selected(id) {
@@ -853,9 +912,11 @@
     setTitle(title) { current(); if (card && !reel.text) reel.text = title; return read(); },
     translate,
     like, shareTarget, shareOpen, shareFill, shareNow, shareClose, reelReact,
-    loadMore() { commentLimit += 30; return read(); },
+    loadMore() { commentLimit = Math.min(commentLimit + 30, COMMENT_CAP); forceFull = true; return read(); },
     async initialize(url, limit = Infinity) {
       commentLimit = limit;
+      expandedComplete = false;
+      sharedCache = null;
       target = url;
       const path = new URL(url).pathname, isVideo = /\/videos\/|^\/watch\/?/.test(path);
       const inReelViewer = () => /^\/reel\//.test(new URL(location.href).pathname);

@@ -1880,6 +1880,7 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
             }
             let count = detail.comments.len();
             let incomplete = detail.comments_incomplete;
+            let capped = detail.comments_capped;
             {
                 let mut state = reader.state.borrow_mut();
                 state.comments = detail.comments;
@@ -1912,8 +1913,16 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
             }
             // `done` is a whole sentence from the caller; the count is a second
             // sentence of its own, so neither is assembled from pieces.
-            let loaded = ntf!("{n} comment loaded.", "{n} comments loaded.", count);
-            if incomplete {
+            let loaded = if capped {
+                ntf!(
+                    "First {n} comment loaded.",
+                    "First {n} comments loaded.",
+                    count
+                )
+            } else {
+                ntf!("{n} comment loaded.", "{n} comments loaded.", count)
+            };
+            if incomplete && !capped {
                 let more = t("More comments may be available. Use Load more comments.");
                 reader.message(ui, &format!("{done} {loaded} {more}"));
             } else {

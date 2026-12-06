@@ -844,6 +844,57 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   await stuck.api.loadMore();
   assert.equal(stuck.timeSpentWaiting - beforeMore, 5_000, 'explicit load retains its full wait');
   assert.equal(sortedDetail.comments_incomplete, undefined, 'a complete thread carries no flag');
+  // F-H3: every mutation (Like, send, translate) used to re-run the whole
+  // expansion from scratch — sort scan, both See-more passes, up to 25
+  // reply rounds, and the serial focus-waits — so a Like on a long thread
+  // re-processed every comment before answering. After a read that
+  // expanded everything, a mutation re-read must not expand or wait again
+  // while nothing new is collapsed. (On the old code the re-read pays
+  // expandReplies' closing 1.5 s re-check wait, which the fixture clock
+  // records, so the last assertion fails there.)
+  const reread = fixture();
+  const rereadFirst = reread.article('1');
+  let repliesShown = false, replyClicks = 0, seeMoreClicks = 0, textExpanded = false;
+  const repliesButton = {innerText: '', isConnected: true, closest: () => null,
+    getAttribute: () => repliesShown ? 'Hide replies' : 'View 1 reply',
+    click() { replyClicks++; if (!repliesShown) { repliesShown = true; const reply = reread.article('2', rereadFirst); reply.lines[2] = 'A hidden reply'; } }};
+  const seeMoreButton = {innerText: '', isConnected: true, closest: () => ({}),
+    getAttribute: () => textExpanded ? 'See less' : 'See more',
+    click() { seeMoreClicks++; textExpanded = true; }};
+  let rereadLikeLabel = 'Like', rereadLikeClicks = 0;
+  const rereadLike = {closest: () => rereadFirst, isConnected: true, className: '',
+    getAttribute: name => name === 'aria-label' ? rereadLikeLabel : name === 'aria-pressed' ? (rereadLikeLabel === 'Like' ? 'false' : 'true') : null,
+    click() { rereadLikeClicks++; rereadLikeLabel = rereadLikeLabel === 'Like' ? 'Remove Like' : 'Like'; }};
+  rereadFirst.actions = [rereadLike];
+  const rereadQuery = reread.scope.querySelectorAll;
+  reread.scope.querySelectorAll = selector => selector === '[role=button],button' ? [repliesButton, seeMoreButton] : rereadQuery(selector);
+  const rereadOpened = JSON.parse(await reread.api.initialize('https://www.facebook.com/a/posts/1'));
+  assert.equal(rereadOpened.comments.length, 2, 'the first read expands the reply');
+  assert.equal(replyClicks, 1);
+  assert.equal(seeMoreClicks, 1);
+  const waitedOnOpen = reread.timeSpentWaiting;
+  const rereadLiked = JSON.parse(await reread.api.like('1', 'like'));
+  assert.equal(rereadLikeClicks, 1);
+  assert.equal(rereadLiked.comments[0].reaction_label, 'Remove Like');
+  assert.equal(rereadLiked.comments.length, 2, 'the light re-read still returns the whole thread');
+  assert.equal(replyClicks, 1, 'a Like re-read must not re-expand replies');
+  assert.equal(seeMoreClicks, 1, 'a Like re-read must not re-expand text');
+  assert.equal(reread.timeSpentWaiting, waitedOnOpen, 'a Like re-read must not wait on expansion again');
+  // F-H3: Load more raised the comment limit without bound, so the tenth
+  // Load more made every later action re-process 300+ comments. The limit
+  // now stops at the cap and the result carries comments_capped, which the
+  // app announces as "First N comments loaded."
+  const cappedFixture = fixture();
+  for (let i = 1; i <= 320; i++) cappedFixture.article(String(i));
+  const cappedFirst = JSON.parse(await cappedFixture.api.initialize('https://www.facebook.com/a/posts/1', 290));
+  assert.equal(cappedFirst.comments.length, 290);
+  assert.equal(cappedFirst.comments_capped, undefined, 'below the cap there is no cap flag');
+  const cappedMore = JSON.parse(await cappedFixture.api.loadMore());
+  assert.equal(cappedMore.comments.length, 300);
+  assert.equal(cappedMore.comments_capped, true);
+  const cappedAgain = JSON.parse(await cappedFixture.api.loadMore());
+  assert.equal(cappedAgain.comments.length, 300, 'the limit does not grow past the cap');
+  assert.equal(cappedAgain.comments_capped, true);
   console.log('French Facebook fixtures passed: reel and video comments, reactions, counts, times, badges.');
   console.log('Reader safety fixtures passed: missing, stale, changed, ambiguous, no root fallback, exact-thread confirmation, reply boxes beside comments, prefilled names.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
