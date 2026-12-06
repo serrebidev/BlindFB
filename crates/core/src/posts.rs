@@ -523,17 +523,36 @@ fn page_lost(raw: &str) -> bool {
     raw.contains("page expired") || raw.contains("Post changed or reader expired")
 }
 
+const READER_SCRIPT: &str = concat!(
+    include_str!("post_scripts/labels.js"),
+    include_str!("post_scripts/questions.js"),
+    include_str!("post_scripts/identities.js"),
+    include_str!("post_scripts/reader.js")
+);
+
 fn initialize_script(target: &str) -> String {
     format!(
-        "{};window.__blindfbPost.initialize({}, 30)",
-        concat!(
-            include_str!("post_scripts/labels.js"),
-            include_str!("post_scripts/questions.js"),
-            include_str!("post_scripts/identities.js"),
-            include_str!("post_scripts/reader.js")
-        ),
+        "{READER_SCRIPT};window.__blindfbPost.initialize({}, 30)",
         json!(target)
     )
+}
+
+/// Read visible post links in a standalone read-only tab without opening the comments.
+pub fn read_links(fb: &Fb, url: &str) -> Result<String, String> {
+    validate_target(url)?;
+    static NEXT_PAGE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let id = NEXT_PAGE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let page = format!("blindfb-links-{}-{id}", std::process::id());
+    fb.run(&["page", &page, "open", url])?;
+    let result = eval(fb, &page, &format!("{READER_SCRIPT};window.__blindfbPost.readLinks()"));
+    let _ = fb.run(&["page", &page, "close"]);
+    result
+}
+
+pub fn parse_post_links(output: &str) -> Option<Vec<Link>> {
+    let value: Value = serde_json::from_str(output).ok()?;
+    value["links"].as_array()?;
+    Some(parse_links(&value))
 }
 
 /// One page script, without retrying actions that may already have changed Facebook.

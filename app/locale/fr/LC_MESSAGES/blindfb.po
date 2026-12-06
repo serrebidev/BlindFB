@@ -5607,3 +5607,15 @@ msgstr "Nom de page du moteur invalide."
 #: crates/core/src\fb.rs:579
 msgid "The backend returned an invalid reply."
 msgstr "Le moteur a renvoyé une réponse invalide."
+
+#: app/src\main.rs:4155
+msgid ""
+"BlindFB could not find the screen where Messenger asks for your PIN. Your "
+"PIN was not checked. Open Messenger in the browser you use with BlindFB. If "
+"Messenger offers to restore your chat history, follow its prompts, then try "
+"again in BlindFB."
+msgstr ""
+"BlindFB n’a pas trouvé l’écran où Messenger demande votre code PIN. Votre "
+"code PIN n’a pas été vérifié. Ouvrez Messenger dans le navigateur que vous "
+"utilisez avec BlindFB. Si Messenger vous propose de restaurer l’historique "
+"de vos discussions, suivez ses instructions, puis réessayez dans BlindFB."

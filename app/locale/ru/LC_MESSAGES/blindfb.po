@@ -5543,3 +5543,15 @@ msgstr "Недопустимое имя страницы в модуле под�
 #: crates/core/src\fb.rs:579
 msgid "The backend returned an invalid reply."
 msgstr "Модуль подключения вернул недопустимый ответ."
+
+#: app/src\main.rs:4155
+msgid ""
+"BlindFB could not find the screen where Messenger asks for your PIN. Your "
+"PIN was not checked. Open Messenger in the browser you use with BlindFB. If "
+"Messenger offers to restore your chat history, follow its prompts, then try "
+"again in BlindFB."
+msgstr ""
+"BlindFB не нашёл экран, на котором Messenger запрашивает ваш PIN-код. PIN-"
+"код не проверялся. Откройте Messenger в браузере, который вы используете с "
+"BlindFB. Если Messenger предложит восстановить историю переписки, следуйте "
+"его указаниям и повторите попытку в BlindFB."

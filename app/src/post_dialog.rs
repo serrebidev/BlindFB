@@ -974,7 +974,7 @@ fn open_requested(
         .with_label(&t("&Full post"))
         .build();
     let post = TextCtrl::builder(&dialog)
-        .with_style(TextCtrlStyle::MultiLine | TextCtrlStyle::ReadOnly)
+        .with_style(TextCtrlStyle::MultiLine | TextCtrlStyle::ReadOnly | TextCtrlStyle::WordWrap)
         .build();
     post.set_name(&t(
         "Full post. Applications or Shift+F10 for links, comment, react, share and copy"

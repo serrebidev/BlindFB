@@ -40,6 +40,24 @@ parts as unreadable. Then give useful visual context, such as who is doing what,
 relationships, layout, or details that explain the text or joke. Keep decorative details brief. \
 If there is no text, skip the transcript. Avoid guessing names, identities, or details.";
 
+fn description_language(locale: &str) -> (&'static str, &'static str) {
+    match locale.split(['_', '-']).next() {
+        Some("fr") => ("fr", "French"),
+        Some("ru") => ("ru", "Russian"),
+        Some("et") => ("et", "Estonian"),
+        _ => ("en", "English"),
+    }
+}
+
+fn description_prompt(language: &str) -> String {
+    format!("{PROMPT} Write the description, section headings, and unreadable markers in {language}. Keep the image's actual text verbatim in its original language.")
+}
+
+fn description_cache_key(key: &str, language: &str) -> String {
+    // Existing descriptions were requested in English.
+    if language == "en" { key.to_owned() } else { format!("{key}-{language}") }
+}
+
 fn key_path() -> Option<PathBuf> {
     data_dir().map(|dir| dir.join("openrouter-key"))
 }
@@ -351,7 +369,8 @@ fn description_text(value: &Value) -> Option<&str> {
 
 /// Describe one image with the user's key. Blocking; call off the UI thread.
 pub fn describe_image(bytes: &[u8], key: &str, model: &str) -> Result<String, String> {
-    describe_with_prompt(bytes, key, model, PROMPT)
+    let (_, language) = description_language(&patois::locale());
+    describe_with_prompt(bytes, key, model, &description_prompt(language))
 }
 
 /// Draft alternative text for a photo the user is about to post.
@@ -465,7 +484,8 @@ pub fn post_cache_key(target: &str) -> String {
 /// A description paid for earlier, from the on-disk cache; results are
 /// kept across sessions so an image is never described twice.
 pub fn cached_description(key: &str) -> Option<String> {
-    read_description(&cache_dir()?, key)
+    let (language, _) = description_language(&patois::locale());
+    read_description(&cache_dir()?, &description_cache_key(key, language))
 }
 
 fn read_description(dir: &Path, key: &str) -> Option<String> {
@@ -591,11 +611,12 @@ fn describe_cached_photo(
     model: &str,
     bytes: impl FnOnce() -> Result<Vec<u8>, String>,
 ) -> Result<String, String> {
-    let id = image_key(photo_url);
+    let (language, _) = description_language(&patois::locale());
+    let id = description_cache_key(&image_key(photo_url), language);
     // A manual request can overlap the list worker for the same photo.
     static PHOTO_GATES: [Mutex<()>; 64] = [const { Mutex::new(()) }; 64];
     let _permit = PHOTO_GATES[fnv1a(&id) as usize % PHOTO_GATES.len()].lock().unwrap();
-    if let Some(text) = cached_description(&id) {
+    if let Some(text) = cache_dir().and_then(|dir| read_description(&dir, &id)) {
         return Ok(text);
     }
     let text = describe_image(&bytes()?, key, model)?;
@@ -606,10 +627,11 @@ fn describe_cached_photo(
 /// A complete cached result, including a post known to have no photo.
 pub fn cached_post_description(target: &str) -> Option<Option<String>> {
     let dir = cache_dir()?;
-    cached_post_description_in(&dir, target)
+    let (language, _) = description_language(&patois::locale());
+    cached_post_description_in(&dir, target, language)
 }
 
-fn cached_post_description_in(dir: &Path, target: &str) -> Option<Option<String>> {
+fn cached_post_description_in(dir: &Path, target: &str, language: &str) -> Option<Option<String>> {
     let url = crate::fb::web_url(target);
     if post_cache_key(&url).starts_with("video:") {
         return Some(None);
@@ -620,7 +642,7 @@ fn cached_post_description_in(dir: &Path, target: &str) -> Option<Option<String>
         read_post_photos(dir, &url)?
     };
     let descriptions = photos.iter()
-        .map(|photo| read_description(dir, &image_key(photo)))
+        .map(|photo| read_description(dir, &description_cache_key(&image_key(photo), language)))
         .collect::<Option<Vec<_>>>()?;
     Some(combine_descriptions(&descriptions))
 }
@@ -719,14 +741,18 @@ mod tests {
         let legacy = post_cache_path(&dir, original);
         std::fs::write(&legacy, r#"["https://www.facebook.com/photo/?fbid=987"]"#).unwrap();
         std::fs::write(dir.join("photo-987.txt"), "A blue boat.").unwrap();
-        assert_eq!(cached_post_description_in(&dir, original), Some(Some("A blue boat.".to_owned())));
+        assert_eq!(cached_post_description_in(&dir, original, "en"), Some(Some("A blue boat.".to_owned())));
         std::fs::remove_file(legacy).unwrap();
-        assert_eq!(cached_post_description_in(&dir, alias), Some(Some("A blue boat.".to_owned())));
-        assert_eq!(cached_post_description_in(&dir, "/photo.php?fbid=987"), Some(Some("A blue boat.".to_owned())));
-        assert_eq!(cached_post_description_in(&dir, "/alice/posts/999"), None);
-        assert_eq!(cached_post_description_in(&dir, "/watch/?v=987"), Some(None));
+        assert_eq!(cached_post_description_in(&dir, alias, "en"), Some(Some("A blue boat.".to_owned())));
+        assert_eq!(cached_post_description_in(&dir, "/photo.php?fbid=987", "en"), Some(Some("A blue boat.".to_owned())));
+        assert_eq!(cached_post_description_in(&dir, original, "fr"), None);
+        std::fs::write(dir.join("photo-987-fr.txt"), "Un bateau bleu.").unwrap();
+        assert_eq!(cached_post_description_in(&dir, original, "fr"), Some(Some("Un bateau bleu.".to_owned())));
+        assert_eq!(cached_post_description_in(&dir, "/alice/posts/999", "en"), None);
+        assert_eq!(cached_post_description_in(&dir, "/watch/?v=987", "en"), Some(None));
         std::fs::remove_file(post_cache_path(&dir, &post_cache_key(original))).unwrap();
         std::fs::remove_file(dir.join("photo-987.txt")).unwrap();
+        std::fs::remove_file(dir.join("photo-987-fr.txt")).unwrap();
         std::fs::remove_dir(dir).unwrap();
     }
 
@@ -768,11 +794,14 @@ mod tests {
 
     #[test]
     fn request_body_asks_for_description_and_transcription() {
-        let body = request_body(DEFAULT_MODEL, "data:image/jpeg;base64,/9j/", PROMPT);
+        let (_, language) = description_language("ru_RU");
+        let prompt = description_prompt(language);
+        let body = request_body(DEFAULT_MODEL, "data:image/jpeg;base64,/9j/", &prompt);
         assert_eq!(body["model"], DEFAULT_MODEL);
         assert_eq!(body["reasoning"]["enabled"], false);
         let content = &body["messages"][0]["content"];
-        assert_eq!(content[0]["text"], PROMPT);
+        assert!(content[0]["text"].as_str().unwrap().contains("in Russian."));
+        assert!(content[0]["text"].as_str().unwrap().contains("verbatim in its original language"));
         assert!(PROMPT.contains("follow that sentence immediately with a section headed \"Visible text\""));
         assert_eq!(
             content[1]["image_url"]["url"],

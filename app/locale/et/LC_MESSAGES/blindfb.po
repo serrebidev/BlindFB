@@ -5524,3 +5524,15 @@ msgstr "Vigane taustateenuse lehe nimi."
 #: crates/core/src\fb.rs:579
 msgid "The backend returned an invalid reply."
 msgstr "Taustateenus tagastas vigase vastuse."
+
+#: app/src\main.rs:4155
+msgid ""
+"BlindFB could not find the screen where Messenger asks for your PIN. Your "
+"PIN was not checked. Open Messenger in the browser you use with BlindFB. If "
+"Messenger offers to restore your chat history, follow its prompts, then try "
+"again in BlindFB."
+msgstr ""
+"BlindFB ei leidnud kuva, kus Messenger küsib PIN-koodi. Sinu PIN-koodi ei "
+"kontrollitud. Ava Messenger brauseris, mida kasutad koos BlindFB-ga. Kui "
+"Messenger pakub vestlusajaloo taastamist, järgi juhiseid ja proovi siis "
+"BlindFB-s uuesti."

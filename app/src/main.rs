@@ -379,6 +379,7 @@ enum Tag {
     /// the same pipeline as the automatic one, but the answer is shown
     /// (and a failure says why) instead of staying silent.
     DescribePost { target: String, reader: Option<u64> },
+    PostLinks { target: String, account: u64 },
     ReaderPhotosReady(u64),
     Reacted { post: String, reaction: String, account: u64, reader: Option<u64> },
     /// A comment sent from the list views: success must say so, not "Done",
@@ -501,6 +502,7 @@ enum Task {
     Photo { url: String, step: i32 },
     /// Describe the selected post with the user's OpenRouter key.
     DescribePost { target: String },
+    PostLinks(String),
     DescribeReaderPhotos(Vec<String>),
     PostReelReact {
         page: String,
@@ -602,6 +604,8 @@ struct State {
     author_urls: HashMap<String, String>,
     /// Descriptions shown in this session, keyed by Facebook story or photo.
     descriptions: HashMap<String, String>,
+    post_links: HashMap<String, Vec<Link>>,
+    reading_post_links: Option<String>,
     /// Last parsed backend output and request per section, so switching back is instant.
     cache: HashMap<View, (Vec<Record>, Instant, Vec<String>)>,
     /// Where Backspace/Escape in the list returns to, most recent last.
@@ -829,7 +833,7 @@ fn run() {
 
     let details_label = StaticText::builder(&panel).with_label(&t("Details")).build();
     let details = TextCtrl::builder(&panel)
-        .with_style(TextCtrlStyle::MultiLine | TextCtrlStyle::ReadOnly)
+        .with_style(TextCtrlStyle::MultiLine | TextCtrlStyle::ReadOnly | TextCtrlStyle::WordWrap)
         .with_size(Size::new(-1, 170))
         .build();
 
@@ -980,6 +984,8 @@ fn run() {
         reel_cache: reel_cache::ReelCache::default(),
         author_urls: HashMap::new(),
         descriptions: HashMap::new(),
+        post_links: HashMap::new(),
+        reading_post_links: None,
         cache: HashMap::new(),
         history: Vec::new(),
         selection_memory: HashMap::new(),
@@ -1510,6 +1516,17 @@ fn spawn_worker(
                 }
                 continue;
             }
+            if let Task::PostLinks(target) = job.task {
+                let (fb, tag, done) = (fb.clone(), job.tag, done.clone());
+                thread::spawn(move || {
+                    let result = match fb {
+                        Some(fb) => blindfb_core::posts::read_links(&fb, &target),
+                        None => Err(t("The Facebook backend is unavailable.")),
+                    };
+                    let _ = done.send(Done { tag, result });
+                });
+                continue;
+            }
             let video = match &job.task {
                 Task::PostVideo { page, target } => Some((page.clone(), target.clone())),
                 _ => None,
@@ -1607,6 +1624,7 @@ fn spawn_worker(
                 Task::PostVideo { .. } => unreachable!("video preparation runs independently"),
                 Task::Photo { .. } => unreachable!("photo downloads run independently"),
                 Task::DescribePost { .. } => unreachable!("descriptions run independently"),
+                Task::PostLinks(_) => unreachable!("links are read independently"),
                 Task::DescribeReaderPhotos(_) => unreachable!("descriptions run independently"),
                 Task::PostReelReact { page, reaction } => match &fb {
                     Some(fb) => blindfb_core::posts::reel_react(fb, &page, &reaction),
@@ -2774,6 +2792,8 @@ fn offer_sign_in(ui: &Ui, tag: Tag) -> bool {
     {
         let mut state = ui.state.borrow_mut();
         state.account = state.account.wrapping_add(1);
+        state.post_links.clear();
+        state.reading_post_links = None;
         state.reel_cache = reel_cache::ReelCache::default();
         state.sending = None;
         state.view = View::Feed;
@@ -3600,10 +3620,13 @@ fn set_details_linked(
         return;
     }
     let selected = ui.links.get_selection().and_then(|i| {
-        ui.link_targets
-            .borrow()
-            .get(i as usize)
-            .map(|link| link.url.clone())
+        let previous = ui.link_targets.borrow();
+        let link = previous.get(i as usize)?;
+        // The permalink can be the only link while the post's preview loads.
+        if previous.len() == 1 && links.len() > 1 && post == Some(link.url.as_str()) {
+            return None;
+        }
+        Some(link.url.clone())
     });
     ui.links.clear();
     for link in &links {
@@ -4076,6 +4099,12 @@ fn show_details(ui: &Ui, index: usize) {
             .filter(|target| target.starts_with("https://") || target.starts_with('/'))
             .map(web_url);
         let mut extra = record.links.clone();
+        let reader_target = post.as_deref()
+            .filter(|_| state.view == state.records_view)
+            .and_then(blindfb_core::posts::reader_url);
+        if let Some(links) = reader_target.as_ref().and_then(|url| state.post_links.get(url)) {
+            extra.extend(links.iter().cloned());
+        }
         if state.view == View::Notifications {
             if let Some(target) = describe_key(&state.view, record) {
                 let photos = if blindfb_core::posts::is_photo_url(&target) {
@@ -4095,6 +4124,16 @@ fn show_details(ui: &Ui, index: usize) {
         let description = record.description.clone();
         drop(state);
         set_details_linked(ui, &text, post.as_deref(), &extra, description.as_deref());
+        if let Some(target) = reader_target {
+            let mut state = ui.state.borrow_mut();
+            if state.reading_post_links.is_none() && !state.post_links.contains_key(&target) {
+                state.reading_post_links = Some(target.clone());
+                let _ = ui.jobs.send(Job {
+                    task: Task::PostLinks(target.clone()),
+                    tag: Tag::PostLinks { target, account: state.account },
+                });
+            }
+        }
     }
 }
 
@@ -4110,6 +4149,17 @@ fn selected(ui: &Ui) -> Option<(usize, Record)> {
 fn selected_post_ref(ui: &Ui) -> Option<String> {
     let (_, record) = selected(ui)?;
     post_target(&ui.state.borrow().view, &record).map(str::to_owned)
+}
+
+fn messenger_restore_error(error: &str) -> String {
+    let detail = error.to_ascii_lowercase();
+    if detail.contains("pin restore prompt not found") || detail.contains("pin restore not found") {
+        return t("BlindFB could not find the screen where Messenger asks for your PIN. Your PIN was not checked. Open Messenger in the browser you use with BlindFB. If Messenger offers to restore your chat history, follow its prompts, then try again in BlindFB.");
+    }
+    tf!(
+        "Messenger could not restore your history. Check the PIN, or restore history in Messenger and retry.\n\n{error}",
+        error = error
+    )
 }
 
 fn more_row_label(view: &View, count: usize) -> Option<String> {
@@ -4776,14 +4826,7 @@ fn apply_done(ui: &Ui, done: Done) {
                 Err(e) => {
                     ui.latest_list.lock().unwrap().finish(&view, request);
                     ui.status(&t("Messenger could not be unlocked."));
-                    show_error(
-                        parent,
-                        tf!(
-                            "Messenger could not restore your history. Check the PIN, or restore history in Messenger and retry.\n\n{error}",
-                            error = e
-                        ),
-                        &t("Unlock encrypted chats"),
-                    );
+                    show_error(parent, messenger_restore_error(&e), &t("Unlock encrypted chats"));
                 }
             }
         }
@@ -4956,6 +4999,30 @@ fn apply_done(ui: &Ui, done: Done) {
         },
         Tag::DescribeImage => photo_viewer::show_description(ui, done.result),
         Tag::ReaderPhotosReady(session) => post_dialog::photos_ready(ui, session),
+        Tag::PostLinks { target, account } => {
+            let mut state = ui.state.borrow_mut();
+            if state.account != account || state.reading_post_links.as_deref() != Some(&target) {
+                return;
+            }
+            state.reading_post_links = None;
+            let links = done.result.ok().and_then(|raw| blindfb_core::posts::parse_post_links(&raw));
+            let success = links.is_some();
+            if let Some(links) = links {
+                if state.post_links.len() >= 128 {
+                    state.post_links.clear();
+                }
+                state.post_links.insert(target.clone(), links);
+            }
+            let due = state.pending_details.is_some();
+            let current = ui.items.get_selection().filter(|index| state.view == state.records_view
+                && state.records.get(*index as usize).and_then(|record| post_target(&state.view, record))
+                    .and_then(blindfb_core::posts::reader_url)
+                    .is_some_and(|url| url != target || success));
+            drop(state);
+            if let Some(index) = current.filter(|_| !due) {
+                show_details(ui, index as usize);
+            }
+        }
         Tag::DescribePost { target, reader } => {
             // The user asked, so the answer is
             // spoken — the description in its dialog (and on the row),
@@ -7490,6 +7557,14 @@ fn open_url(url: &str) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_missing_messenger_pin_prompt_is_not_reported_as_a_bad_pin() {
+        let message = super::messenger_restore_error("PIN restore prompt not found. Otherwise the restore UI changed — inspect it with fb page.");
+        assert!(message.contains("Your PIN was not checked."));
+        assert!(!message.contains("fb page"));
+        assert!(super::messenger_restore_error("Incorrect PIN").contains("Incorrect PIN"));
+    }
+
     #[test]
     fn reaction_updates_only_the_matching_post() {
         let mut rows = parse_feed("/a/posts/1\tA\t1h\t0/0/0\tBody\n/a/posts/2\tB\t2h\t0/0/0\tOther");

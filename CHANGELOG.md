@@ -4,6 +4,13 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.148 - 2026-12-06
+
+- The selected post's Links list loads preview destinations and attached videos and reels in the background.
+- Post text and details wrap at word boundaries for line-by-line reading.
+- OpenRouter photo descriptions follow BlindFB's interface language. Legible image text stays in its original language.
+- Messenger says when it cannot find the PIN prompt and explains how to continue in plain language.
+
 ## v0.7.147 - 2026-12-06
 
 - Post lists and the reader put the sharer's comment before the shared source's name and original caption.

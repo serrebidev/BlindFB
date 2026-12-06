@@ -149,6 +149,7 @@ function fixture(mode = false) {
     clean: text => text.trim(), TIME: /^\d+h$/, visible: element => element.visible !== false, enabled: () => true,
     vtext: scope => scope === reelCard ? ['Reel author', expanded ? 'Entire reel caption' : 'Short caption…', 'See more', 'Following', '::-webkit-scrollbar {width: 7px;}'] : ['Post author', '1h'],
     postText: element => element === reelCard ? ['Reel author', expanded ? 'Entire reel caption' : 'Short caption…', 'See more', 'Following'].join('\n') : mode === 'slow' && !expanded ? 'Short caption… See more' : element.text || 'Entire post text',
+    postRoot: () => root,
     postCards: () => mode === 'ambiguous' ? cards : [root], waitFor: async (predicate, timeout) => {
       const found = predicate();
       if (!found && expanding) {expanded = true; expanding = false; return predicate();}
@@ -659,6 +660,20 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   // offers no button, so a button-only loader stopped at the first batch and
   // called it complete. Scrolling must load the rest, with no incomplete flag.
   const photos = fixture('post-photo');
+  const preview = JSON.parse(await fixture('card').api.readLinks());
+  assert.deepEqual(preview.links, [{
+    label: 'LOFT – Free Vintage Reverb Plugin', url: 'https://13x.audio/products/loft'
+  }]);
+  const sharedReel = fixture('post-photo');
+  const reelQuery = sharedReel.scope.querySelectorAll;
+  const reelLink = {
+    href: 'https://www.facebook.com/reel/456/?fbclid=tracking',
+    innerText: 'Watch the reel', getAttribute: () => '', closest: () => null,
+  };
+  sharedReel.scope.querySelectorAll = selector => selector === 'a[href]' ? [reelLink] : reelQuery(selector);
+  assert.deepEqual(JSON.parse(await sharedReel.api.readLinks()).links, [{
+    label: 'Watch the reel', url: 'https://www.facebook.com/reel/456/'
+  }]);
   const photoDetail = JSON.parse(await photos.api.initialize('https://www.facebook.com/a/posts/1'));
   assert.deepEqual(photoDetail.links, [{label: 'A mountain', url: 'https://www.facebook.com/photo/?fbid=123'}]);
   const sharedPhoto = fixture('post-photo');

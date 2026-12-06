@@ -145,7 +145,9 @@
       const inMessage = (Array.isArray(message) ? message : [message]).some(element => element && element.contains(a));
       for (const key of [...url.searchParams.keys()]) if (/^(__cft__|__tn__|fbclid)/.test(key)) url.searchParams.delete(key);
       const image = F.visible(a) && !external && /^\/photo(\.php)?\/?$/.test(url.pathname) && url.searchParams.get('fbid');
-      if (!external && !inMessage && !image) continue;
+      const nativeVideo = F.visible(a) && !external && (/^\/(?:reel|(?:[^/]+\/)?videos)\/\d+\/?$/.test(url.pathname)
+        || (/^\/watch\/?$/.test(url.pathname) && /^\d+$/.test(url.searchParams.get('v') || '')));
+      if (!external && !inMessage && !image && !nativeVideo) continue;
       const text = F.clean(a.innerText || '') || label(a) || (image ? a.querySelector('img')?.alt || 'Photo' : url.hostname);
       if (!found.has(url.href)) found.set(url.href, {label: text, url: url.href});
     }
@@ -793,6 +795,16 @@
   }
 
   window.__blindfbPost = {
+    async readLinks() {
+      const scope = await F.waitFor(() => F.postRoot?.()
+        || (/^\/photo(\.php)?\/?$/.test(location.pathname) && [...document.querySelectorAll('[role=complementary]')].find(element => F.visible(element)))
+        || (/^\/reel\//.test(location.pathname) && window.__fbFeed?.reelRoot()), 5000);
+      if (!scope) throw Error('The post links could not be read.');
+      await reveal(scope);
+      const messages = [...scope.querySelectorAll('[data-ad-rendering-role=story_message]')].filter(F.visible);
+      target = location.href;
+      return JSON.stringify({links: [...links(scope, messages), ...await sharedLinks(scope)]});
+    },
     setTitle(title) { current(); if (card && !reel.text) reel.text = title; return read(); },
     translate,
     like, shareTarget, shareOpen, shareFill, shareNow, shareClose, reelReact,
