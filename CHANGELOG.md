@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.140 - 2026-12-05
+
+- News Feed and Most Recent now request three posts first and fill the rest of the first page in the background. Later read-ahead stays one page ahead and continues the existing scan.
+
 ## v0.7.139 - 2026-12-05
 
 - Reuse OpenRouter descriptions across equivalent feed, profile, group, and saved-post links. The photo viewer shares the same cache.

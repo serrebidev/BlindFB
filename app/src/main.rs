@@ -249,19 +249,10 @@ fn reaction_label(reaction: &str) -> String {
 /// item it has to add, so asking for 50 costs several times what asking for
 /// 10 does; Load more grows the request from here.
 const PAGE: u32 = 10;
-/// The News feed opens with this many posts, then reads ahead while the user reads.
-const FEED_FIRST: u32 = 10;
-/// The News feed's read-ahead batch, asked for only near the end of the list.
-/// Facebook keeps just the last ~25 posts of its feed page mounted, and a
-/// post's Facebook menu (Interested / Not interested) needs its card still
-/// there, so the backend must not scroll far past the post being read.
-const FEED_AHEAD: u32 = 10;
+/// Show the first few posts before scrolling far enough to fill a full page.
+const FEED_FIRST: u32 = 3;
 /// Rows from the end of the News feed list that start the next read-ahead.
 const FEED_NEAR_END: usize = 5;
-/// Most Recent reads ahead by the same batch: without it every Load more
-/// re-scrolls from the top in the foreground and gets slower as the list
-/// grows, which is why it felt far slower than the News feed.
-const RECENT_AHEAD: u32 = 30;
 /// Groups read ahead like the feed: the first page paints, then the rest of
 /// the list (40 groups read in about 4 s) fills in without Load more.
 const GROUPS_AHEAD: u32 = 100;
@@ -2620,7 +2611,7 @@ fn cacheable(view: &View, args: &[String]) -> bool {
 fn default_args(view: &View) -> Option<Vec<String>> {
     Some(match view {
         View::Feed => feed_args(FEED_FIRST, false, true, true),
-        View::RecentFeed => recent_feed_args(PAGE),
+        View::RecentFeed => recent_feed_args(FEED_FIRST),
         View::Notifications => notifs_args(PAGE),
         View::Friends => friends_args(None, PAGE),
         View::FriendsOf(who) => friends_args(Some(who), PAGE),
@@ -2841,7 +2832,7 @@ fn install_browser_menu(ui: &Ui) {
 
 fn refresh(ui: &Ui) {
     let view = ui.state.borrow().view.clone();
-    if matches!(view, View::Feed | View::Reels(_))
+    if matches!(view, View::Feed | View::RecentFeed | View::Reels(_))
         && ui.latest_list.lock().unwrap().pending.contains(&view)
     {
         ui.status(&t("Wait for this section to finish loading before refreshing."));
@@ -3015,41 +3006,28 @@ fn label_more_row(ui: &Ui, view: &View, loading: bool) {
     }
 }
 
-/// The News feed's read-ahead: the next posts arrive while the reader is still
-/// near the top, so reaching the end of the list does not stall. It stays
-/// background work, so a section the user opens goes first.
-fn load_feed_ahead(ui: &Ui) {
-    let view = View::Feed;
-    if ui.latest_list.lock().unwrap().pending.contains(&view) {
-        return;
+/// Fill the first page using the feed cursor or the existing Most Recent scan.
+fn first_feed_remainder(view: &View, loaded: usize) -> Option<Vec<String>> {
+    let loaded = u32::try_from(loaded).ok()?;
+    if loaded == 0 || loaded >= PAGE {
+        return None;
     }
-    activate_view(ui, &view);
-    send_ahead(ui, view, feed_args(FEED_AHEAD, false, true, true));
-}
-
-/// Most Recent's read-ahead, after its first page: the next posts arrive
-/// while the reader is still near the top, so Load more does not stall
-/// behind a re-scroll from the top.
-fn load_recent_ahead(ui: &Ui) {
-    let view = View::RecentFeed;
-    if ui.latest_list.lock().unwrap().pending.contains(&view) {
-        return;
+    match view {
+        View::Feed => Some(feed_args(PAGE - loaded, false, true, true)),
+        View::RecentFeed => {
+            let mut args = recent_feed_args(PAGE);
+            args.push("--continue".to_owned());
+            Some(args)
+        }
+        _ => None,
     }
-    activate_view(ui, &view);
-    send_ahead(ui, view, recent_ahead_args());
-}
-
-/// Continues the first page's scan instead of scrolling past its posts again.
-fn recent_ahead_args() -> Vec<String> {
-    let mut args = recent_feed_args(RECENT_AHEAD);
-    args.push("--continue".to_owned());
-    args
 }
 
 /// Queue a read-ahead as background work that appends to `view`'s rows: on
 /// screen when the section is showing, else into its cache.
 fn send_ahead(ui: &Ui, view: View, args: Vec<String>) {
     let request = ui.latest_list.lock().unwrap().begin_background(&view);
+    label_more_row(ui, &view, true);
     let _ = ui.jobs.send(Job {
         task: Task::Fb(args.clone(), None),
         tag: Tag::List {
@@ -3703,15 +3681,24 @@ fn item_selected(ui: &Ui, sel: u32) {
     ui.state.borrow_mut().pending_details = Some((sel as usize, Instant::now()));
     refresh_controls(ui);
     prepare_reels(ui);
-    let near_end = {
+    let ahead = {
         let state = ui.state.borrow();
-        state.view == View::Feed
-            && state.records_view == View::Feed
-            && !state.records.is_empty()
-            && sel as usize + FEED_NEAR_END >= state.records.len()
+        let total = state.records.len();
+        let view = &state.view;
+        // Read one bounded batch ahead so the feed cards under the reader stay mounted.
+        if matches!(view, View::Feed | View::RecentFeed)
+            && view == &state.records_view
+            && total >= PAGE as usize
+            && sel as usize + FEED_NEAR_END >= total
+            && !ui.latest_list.lock().unwrap().pending.contains(view)
+        {
+            more_args(view, &state.last_args, total, false).map(|args| (view.clone(), args))
+        } else {
+            None
+        }
     };
-    if near_end {
-        load_feed_ahead(ui);
+    if let Some((view, args)) = ahead {
+        send_ahead(ui, view, args);
     }
 }
 
@@ -4505,7 +4492,13 @@ fn apply_done(ui: &Ui, done: Done) {
                     {
                         send_ahead(ui, View::Groups, groups_args(GROUPS_AHEAD));
                     }
+                    let first_remainder = (!append)
+                        .then(|| first_feed_remainder(&view, records.len()))
+                        .flatten();
                     if !current {
+                        if let Some(args) = first_remainder {
+                            send_ahead(ui, view, args);
+                        }
                         return;
                     }
                     ui.state.borrow_mut().last_args = args;
@@ -4537,13 +4530,11 @@ fn apply_done(ui: &Ui, done: Done) {
                         alert_list_loaded(ui, &view, total, added, append);
                     }
                     if view == View::Feed && !append {
-                        // Warm the other sections first: the feed's read-ahead
-                        // re-scrolls the whole column, and a switch to Chats or
-                        // Notifications should not queue behind that scroll.
+                        // Give common sections the first background slot.
                         prefetch_once(ui);
                     }
-                    if view == View::RecentFeed && !append && ui.items.get_count() > 0 {
-                        load_recent_ahead(ui);
+                    if let Some(args) = first_remainder {
+                        send_ahead(ui, view, args);
                     }
                 }
                 Err(e) => {
@@ -8097,17 +8088,32 @@ mod tests {
     }
 
     #[test]
+    fn first_feed_batch_fills_to_a_normal_page_without_rescanning() {
+        assert_eq!(default_args(&View::Feed), Some(feed_args(3, false, true, true)));
+        assert_eq!(default_args(&View::RecentFeed), Some(recent_feed_args(3)));
+        assert_eq!(first_feed_remainder(&View::Feed, 3), Some(feed_args(7, false, true, true)));
+        let mut recent = recent_feed_args(10);
+        recent.push("--continue".to_owned());
+        assert_eq!(first_feed_remainder(&View::RecentFeed, 3), Some(recent.clone()));
+        assert_eq!(more_args(&View::RecentFeed, &recent, 10, false), {
+            let mut next = recent_feed_args(20);
+            next.push("--continue".to_owned());
+            Some(next)
+        });
+        assert!(first_feed_remainder(&View::Feed, 0).is_none());
+        assert!(first_feed_remainder(&View::RecentFeed, 10).is_none());
+        assert!(first_feed_remainder(&View::Chats, 3).is_none());
+    }
+
+    #[test]
     fn a_page_is_small_enough_that_opening_a_section_is_not_a_long_scroll() {
         const { assert!(PAGE == 10) };
-        const { assert!(FEED_FIRST == PAGE && FEED_AHEAD == PAGE && FEED_NEAR_END < PAGE as usize) };
+        const { assert!(FEED_FIRST < PAGE && FEED_NEAR_END < PAGE as usize) };
         const { assert!(MY_POSTS_FIRST < PAGE) };
-        let args = default_args(&View::Feed).unwrap();
-        assert!(args.windows(2).any(|w| w == ["-n", "10"]));
         for view in [
             View::Chats,
             View::Friends,
             View::Groups,
-            View::RecentFeed,
             View::Saved,
             View::PostsOf("someone".into()),
             View::Marketplace,
@@ -8127,14 +8133,13 @@ mod tests {
         // Like the News feed, Most Recent reads ahead in the background and
         // Load more grows from the read-ahead page. Both continue the first
         // page's scan: a rescan from the top grows with every batch.
-        const { assert!(RECENT_AHEAD > PAGE) };
         assert!(!default_args(&View::RecentFeed).unwrap().iter().any(|a| a == "--continue"));
-        let ahead = recent_ahead_args();
-        assert!(ahead.windows(2).any(|w| w == ["-n", "30"]));
-        let mut expected = recent_feed_args(RECENT_AHEAD + PAGE);
+        let ahead = first_feed_remainder(&View::RecentFeed, FEED_FIRST as usize).unwrap();
+        assert!(ahead.windows(2).any(|w| w == ["-n", "10"]));
+        let mut expected = recent_feed_args(PAGE * 2);
         expected.push("--continue".to_owned());
         assert_eq!(
-            more_args(&View::RecentFeed, &ahead, RECENT_AHEAD as usize, false),
+            more_args(&View::RecentFeed, &ahead, PAGE as usize, false),
             Some(expected)
         );
         assert_eq!(refresh_args(&View::RecentFeed, &ahead), default_args(&View::RecentFeed));
