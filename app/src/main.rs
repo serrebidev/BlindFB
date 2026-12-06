@@ -989,6 +989,7 @@ fn run() {
         last_args: Vec::new(),
         pending_unlock: None,
         unlocking: false,
+        login_cancel: None,
         records: Vec::new(),
         attachments: Vec::new(),
         reply_to: None,
