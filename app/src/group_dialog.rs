@@ -39,10 +39,7 @@ const MEMBER_CAP: u32 = 500;
 /// manual "Load more", so photo-heavy groups stay fast to open.
 const POSTS_FIRST: u32 = 10;
 const POSTS_CAP: u32 = 50;
-/// Load more re-reads from the top, so each step asks for this many more.
-/// The backend scrolls posts for at most 90 s (~150 posts) and members for
-/// at most 120 s (~2000).
-const POSTS_STEP: u32 = 50;
+/// The members request can gather up to 500 at a time.
 const MEMBERS_STEP: u32 = 500;
 
 /// The next "Load more" request size, or `None` once the cap is reached.
@@ -50,7 +47,7 @@ fn next_posts_want(want: u32) -> Option<u32> {
     if want >= POSTS_CAP {
         None
     } else {
-        Some(want.saturating_add(POSTS_STEP).min(POSTS_CAP))
+        Some(want.saturating_add(super::POSTS_MORE).min(POSTS_CAP))
     }
 }
 fn next_members_want(want: u32) -> Option<u32> {
@@ -1004,7 +1001,8 @@ mod tests {
 
     #[test]
     fn load_more_steps_stop_at_the_caps() {
-        assert_eq!(next_posts_want(POSTS_FIRST), Some(POSTS_CAP));
+        assert_eq!(next_posts_want(POSTS_FIRST), Some(15));
+        assert_eq!(next_posts_want(POSTS_CAP - 2), Some(POSTS_CAP));
         assert_eq!(next_posts_want(POSTS_CAP), None);
         assert_eq!(next_members_want(MEMBERS_FIRST), Some(MEMBER_CAP));
         assert_eq!(next_members_want(MEMBER_CAP), None);

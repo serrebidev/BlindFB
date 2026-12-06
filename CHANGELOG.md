@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.143 - 2026-12-05
+
+- Load more fetches five posts at a time in News Feed, Most Recent, profiles, and groups. Automatic descriptions still finish before their rows become selectable.
+- New image descriptions start with what matters, then transcribe visible text before secondary visual details. Recognizable transcripts in older cached descriptions move forward without another OpenRouter request. Drafted alternative text also puts important image text near the start.
+
 ## v0.7.142 - 2026-12-05
 
 - The post reader opens with the caption and comments already available after a short loading window. Use Load more comments to continue when Facebook still has comments or replies to fetch.

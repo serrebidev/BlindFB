@@ -29,14 +29,16 @@ pub const MODELS: [(&str, &str); 3] = [
 
 pub const DEFAULT_MODEL: &str = MODELS[0].0;
 
-/// What the model is asked for: a description a blind reader can rely on,
-/// then every word in the picture, transcribed.
+/// Lead with what a blind reader needs to understand the post.
 pub const PROMPT: &str =
-    "Describe this image in detail for a blind person who cannot see it: what it shows, \
-the people, objects, setting, colours and any text. Then add a section headed \
-\"Text in the image\" that transcribes every word visible in the image exactly as \
-written. If the image contains no text, end the description by saying the image \
-contains no text instead of adding the section.";
+    "Describe this social media image for a blind reader. Start with one short sentence \
+saying what kind of image it is and what matters most, such as the point of a meme, \
+what a screenshot shows, or the main subject and action of a photo. If it contains text, \
+follow that sentence immediately with a section headed \"Visible text\". Transcribe all \
+legible text exactly in reading order, preserving the original language, and mark unreadable \
+parts as unreadable. Then give useful visual context, such as who is doing what, expressions, \
+relationships, layout, or details that explain the text or joke. Keep decorative details brief. \
+If there is no text, skip the transcript. Avoid guessing names, identities, or details.";
 
 fn key_path() -> Option<PathBuf> {
     data_dir().map(|dir| dir.join("openrouter-key"))
@@ -358,7 +360,9 @@ pub fn draft_alt_text(bytes: &[u8], key: &str, model: &str) -> Result<String, St
         bytes,
         key,
         model,
-        "Write concise alternative text for this image for blind readers. Describe its relevant +        people, objects, and setting, and include important visible text. Use plain text with +        no heading, Markdown, or prefix. Return only the alternative text.",
+        "Write concise alternative text for a blind reader. Lead with the image's purpose or \
+main subject and action. Quote important visible text near the start, then add visual details \
+needed to understand it. Avoid guessing details. Return only the alternative text in plain text.",
     )
 }
 
@@ -467,12 +471,27 @@ pub fn cached_description(key: &str) -> Option<String> {
 fn read_description(dir: &Path, key: &str) -> Option<String> {
     let path = dir.join(format!("{key}.txt"));
     let text = std::fs::read_to_string(path).ok()?;
-    let text = text.trim().to_owned();
+    let text = text.trim();
     if text.is_empty() {
         None
     } else {
-        Some(text)
+        Some(prioritize_cached_text(text))
     }
+}
+
+fn prioritize_cached_text(text: &str) -> String {
+    // Older descriptions asked for this heading at the end. Reuse the paid transcript.
+    let mut offset = 0;
+    for line in text.split_inclusive('\n') {
+        let heading = line.trim_matches(|c: char| c.is_whitespace() || matches!(c, '#' | '*' | ':'));
+        if offset > 0 && heading.eq_ignore_ascii_case("Text in the image")
+            && !text[offset + line.len()..].trim().is_empty()
+        {
+            return format!("{}\n\n{}", text[offset..].trim(), text[..offset].trim());
+        }
+        offset += line.len();
+    }
+    text.to_owned()
 }
 
 fn store_description(key: &str, text: &str) {
@@ -754,11 +773,24 @@ mod tests {
         assert_eq!(body["reasoning"]["enabled"], false);
         let content = &body["messages"][0]["content"];
         assert_eq!(content[0]["text"], PROMPT);
-        assert!(PROMPT.contains("Text in the image"));
+        assert!(PROMPT.contains("follow that sentence immediately with a section headed \"Visible text\""));
         assert_eq!(
             content[1]["image_url"]["url"],
             "data:image/jpeg;base64,/9j/"
         );
+    }
+
+    #[test]
+    fn cached_transcripts_move_forward_without_another_request() {
+        let description = "A notice in a window.\r\n\r\n## **Text in the image:**\r\nClosed Mondays";
+        assert_eq!(
+            prioritize_cached_text(description),
+            "## **Text in the image:**\r\nClosed Mondays\n\nA notice in a window."
+        );
+        let current = "A notice about the hours.\n\nVisible text\nClosed Mondays";
+        assert_eq!(prioritize_cached_text(current), current);
+        let no_text = "A boat on a lake. There is no text in the image.";
+        assert_eq!(prioritize_cached_text(no_text), no_text);
     }
 
     #[test]

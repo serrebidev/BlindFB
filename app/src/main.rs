@@ -251,6 +251,8 @@ fn reaction_label(reaction: &str) -> String {
 const PAGE: u32 = 10;
 /// Show the first few posts before scrolling far enough to fill a full page.
 const FEED_FIRST: u32 = 3;
+/// Keep later batches small so no row has to wait for ten posts to be fetched.
+const POSTS_MORE: u32 = 5;
 /// Rows from the end of the News feed list that start the next read-ahead.
 const FEED_NEAR_END: usize = 5;
 /// Groups read ahead like the feed: the first page paints, then the rest of
@@ -2875,7 +2877,7 @@ fn more_args(
         return None;
     }
     match view {
-        View::Feed => Some(feed_args(PAGE, false, true, true)),
+        View::Feed => Some(feed_args(POSTS_MORE, false, true, true)),
         View::Notifications => Some(notifs_args(u32::try_from(loaded).ok()?.checked_add(PAGE)?)),
         View::RecentFeed
         | View::MyPosts
@@ -2898,12 +2900,11 @@ fn more_args(
             let mut args = previous.to_vec();
             let index = args.iter().position(|arg| arg == "-n")? + 1;
             let count: u32 = args.get(index)?.parse().ok()?;
-            args[index] = count.checked_add(PAGE)?.to_string();
+            let posts = args.first().is_some_and(|arg| arg == "posts");
+            args[index] = count.checked_add(if posts { POSTS_MORE } else { PAGE })?.to_string();
             // Every `posts` scan (My posts, a profile, a group, Most Recent) resumes where
             // it stopped; a rescan from the top grows with every batch (40 posts: 22s vs 5s).
-            if args.first().is_some_and(|arg| arg == "posts")
-                && !args.iter().any(|arg| arg == "--continue")
-            {
+            if posts && !args.iter().any(|arg| arg == "--continue") {
                 args.push("--continue".to_owned());
             }
             Some(args)
@@ -8102,7 +8103,7 @@ mod tests {
         recent.push("--continue".to_owned());
         assert_eq!(first_feed_remainder(&View::RecentFeed, 3), Some(recent.clone()));
         assert_eq!(more_args(&View::RecentFeed, &recent, 10, false), {
-            let mut next = recent_feed_args(20);
+            let mut next = recent_feed_args(15);
             next.push("--continue".to_owned());
             Some(next)
         });
@@ -8127,7 +8128,8 @@ mod tests {
             let args = default_args(&view).unwrap();
             assert!(args.windows(2).any(|w| w == ["-n", "10"]), "{view:?}");
             let more = more_args(&view, &args, 10, false).unwrap();
-            assert!(more.windows(2).any(|w| w == ["-n", "20"]));
+            let count = if matches!(view, View::PostsOf(_)) { "15" } else { "20" };
+            assert!(more.windows(2).any(|w| w == ["-n", count]));
         }
         assert_eq!(default_args(&View::Notifications), Some(notifs_args(10)));
         let args = default_args(&View::MyPosts).unwrap();
@@ -8142,7 +8144,7 @@ mod tests {
         assert!(!default_args(&View::RecentFeed).unwrap().iter().any(|a| a == "--continue"));
         let ahead = first_feed_remainder(&View::RecentFeed, FEED_FIRST as usize).unwrap();
         assert!(ahead.windows(2).any(|w| w == ["-n", "10"]));
-        let mut expected = recent_feed_args(PAGE * 2);
+        let mut expected = recent_feed_args(PAGE + POSTS_MORE);
         expected.push("--continue".to_owned());
         assert_eq!(
             more_args(&View::RecentFeed, &ahead, PAGE as usize, false),
@@ -8269,13 +8271,13 @@ mod tests {
     fn my_posts_more_continues_the_profile_scan_and_refresh_starts_fresh() {
         let initial = posts_args("me", MY_POSTS_FIRST, true);
         assert!(!initial.iter().any(|arg| arg == "--continue"));
-        let mut expected = posts_args("me", MY_POSTS_FIRST + PAGE, true);
+        let mut expected = posts_args("me", MY_POSTS_FIRST + POSTS_MORE, true);
         expected.push("--continue".to_owned());
         let next = more_args(&View::MyPosts, &initial, MY_POSTS_FIRST as usize, false).unwrap();
         assert_eq!(next, expected);
-        let third = more_args(&View::MyPosts, &next, (MY_POSTS_FIRST + PAGE) as usize, false).unwrap();
+        let third = more_args(&View::MyPosts, &next, (MY_POSTS_FIRST + POSTS_MORE) as usize, false).unwrap();
         assert_eq!(third.iter().filter(|arg| *arg == "--continue").count(), 1);
-        assert_eq!(third[third.iter().position(|arg| arg == "-n").unwrap() + 1], (MY_POSTS_FIRST + PAGE * 2).to_string());
+        assert_eq!(third[third.iter().position(|arg| arg == "-n").unwrap() + 1], (MY_POSTS_FIRST + POSTS_MORE * 2).to_string());
         assert_eq!(refresh_args(&View::MyPosts, &third), Some(initial.clone()));
         assert_eq!(more_args(&View::MyPosts, &initial, 5, true), None);
     }
@@ -8283,12 +8285,12 @@ mod tests {
     #[test]
     fn group_posts_more_continues_the_group_scan() {
         let initial = posts_args("https://www.facebook.com/groups/9", 10, true);
-        let mut expected = posts_args("https://www.facebook.com/groups/9", 10 + PAGE, true);
+        let mut expected = posts_args("https://www.facebook.com/groups/9", 10 + POSTS_MORE, true);
         expected.push("--continue".to_owned());
         let view = View::GroupPosts("https://www.facebook.com/groups/9".to_owned());
         let next = more_args(&view, &initial, 10, false).unwrap();
         assert_eq!(next, expected);
-        let third = more_args(&view, &next, (10 + PAGE) as usize, false).unwrap();
+        let third = more_args(&view, &next, (10 + POSTS_MORE) as usize, false).unwrap();
         assert_eq!(third.iter().filter(|arg| *arg == "--continue").count(), 1);
     }
 
@@ -8301,7 +8303,7 @@ mod tests {
                 PAGE as usize,
                 false
             ),
-            Some(feed_args(PAGE, false, true, true))
+            Some(feed_args(5, false, true, true))
         );
         assert_eq!(
             more_args(&View::Chats, &chats_args(PAGE, true), 38, false),
