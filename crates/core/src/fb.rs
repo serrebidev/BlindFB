@@ -406,18 +406,35 @@ impl Fb {
     /// be relayed, e.g. "not logged in").
     pub fn run(&self, args: &[&str]) -> Result<String, String> {
         let started = std::time::Instant::now();
+        // `read` and `reply` speak the newest backend contract (`--ids`,
+        // `--message-id`). A stale backend must fail here in plain language
+        // naming the mismatch and the remedy — not with the CLI's raw
+        // "unknown option" text, and not by silently returning chat rows
+        // with no message IDs (function audit C1).
+        if matches!(args.first(), Some(&"read" | &"reply")) {
+            if let Some(error) = self.contract_error() {
+                return Err(error);
+            }
+        }
         let result = self.run_unlogged(args);
-        let result = if args.first() == Some(&"read")
-            && args.last() == Some(&"--ids")
-            && result.as_ref().is_err_and(|error| error.contains("unknown option --ids ("))
-        {
-            // Older custom backends can still read chats. Their rows cannot be quoted by ID.
-            self.run_unlogged(&args[..args.len() - 1])
-        } else {
-            result
-        };
         crate::debug::record(args, started, &result);
         result
+    }
+
+    /// The backend contract verdict for this binary, probed once per
+    /// program path: its `--version` against the pinned BACKEND_VERSION.
+    fn contract_error(&self) -> Option<String> {
+        static CACHE: std::sync::Mutex<Option<(PathBuf, Option<String>)>> =
+            std::sync::Mutex::new(None);
+        let mut cache = CACHE.lock().unwrap();
+        if let Some((program, error)) = &*cache {
+            if program == &self.program {
+                return error.clone();
+            }
+        }
+        let error = crate::backend::contract_error(&self.program);
+        *cache = Some((self.program.clone(), error.clone()));
+        error
     }
 
     /// The browser the backend drives, for the debug report.
@@ -1341,6 +1358,22 @@ mod tests {
         }
         assert_eq!(facebook_share_url("/marketplace/item/123/?a=1&b=2").as_deref(), Some("https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.facebook.com%2Fmarketplace%2Fitem%2F123%2F%3Fa%3D1%26b%3D2"));
         assert!(facebook_share_url("p1234").is_none());
+    }
+
+    #[test]
+    fn messenger_args_carry_the_backend_contract_options() {
+        // The backend contract test (facebook-cli src/messenger.rs,
+        // blindfb_messenger_contract_args_parse) parses exactly these
+        // vectors through the backend's own option parser. Dropping an
+        // option here breaks Messenger against the pinned backend; the
+        // backend test breaks if the backend stops accepting them.
+        assert!(read_args("chat", 20).iter().any(|arg| arg == "--ids"));
+        assert!(read_all_args("chat").iter().any(|arg| arg == "--ids"));
+        assert!(
+            reply_args("chat", "hi", &[], "mid42")
+                .iter()
+                .any(|arg| arg == "--message-id=mid42")
+        );
     }
 
     #[test]

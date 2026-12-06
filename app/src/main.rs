@@ -1398,6 +1398,14 @@ fn spawn_worker(
             }
             fb = Fb::discover();
         }
+        // A non-managed backend ($BLINDFB_FB, beside the exe, PATH) is never
+        // auto-updated; log a wrong-version one now — the Messenger gate in
+        // core's Fb::run gives the user the same message on first use.
+        if let Some(f) = &fb {
+            if let Some(error) = blindfb_core::backend::contract_error(f.program()) {
+                startup_log(&format!("setup: {error}"));
+            }
+        }
         while let Ok(mut job) = jobs.recv() {
             // Arrowing through Views queues a load per section; run only the one still wanted for that section.
             let list = match &job.tag {

@@ -7,7 +7,7 @@
 
 use std::fs;
 use std::io::{Cursor, Read};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use patois::t;
@@ -45,6 +45,41 @@ pub fn managed_outdated() -> bool {
 
 fn version_outdated(success: bool, stdout: &[u8]) -> bool {
     !success || String::from_utf8_lossy(stdout).trim() != format!("fb {BACKEND_VERSION}")
+}
+
+/// Plain-language reason the backend at `program` cannot serve this
+/// BlindFB build, or None when it reports the pinned version. The managed
+/// bin is kept current by install, but `Fb::discover` can also pick up a
+/// stale `fb` from `$BLINDFB_FB`, beside the executable, or PATH — without
+/// this check that skew surfaces as the CLI's raw argument errors or as
+/// silently id-less chat rows (function audit C1: a .117 backend rejecting
+/// the `--ids` / `--message-id` options the .119 app sends).
+pub fn contract_error(program: &Path) -> Option<String> {
+    let mut command = std::process::Command::new(program);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    match command.arg("--version").output() {
+        Ok(out) if !version_outdated(out.status.success(), &out.stdout) => None,
+        Ok(out) => Some(mismatch_message(&String::from_utf8_lossy(&out.stdout))),
+        Err(error) => Some(tf!(
+            "BlindFB could not run the Messenger backend at {program}: {error}. Fix it with Backend → Install or update backend, then try again.",
+            program = program.display(),
+            error = error
+        )),
+    }
+}
+
+fn mismatch_message(found: &str) -> String {
+    let found = found.trim();
+    let found = if found.is_empty() { "an unknown version" } else { found };
+    tf!(
+        "The Messenger backend is the wrong version: BlindFB needs backend {required}, but the backend in use reports \"{found}\". Messenger reads and replies will not work with it. Update it with Backend → Install or update backend, then try again.",
+        required = BACKEND_VERSION,
+        found = found
+    )
 }
 
 fn exe_name() -> &'static str {
@@ -346,6 +381,15 @@ mod tests {
         for url in release_urls() {
             assert!(url.ends_with(&format!("/tags/v{BACKEND_VERSION}")), "{url}");
         }
+    }
+
+    #[test]
+    fn mismatch_message_names_both_versions_and_the_remedy() {
+        let message = mismatch_message("fb 0.1.5-blindfb.117\n");
+        assert!(message.contains(BACKEND_VERSION), "{message}");
+        assert!(message.contains("0.1.5-blindfb.117"), "{message}");
+        assert!(message.contains("Install or update backend"), "{message}");
+        assert!(mismatch_message("").contains("unknown version"));
     }
 
     #[test]
