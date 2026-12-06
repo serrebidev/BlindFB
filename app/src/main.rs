@@ -370,6 +370,9 @@ enum Tag {
         append: bool,
     },
     Text,
+    /// A Backend → Stop/Quit daemon job: reported like Text, but its
+    /// success proves the daemon is down (see apply_done).
+    DaemonDown,
     /// An image description finished for the given photo viewer.
     DescribeImage(u64),
     PreparingPostDescriptions { view: View, request: u64 },
@@ -586,6 +589,9 @@ struct State {
     last_args: Vec<String>,
     pending_unlock: Option<RetryList>,
     unlocking: bool,
+    /// Whether the backend daemon has served a command this session and
+    /// has not been stopped since. Gates Backend → Stop/Quit in the menus.
+    daemon_up: bool,
     records: Vec<Record>,
     attachments: Vec<String>,
     /// (Text, --nth) of the message the next send replies to (quotes),
@@ -978,6 +984,7 @@ fn run() {
         last_args: Vec::new(),
         pending_unlock: None,
         unlocking: false,
+        daemon_up: false,
         records: Vec::new(),
         attachments: Vec::new(),
         reply_to: None,
@@ -4400,13 +4407,79 @@ fn show_records(ui: &Ui, view: &View, mut records: Vec<Record>, body: Option<Str
     prepare_reels(ui);
 }
 
+/// What a finished job proves about the daemon: the daemon serves the
+/// backend jobs, so a success means it is running — except a stop/quit
+/// success, which means it is down. A failure proves neither.
+fn daemon_up_after(up: bool, stopped: bool, ok: bool) -> bool {
+    if ok {
+        !stopped
+    } else {
+        up
+    }
+}
+
+/// Which menu-bar commands apply right now. Mirrors the buttons under
+/// the list in refresh_controls (same view classes, same selection), so
+/// the menus and the buttons cannot disagree: post commands need a
+/// selection in a post view, Delete only in My posts, chat commands an
+/// open chat or a chat list, and Stop/Quit a running daemon.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct MenuEnablement {
+    open: bool,
+    post: bool,
+    profile: bool,
+    author_posts: bool,
+    message: bool,
+    delete: bool,
+    chat_web: bool,
+    unsend: bool,
+    chat: bool,
+    daemon: bool,
+}
+
+fn menu_enablement(view: &View, has: bool, daemon_up: bool) -> MenuEnablement {
+    let post_list = matches!(
+        view,
+        View::Feed
+            | View::RecentFeed
+            | View::Reels(_)
+            | View::MyPosts
+            | View::PostsOf(_)
+            | View::GroupPosts(_)
+            | View::SearchResults
+    );
+    let people = post_list || matches!(view, View::Friends | View::FriendsOf(_));
+    let comments = matches!(view, View::CommentsOf(_));
+    let in_chat = matches!(view, View::ChatWith(..));
+    let chat_list = matches!(view, View::Chats | View::ArchivedChats | View::ActiveChats);
+    let openable = post_list
+        || matches!(
+            view,
+            View::Notifications | View::Friends | View::FriendsOf(_) | View::Chats | View::ArchivedChats | View::ActiveChats | View::Groups
+        );
+    MenuEnablement {
+        open: has && openable,
+        post: has && post_list,
+        profile: has && (people || comments),
+        author_posts: has && people,
+        message: has && (people || comments),
+        delete: has && matches!(view, View::MyPosts),
+        chat_web: in_chat || (chat_list && has),
+        unsend: in_chat,
+        chat: in_chat || chat_list,
+        daemon: daemon_up,
+    }
+}
+
 /// Enable only the controls that mean something in the current view.
 /// Every button used to sit live everywhere — React, Comment and Delete
 /// in a chat list, Send outside a chat — which made the control set noise
 /// instead of guidance. The layout stays fixed (a screen reader's spatial
 /// memory matters); availability follows the view and the selection.
+/// The menu bar is enabled from the same state (menu_enablement).
 fn refresh_controls(ui: &Ui) {
     let view = ui.state.borrow().view.clone();
+    let daemon_up = ui.state.borrow().daemon_up;
     let has = ui.items.get_selection().is_some();
     let post_list = matches!(
         view,
@@ -4439,6 +4512,31 @@ fn refresh_controls(ui: &Ui) {
     ui.posts_btn.enable(has && people);
     ui.message_btn.enable(has && (people || comments));
     ui.delete_btn.enable(has && matches!(view, View::MyPosts));
+    // The menu bar follows the same state as the buttons (the post
+    // reader's menus already enable this way): a screen-reader user
+    // should not hear commands that cannot apply here.
+    if let Some(menu_bar) = ui.frame.get_menu_bar() {
+        let menus = menu_enablement(&view, has, daemon_up);
+        menu_bar.enable_item(ID_OPEN, menus.open);
+        menu_bar.enable_item(ID_SHARE, menus.post);
+        menu_bar.enable_item(ID_COMMENT, menus.post);
+        menu_bar.enable_item(ID_POST_MENU, menus.post);
+        menu_bar.enable_item(ID_PROFILE, menus.profile);
+        menu_bar.enable_item(ID_AUTHOR_POSTS, menus.author_posts);
+        menu_bar.enable_item(ID_GROUP_POSTS, menus.post);
+        menu_bar.enable_item(ID_MESSAGE, menus.message);
+        menu_bar.enable_item(ID_WEB_POST, menus.post);
+        menu_bar.enable_item(ID_WEB_PERSON, menus.profile);
+        menu_bar.enable_item(ID_DELETE, menus.delete);
+        for i in 0..REACTIONS.len() {
+            menu_bar.enable_item(ID_REACT_BASE + i as i32, menus.post);
+        }
+        menu_bar.enable_item(ID_WEB_CHAT, menus.chat_web);
+        menu_bar.enable_item(ID_UNSEND, menus.unsend);
+        menu_bar.enable_item(ID_UNLOCK, menus.chat);
+        menu_bar.enable_item(ID_STOP_DAEMON, menus.daemon);
+        menu_bar.enable_item(ID_QUIT_DAEMON, menus.daemon);
+    }
     ui.compose_box.set_editable(in_chat);
     ui.attach_btn.enable(in_chat);
     ui.attachments_btn.enable(in_chat);
@@ -4547,8 +4645,23 @@ fn apply_done(ui: &Ui, done: Done) {
     } else {
         &ui.frame
     };
+    // The daemon serves the backend jobs, so a finished one proves it is
+    // running — except a finished stop/quit, which proves the opposite.
+    // A failure proves neither. The Backend menu's Stop/Quit items read
+    // this (refresh_controls), so refresh before the result is handled.
+    let daemon_up = daemon_up_after(
+        ui.state.borrow().daemon_up,
+        matches!(done.tag, Tag::DaemonDown),
+        done.result.is_ok(),
+    );
+    if daemon_up != ui.state.borrow().daemon_up {
+        ui.state.borrow_mut().daemon_up = daemon_up;
+        refresh_controls(ui);
+    }
     let (tag, prepared) = match done.tag {
         Tag::PreparedPosts { original, rows } => (*original, Some(rows)),
+        // Stop/Quit results are reported like any other backend text.
+        Tag::DaemonDown => (Tag::Text, None),
         tag => (tag, None),
     };
     match tag {
@@ -6569,6 +6682,8 @@ fn handle_menu(ui: &Ui, id: i32) {
             shortcuts_dialog::show(&ui.frame);
             // Menu accelerators come from the item labels, so new labels apply the change.
             build_menus(&ui.frame);
+            // A rebuilt menu bar starts with every item enabled.
+            refresh_controls(ui);
         }
         ID_STATUS => ui.send(Job {
             task: Task::Fb(vec!["status".into()], None),
@@ -6576,11 +6691,11 @@ fn handle_menu(ui: &Ui, id: i32) {
         }),
         ID_STOP_DAEMON => ui.send(Job {
             task: Task::Fb(vec!["stop".into()], None),
-            tag: Tag::Text,
+            tag: Tag::DaemonDown,
         }),
         ID_QUIT_DAEMON => ui.send(Job {
             task: Task::Fb(vec!["quit".into()], None),
-            tag: Tag::Text,
+            tag: Tag::DaemonDown,
         }),
         ID_INSTALL_BACKEND => {
             ui.status(&t("Downloading the Facebook backend…"));
@@ -7680,6 +7795,51 @@ mod tests {
         assert_eq!(modal_kind(false, false, false, false, true, true), Some(ModalKind::Group));
         assert_eq!(modal_kind(false, false, false, false, false, true), Some(ModalKind::Chat));
         assert_eq!(modal_kind(false, false, false, false, false, false), None);
+    }
+
+    #[test]
+    fn menu_items_follow_selection_view_and_daemon() {
+        // Feed with a selection: post commands on, Delete off (not My posts).
+        let m = menu_enablement(&View::Feed, true, true);
+        assert!(m.open && m.post && m.profile && m.author_posts && m.message);
+        assert!(!m.delete && !m.chat && !m.unsend && !m.chat_web);
+        assert!(m.daemon);
+        // No selection: everything selection-gated goes off, daemon aside.
+        let m = menu_enablement(&View::Feed, false, true);
+        assert!(!m.open && !m.post && !m.profile && !m.author_posts && !m.message && !m.delete);
+        assert!(m.daemon);
+        // Delete follows its button: only in My posts, and only with a selection.
+        assert!(menu_enablement(&View::MyPosts, true, false).delete);
+        assert!(!menu_enablement(&View::MyPosts, false, false).delete);
+        assert!(!menu_enablement(&View::MyPosts, true, false).daemon);
+        // Friends: people commands on, post commands off.
+        let m = menu_enablement(&View::Friends, true, false);
+        assert!(m.open && m.profile && m.author_posts && m.message && !m.post);
+        // A post's comments: profile and message, but not the author's posts.
+        let m = menu_enablement(&View::CommentsOf("p".into()), true, false);
+        assert!(m.profile && m.message && !m.author_posts && !m.post);
+        // Notifications: Open only.
+        let m = menu_enablement(&View::Notifications, true, false);
+        assert!(m.open && !m.post && !m.profile && !m.message);
+        // An open chat needs no selection for its commands; Unsend lives only there.
+        let m = menu_enablement(&View::ChatWith("c".into(), "Ann".into()), false, false);
+        assert!(m.chat && m.unsend && m.chat_web);
+        // The chat lists: the Messenger link-out needs a selection, Unlock does not.
+        let m = menu_enablement(&View::Chats, false, false);
+        assert!(m.chat && !m.chat_web && !m.unsend);
+        assert!(menu_enablement(&View::Chats, true, false).chat_web);
+        assert!(menu_enablement(&View::ArchivedChats, true, false).chat_web);
+        assert!(menu_enablement(&View::ActiveChats, true, false).chat_web);
+    }
+
+    #[test]
+    fn daemon_state_follows_finished_jobs() {
+        // A served command proves the daemon is up; a finished stop/quit
+        // proves it is down; a failure proves neither.
+        assert!(daemon_up_after(false, false, true));
+        assert!(!daemon_up_after(true, true, true));
+        assert!(daemon_up_after(true, false, false));
+        assert!(!daemon_up_after(false, true, false));
     }
 
     #[test]
