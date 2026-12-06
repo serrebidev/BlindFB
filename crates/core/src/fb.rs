@@ -519,7 +519,8 @@ impl Fb {
                 return Err(t("Sign-in was cancelled: the browser window was closed"));
             }
             let status = self.run(&["status"])?;
-            if crate::browsers::signed_in(&status) {
+            if crate::browsers::session_status(&status) == crate::browsers::SessionStatus::SignedIn
+            {
                 match self.run(&["profile", "me"]) {
                     Ok(_) => return Ok(()),
                     Err(error) => {

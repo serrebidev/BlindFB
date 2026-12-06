@@ -1034,7 +1034,11 @@ fn run() {
     // straight to the feed.
     ui.status(&t("Checking the Facebook backend…"));
     ui.send(Job {
-        task: Task::Fb(vec!["status".into()], None),
+        // --verify: the daemon confirms with Facebook that the stored
+        // session is still accepted, so a revoked session offers sign-in
+        // here instead of failing on the first action. Older backends
+        // ignore the flag.
+        task: Task::Fb(vec!["status".into(), "--verify".into()], None),
         tag: Tag::SetupStatus,
     });
 
@@ -5309,7 +5313,7 @@ fn apply_done(ui: &Ui, done: Done) {
             }
         }
         Tag::SetupStatus => match done.result {
-            Ok(out) if out.contains("logged in") && !out.contains("not logged in") => {
+            Ok(out) if browsers::session_status(&out) == browsers::SessionStatus::SignedIn => {
                 startup_log("setup: backend present and signed in");
                 load_view(ui, View::Feed);
             }
@@ -5354,7 +5358,7 @@ fn apply_done(ui: &Ui, done: Done) {
             }
         },
         Tag::SetupLogin => match done.result {
-            Ok(out) if out.contains("logged in") && !out.contains("not logged in") => {
+            Ok(out) if browsers::session_status(&out) == browsers::SessionStatus::SignedIn => {
                 ui.status(&t("Signed in."));
                 load_view(ui, View::Feed);
             }

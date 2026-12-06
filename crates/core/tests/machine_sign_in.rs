@@ -15,7 +15,7 @@ fn dedicated_browser_status() {
     );
     println!(
         "Backend browser started; signed in: {}",
-        browsers::signed_in(&status)
+        browsers::session_status(&status) == browsers::SessionStatus::SignedIn
     );
     fb.run(&["quit"]).expect("close only the dedicated browser");
 }
@@ -30,7 +30,10 @@ fn brave_import_and_facebook_read() {
         .find(|b| b.kind == browsers::BrowserKind::Brave && b.label.is_empty())
         .expect("install Brave Stable first");
     let status = browsers::import_chromium(&fb, &browser).expect("import Brave session");
-    assert!(browsers::signed_in(&status));
+    assert_eq!(
+        browsers::session_status(&status),
+        browsers::SessionStatus::SignedIn
+    );
     let profile = fb
         .run(&["profile", "me"])
         .expect("Facebook must accept the imported session");
@@ -38,7 +41,10 @@ fn brave_import_and_facebook_read() {
     println!("Brave import and authenticated Facebook profile read passed.");
     fb.run(&["quit"])
         .expect("close the engine to verify the imported session persists");
-    assert!(browsers::signed_in(&fb.run(&["status"]).unwrap()));
+    assert_eq!(
+        browsers::signed_in(&fb).unwrap(),
+        browsers::SessionStatus::SignedIn
+    );
     fb.run(&["profile", "me"])
         .expect("Facebook must accept the session after a full browser restart");
     fb.run(&["quit"]).expect("close only the dedicated browser");
@@ -53,7 +59,10 @@ fn edge_import_and_facebook_read() {
         .find(|b| b.kind == browsers::BrowserKind::Edge && b.label.is_empty())
         .expect("install Microsoft Edge Stable first");
     let status = browsers::import_chromium(&fb, &browser).expect("import Edge session");
-    assert!(browsers::signed_in(&status));
+    assert_eq!(
+        browsers::session_status(&status),
+        browsers::SessionStatus::SignedIn
+    );
     let profile = fb
         .run(&["profile", "me"])
         .expect("Facebook must accept the Edge session");
@@ -64,7 +73,10 @@ fn edge_import_and_facebook_read() {
     assert!(!blindfb_core::fb::parse_feed(&feed).is_empty());
     fb.run(&["quit"])
         .expect("close only BlindFB's dedicated browser");
-    assert!(browsers::signed_in(&fb.run(&["status"]).unwrap()));
+    assert_eq!(
+        browsers::signed_in(&fb).unwrap(),
+        browsers::SessionStatus::SignedIn
+    );
     fb.run(&["profile", "me"])
         .expect("Edge session must survive a browser restart");
     fb.run(&["quit"])
@@ -79,7 +91,10 @@ fn visible_sign_in_and_facebook_read() {
     let status = fb
         .run(&["login", "--visible"])
         .expect("finish sign-in in the dedicated browser");
-    assert!(browsers::signed_in(&status));
+    assert_eq!(
+        browsers::session_status(&status),
+        browsers::SessionStatus::SignedIn
+    );
     let profile = fb
         .run(&["profile", "me"])
         .expect("Facebook must accept the saved session");

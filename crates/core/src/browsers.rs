@@ -836,8 +836,33 @@ fn wait_endpoint(
     Ok(None)
 }
 
-pub fn signed_in(status: &str) -> bool {
-    status.contains("logged in") && !status.contains("not logged in")
+/// Whether the backend's Facebook session is live, as a typed result so
+/// callers never string-match `status` output themselves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SessionStatus {
+    SignedIn,
+    SignedOut,
+}
+
+/// The one place that reads `status` output: the backend prints
+/// "logged in as <uid>" only for a session Facebook still accepts, and its
+/// not-logged-in sentence otherwise.
+pub fn session_status(status: &str) -> SessionStatus {
+    if status.contains("logged in") && !status.contains("not logged in") {
+        SessionStatus::SignedIn
+    } else {
+        SessionStatus::SignedOut
+    }
+}
+
+/// Ask the backend for the session state, with verification: `--verify`
+/// makes the daemon load facebook.com and confirm Facebook still accepts
+/// the session whenever this daemon run has not verified it yet, so a
+/// revoked session reports [`SessionStatus::SignedOut`] here instead of
+/// failing on the next command. (Older backends ignore the flag and keep
+/// the cookie-only check.)
+pub fn signed_in(fb: &Fb) -> Result<SessionStatus, String> {
+    Ok(session_status(&fb.run(&["status", "--verify"])?))
 }
 
 fn status(fb: &Fb) -> Result<String, String> {
@@ -1235,12 +1260,12 @@ fn restore_cookies(endpoint: &(u16, String), previous: &[serde_json::Value]) -> 
     }
 }
 
-/// Check the imported session. The backend's status only checks for a login
-/// cookie, so use its profile request to catch Facebook sending us back to
-/// sign-in or a checkpoint.
+/// Check the imported session. `status` verifies the session with Facebook
+/// when this daemon run has not yet; the profile request additionally
+/// catches Facebook sending us back to sign-in or a checkpoint.
 pub fn verify_import(fb: &Fb) -> Result<String, String> {
     let current = status(fb)?;
-    if signed_in(&current) {
+    if session_status(&current) == SessionStatus::SignedIn {
         // Only an explicit authentication error counts. A profile layout
         // that won't scrape must not fail sign-in (issue #28).
         match fb.run(&["profile", "me"]) {
@@ -1828,6 +1853,21 @@ pub fn install(kind: BrowserKind) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn session_status_reads_backend_status_output() {
+        assert_eq!(
+            session_status("browser ok, tabs idle=0\nlogged in as 12345"),
+            SessionStatus::SignedIn
+        );
+        assert_eq!(
+            session_status(
+                "browser ok, tabs idle=0\nnot logged in to Facebook: run `fb login` (it reuses the session of your normal Chrome; one Allow click)"
+            ),
+            SessionStatus::SignedOut
+        );
+        assert_eq!(session_status(""), SessionStatus::SignedOut);
+    }
 
     #[test]
     fn import_rejection_is_distinct_from_a_profile_read_failure() {
