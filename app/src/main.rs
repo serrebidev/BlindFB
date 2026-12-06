@@ -2209,9 +2209,12 @@ fn build_menus(frame: &Frame) {
             "Langue : &français",
             "Afficher BlindFB en français",
         )
+        // No mnemonic here: the name is all Cyrillic, so a mnemonic on one of
+        // its letters is untypeable on Latin keyboard layouts, and there is
+        // no Latin letter in the label to carry one instead.
         .append_radio_item(
             ID_LANG_RUSSIAN,
-            "Язык: р&усский",
+            "Язык: русский",
             "Показать BlindFB на русском",
         )
         .append_radio_item(
