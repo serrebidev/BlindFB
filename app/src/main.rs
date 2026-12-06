@@ -1959,7 +1959,7 @@ fn build_menus(frame: &Frame) {
         )
         .append_item(
             ID_SELL,
-            &shortcuts_dialog::menu_label(ID_SELL, t("Sell on &Marketplace…")),
+            &shortcuts_dialog::menu_label(ID_SELL, t("Sell on Market&place…")),
             &t("Create a Marketplace listing with photos or video"),
         )
         .append_item(
@@ -1995,7 +1995,7 @@ fn build_menus(frame: &Frame) {
         )
         .append_item(
             ID_SETTINGS,
-            &shortcuts_dialog::menu_label(ID_SETTINGS, t("&Settings…")),
+            &shortcuts_dialog::menu_label(ID_SETTINGS, t("S&ettings…")),
             &t("Your own OpenRouter API key and the model for image descriptions"),
         )
         .append_item(ID_EXIT, &shortcuts_dialog::menu_label(ID_EXIT, t("E&xit")), &t("Close BlindFB"))
@@ -2020,13 +2020,13 @@ fn build_menus(frame: &Frame) {
         )
         .append_item(
             ID_MARKETPLACE,
-            &shortcuts_dialog::menu_label(ID_MARKETPLACE, t("&Marketplace")),
+            &shortcuts_dialog::menu_label(ID_MARKETPLACE, t("Marke&tplace")),
             &t("Browse Marketplace listings"),
         )
-        .append_item(ID_EVENTS_VIEW, &shortcuts_dialog::menu_label(ID_EVENTS_VIEW, t("&Events")), &t("Events from your events page"))
-        .append_item(ID_PAGES_VIEW, &shortcuts_dialog::menu_label(ID_PAGES_VIEW, t("Pa&ges")), &t("Pages from your pages page"))
+        .append_item(ID_EVENTS_VIEW, &shortcuts_dialog::menu_label(ID_EVENTS_VIEW, t("E&vents")), &t("Events from your events page"))
+        .append_item(ID_PAGES_VIEW, &shortcuts_dialog::menu_label(ID_PAGES_VIEW, t("&Pages")), &t("Pages from your pages page"))
         .append_item(ID_PLACES_VIEW, &shortcuts_dialog::menu_label(ID_PLACES_VIEW, t("P&laces")), &t("Places from the places page"))
-        .append_item(ID_SAVED_VIEW, &shortcuts_dialog::menu_label(ID_SAVED_VIEW, t("Sa&ved posts")), &t("Posts you saved on Facebook"))
+        .append_item(ID_SAVED_VIEW, &shortcuts_dialog::menu_label(ID_SAVED_VIEW, t("Save&d posts")), &t("Posts you saved on Facebook"))
         .append_item(
             ID_UNREAD_CHATS,
             &shortcuts_dialog::menu_label(ID_UNREAD_CHATS, t("&Unread chats only")),
@@ -2048,61 +2048,65 @@ fn build_menus(frame: &Frame) {
             &t("People who poked you, and suggested pokes"),
         )
         .append_separator()
-        .append_item(ID_REFRESH, &shortcuts_dialog::menu_label(ID_REFRESH, t("&Refresh")), &t("Reload the current view"))
+        .append_item(ID_REFRESH, &shortcuts_dialog::menu_label(ID_REFRESH, t("Refre&sh")), &t("Reload the current view"))
         .append_item(
             ID_MORE,
-            &shortcuts_dialog::menu_label(ID_MORE, t("&Load more")),
+            &shortcuts_dialog::menu_label(ID_MORE, t("L&oad more")),
             &t("Append more items and keep your reading position"),
         )
         .append_separator()
+        // Mnemonics: every letter in this menu is unique. The menu has more
+        // items than distinct letters across its labels, so the alert toggles
+        // below (except "Voice alert &when a list loads") carry no mnemonic
+        // rather than sharing one ambiguously; arrows still reach them.
         .append_check_item(
             ID_VOICE_ALERTS,
-            &shortcuts_dialog::menu_label(ID_VOICE_ALERTS, t("&Voice alerts")),
+            &shortcuts_dialog::menu_label(ID_VOICE_ALERTS, t("Voice alerts")),
             &t("Say new notifications, unread chats and published posts aloud"),
         )
         .append_check_item(
             ID_SOUND_ALERTS,
-            &shortcuts_dialog::menu_label(ID_SOUND_ALERTS, t("&Sound alerts")),
+            &shortcuts_dialog::menu_label(ID_SOUND_ALERTS, t("Sound alerts")),
             &t("Play a sound for new notifications, unread chats and published posts"),
         )
         .append_check_item(
             ID_LIST_VOICE_ALERTS,
-            &shortcuts_dialog::menu_label(ID_LIST_VOICE_ALERTS, t("Voice alert when a &list loads")),
+            &shortcuts_dialog::menu_label(ID_LIST_VOICE_ALERTS, t("Voice alert &when a list loads")),
             &t("Say the name and size of a list when it finishes loading"),
         )
         .append_check_item(
             ID_LIST_SOUND_ALERTS,
-            &shortcuts_dialog::menu_label(ID_LIST_SOUND_ALERTS, t("Sound alert when a list &loads")),
+            &shortcuts_dialog::menu_label(ID_LIST_SOUND_ALERTS, t("Sound alert when a list loads")),
             &t("Play a sound when a list finishes loading"),
         )
         .append_check_item(
             ID_POST_VOICE_ALERTS,
-            &shortcuts_dialog::menu_label(ID_POST_VOICE_ALERTS, t("Voice alert when a &post loads")),
+            &shortcuts_dialog::menu_label(ID_POST_VOICE_ALERTS, t("Voice alert when a post loads")),
             &t("Say that a post and its comments have loaded when a post opens"),
         )
         .append_check_item(
             ID_POST_SOUND_ALERTS,
-            &shortcuts_dialog::menu_label(ID_POST_SOUND_ALERTS, t("Sound alert when a post &loads")),
+            &shortcuts_dialog::menu_label(ID_POST_SOUND_ALERTS, t("Sound alert when a post loads")),
             &t("Play a sound when a post and its comments have loaded"),
         )
         .append_check_item(
             ID_CHAT_VOICE_ALERTS,
-            &shortcuts_dialog::menu_label(ID_CHAT_VOICE_ALERTS, t("Voice alert when &chats load")),
+            &shortcuts_dialog::menu_label(ID_CHAT_VOICE_ALERTS, t("Voice alert when chats load")),
             &t("Say that your chats have loaded when you open Chats"),
         )
         .append_check_item(
             ID_CHAT_SOUND_ALERTS,
-            &shortcuts_dialog::menu_label(ID_CHAT_SOUND_ALERTS, t("Sound alert when chats &load")),
+            &shortcuts_dialog::menu_label(ID_CHAT_SOUND_ALERTS, t("Sound alert when chats load")),
             &t("Play a sound when your chats have loaded"),
         )
         .append_check_item(
             ID_NOTIF_VOICE_ALERTS,
-            &shortcuts_dialog::menu_label(ID_NOTIF_VOICE_ALERTS, t("Voice alert when &notifications load")),
+            &shortcuts_dialog::menu_label(ID_NOTIF_VOICE_ALERTS, t("Voice alert when notifications load")),
             &t("Say that your notifications have loaded when you open Notifications"),
         )
         .append_check_item(
             ID_NOTIF_SOUND_ALERTS,
-            &shortcuts_dialog::menu_label(ID_NOTIF_SOUND_ALERTS, t("Sound alert when notifications &load")),
+            &shortcuts_dialog::menu_label(ID_NOTIF_SOUND_ALERTS, t("Sound alert when notifications load")),
             &t("Play a sound when your notifications have loaded"),
         )
         .build();
@@ -2113,11 +2117,11 @@ fn build_menus(frame: &Frame) {
         .append_item(ID_COMMENT, &shortcuts_dialog::menu_label(ID_COMMENT, t("&Comment…")), &t("Comment on the selected post"))
         .append_item(ID_POST_MENU, &shortcuts_dialog::menu_label(ID_POST_MENU, t("Facebook post &menu…")), &t("Facebook's own menu for the selected post: Not interested, Save, Snooze, Hide, Report and more"))
         .append_item(ID_PROFILE, &shortcuts_dialog::menu_label(ID_PROFILE, t("Author &profile")), &t("Show the profile of the selected item's author or owner"))
-        .append_item(ID_AUTHOR_POSTS, &shortcuts_dialog::menu_label(ID_AUTHOR_POSTS, t("Author's p&osts")), &t("Posts by the selected item's author"))
-        .append_item(ID_GROUP_POSTS, &shortcuts_dialog::menu_label(ID_GROUP_POSTS, t("Group's p&osts")), &t("Posts in the group the selected post belongs to"))
-        .append_item(ID_MESSAGE, &shortcuts_dialog::menu_label(ID_MESSAGE, t("&Message author / friend")), &t("Open a Messenger chat with this person"))
+        .append_item(ID_AUTHOR_POSTS, &shortcuts_dialog::menu_label(ID_AUTHOR_POSTS, t("&Author's posts")), &t("Posts by the selected item's author"))
+        .append_item(ID_GROUP_POSTS, &shortcuts_dialog::menu_label(ID_GROUP_POSTS, t("&Group's posts")), &t("Posts in the group the selected post belongs to"))
+        .append_item(ID_MESSAGE, &shortcuts_dialog::menu_label(ID_MESSAGE, t("Me&ssage author / friend")), &t("Open a Messenger chat with this person"))
         .append_item(ID_WEB_POST, &shortcuts_dialog::menu_label(ID_WEB_POST, t("Open post on &Facebook (web)")), &t("Open the selected post in your browser"))
-        .append_item(ID_WEB_PERSON, &shortcuts_dialog::menu_label(ID_WEB_PERSON, t("Open person or group on Fa&cebook (web)")), &t("Open the selected person's profile (or the group) in your browser, where friend management lives"))
+        .append_item(ID_WEB_PERSON, &shortcuts_dialog::menu_label(ID_WEB_PERSON, t("Open p&erson or group on Facebook (web)")), &t("Open the selected person's profile (or the group) in your browser, where friend management lives"))
         .append_separator()
         .append_item(ID_DELETE, &shortcuts_dialog::menu_label(ID_DELETE, t("&Delete post…")), &t("Delete the selected post (your own posts only)"));
     for (i, reaction) in REACTIONS.iter().enumerate() {
@@ -2155,7 +2159,7 @@ fn build_menus(frame: &Frame) {
             &t("Download BlindFB's supported facebook-cli backend from Forgejo"),
         )
         .append_item(ID_STATUS, &shortcuts_dialog::menu_label(ID_STATUS, t("Backend &status")), &t("Show fb daemon status"))
-        .append_item(ID_LOGIN, &shortcuts_dialog::menu_label(ID_LOGIN, t("&Sign in…")), &t("Sign in through your browser"))
+        .append_item(ID_LOGIN, &shortcuts_dialog::menu_label(ID_LOGIN, t("Si&gn in…")), &t("Sign in through your browser"))
         .append_item(
             ID_INSTALL_BROWSER,
             &shortcuts_dialog::menu_label(ID_INSTALL_BROWSER, t("Install a &browser…")),
@@ -2206,7 +2210,7 @@ fn build_menus(frame: &Frame) {
         .append_radio_item(ID_LANG_ENGLISH, "Language: &English", "Show BlindFB in English")
         .append_radio_item(
             ID_LANG_FRENCH,
-            "Langue : &français",
+            "&Langue : français",
             "Afficher BlindFB en français",
         )
         .append_radio_item(
@@ -2216,7 +2220,7 @@ fn build_menus(frame: &Frame) {
         )
         .append_radio_item(
             ID_LANG_ESTONIAN,
-            "Keel: e&esti",
+            "Keel: ees&ti",
             "Näita BlindFB eesti keeles",
         )
         .append_separator()
