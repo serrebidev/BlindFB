@@ -4,7 +4,7 @@ use super::shortcuts_dialog::{post_key, COMMENT_COPY, COMMENT_COPY_ALL, COMMENT_
 use super::{append_links_menu, open_url, Job, Tag, Task, Ui, REACTIONS};
 use blindfb_core::fb::{friend_add_args, react_args};
 use blindfb_core::{ntf, tf};
-use blindfb_core::posts::{parse_detail, Comment, Link};
+use blindfb_core::posts::{is_photo_url, parse_detail, Comment, Link};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -1703,6 +1703,22 @@ pub(super) fn note(ui: &Ui, session: u64, result: Result<String, String>, releas
     }
 }
 
+fn describe_reader_photos(
+    links: &mut [Link],
+    cached: impl Fn(&str) -> Option<String>,
+) -> Option<String> {
+    let mut photos = Vec::new();
+    for link in links.iter_mut().filter(|link| is_photo_url(&link.url)) {
+        let photo = cached(&link.url).or_else(|| {
+            (link.label != "Photo" && link.label != t("Full post on Facebook"))
+                .then(|| link.label.clone())
+        });
+        link.label = super::photo_link_label(photo.as_deref());
+        photos.push(photo.unwrap_or_else(|| t("Photo")));
+    }
+    blindfb_core::describe::combine_descriptions(&photos)
+}
+
 pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done: &str, sent: bool, alert: bool) {
     let Some(reader) = active(ui, session) else {
         return;
@@ -1743,7 +1759,13 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
                     .map(|c| c.id.clone())
             });
             let text = format!("{}\n\n{}\n\n{}", detail.author, detail.text, detail.time);
-            if reader.post.get_value() != text {
+            let photos = describe_reader_photos(&mut detail.links, super::cached_photo_text);
+            let text = if let Some(photos) = photos.as_deref() {
+                super::details_with_description(text.trim_end(), Some(photos))
+            } else {
+                text.as_str().into()
+            };
+            if reader.post.get_value() != text.as_ref() {
                 reader.post.change_value(&text);
             }
             for (index, comment) in detail.comments.iter().enumerate() {
@@ -1873,6 +1895,23 @@ pub(super) fn identity_done(ui: &Ui, session: u64, result: Result<String, String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_uncaptioned_photo_has_readable_text_and_a_photo_link() {
+        let mut links = vec![
+            Link { label: "Author".into(), url: "https://www.facebook.com/author".into(), profile: None },
+            Link { label: "Facebook alt text".into(), url: "https://www.facebook.com/photo/?fbid=42".into(), profile: None },
+        ];
+        let text = describe_reader_photos(&mut links, |url| {
+            assert!(url.ends_with("fbid=42"));
+            Some("A notice on a door.\n\nVisible text\nClosed Mondays".into())
+        });
+        assert!(text.unwrap().contains("Closed Mondays"));
+        assert_eq!(links[1].label, "Photo: A notice on a door.");
+        assert_eq!(links[0].label, "Author");
+        links[1].label = "Facebook alt text".into();
+        assert_eq!(describe_reader_photos(&mut links, |_| None).as_deref(), Some("Facebook alt text"));
+    }
 
     #[test]
     fn video_routes_and_seek_bounds() {

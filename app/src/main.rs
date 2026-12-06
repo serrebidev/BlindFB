@@ -3233,12 +3233,13 @@ fn display_for(view: &View, record: &Record) -> String {
         View::Notifications => {
             if record.fields.len() >= 3 {
                 let notification = format!("{}. {}", record.field(2), record.field(0));
-                if record.field(1) == "!" {
+                let label = if record.field(1) == "!" {
                     // TRANSLATORS: {notification} is a notification's text and time.
                     tf!("Unread. {notification}", notification = notification)
                 } else {
                     notification
-                }
+                };
+                with_description(label, record)
             } else {
                 record.raw.clone()
             }
@@ -3795,6 +3796,16 @@ fn update_reel_titles(ui: &Ui, target: &str, title: &str) {
 /// fifth field) stands in; a row with neither cannot be described.
 fn describe_key(view: &View, record: &Record) -> Option<String> {
     let target = post_target(view, record)?;
+    if *view == View::Notifications {
+        let url = web_url(target);
+        if blindfb_core::posts::is_photo_url(&url) {
+            return Some(url);
+        }
+        // A group photo notification often links the post instead of the photo.
+        let photo = record.field(2).to_lowercase().split(|c: char| !c.is_alphabetic())
+            .any(|word| matches!(word, "photo" | "photos" | "foto" | "fotot" | "фото" | "фотографию"));
+        return photo.then(|| blindfb_core::posts::reader_url(&url)).flatten();
+    }
     if target.starts_with("http") || target.starts_with('/') {
         return Some(target.to_owned());
     }
@@ -3812,8 +3823,19 @@ fn describes_post_list(view: &View) -> bool {
     matches!(
         view,
         View::Feed | View::RecentFeed | View::MyPosts | View::PostsOf(_)
-            | View::GroupPosts(_) | View::Saved | View::SearchResults
+            | View::GroupPosts(_) | View::Saved | View::SearchResults | View::Notifications
     )
+}
+
+fn cached_photo_text(url: &str) -> Option<String> {
+    blindfb_core::describe::cached_description(&blindfb_core::describe::image_key(url))
+}
+
+fn photo_link_label(description: Option<&str>) -> String {
+    let first_line = description.and_then(|text| text.lines().find(|line| !line.trim().is_empty()));
+    first_line.map_or_else(|| t("Photo"), |line| {
+        tf!("Photo: {description}", description = line.trim())
+    })
 }
 
 fn prepare_post_descriptions(
@@ -4026,7 +4048,23 @@ fn show_details(ui: &Ui, index: usize) {
         let post = post_target(&state.view, record)
             .filter(|target| target.starts_with("https://") || target.starts_with('/'))
             .map(web_url);
-        let extra = record.links.clone();
+        let mut extra = record.links.clone();
+        if state.view == View::Notifications {
+            if let Some(target) = describe_key(&state.view, record) {
+                let photos = if blindfb_core::posts::is_photo_url(&target) {
+                    vec![target]
+                } else {
+                    blindfb_core::describe::cached_post_photos(&target).unwrap_or_default()
+                };
+                for url in photos.into_iter().filter(|url| blindfb_core::posts::is_photo_url(url)) {
+                    extra.push(Link {
+                        label: photo_link_label(cached_photo_text(&url).as_deref()),
+                        url,
+                        profile: None,
+                    });
+                }
+            }
+        }
         let description = record.description.clone();
         drop(state);
         set_details_linked(ui, &text, post.as_deref(), &extra, description.as_deref());
@@ -7694,6 +7732,31 @@ mod tests {
         );
         assert_eq!(describe_key(&View::Feed, &row("p12345")), None);
         assert_eq!(describe_key(&View::Feed, &row("-")), None);
+    }
+
+    #[test]
+    fn photo_notifications_use_the_canonical_post_and_include_the_description() {
+        let mut row = Record {
+            author_ref: None,
+            reaction: None,
+            links: Vec::new(),
+            description: Some("A handwritten notice.".into()),
+            fields: ["7h", "!", "Someone added a photo in Example Group.", "/groups/12/?multi_permalinks=34"]
+                .into_iter().map(str::to_owned).collect(),
+            raw: String::new(),
+        };
+        assert_eq!(
+            describe_key(&View::Notifications, &row).as_deref(),
+            Some("https://www.facebook.com/groups/12/posts/34")
+        );
+        assert!(list_label(&View::Notifications, &row).contains("A handwritten notice."));
+        row.fields[2] = "Someone added a post in Example Group.".into();
+        assert_eq!(describe_key(&View::Notifications, &row), None);
+        row.fields[3] = "/photo/?fbid=42&set=gm.34".into();
+        assert_eq!(
+            describe_key(&View::Notifications, &row).as_deref(),
+            Some("https://www.facebook.com/photo/?fbid=42&set=gm.34")
+        );
     }
 
     #[test]

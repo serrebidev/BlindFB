@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.144 - 2026-12-05
+
+- Photo notifications can show automatic image descriptions in the notification row and details, with discovered photos in the links list.
+- The post reader includes attached photos in its read-only text and gives their links clear labels, even when the post has no caption. It uses a cached OpenRouter description when available and Facebook's photo label otherwise.
+
 ## v0.7.143 - 2026-12-05
 
 - Load more fetches five posts at a time in News Feed, Most Recent, profiles, and groups. Automatic descriptions still finish before their rows become selectable.
