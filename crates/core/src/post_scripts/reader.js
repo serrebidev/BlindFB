@@ -184,7 +184,7 @@
   function sharedAuthors(scope) {
     const profile = scope.querySelector('[data-ad-rendering-role=profile_name]');
     const like = scope.querySelector('[data-ad-rendering-role=like_button]');
-    return profile ? [...scope.querySelectorAll('h2,h3,h4')].filter(h => h.querySelector('a[href]') && F.visible(h) && !h.closest(ARTICLE + ',[data-ad-rendering-role=profile_name]') && !h.querySelector('[data-ad-rendering-role=profile_name]') && profile.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING && (!like || h.compareDocumentPosition(like) & Node.DOCUMENT_POSITION_FOLLOWING)) : [];
+    return profile ? [...scope.querySelectorAll('h2,h3,h4,h5,h6')].filter(h => h.querySelector('a[href]') && F.visible(h) && !h.closest(ARTICLE + ',[data-ad-rendering-role=profile_name],[data-ad-rendering-role=story_message],[data-ad-rendering-role=title],[data-ad-rendering-role=description]') && !h.querySelector('[data-ad-rendering-role=profile_name]') && profile.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING && (!like || h.compareDocumentPosition(like) & Node.DOCUMENT_POSITION_FOLLOWING)) : [];
   }
 
   async function sharedLinks(scope) {
@@ -461,18 +461,35 @@
       const owners = cards.filter(element => !cards.some(other => other !== element && other.contains(element)));
       if (owners.length !== 1) throw Error('More than one post is visible. Open the individual post permalink.');
     }
-    // Group posts name the group, then the poster; comments carry their own names.
+    const outerMessages = messages.filter(element => !messages.some(other => other !== element && other.contains(element)));
+    const blocks = new Map(outerMessages.map(element => [element, F.postText(element)]));
+    const firstMessage = outerMessages.find(element => blocks.get(element));
+    const like = root.querySelector('[data-ad-rendering-role=like_button]');
+    // Group names and coauthors stay in the header. A source after the
+    // sharer's message belongs in the body, in Facebook's document order.
     // profileName drops the name's own buttons: a group you are not in says "· Join".
-    const names = [...root.querySelectorAll('[data-ad-rendering-role=profile_name]')].filter(e => !e.closest(ARTICLE)).map(e => F.clean(F.profileName ? F.profileName(e) : e.innerText || '').replace(/\s+/g, ' ')).filter(Boolean);
-    for (const h of sharedAuthors(root)) {
-      const name = F.clean(h.querySelector('a[href]').innerText || '').replace(/\s+/g, ' ');
-      if (name) names.push(name);
+    const names = [];
+    const addName = (element, name) => {
+      name = F.clean(name).replace(/\s+/g, ' ');
+      if (!name) return;
+      if ((firstMessage?.compareDocumentPosition?.(element) & Node.DOCUMENT_POSITION_FOLLOWING)
+          && (!like || element.compareDocumentPosition(like) & Node.DOCUMENT_POSITION_FOLLOWING)) blocks.set(element, name);
+      else names.push(name);
+    };
+    for (const element of root.querySelectorAll('[data-ad-rendering-role=profile_name]')) {
+      if (F.visible(element) && !element.closest(ARTICLE + ',[data-ad-rendering-role=story_message]')) {
+        addName(element, F.profileName ? F.profileName(element) : element.innerText || '');
+      }
     }
+    for (const h of sharedAuthors(root)) addName(h, h.querySelector('a[href]').innerText || '');
     // A photo page names its poster in the panel's first linked heading.
     const photoAuthor = photo && !profile ? F.clean([...root.querySelectorAll('h2 a[href],h3 a[href]')].find(a => F.visible(a) && !a.closest(ARTICLE))?.innerText || '').replace(/\s+/g, ' ') : '';
     const author = names.length ? [...new Set(names)].join(' / ') : profile ? F.clean(profile.innerText || '').replace(/\s+/g, ' ') : photoAuthor;
-    const outerMessages = messages.filter(element => !messages.some(other => other !== element && other.contains(element)));
-    const text = [...new Set([...outerMessages.map(element => F.postText(element)), ...attachments(root, messages)].filter(Boolean))].join('\n');
+    const ordered = [...blocks].sort(([a], [b]) => {
+      const position = a.compareDocumentPosition?.(b);
+      return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : position & Node.DOCUMENT_POSITION_PRECEDING ? 1 : 0;
+    });
+    const text = [...new Set([...ordered.map(([, text]) => text), ...attachments(root, messages)].filter(Boolean))].join('\n');
     return JSON.stringify({url: target, author, ...ownReaction(root), comment_identity: commentIdentities.state(), time: head.find(text => time.test(text)) || (headRoot ? [...headRoot.querySelectorAll('a[href]')].map(scrambled).find(text => time.test(text)) : '') || '', text, comments: rows.map(row => row.value), ...incomplete, links: [...await sharedLinks(root), ...links(root, messages)], video: videoTarget(root)});
   }
 

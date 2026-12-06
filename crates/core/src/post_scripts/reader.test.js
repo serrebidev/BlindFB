@@ -168,7 +168,7 @@ function fixture(mode = false) {
   const snapshot = F.pageSnapshot;
   F.pageSnapshot = name => { F.lastName = name; return snapshot(name); };
   const window = {__fb: F};
-  vm.runInNewContext(source, {window, document, location: {href: mode === 'video-reel' ? 'https://www.facebook.com/reel/123/' : 'https://www.facebook.com/a/posts/1'}, NodeFilter: {SHOW_TEXT: 4, SHOW_ELEMENT: 1}, URL, Date: {now: () => now}, innerHeight: 600,
+  vm.runInNewContext(source, {window, document, location: {href: mode === 'video-reel' ? 'https://www.facebook.com/reel/123/' : 'https://www.facebook.com/a/posts/1'}, Node: {DOCUMENT_POSITION_PRECEDING: 2, DOCUMENT_POSITION_FOLLOWING: 4}, NodeFilter: {SHOW_TEXT: 4, SHOW_ELEMENT: 1}, URL, Date: {now: () => now}, innerHeight: 600,
     getSelection: () => ({selectAllChildren() {}, collapseToEnd() { collapsed = true; }})});
   return {api: window.__blindfbPost, document, scope: isReel ? reelCard : root, article, makeEditor, replyBox, replyAction, remove: e => {e.isConnected = false;}, snapshot: value => { named = value; }, get focused() {return focus;}, get collapsed() {return collapsed;}, set comments(value) {comments = value;}, get paused() {return paused;}, get timeSpentWaiting() {return now;}};
 }
@@ -276,6 +276,21 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   // The source's name link also rides along, marked as a profile for the app to open.
   assert.deepEqual(sourced.links, [{label: 'Shared post by Big Feast Bistro + Retail', url: 'https://www.facebook.com/bistro/posts/2'},
     {label: 'Big Feast Bistro + Retail', url: 'https://www.facebook.com/bistro', profile: '/bistro'}]);
+  const orderedShare = fixture('shared-source');
+  const shareQuery = orderedShare.scope.querySelectorAll;
+  const profileSelector = '[data-ad-rendering-role=profile_name]';
+  const messageSelector = '[data-ad-rendering-role=story_message]';
+  const [sharer, source] = shareQuery(profileSelector);
+  const [own, original] = shareQuery(messageSelector);
+  const [like] = shareQuery('[data-ad-rendering-role=like_button]');
+  const order = [sharer, own, source, original, like];
+  for (const element of order) {
+    element.compareDocumentPosition = other => order.indexOf(element) < order.indexOf(other) ? 4 : 2;
+  }
+  orderedShare.scope.querySelectorAll = selector => selector === profileSelector ? [sharer, source] : shareQuery(selector);
+  const ordered = JSON.parse(await orderedShare.api.initialize('https://www.facebook.com/a/posts/1'));
+  assert.equal(ordered.author, 'Post author');
+  assert.equal(ordered.text, 'Poster text\nBig Feast Bistro + Retail\nShared original');
   // A comment's own links ride along with it: the redirect unwraps, the
   // author link and the comment permalink stay out.
   const linkedFixture = fixture();

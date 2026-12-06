@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.147 - 2026-12-06
+
+- Post lists and the reader put the sharer's comment before the shared source's name and original caption.
+
 ## v0.7.146 - 2026-12-06
 
 - The post reader automatically describes opened and attached photos when automatic descriptions are enabled, including photos in shared posts. Descriptions appear in the post text and Links list without moving keyboard focus.
