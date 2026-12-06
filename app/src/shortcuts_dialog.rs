@@ -32,6 +32,12 @@ struct Command {
 
 /// Every menu command a shortcut can run: (section, menu id, settings key, default).
 /// The tray toggle is left out: File > Show/hide hotkey sets that one system-wide.
+/// Only menu-bar commands belong here: wx builds the frame's accelerators
+/// from the menu bar, so a command that lives only in a context menu
+/// (Archive chat, Delete chat, Categories) can never receive the key — a row
+/// for it would accept and save a shortcut that does nothing. Such a command
+/// needs key dispatch of its own first; the post window's comment keys are
+/// the pattern (a key handler testing `shortcuts::matches`).
 fn menu_table() -> Vec<(&'static str, i32, String, &'static str)> {
     let mut rows: Vec<(&str, i32, String, &str)> = [
         ("file", ID_OPEN_LINK, "open_link", "Ctrl+O"),
@@ -62,9 +68,6 @@ fn menu_table() -> Vec<(&'static str, i32, String, &'static str)> {
         ("view", ID_ARCHIVED_CHATS, "archived_chats", ""),
         ("view", ID_ACTIVE_CHATS, "active_chats", ""),
         ("view", ID_POKES, "pokes", ""),
-        ("chat", ID_ARCHIVE_CHAT, "archive_chat", ""),
-        ("chat", ID_DELETE_CHAT, "delete_chat", ""),
-        ("view", ID_CATEGORIES, "categories", ""),
         ("view", ID_REFRESH, "refresh", "F5"),
         ("view", ID_MORE, "load_more", "Ctrl+L"),
         ("view", ID_VOICE_ALERTS, "voice_alerts", ""),
@@ -422,4 +425,24 @@ fn pick(parent: &Dialog, label: &str, current: Option<&str>) -> Option<Option<St
     dialog.show_modal();
     dialog.destroy();
     picked.take()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Archive chat, Delete chat and Categories exist only in context menus.
+    /// wx takes a frame's accelerators from its menu bar, so a key assigned
+    /// to one of them could never run it; the dialog must not offer rows for
+    /// them until they get key dispatch of their own.
+    #[test]
+    fn context_menu_only_commands_have_no_shortcut_rows() {
+        let ids: Vec<i32> = menu_table().into_iter().map(|row| row.1).collect();
+        for id in [crate::ID_ARCHIVE_CHAT, crate::ID_DELETE_CHAT, crate::ID_CATEGORIES] {
+            assert!(!ids.contains(&id), "id {id} must not be in the shortcut table");
+        }
+        // Positive control: genuine menu-bar commands stay assignable.
+        assert!(ids.contains(&crate::ID_OPEN));
+        assert!(ids.contains(&crate::ID_FEED));
+    }
 }
