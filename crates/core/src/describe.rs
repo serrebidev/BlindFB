@@ -420,17 +420,52 @@ fn cache_dir() -> Option<PathBuf> {
 /// from two different posts shares one description.
 pub fn image_key(photo_url: &str) -> String {
     let id = crate::posts::photo_id(photo_url);
-    if id.is_empty() {
+    if id.is_empty() || !id.bytes().all(|byte| byte.is_ascii_digit()) {
         format!("url-{:016x}", fnv1a(photo_url))
     } else {
         format!("photo-{id}")
     }
 }
 
+/// The same Facebook story can have profile, group, and query-string permalinks.
+pub fn post_cache_key(target: &str) -> String {
+    let url = crate::fb::web_url(target);
+    if crate::posts::validate_target(&url).is_err() {
+        return url;
+    }
+    let (_, rest) = url.split_once("://").unwrap();
+    let (_, rest) = rest.split_once('/').unwrap();
+    let rest = rest.split('#').next().unwrap_or(rest);
+    let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
+    let path = path.trim_end_matches('/');
+    let parts: Vec<_> = path.split('/').collect();
+    let parameter = |keys: &[&str]| {
+        query.split('&').filter_map(|pair| pair.split_once('='))
+            .find(|(key, _)| keys.contains(key)).map(|(_, value)| value)
+    };
+    let (kind, id) = match parts.as_slice() {
+        ["photo" | "photo.php"] => ("photo", parameter(&["fbid"])),
+        ["watch"] | ["watch", "live"] => ("video", parameter(&["v"])),
+        ["reel" | "videos", id] | [_, "videos", id] => ("video", Some(*id)),
+        [_, "posts", id] | ["groups", _, "posts" | "permalink", id] => ("post", Some(*id)),
+        ["story.php" | "permalink.php"] => ("post", parameter(&["story_fbid"]).or_else(|| parameter(&["fbid"]))),
+        [id] => ("post", Some(*id)),
+        _ => return url,
+    };
+    match id.filter(|id| !id.is_empty() && id.bytes().all(|byte| byte.is_ascii_alphanumeric())) {
+        Some(id) => format!("{kind}:{id}"),
+        None => url,
+    }
+}
+
 /// A description paid for earlier, from the on-disk cache; results are
 /// kept across sessions so an image is never described twice.
 pub fn cached_description(key: &str) -> Option<String> {
-    let path = cache_dir()?.join(format!("{key}.txt"));
+    read_description(&cache_dir()?, key)
+}
+
+fn read_description(dir: &Path, key: &str) -> Option<String> {
+    let path = dir.join(format!("{key}.txt"));
     let text = std::fs::read_to_string(path).ok()?;
     let text = text.trim().to_owned();
     if text.is_empty() {
@@ -451,10 +486,27 @@ fn store_description(key: &str, text: &str) {
 /// The photo page URLs a post was already found to carry, so showing
 /// its list again does not reopen the post just to learn them again.
 pub fn cached_post_photos(post_url: &str) -> Option<Vec<String>> {
-    let path = cache_dir()?.join(format!("post-{:016x}.json", fnv1a(post_url)));
-    let text = std::fs::read_to_string(path).ok()?;
-    let urls: Vec<String> = serde_json::from_str(&text).ok()?;
-    Some(urls)
+    read_post_photos(&cache_dir()?, post_url)
+}
+
+fn post_cache_path(dir: &Path, key: &str) -> PathBuf {
+    dir.join(format!("post-{:016x}.json", fnv1a(key)))
+}
+
+fn read_post_photos(dir: &Path, target: &str) -> Option<Vec<String>> {
+    let key = post_cache_key(target);
+    let path = post_cache_path(dir, &key);
+    let read = |path: &Path| serde_json::from_slice::<Vec<String>>(&std::fs::read(path).ok()?).ok();
+    if let Some(photos) = read(&path) {
+        return Some(photos);
+    }
+    // Keep descriptions paid for before the shared story cache was introduced.
+    let legacy = post_cache_path(dir, &crate::fb::web_url(target));
+    let photos = read(&legacy)?;
+    if let Ok(bytes) = serde_json::to_vec(&photos) {
+        let _ = std::fs::write(path, bytes);
+    }
+    Some(photos)
 }
 
 fn store_post_photos(post_url: &str, urls: &[String]) {
@@ -464,7 +516,7 @@ fn store_post_photos(post_url: &str, urls: &[String]) {
     }
     if let Ok(text) = serde_json::to_string(urls) {
         let _ = std::fs::write(
-            dir.join(format!("post-{:016x}.json", fnv1a(post_url))),
+            post_cache_path(&dir, &post_cache_key(post_url)),
             text,
         );
     }
@@ -496,6 +548,30 @@ pub fn describe_photo(
     key: &str,
     model: &str,
 ) -> Result<String, String> {
+    describe_cached_photo(photo_url, key, model, || {
+        let found: Value =
+            serde_json::from_str(&crate::posts::photo(fb, photo_url, 0)?).unwrap_or(Value::Null);
+        let path = found["path"]
+            .as_str()
+            .ok_or_else(|| t("Facebook did not show this photo."))?;
+        read_photo(Path::new(path))
+    })
+}
+
+pub fn describe_photo_file(photo_url: &str, path: &Path, key: &str, model: &str) -> Result<String, String> {
+    describe_cached_photo(photo_url, key, model, || read_photo(path))
+}
+
+fn read_photo(path: &Path) -> Result<Vec<u8>, String> {
+    std::fs::read(path).map_err(|e| tf!("could not read the photo: {error}", error = e))
+}
+
+fn describe_cached_photo(
+    photo_url: &str,
+    key: &str,
+    model: &str,
+    bytes: impl FnOnce() -> Result<Vec<u8>, String>,
+) -> Result<String, String> {
     let id = image_key(photo_url);
     // A manual request can overlap the list worker for the same photo.
     static PHOTO_GATES: [Mutex<()>; 64] = [const { Mutex::new(()) }; 64];
@@ -503,16 +579,31 @@ pub fn describe_photo(
     if let Some(text) = cached_description(&id) {
         return Ok(text);
     }
-    let found: Value =
-        serde_json::from_str(&crate::posts::photo(fb, photo_url, 0)?).unwrap_or(Value::Null);
-    let path = found["path"]
-        .as_str()
-        .ok_or_else(|| t("Facebook did not show this photo."))?;
-    let bytes = std::fs::read(path)
-        .map_err(|e| tf!("could not read the photo: {error}", error = e))?;
-    let text = describe_image(&bytes, key, model)?;
+    let text = describe_image(&bytes()?, key, model)?;
     store_description(&id, &text);
     Ok(text)
+}
+
+/// A complete cached result, including a post known to have no photo.
+pub fn cached_post_description(target: &str) -> Option<Option<String>> {
+    let dir = cache_dir()?;
+    cached_post_description_in(&dir, target)
+}
+
+fn cached_post_description_in(dir: &Path, target: &str) -> Option<Option<String>> {
+    let url = crate::fb::web_url(target);
+    if post_cache_key(&url).starts_with("video:") {
+        return Some(None);
+    }
+    let photos = if crate::posts::is_photo_url(&url) {
+        vec![url]
+    } else {
+        read_post_photos(dir, &url)?
+    };
+    let descriptions = photos.iter()
+        .map(|photo| read_description(dir, &image_key(photo)))
+        .collect::<Option<Vec<_>>>()?;
+    Some(combine_descriptions(&descriptions))
 }
 
 /// Several photos' descriptions as one row text: a single photo reads
@@ -546,9 +637,15 @@ pub fn describe_post(
     model: &str,
 ) -> Result<Option<String>, String> {
     let target = crate::fb::web_url(target);
+    if let Some(description) = cached_post_description(&target) {
+        return Ok(description);
+    }
     let photos = if crate::posts::is_photo_url(&target) {
         vec![target.clone()]
     } else {
+        // Two views can discover the same post at once.
+        static POST_GATES: [Mutex<()>; 64] = [const { Mutex::new(()) }; 64];
+        let _permit = POST_GATES[fnv1a(&post_cache_key(&target)) as usize % POST_GATES.len()].lock().unwrap();
         match cached_post_photos(&target) {
             Some(urls) => urls,
             None => {
@@ -582,6 +679,37 @@ pub fn describe_post(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_post_shares_its_attachment_cache_across_facebook_links() {
+        let profile = "/alice/posts/123?fbclid=ignored";
+        assert_eq!(post_cache_key(profile), post_cache_key("https://m.facebook.com/story.php?story_fbid=123&id=7"));
+        assert_eq!(post_cache_key(profile), post_cache_key("/groups/42/permalink/123/"));
+        assert_eq!(post_cache_key(profile), post_cache_key("/123"));
+        assert_ne!(post_cache_key(profile), post_cache_key("/photo/?fbid=123"));
+        assert_ne!(post_cache_key(profile), post_cache_key("/reel/123"));
+        assert_ne!(post_cache_key("/alice/posts/pfbidAb"), post_cache_key("/alice/posts/pfbidab"));
+    }
+
+    #[test]
+    fn an_existing_description_reuses_legacy_attachments_from_another_view() {
+        let dir = std::env::temp_dir().join(format!("blindfb-post-cache-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let original = "https://www.facebook.com/alice/posts/123?fbclid=example";
+        let alias = "/story.php?story_fbid=123&id=7";
+        let legacy = post_cache_path(&dir, original);
+        std::fs::write(&legacy, r#"["https://www.facebook.com/photo/?fbid=987"]"#).unwrap();
+        std::fs::write(dir.join("photo-987.txt"), "A blue boat.").unwrap();
+        assert_eq!(cached_post_description_in(&dir, original), Some(Some("A blue boat.".to_owned())));
+        std::fs::remove_file(legacy).unwrap();
+        assert_eq!(cached_post_description_in(&dir, alias), Some(Some("A blue boat.".to_owned())));
+        assert_eq!(cached_post_description_in(&dir, "/photo.php?fbid=987"), Some(Some("A blue boat.".to_owned())));
+        assert_eq!(cached_post_description_in(&dir, "/alice/posts/999"), None);
+        assert_eq!(cached_post_description_in(&dir, "/watch/?v=987"), Some(None));
+        std::fs::remove_file(post_cache_path(&dir, &post_cache_key(original))).unwrap();
+        std::fs::remove_file(dir.join("photo-987.txt")).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
 
     #[test]
     fn a_truncated_openrouter_key_cannot_replace_a_saved_key() {

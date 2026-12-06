@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BlindFB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 17:31-0700\n"
+"POT-Creation-Date: 2026-12-05 18:00-0700\n"
 "PO-Revision-Date: 2026-11-15 00:00-0800\n"
 "Last-Translator: BlindFB\n"
 "Language-Team: French\n"
@@ -54,12 +54,12 @@ msgstr "Auteur : serrebidev."
 msgid "Copyright (c) 2026 Brandon Bracey. MIT licence."
 msgstr "Copyright (c) 2026 Brandon Bracey. Licence MIT."
 
-#: app/src\about_dialog.rs:42 app/src\photo_viewer.rs:318
+#: app/src\about_dialog.rs:42 app/src\photo_viewer.rs:320
 msgid "Close"
 msgstr "Fermer"
 
 #: app/src\categories_dialog.rs:159 app/src\categories_dialog.rs:655
-#: app/src\group_dialog.rs:605 app/src\main.rs:2950
+#: app/src\group_dialog.rs:605 app/src\main.rs:2968
 msgid "Items are already loading…"
 msgstr "Éléments déjà en cours de chargement…"
 
@@ -74,12 +74,12 @@ msgid "This post row has no link, so it cannot be opened."
 msgstr "Cette ligne de publication n’a pas de lien : impossible de l’ouvrir."
 
 #: app/src\categories_dialog.rs:233 app/src\group_dialog.rs:674
-#: app/src\main.rs:5328
+#: app/src\main.rs:5443
 msgid "BlindFB cannot read this kind of item yet (for example a photo album). Open it in your web browser?"
 msgstr "BlindFB ne sait pas encore lire ce type d’élément (par exemple un album photo). L’ouvrir dans votre navigateur web ?"
 
 #: app/src\categories_dialog.rs:234 app/src\group_dialog.rs:675
-#: app/src\main.rs:5296 app/src\main.rs:5329 app/src\main.rs:6831
+#: app/src\main.rs:5411 app/src\main.rs:5444 app/src\main.rs:6946
 msgid "Open post"
 msgstr "Ouvrir la publication"
 
@@ -111,11 +111,11 @@ msgid "Featured posts in this group. Enter opens the selected post. Applications
 msgstr "Publications à la une de ce groupe. Entrée ouvre la publication sélectionnée. Touche Applications ou Maj+F10 pour les actions sur la publication, dont réagir"
 
 #: app/src\categories_dialog.rs:299 app/src\group_dialog.rs:553
-#: app/src\main.rs:3991
+#: app/src\main.rs:4066
 msgid "Load more posts"
 msgstr "Charger plus de publications"
 
-#: app/src\categories_dialog.rs:304 app/src\main.rs:7063
+#: app/src\categories_dialog.rs:304 app/src\main.rs:7178
 msgid "Videos"
 msgstr "Vidéos"
 
@@ -139,8 +139,8 @@ msgstr "Fichiers de ce groupe. Entrée ouvre la publication qui a partagé le fi
 msgid "Load more files"
 msgstr "Charger plus de fichiers"
 
-#: app/src\categories_dialog.rs:320 app/src\main.rs:347 app/src\main.rs:801
-#: app/src\main.rs:7067
+#: app/src\categories_dialog.rs:320 app/src\main.rs:347 app/src\main.rs:809
+#: app/src\main.rs:7182
 msgid "Events"
 msgstr "Évènements"
 
@@ -184,24 +184,24 @@ msgstr "Chargement…"
 
 #: app/src\categories_dialog.rs:372 app/src\categories_dialog.rs:731
 #: app/src\chat_dialog.rs:397 app/src\chat_dialog.rs:864
-#: app/src\group_dialog.rs:251 app/src\main.rs:5975 app/src\post_dialog.rs:1033
+#: app/src\group_dialog.rs:251 app/src\main.rs:6090 app/src\post_dialog.rs:1033
 #: app/src\shortcuts_dialog.rs:225
 msgid "C&lose"
 msgstr "&Fermer"
 
 #: app/src\categories_dialog.rs:433 app/src\group_dialog.rs:420
-#: app/src\main.rs:6528
+#: app/src\main.rs:6643
 msgid "&Open post and comments"
 msgstr "&Ouvrir la publication et les commentaires"
 
 #: app/src\categories_dialog.rs:434 app/src\group_dialog.rs:421
-#: app/src\main.rs:2025 app/src\main.rs:6510 app/src\main.rs:6529
-#: app/src\main.rs:6574 app/src\post_dialog.rs:1024 app/src\post_dialog.rs:1384
+#: app/src\main.rs:2032 app/src\main.rs:6625 app/src\main.rs:6644
+#: app/src\main.rs:6689 app/src\post_dialog.rs:1024 app/src\post_dialog.rs:1384
 msgid "S&hare…"
 msgstr "&Partager…"
 
 #: app/src\categories_dialog.rs:435 app/src\group_dialog.rs:422
-#: app/src\main.rs:2026 app/src\main.rs:6511 app/src\main.rs:6530
+#: app/src\main.rs:2033 app/src\main.rs:6626 app/src\main.rs:6645
 #: app/src\post_dialog.rs:1379
 msgid "&Comment…"
 msgstr "&Commenter…"
@@ -224,12 +224,12 @@ msgstr "Caté&gories"
 msgid "Categories for this profile. Enter on Posts, About or Friends opens that view; Enter on Photos, Albums or Reels loads the list below"
 msgstr "Catégories de ce profil. Entrée sur Publications, À propos ou Amis ouvre cette vue ; Entrée sur Photos, Albums ou Reels charge la liste ci-dessous"
 
-#: app/src\categories_dialog.rs:707 app/src\main.rs:841 app/src\main.rs:7059
+#: app/src\categories_dialog.rs:707 app/src\main.rs:849 app/src\main.rs:7174
 msgid "Posts"
 msgstr "Publications"
 
-#: app/src\categories_dialog.rs:709 app/src\main.rs:339 app/src\main.rs:794
-#: app/src\main.rs:6776 app/src\main.rs:7061
+#: app/src\categories_dialog.rs:709 app/src\main.rs:339 app/src\main.rs:802
+#: app/src\main.rs:6891 app/src\main.rs:7176
 msgid "Friends"
 msgstr "Amis"
 
@@ -245,7 +245,7 @@ msgstr "Vos photos"
 msgid "Albums"
 msgstr "Albums"
 
-#: app/src\categories_dialog.rs:713 app/src\main.rs:799
+#: app/src\categories_dialog.rs:713 app/src\main.rs:807
 #: crates/core/src\reels.rs:25
 msgid "Reels"
 msgstr "Reels"
@@ -335,11 +335,11 @@ msgstr "Message copié."
 msgid "Could not copy."
 msgstr "Copie impossible."
 
-#: app/src\chat_dialog.rs:303 app/src\main.rs:6080
+#: app/src\chat_dialog.rs:303 app/src\main.rs:6195
 msgid "Reply cancelled. Your next message sends normally."
 msgstr "Réponse annulée. Votre prochain message partira normalement."
 
-#: app/src\chat_dialog.rs:307 app/src\main.rs:6084
+#: app/src\chat_dialog.rs:307 app/src\main.rs:6199
 msgid "That message has no text to reply to."
 msgstr "Ce message n’a pas de texte auquel répondre."
 
@@ -348,11 +348,11 @@ msgstr "Ce message n’a pas de texte auquel répondre."
 msgid "Replying to: {text}. Write your reply and send as usual."
 msgstr "Réponse à : {text}. Écrivez votre réponse et envoyez-la comme d’habitude."
 
-#: app/src\chat_dialog.rs:323 app/src\main.rs:6100
+#: app/src\chat_dialog.rs:323 app/src\main.rs:6215
 msgid "That message has no text to react to."
 msgstr "Ce message n’a pas de texte auquel réagir."
 
-#: app/src\chat_dialog.rs:333 app/src\main.rs:6108
+#: app/src\chat_dialog.rs:333 app/src\main.rs:6223
 #, rust-format
 msgid "Reacting {reaction} to: {text}"
 msgstr "Réaction {reaction} au message : {text}"
@@ -391,7 +391,7 @@ msgstr "Charger &plus"
 msgid "Load &all messages"
 msgstr "Charger &tous les messages"
 
-#: app/src\chat_dialog.rs:371 app/src\main.rs:1964 app/src\post_dialog.rs:1028
+#: app/src\chat_dialog.rs:371 app/src\main.rs:1971 app/src\post_dialog.rs:1028
 msgid "&Refresh"
 msgstr "&Actualiser"
 
@@ -452,11 +452,11 @@ msgstr "État de la discussion"
 msgid "Loading messages…"
 msgstr "Chargement des messages…"
 
-#: app/src\chat_dialog.rs:504 app/src\main.rs:6621
+#: app/src\chat_dialog.rs:504 app/src\main.rs:6736
 msgid "Cancel &reply"
 msgstr "Annuler la &réponse"
 
-#: app/src\chat_dialog.rs:506 app/src\main.rs:6621 app/src\post_dialog.rs:1317
+#: app/src\chat_dialog.rs:506 app/src\main.rs:6736 app/src\post_dialog.rs:1317
 msgid "&Reply"
 msgstr "&Répondre"
 
@@ -464,7 +464,7 @@ msgstr "&Répondre"
 msgid "Quote this message in your next send"
 msgstr "Citer ce message dans votre prochain envoi"
 
-#: app/src\chat_dialog.rs:510 app/src\main.rs:6636
+#: app/src\chat_dialog.rs:510 app/src\main.rs:6751
 msgid "Cop&y message"
 msgstr "&Copier le message"
 
@@ -472,11 +472,11 @@ msgstr "&Copier le message"
 msgid "Copy the message text"
 msgstr "Copier le texte du message"
 
-#: app/src\chat_dialog.rs:520 app/src\main.rs:6632
+#: app/src\chat_dialog.rs:520 app/src\main.rs:6747
 msgid "Re&act"
 msgstr "Réa&gir"
 
-#: app/src\chat_dialog.rs:520 app/src\main.rs:6632
+#: app/src\chat_dialog.rs:520 app/src\main.rs:6747
 msgid "React to this message"
 msgstr "Réagir à ce message"
 
@@ -492,12 +492,12 @@ msgstr "Chargement de la suite…"
 msgid "Loading all messages…"
 msgstr "Chargement de tous les messages…"
 
-#: app/src\chat_dialog.rs:567 app/src\main.rs:6016
+#: app/src\chat_dialog.rs:567 app/src\main.rs:6131
 msgid "No files are attached."
 msgstr "Aucun fichier joint."
 
-#: app/src\chat_dialog.rs:573 app/src\chat_dialog.rs:584 app/src\main.rs:5930
-#: app/src\main.rs:6023
+#: app/src\chat_dialog.rs:573 app/src\chat_dialog.rs:584 app/src\main.rs:6045
+#: app/src\main.rs:6138
 #, rust-format
 msgid "{n} file attached"
 msgid_plural "{n} files attached"
@@ -615,7 +615,7 @@ msgstr "Identité ou &action"
 msgid "Identity or action"
 msgstr "Identité ou action"
 
-#: app/src\comment_identity_dialog.rs:51 app/src\main.rs:5708
+#: app/src\comment_identity_dialog.rs:51 app/src\main.rs:5823
 msgid "Choose an action"
 msgstr "Choisissez une action"
 
@@ -642,8 +642,8 @@ msgid "&Continue"
 msgstr "&Continuer"
 
 #: app/src\comment_identity_dialog.rs:110 app/src\create_group_dialog.rs:50
-#: app/src\group_picker.rs:185 app/src\invite_dialog.rs:48 app/src\main.rs:7126
-#: app/src\main.rs:7128 app/src\media_post_dialog.rs:156
+#: app/src\group_picker.rs:185 app/src\invite_dialog.rs:48 app/src\main.rs:7241
+#: app/src\main.rs:7243 app/src\media_post_dialog.rs:156
 #: app/src\participation_dialog.rs:88 app/src\settings_dialog.rs:104
 #: app/src\shortcuts_dialog.rs:379 app/src\update.rs:50
 msgid "Cancel"
@@ -654,7 +654,7 @@ msgid "Choose an action before continuing."
 msgstr "Choisissez une action avant de continuer."
 
 #: app/src\create_group_dialog.rs:22 app/src\create_group_dialog.rs:76
-#: app/src\main.rs:4844 app/src\main.rs:4852 app/src\main.rs:4854
+#: app/src\main.rs:4959 app/src\main.rs:4967 app/src\main.rs:4969
 msgid "New group"
 msgstr "Nouveau groupe"
 
@@ -674,7 +674,7 @@ msgstr "&Confidentialité du groupe"
 msgid "Group privacy"
 msgstr "Confidentialité du groupe"
 
-#: app/src\create_group_dialog.rs:35 app/src\main.rs:6776
+#: app/src\create_group_dialog.rs:35 app/src\main.rs:6891
 msgid "Public"
 msgstr "Public"
 
@@ -722,7 +722,7 @@ msgstr "Cette ligne de membre n’a pas de nom : la discussion ne peut pas s’o
 msgid "This member row has no profile link, so a friend request cannot be sent."
 msgstr "Cette ligne de membre n’a pas de lien de profil : impossible d’envoyer une invitation."
 
-#: app/src\group_dialog.rs:175 app/src\main.rs:5552
+#: app/src\group_dialog.rs:175 app/src\main.rs:5667
 #, rust-format
 msgid "Sending a friend request to {name}…"
 msgstr "Envoi d’une invitation à {name}…"
@@ -780,7 +780,7 @@ msgstr "&Nouvelle publication"
 msgid "Copy photo &link"
 msgstr "Copier le &lien de la photo"
 
-#: app/src\group_dialog.rs:247 app/src\main.rs:6667
+#: app/src\group_dialog.rs:247 app/src\main.rs:6782
 msgid "Cate&gories…"
 msgstr "Caté&gories…"
 
@@ -792,8 +792,8 @@ msgstr "Voir le &profil"
 msgid "Open this member's profile"
 msgstr "Ouvrir le profil de ce membre"
 
-#: app/src\group_dialog.rs:394 app/src\main.rs:6490 app/src\main.rs:6585
-#: app/src\main.rs:6669
+#: app/src\group_dialog.rs:394 app/src\main.rs:6605 app/src\main.rs:6700
+#: app/src\main.rs:6784
 msgid "&Message"
 msgstr "Envoyer un &message"
 
@@ -801,8 +801,8 @@ msgstr "Envoyer un &message"
 msgid "Chat with this member"
 msgstr "Discuter avec ce membre"
 
-#: app/src\group_dialog.rs:399 app/src\main.rs:6491 app/src\main.rs:6646
-#: app/src\main.rs:6670 app/src\post_dialog.rs:1342
+#: app/src\group_dialog.rs:399 app/src\main.rs:6606 app/src\main.rs:6761
+#: app/src\main.rs:6785 app/src\post_dialog.rs:1342
 msgid "Add &friend"
 msgstr "&Ajouter en ami"
 
@@ -818,49 +818,49 @@ msgstr "Ouvrir sur &Facebook"
 msgid "Open this member's profile on the web"
 msgstr "Ouvrir le profil de ce membre sur le web"
 
-#: app/src\group_dialog.rs:433 app/src\main.rs:2028 app/src\main.rs:6556
+#: app/src\group_dialog.rs:433 app/src\main.rs:2035 app/src\main.rs:6671
 msgid "Author &profile"
 msgstr "Profil de l’&auteur"
 
-#: app/src\group_dialog.rs:434 app/src\main.rs:2029 app/src\main.rs:6557
+#: app/src\group_dialog.rs:434 app/src\main.rs:2036 app/src\main.rs:6672
 msgid "Author's p&osts"
 msgstr "Publications de l’a&uteur"
 
-#: app/src\group_dialog.rs:435 app/src\main.rs:6558
+#: app/src\group_dialog.rs:435 app/src\main.rs:6673
 msgid "&Message author"
 msgstr "Envoyer un &message à l’auteur"
 
-#: app/src\group_dialog.rs:437 app/src\main.rs:6482 app/src\main.rs:6493
-#: app/src\main.rs:6503 app/src\main.rs:6512 app/src\main.rs:6560
-#: app/src\main.rs:6575 app/src\main.rs:6650 app/src\main.rs:6674
-#: app/src\main.rs:6677
+#: app/src\group_dialog.rs:437 app/src\main.rs:6597 app/src\main.rs:6608
+#: app/src\main.rs:6618 app/src\main.rs:6627 app/src\main.rs:6675
+#: app/src\main.rs:6690 app/src\main.rs:6765 app/src\main.rs:6789
+#: app/src\main.rs:6792
 msgid "Cop&y text"
 msgstr "Copier le &texte"
 
-#: app/src\group_dialog.rs:438 app/src\main.rs:6501 app/src\main.rs:6513
-#: app/src\main.rs:6561 app/src\main.rs:6576 app/src\main.rs:6658
+#: app/src\group_dialog.rs:438 app/src\main.rs:6616 app/src\main.rs:6628
+#: app/src\main.rs:6676 app/src\main.rs:6691 app/src\main.rs:6773
 #: app/src\post_dialog.rs:1406
 msgid "Copy &link"
 msgstr "Copier le &lien"
 
-#: app/src\group_dialog.rs:439 app/src\main.rs:2032 app/src\main.rs:6562
+#: app/src\group_dialog.rs:439 app/src\main.rs:2039 app/src\main.rs:6677
 msgid "Open post on &Facebook (web)"
 msgstr "Ouvrir la publication sur &Facebook (web)"
 
-#: app/src\group_dialog.rs:468 app/src\main.rs:4741 app/src\main.rs:6768
+#: app/src\group_dialog.rs:468 app/src\main.rs:4856 app/src\main.rs:6883
 msgid "New post"
 msgstr "Nouvelle publication"
 
-#: app/src\group_dialog.rs:468 app/src\main.rs:6768
+#: app/src\group_dialog.rs:468 app/src\main.rs:6883
 msgid "Post text:"
 msgstr "Texte de la publication :"
 
-#: app/src\group_dialog.rs:491 app/src\group_dialog.rs:718 app/src\main.rs:6214
+#: app/src\group_dialog.rs:491 app/src\group_dialog.rs:718 app/src\main.rs:6329
 #: app/src\post_dialog.rs:688 app/src\post_dialog.rs:1259
 msgid "Link copied."
 msgstr "Lien copié."
 
-#: app/src\group_dialog.rs:493 app/src\group_dialog.rs:720 app/src\main.rs:6215
+#: app/src\group_dialog.rs:493 app/src\group_dialog.rs:720 app/src\main.rs:6330
 #: app/src\post_dialog.rs:1262
 msgid "This item has no link to copy."
 msgstr "Cet élément n’a pas de lien à copier."
@@ -877,7 +877,7 @@ msgstr "Charger plus de photos"
 msgid "This photo row has no link, so it cannot be opened."
 msgstr "Cette ligne de photo n'a pas de lien, donc elle ne peut pas être ouverte."
 
-#: app/src\group_dialog.rs:712 app/src\main.rs:6210
+#: app/src\group_dialog.rs:712 app/src\main.rs:6325
 msgid "Text copied."
 msgstr "Texte copié."
 
@@ -1008,7 +1008,7 @@ msgid "The Facebook backend is not installed."
 msgstr "Le moteur Facebook n’est pas installé."
 
 #: app/src\invite_dialog.rs:22 app/src\invite_dialog.rs:68
-#: app/src\invite_dialog.rs:77 app/src\main.rs:4872 app/src\main.rs:4877
+#: app/src\invite_dialog.rs:77 app/src\main.rs:4987 app/src\main.rs:4992
 msgid "Invite friends"
 msgstr "Inviter des amis"
 
@@ -1116,23 +1116,23 @@ msgstr "&Réagir"
 msgid "Remove reaction"
 msgstr "Retirer la réaction"
 
-#: app/src\main.rs:335 app/src\main.rs:792
+#: app/src\main.rs:335 app/src\main.rs:800
 msgid "News feed"
 msgstr "Fil d’actualité"
 
-#: app/src\main.rs:336 app/src\main.rs:798
+#: app/src\main.rs:336 app/src\main.rs:806
 msgid "Feeds (most recent)"
 msgstr "Fils (plus récents)"
 
-#: app/src\main.rs:338 app/src\main.rs:793
+#: app/src\main.rs:338 app/src\main.rs:801
 msgid "Notifications"
 msgstr "Notifications"
 
-#: app/src\main.rs:340 app/src\main.rs:795
+#: app/src\main.rs:340 app/src\main.rs:803
 msgid "My posts"
 msgstr "Mes publications"
 
-#: app/src\main.rs:341 app/src\main.rs:796
+#: app/src\main.rs:341 app/src\main.rs:804
 msgid "Chats"
 msgstr "Discussions"
 
@@ -1152,19 +1152,19 @@ msgstr "Pokes"
 msgid "My groups"
 msgstr "Mes groupes"
 
-#: app/src\main.rs:346 app/src\main.rs:800 app/src\main.rs:7068
+#: app/src\main.rs:346 app/src\main.rs:808 app/src\main.rs:7183
 msgid "Marketplace"
 msgstr "Marketplace"
 
-#: app/src\main.rs:348 app/src\main.rs:802 app/src\main.rs:7064
+#: app/src\main.rs:348 app/src\main.rs:810 app/src\main.rs:7179
 msgid "Pages"
 msgstr "Pages"
 
-#: app/src\main.rs:349 app/src\main.rs:803 app/src\main.rs:7065
+#: app/src\main.rs:349 app/src\main.rs:811 app/src\main.rs:7180
 msgid "Places"
 msgstr "Lieux"
 
-#: app/src\main.rs:350 app/src\main.rs:804
+#: app/src\main.rs:350 app/src\main.rs:812
 msgid "Saved posts"
 msgstr "Publications enregistrées"
 
@@ -1201,950 +1201,950 @@ msgstr "Profil de {who}"
 msgid "Chat with {name}"
 msgstr "Discussion avec {name}"
 
-#: app/src\main.rs:779
+#: app/src\main.rs:787
 msgid "Ready. Pick a view to start."
 msgstr "Prêt. Choisissez une vue pour commencer."
 
-#: app/src\main.rs:781
+#: app/src\main.rs:789
 msgid "Setting up the Facebook backend…"
 msgstr "Configuration du moteur Facebook…"
 
-#: app/src\main.rs:789
+#: app/src\main.rs:797
 msgid "Views"
 msgstr "Vues"
 
-#: app/src\main.rs:797 app/src\main.rs:6776 app/src\main.rs:7066
+#: app/src\main.rs:805 app/src\main.rs:6891 app/src\main.rs:7181
 msgid "Groups"
 msgstr "Groupes"
 
-#: app/src\main.rs:810
+#: app/src\main.rs:818
 msgid "Items"
 msgstr "Éléments"
 
-#: app/src\main.rs:816
+#: app/src\main.rs:824
 msgid "Lin&ks in selected item"
 msgstr "&Liens de l’élément sélectionné"
 
-#: app/src\main.rs:821
+#: app/src\main.rs:829
 msgid "Links in selected item. Enter opens the selected link in your browser"
 msgstr "Liens de l’élément sélectionné. Entrée ouvre le lien sélectionné dans votre navigateur"
 
-#: app/src\main.rs:823
+#: app/src\main.rs:831
 msgid "Open selected &link"
 msgstr "&Ouvrir le lien sélectionné"
 
-#: app/src\main.rs:827
+#: app/src\main.rs:835
 msgid "Details"
 msgstr "Détails"
 
-#: app/src\main.rs:834
+#: app/src\main.rs:842
 msgid "Refresh (F5)"
 msgstr "Actualiser (F5)"
 
-#: app/src\main.rs:836
+#: app/src\main.rs:844
 msgid "Open / read full post and links"
 msgstr "Ouvrir / lire la publication complète et ses liens"
 
-#: app/src\main.rs:838 app/src\main.rs:4764 app/src\main.rs:5406
-#: app/src\main.rs:5412 app/src\main.rs:6387 app/src\post_dialog.rs:1025
+#: app/src\main.rs:846 app/src\main.rs:4879 app/src\main.rs:5521
+#: app/src\main.rs:5527 app/src\main.rs:6502 app/src\post_dialog.rs:1025
 #: crates/core/src\fb.rs:85
 msgid "React"
 msgstr "Réagir"
 
-#: app/src\main.rs:839 app/src\main.rs:5461 app/src\main.rs:5468
+#: app/src\main.rs:847 app/src\main.rs:5576 app/src\main.rs:5583
 msgid "Comment"
 msgstr "Commenter"
 
-#: app/src\main.rs:840
+#: app/src\main.rs:848
 msgid "Profile"
 msgstr "Profil"
 
-#: app/src\main.rs:842 app/src\main.rs:858
+#: app/src\main.rs:850 app/src\main.rs:866
 msgid "Message"
 msgstr "Message"
 
-#: app/src\main.rs:843 app/src\main.rs:5909 app/src\main.rs:5915
+#: app/src\main.rs:851 app/src\main.rs:6024 app/src\main.rs:6030
 msgid "Delete post"
 msgstr "Supprimer la publication"
 
-#: app/src\main.rs:862
+#: app/src\main.rs:870
 msgid "Attach files"
 msgstr "Joindre des fichiers"
 
-#: app/src\main.rs:864 app/src\main.rs:6029
+#: app/src\main.rs:872 app/src\main.rs:6144
 #, rust-format
 msgid "Attachments ({count})"
 msgstr "Pièces jointes ({count})"
 
-#: app/src\main.rs:866 app/src\main.rs:6031
+#: app/src\main.rs:874 app/src\main.rs:6146
 #, rust-format
 msgid "Attachments, {n} attached"
 msgid_plural "Attachments, {n} attached"
 msgstr[0] "Pièces jointes, {n} fichier joint"
 msgstr[1] "Pièces jointes, {n} fichiers joints"
 
-#: app/src\main.rs:867 app/src\main.rs:6117
+#: app/src\main.rs:875 app/src\main.rs:6232
 msgid "Send"
 msgstr "Envoyer"
 
-#: app/src\main.rs:937
+#: app/src\main.rs:945
 msgid "Show / hide BlindFB"
 msgstr "Afficher / masquer BlindFB"
 
-#: app/src\main.rs:939
+#: app/src\main.rs:947
 msgid "Exit BlindFB"
 msgstr "Quitter BlindFB"
 
-#: app/src\main.rs:1021
+#: app/src\main.rs:1030
 msgid "Checking the Facebook backend…"
 msgstr "Vérification du moteur Facebook…"
 
-#: app/src\main.rs:1277
+#: app/src\main.rs:1286
 msgid "Working…"
 msgstr "En cours…"
 
-#: app/src\main.rs:1451 app/src\main.rs:1463 app/src\main.rs:1506
-#: app/src\main.rs:1519 app/src\main.rs:1571 app/src\main.rs:1577
-#: app/src\main.rs:1584 app/src\main.rs:1589 app/src\main.rs:1593
-#: app/src\main.rs:1599 app/src\main.rs:1603 app/src\main.rs:1607
-#: app/src\main.rs:1611 app/src\main.rs:1615 app/src\main.rs:1619
-#: app/src\main.rs:1623 app/src\main.rs:1627 app/src\main.rs:1639
-#: app/src\main.rs:1643
+#: app/src\main.rs:1460 app/src\main.rs:1472 app/src\main.rs:1513
+#: app/src\main.rs:1526 app/src\main.rs:1578 app/src\main.rs:1584
+#: app/src\main.rs:1591 app/src\main.rs:1596 app/src\main.rs:1600
+#: app/src\main.rs:1606 app/src\main.rs:1610 app/src\main.rs:1614
+#: app/src\main.rs:1618 app/src\main.rs:1622 app/src\main.rs:1626
+#: app/src\main.rs:1630 app/src\main.rs:1634 app/src\main.rs:1646
+#: app/src\main.rs:1650
 msgid "The Facebook backend is not installed"
 msgstr "Le moteur Facebook n’est pas installé"
 
-#: app/src\main.rs:1484
+#: app/src\main.rs:1491
 msgid "The Facebook backend is unavailable."
 msgstr "Le service Facebook est indisponible."
 
-#: app/src\main.rs:1485 app/src\main.rs:3892 app/src\photo_viewer.rs:260
+#: app/src\main.rs:1492 app/src\main.rs:3964 app/src\photo_viewer.rs:264
 msgid "To describe a photo, first add your OpenRouter API key under File, Settings."
 msgstr "Pour décrire une photo, ajoutez d’abord votre clé API OpenRouter dans Fichier, Paramètres."
 
-#: app/src\main.rs:1540
+#: app/src\main.rs:1547
 msgid "the backend is not installed yet"
 msgstr "le moteur n’est pas encore installé"
 
-#: app/src\main.rs:1557
+#: app/src\main.rs:1564
 msgid "the fb backend is not installed — use Backend → Install or update backend"
 msgstr "le moteur fb n’est pas installé — utilisez Moteur → Installer ou mettre à jour le moteur"
 
-#: app/src\main.rs:1682
+#: app/src\main.rs:1689
 msgid "install the browser first"
 msgstr "installez d’abord le navigateur"
 
-#: app/src\main.rs:1800 app/src\main.rs:1801
+#: app/src\main.rs:1807 app/src\main.rs:1808
 msgid "Hide to system &tray"
 msgstr "Réduire en &zone de notification"
 
-#: app/src\main.rs:1814 app/src\main.rs:1836
+#: app/src\main.rs:1821 app/src\main.rs:1843
 msgid "Show/hide hotkey"
 msgstr "Afficher/masquer le raccourci"
 
-#: app/src\main.rs:1815 app/src\main.rs:1902
+#: app/src\main.rs:1822 app/src\main.rs:1909
 msgid "Pick the shortcut that hides and restores BlindFB, or turn it off"
 msgstr "Choisissez le raccourci qui masque et restaure BlindFB, ou désactivez-le"
 
-#: app/src\main.rs:1831
+#: app/src\main.rs:1838
 #, rust-format
 msgid "Show/hide hotkey: {label}"
 msgstr "Raccourci afficher/masquer : {label}"
 
-#: app/src\main.rs:1832
+#: app/src\main.rs:1839
 msgid "Show/hide hotkey off."
 msgstr "Raccourci afficher/masquer désactivé."
 
-#: app/src\main.rs:1859
+#: app/src\main.rs:1866
 msgid "Open Facebook &link…"
 msgstr "Ouvrir un &lien Facebook…"
 
-#: app/src\main.rs:1860
+#: app/src\main.rs:1867
 msgid "Open a Facebook post, video or reel link"
 msgstr "Ouvrir le lien d’une publication, d’une vidéo ou d’un Reel Facebook"
 
-#: app/src\main.rs:1862
+#: app/src\main.rs:1869
 msgid "&New post…"
 msgstr "&Nouvelle publication…"
 
-#: app/src\main.rs:1862
+#: app/src\main.rs:1869
 msgid "Write a new post"
 msgstr "Rédiger une nouvelle publication"
 
-#: app/src\main.rs:1865
+#: app/src\main.rs:1872
 msgid "New post with &media…"
 msgstr "Nouvelle publication avec &médias…"
 
-#: app/src\main.rs:1866
+#: app/src\main.rs:1873
 msgid "Write a post with photos and videos attached"
 msgstr "Rédiger une publication avec photos et vidéos jointes"
 
-#: app/src\main.rs:1870
+#: app/src\main.rs:1877
 msgid "New &group…"
 msgstr "Nouveau &groupe…"
 
-#: app/src\main.rs:1871
+#: app/src\main.rs:1878
 msgid "Create a Facebook group"
 msgstr "Créer un groupe Facebook"
 
-#: app/src\main.rs:1875
+#: app/src\main.rs:1882
 msgid "Sell on &Marketplace…"
 msgstr "&Vendre sur Marketplace…"
 
-#: app/src\main.rs:1876
+#: app/src\main.rs:1883
 msgid "Create a Marketplace listing with photos or video"
 msgstr "Créer une annonce Marketplace avec photos ou vidéo"
 
-#: app/src\main.rs:1880
+#: app/src\main.rs:1887
 msgid "&Search Facebook…"
 msgstr "&Rechercher sur Facebook…"
 
-#: app/src\main.rs:1881
+#: app/src\main.rs:1888
 msgid "Search everything: posts, people, friends, photos, videos, pages, places, groups, events and Marketplace"
 msgstr "Tout rechercher : publications, personnes, amis, photos, vidéos, pages, lieux, groupes, évènements et Marketplace"
 
-#: app/src\main.rs:1885
+#: app/src\main.rs:1892
 msgid "&OCR an image…"
 msgstr "&OCR d’une image…"
 
-#: app/src\main.rs:1886
+#: app/src\main.rs:1893
 msgid "Read the text in an image file with the operating system's OCR engine"
 msgstr "Lire le texte d’un fichier image avec la reconnaissance de texte (OCR) du système"
 
-#: app/src\main.rs:1890
+#: app/src\main.rs:1897
 msgid "Check for &updates…"
 msgstr "Rechercher des mises à &jour…"
 
-#: app/src\main.rs:1891
+#: app/src\main.rs:1898
 msgid "Check for a newer BlindFB"
 msgstr "Vérifier si une version plus récente de BlindFB existe"
 
-#: app/src\main.rs:1897
+#: app/src\main.rs:1904
 msgid "Hide BlindFB to the system tray; the tray icon or its menu brings it back"
 msgstr "Masque BlindFB dans la zone de notification ; l’icône ou son menu le restaure"
 
-#: app/src\main.rs:1901
+#: app/src\main.rs:1908
 msgid "Show/hide &hotkey…"
 msgstr "Afficher/masquer le &raccourci…"
 
-#: app/src\main.rs:1906
+#: app/src\main.rs:1913
 msgid "&Keyboard shortcuts…"
 msgstr "&Raccourcis clavier…"
 
-#: app/src\main.rs:1907
+#: app/src\main.rs:1914
 msgid "Give any command a shortcut, or change or remove one"
 msgstr "Attribuer un raccourci à n'importe quelle commande, ou le modifier ou le supprimer"
 
-#: app/src\main.rs:1911
+#: app/src\main.rs:1918
 msgid "&Settings…"
 msgstr "&Paramètres…"
 
-#: app/src\main.rs:1912
+#: app/src\main.rs:1919
 msgid "Your own OpenRouter API key and the model for image descriptions"
 msgstr "Votre clé API OpenRouter et le modèle de description d’images"
 
-#: app/src\main.rs:1914
+#: app/src\main.rs:1921
 msgid "Close BlindFB"
 msgstr "Fermer BlindFB"
 
-#: app/src\main.rs:1914
+#: app/src\main.rs:1921
 msgid "E&xit"
 msgstr "&Quitter"
 
-#: app/src\main.rs:1918
+#: app/src\main.rs:1925
 msgid "News &feed"
 msgstr "&Fil d’actualité"
 
-#: app/src\main.rs:1918
+#: app/src\main.rs:1925
 msgid "Your news feed"
 msgstr "Votre fil d’actualité"
 
-#: app/src\main.rs:1919
+#: app/src\main.rs:1926
 msgid "&Notifications"
 msgstr "&Notifications"
 
-#: app/src\main.rs:1919
+#: app/src\main.rs:1926
 msgid "Your notifications"
 msgstr "Vos notifications"
 
-#: app/src\main.rs:1920
+#: app/src\main.rs:1927
 msgid "Fr&iends"
 msgstr "&Amis"
 
-#: app/src\main.rs:1920
+#: app/src\main.rs:1927
 msgid "Your friends list"
 msgstr "Votre liste d’amis"
 
-#: app/src\main.rs:1921
+#: app/src\main.rs:1928
 msgid "&My posts"
 msgstr "&Mes publications"
 
-#: app/src\main.rs:1921
+#: app/src\main.rs:1928
 msgid "Posts on your own profile"
 msgstr "Les publications de votre profil"
 
-#: app/src\main.rs:1922
+#: app/src\main.rs:1929
 msgid "&Chats"
 msgstr "&Discussions"
 
-#: app/src\main.rs:1922
+#: app/src\main.rs:1929
 msgid "Messenger chats"
 msgstr "Discussions Messenger"
 
-#: app/src\main.rs:1923
+#: app/src\main.rs:1930
 msgid "&Groups"
 msgstr "&Groupes"
 
-#: app/src\main.rs:1923
+#: app/src\main.rs:1930
 msgid "Groups you belong to"
 msgstr "Les groupes dont vous êtes membre"
 
-#: app/src\main.rs:1926
+#: app/src\main.rs:1933
 msgid "Feeds (most &recent)"
 msgstr "Fils (&plus récents)"
 
-#: app/src\main.rs:1927
+#: app/src\main.rs:1934
 msgid "Newest posts from followed friends, pages and groups"
 msgstr "Publications les plus récentes des amis, pages et groupes suivis"
 
-#: app/src\main.rs:1931
+#: app/src\main.rs:1938
 msgid "Re&els"
 msgstr "&Reels"
 
-#: app/src\main.rs:1932
+#: app/src\main.rs:1939
 msgid "Browse reels with the accessible player"
 msgstr "Parcourir les Reels avec le lecteur accessible"
 
-#: app/src\main.rs:1936
+#: app/src\main.rs:1943
 msgid "&Marketplace"
 msgstr "Mar&ketplace"
 
-#: app/src\main.rs:1937
+#: app/src\main.rs:1944
 msgid "Browse Marketplace listings"
 msgstr "Parcourir les annonces Marketplace"
 
-#: app/src\main.rs:1939
+#: app/src\main.rs:1946
 msgid "&Events"
 msgstr "&Événements"
 
-#: app/src\main.rs:1939
+#: app/src\main.rs:1946
 msgid "Events from your events page"
 msgstr "Les événements de votre page d’événements"
 
-#: app/src\main.rs:1940
+#: app/src\main.rs:1947
 msgid "Pa&ges"
 msgstr "Pa&ges"
 
-#: app/src\main.rs:1940
+#: app/src\main.rs:1947
 msgid "Pages from your pages page"
 msgstr "Les pages de votre page de pages"
 
-#: app/src\main.rs:1941
+#: app/src\main.rs:1948
 msgid "P&laces"
 msgstr "P&laces"
 
-#: app/src\main.rs:1941
+#: app/src\main.rs:1948
 msgid "Places from the places page"
 msgstr "Les lieux de votre page de lieux"
 
-#: app/src\main.rs:1942
+#: app/src\main.rs:1949
 msgid "Posts you saved on Facebook"
 msgstr "Publications que vous avez enregistrées sur Facebook"
 
-#: app/src\main.rs:1942
+#: app/src\main.rs:1949
 msgid "Sa&ved posts"
 msgstr "Publications &enregistrées"
 
-#: app/src\main.rs:1945
+#: app/src\main.rs:1952
 msgid "&Unread chats only"
 msgstr "Discussions non l&ues uniquement"
 
-#: app/src\main.rs:1946
+#: app/src\main.rs:1953
 msgid "Chats with unread messages"
 msgstr "Discussions avec des messages non lus"
 
-#: app/src\main.rs:1950
+#: app/src\main.rs:1957
 msgid "Archived c&hats"
 msgstr "Discussions arc&hivées"
 
-#: app/src\main.rs:1951
+#: app/src\main.rs:1958
 msgid "Chats you archived in Messenger"
 msgstr "Discussions que vous avez archivées dans Messenger"
 
-#: app/src\main.rs:1955
+#: app/src\main.rs:1962
 msgid "&Active contacts"
 msgstr "Contacts &actifs"
 
-#: app/src\main.rs:1956
+#: app/src\main.rs:1963
 msgid "Contacts Facebook shows as active now or recently"
 msgstr "Contacts que Facebook indique comme actifs maintenant ou récemment"
 
-#: app/src\main.rs:1960
+#: app/src\main.rs:1967
 msgid "Po&kes"
 msgstr "Po&kes"
 
-#: app/src\main.rs:1961
+#: app/src\main.rs:1968
 msgid "People who poked you, and suggested pokes"
 msgstr "Personnes qui vous ont fait un poke, et pokes suggérés"
 
-#: app/src\main.rs:1964
+#: app/src\main.rs:1971
 msgid "Reload the current view"
 msgstr "Recharger la vue actuelle"
 
-#: app/src\main.rs:1967
+#: app/src\main.rs:1974
 msgid "&Load more"
 msgstr "&Charger plus"
 
-#: app/src\main.rs:1968
+#: app/src\main.rs:1975
 msgid "Append more items and keep your reading position"
 msgstr "Ajouter des éléments à la liste sans perdre votre position de lecture"
 
-#: app/src\main.rs:1973
+#: app/src\main.rs:1980
 msgid "&Voice alerts"
 msgstr "Alertes &vocales"
 
-#: app/src\main.rs:1974
+#: app/src\main.rs:1981
 msgid "Say new notifications, unread chats and published posts aloud"
 msgstr "Annoncer à voix haute les nouvelles notifications, les discussions non lues et les publications publiées"
 
-#: app/src\main.rs:1978
+#: app/src\main.rs:1985
 msgid "&Sound alerts"
 msgstr "Alertes &sonores"
 
-#: app/src\main.rs:1979
+#: app/src\main.rs:1986
 msgid "Play a sound for new notifications, unread chats and published posts"
 msgstr "Jouer un son pour les nouvelles notifications, les discussions non lues et les publications publiées"
 
-#: app/src\main.rs:1983
+#: app/src\main.rs:1990
 msgid "Voice alert when a &list loads"
 msgstr "Alerte vocale quand une &liste est chargée"
 
-#: app/src\main.rs:1984
+#: app/src\main.rs:1991
 msgid "Say the name and size of a list when it finishes loading"
 msgstr "Annoncer le nom et la taille d’une liste à la fin de son chargement"
 
-#: app/src\main.rs:1988
+#: app/src\main.rs:1995
 msgid "Sound alert when a list &loads"
 msgstr "Alerte s&onore quand une liste est chargée"
 
-#: app/src\main.rs:1989
+#: app/src\main.rs:1996
 msgid "Play a sound when a list finishes loading"
 msgstr "Jouer un son à la fin du chargement d’une liste"
 
-#: app/src\main.rs:1993
+#: app/src\main.rs:2000
 msgid "Voice alert when a &post loads"
 msgstr "Alerte vocale au chargement d’une &publication"
 
-#: app/src\main.rs:1994
+#: app/src\main.rs:2001
 msgid "Say that a post and its comments have loaded when a post opens"
 msgstr "Annoncer que la publication et ses commentaires sont chargés à l’ouverture d’une publication"
 
-#: app/src\main.rs:1998
+#: app/src\main.rs:2005
 msgid "Sound alert when a post &loads"
 msgstr "Alerte sonore au chargement d’une pub&lication"
 
-#: app/src\main.rs:1999
+#: app/src\main.rs:2006
 msgid "Play a sound when a post and its comments have loaded"
 msgstr "Jouer un son quand une publication et ses commentaires sont chargés"
 
-#: app/src\main.rs:2003
+#: app/src\main.rs:2010
 msgid "Voice alert when &chats load"
 msgstr "Alerte vocale au chargement des dis&cussions"
 
-#: app/src\main.rs:2004
+#: app/src\main.rs:2011
 msgid "Say that your chats have loaded when you open Chats"
 msgstr "Annoncer que vos discussions sont chargées à l’ouverture de Discussions"
 
-#: app/src\main.rs:2008
+#: app/src\main.rs:2015
 msgid "Sound alert when chats &load"
 msgstr "Alerte sonore au chargement des discussi&ons"
 
-#: app/src\main.rs:2009
+#: app/src\main.rs:2016
 msgid "Play a sound when your chats have loaded"
 msgstr "Jouer un son quand vos discussions sont chargées"
 
-#: app/src\main.rs:2013
+#: app/src\main.rs:2020
 msgid "Voice alert when &notifications load"
 msgstr "Alerte vocale au chargement des &notifications"
 
-#: app/src\main.rs:2014
+#: app/src\main.rs:2021
 msgid "Say that your notifications have loaded when you open Notifications"
 msgstr "Annoncer que vos notifications sont chargées quand vous ouvrez Notifications"
 
-#: app/src\main.rs:2018
+#: app/src\main.rs:2025
 msgid "Sound alert when notifications &load"
 msgstr "Alerte sonore au chargement des noti&fications"
 
-#: app/src\main.rs:2019
+#: app/src\main.rs:2026
 msgid "Play a sound when your notifications have loaded"
 msgstr "Jouer un son quand vos notifications sont chargées"
 
-#: app/src\main.rs:2024
+#: app/src\main.rs:2031
 msgid "&Open post / comments"
 msgstr "&Ouvrir la publication / les commentaires"
 
-#: app/src\main.rs:2024
+#: app/src\main.rs:2031
 msgid "Open the selected item; Enter in the items list"
 msgstr "Ouvrir l’élément sélectionné ; Entrée dans la liste des éléments"
 
-#: app/src\main.rs:2025
+#: app/src\main.rs:2032
 msgid "Share the selected post"
 msgstr "Partager la publication sélectionnée"
 
-#: app/src\main.rs:2026
+#: app/src\main.rs:2033
 msgid "Comment on the selected post"
 msgstr "Commenter la publication sélectionnée"
 
-#: app/src\main.rs:2027 app/src\main.rs:6531
+#: app/src\main.rs:2034 app/src\main.rs:6646
 msgid "Facebook post &menu…"
 msgstr "&Menu Facebook de la publication…"
 
-#: app/src\main.rs:2027
+#: app/src\main.rs:2034
 msgid "Facebook's own menu for the selected post: Not interested, Save, Snooze, Hide, Report and more"
 msgstr "Le menu propre à Facebook pour la publication sélectionnée : Pas intéressé, Enregistrer, Mettre en veille, Masquer, Signaler et plus"
 
-#: app/src\main.rs:2028
+#: app/src\main.rs:2035
 msgid "Show the profile of the selected item's author or owner"
 msgstr "Afficher le profil de l’auteur ou du propriétaire de l’élément sélectionné"
 
-#: app/src\main.rs:2029
+#: app/src\main.rs:2036
 msgid "Posts by the selected item's author"
 msgstr "Publications de l’auteur de l’élément sélectionné"
 
-#: app/src\main.rs:2030 app/src\main.rs:6540
+#: app/src\main.rs:2037 app/src\main.rs:6655
 msgid "Group's p&osts"
 msgstr "Publications du &groupe"
 
-#: app/src\main.rs:2030
+#: app/src\main.rs:2037
 msgid "Posts in the group the selected post belongs to"
 msgstr "Publications du groupe auquel appartient la publication sélectionnée"
 
-#: app/src\main.rs:2031
+#: app/src\main.rs:2038
 msgid "&Message author / friend"
 msgstr "Envoyer un &message à l’auteur / l’ami"
 
-#: app/src\main.rs:2031
+#: app/src\main.rs:2038
 msgid "Open a Messenger chat with this person"
 msgstr "Ouvrir une discussion Messenger avec cette personne"
 
-#: app/src\main.rs:2032
+#: app/src\main.rs:2039
 msgid "Open the selected post in your browser"
 msgstr "Ouvrir la publication sélectionnée dans votre navigateur"
 
-#: app/src\main.rs:2033
+#: app/src\main.rs:2040
 msgid "Open person or group on Fa&cebook (web)"
 msgstr "Ouvrir la personne ou le groupe sur Face&book (web)"
 
-#: app/src\main.rs:2033
+#: app/src\main.rs:2040
 msgid "Open the selected person's profile (or the group) in your browser, where friend management lives"
 msgstr "Ouvrir le profil de la personne sélectionnée (ou le groupe) dans votre navigateur, où se gèrent les amis"
 
-#: app/src\main.rs:2035 app/src\main.rs:6567
+#: app/src\main.rs:2042 app/src\main.rs:6682
 msgid "&Delete post…"
 msgstr "&Supprimer la publication…"
 
-#: app/src\main.rs:2035
+#: app/src\main.rs:2042
 msgid "Delete the selected post (your own posts only)"
 msgstr "Supprimer la publication sélectionnée (vos propres publications uniquement)"
 
-#: app/src\main.rs:2040
+#: app/src\main.rs:2047
 msgid "Set this reaction on the selected post"
 msgstr "Mettre cette réaction sur la publication sélectionnée"
 
-#: app/src\main.rs:2046 app/src\main.rs:6592 app/src\main.rs:6601
+#: app/src\main.rs:2053 app/src\main.rs:6707 app/src\main.rs:6716
 msgid "&Open chat"
 msgstr "&Ouvrir la discussion"
 
-#: app/src\main.rs:2046
+#: app/src\main.rs:2053
 msgid "Open the selected chat"
 msgstr "Ouvrir la discussion sélectionnée"
 
-#: app/src\main.rs:2049
+#: app/src\main.rs:2056
 msgid "Open chat in &Messenger (web)"
 msgstr "Ouvrir la discussion dans &Messenger (web)"
 
-#: app/src\main.rs:2050
+#: app/src\main.rs:2057
 msgid "Open this chat in your browser — voice and video calls live there"
 msgstr "Ouvrir cette discussion dans votre navigateur — les appels audio et vidéo s’y trouvent"
 
-#: app/src\main.rs:2054 app/src\main.rs:6637
+#: app/src\main.rs:2061 app/src\main.rs:6752
 msgid "&Unsend my last message…"
 msgstr "&Annuler l’envoi de mon dernier message…"
 
-#: app/src\main.rs:2055
+#: app/src\main.rs:2062
 msgid "Remove your newest message in the open chat for everyone"
 msgstr "Retirer pour tout le monde votre dernier message dans la discussion ouverte"
 
-#: app/src\main.rs:2059
+#: app/src\main.rs:2066
 msgid "Unloc&k encrypted chats…"
 msgstr "&Déverrouiller les discussions chiffrées…"
 
-#: app/src\main.rs:2060
+#: app/src\main.rs:2067
 msgid "Enter your Messenger PIN to read end-to-end encrypted chats"
 msgstr "Saisir votre code PIN Messenger pour lire les discussions chiffrées de bout en bout"
 
-#: app/src\main.rs:2067
+#: app/src\main.rs:2074
 msgid "&Install or update backend…"
 msgstr "&Installer ou mettre à jour le moteur…"
 
-#: app/src\main.rs:2068
+#: app/src\main.rs:2075
 msgid "Download BlindFB's supported facebook-cli backend from Forgejo"
 msgstr "Télécharger depuis Forgejo le moteur facebook-cli pris en charge par BlindFB"
 
-#: app/src\main.rs:2070
+#: app/src\main.rs:2077
 msgid "Backend &status"
 msgstr "É&tat du moteur"
 
-#: app/src\main.rs:2070
+#: app/src\main.rs:2077
 msgid "Show fb daemon status"
 msgstr "Afficher l’état du service fb"
 
-#: app/src\main.rs:2071
+#: app/src\main.rs:2078
 msgid "&Sign in…"
 msgstr "Se &connecter…"
 
-#: app/src\main.rs:2071
+#: app/src\main.rs:2078
 msgid "Sign in through your browser"
 msgstr "Se connecter via votre navigateur"
 
-#: app/src\main.rs:2074
+#: app/src\main.rs:2081
 msgid "Install a &browser…"
 msgstr "Installer un &navigateur…"
 
-#: app/src\main.rs:2075
+#: app/src\main.rs:2082
 msgid "Download a browser BlindFB can use (Chrome, Brave, Edge, Firefox)"
 msgstr "Télécharger un navigateur utilisable par BlindFB (Chrome, Brave, Edge, Firefox)"
 
-#: app/src\main.rs:2077
+#: app/src\main.rs:2084
 msgid "S&top daemon"
 msgstr "&Arrêter le service"
 
-#: app/src\main.rs:2077
+#: app/src\main.rs:2084
 msgid "Stop the fb daemon"
 msgstr "Arrêter le service fb"
 
-#: app/src\main.rs:2080
+#: app/src\main.rs:2087
 msgid "&Quit daemon and Chrome"
 msgstr "&Quitter le service et Chrome"
 
-#: app/src\main.rs:2081
+#: app/src\main.rs:2088
 msgid "Stop the daemon and close its hidden Chrome"
 msgstr "Arrêter le service et fermer son Chrome masqué"
 
-#: app/src\main.rs:2088
+#: app/src\main.rs:2095
 msgid "&Keyboard commands"
 msgstr "&Commandes clavier"
 
-#: app/src\main.rs:2089
+#: app/src\main.rs:2096
 msgid "Keyboard commands and reader controls"
 msgstr "Commandes clavier et commandes de la fenêtre de lecture"
 
-#: app/src\main.rs:2093
+#: app/src\main.rs:2100
 msgid "BlindFB on &Forgejo"
 msgstr "BlindFB sur &Forgejo"
 
-#: app/src\main.rs:2094
+#: app/src\main.rs:2101
 msgid "Open the BlindFB repository"
 msgstr "Ouvrir le dépôt de BlindFB"
 
-#: app/src\main.rs:2098
+#: app/src\main.rs:2105
 msgid "Report an &issue on GitHub…"
 msgstr "Signaler un problème sur GitHub (&I)…"
 
-#: app/src\main.rs:2099
+#: app/src\main.rs:2106
 msgid "Describe a problem or an idea, then send it as a GitHub issue"
 msgstr "Décrire un problème ou une idée, puis l’envoyer comme ticket GitHub"
 
-#: app/src\main.rs:2104
+#: app/src\main.rs:2111
 msgid "&Debug logging"
 msgstr "&Journal de débogage"
 
-#: app/src\main.rs:2105
+#: app/src\main.rs:2112
 msgid "Record what BlindFB runs and the errors it gets, for a bug report"
 msgstr "Enregistrer ce que BlindFB exécute et les erreurs rencontrées, pour signaler un bogue"
 
-#: app/src\main.rs:2109
+#: app/src\main.rs:2116
 msgid "Save debug &report…"
 msgstr "Enregistrer un &rapport de débogage…"
 
-#: app/src\main.rs:2110
+#: app/src\main.rs:2117
 msgid "Save a file you can send to the developer"
 msgstr "Enregistrer un fichier à envoyer au développeur"
 
-#: app/src\main.rs:2116
+#: app/src\main.rs:2123
 msgid "Language: &system default"
 msgstr "Langue : celle du &système"
 
-#: app/src\main.rs:2117
+#: app/src\main.rs:2124
 msgid "Use the system language when BlindFB has it, English otherwise"
 msgstr "Utiliser la langue du système si BlindFB la propose, sinon l’anglais"
 
-#: app/src\main.rs:2136
+#: app/src\main.rs:2143
 msgid "&About BlindFB"
 msgstr "À &propos de BlindFB"
 
-#: app/src\main.rs:2136
+#: app/src\main.rs:2143
 msgid "About this program"
 msgstr "À propos de ce programme"
 
-#: app/src\main.rs:2140 app/src\shortcuts_dialog.rs:138
+#: app/src\main.rs:2147 app/src\shortcuts_dialog.rs:138
 msgid "&File"
 msgstr "&Fichier"
 
-#: app/src\main.rs:2141 app/src\shortcuts_dialog.rs:139
+#: app/src\main.rs:2148 app/src\shortcuts_dialog.rs:139
 msgid "&View"
 msgstr "&Affichage"
 
-#: app/src\main.rs:2142 app/src\shortcuts_dialog.rs:140
+#: app/src\main.rs:2149 app/src\shortcuts_dialog.rs:140
 msgid "&Post"
 msgstr "&Publication"
 
-#: app/src\main.rs:2143 app/src\shortcuts_dialog.rs:141
+#: app/src\main.rs:2150 app/src\shortcuts_dialog.rs:141
 msgid "&Chat"
 msgstr "&Discussion"
 
-#: app/src\main.rs:2144 app/src\shortcuts_dialog.rs:142
+#: app/src\main.rs:2151 app/src\shortcuts_dialog.rs:142
 msgid "&Backend"
 msgstr "&Moteur"
 
-#: app/src\main.rs:2145 app/src\shortcuts_dialog.rs:143
+#: app/src\main.rs:2152 app/src\shortcuts_dialog.rs:143
 msgid "&Help"
 msgstr "Aid&e"
 
-#: app/src\main.rs:2321
+#: app/src\main.rs:2328
 msgid "Alerts"
 msgstr "Alertes"
 
-#: app/src\main.rs:2333
+#: app/src\main.rs:2340
 msgid "Voice alerts on."
 msgstr "Alertes vocales activées."
 
-#: app/src\main.rs:2334
+#: app/src\main.rs:2341
 msgid "Voice alerts off."
 msgstr "Alertes vocales désactivées."
 
-#: app/src\main.rs:2335
+#: app/src\main.rs:2342
 msgid "Sound alerts on."
 msgstr "Alertes sonores activées."
 
-#: app/src\main.rs:2336
+#: app/src\main.rs:2343
 msgid "Sound alerts off."
 msgstr "Alertes sonores désactivées."
 
-#: app/src\main.rs:2337
+#: app/src\main.rs:2344
 msgid "List voice alerts on."
 msgstr "Alerte vocale quand une liste est chargée : activée."
 
-#: app/src\main.rs:2338
+#: app/src\main.rs:2345
 msgid "List voice alerts off."
 msgstr "Alerte vocale quand une liste est chargée : désactivée."
 
-#: app/src\main.rs:2339
+#: app/src\main.rs:2346
 msgid "List sound alerts on."
 msgstr "Alerte sonore quand une liste est chargée : activée."
 
-#: app/src\main.rs:2340
+#: app/src\main.rs:2347
 msgid "List sound alerts off."
 msgstr "Alerte sonore quand une liste est chargée : désactivée."
 
-#: app/src\main.rs:2341
+#: app/src\main.rs:2348
 msgid "Post voice alerts on."
 msgstr "Alertes vocales des publications activées."
 
-#: app/src\main.rs:2342
+#: app/src\main.rs:2349
 msgid "Post voice alerts off."
 msgstr "Alertes vocales des publications désactivées."
 
-#: app/src\main.rs:2343
+#: app/src\main.rs:2350
 msgid "Post sound alerts on."
 msgstr "Alertes sonores des publications activées."
 
-#: app/src\main.rs:2344
+#: app/src\main.rs:2351
 msgid "Post sound alerts off."
 msgstr "Alertes sonores des publications désactivées."
 
-#: app/src\main.rs:2345
+#: app/src\main.rs:2352
 msgid "Chats voice alerts on."
 msgstr "Alertes vocales des discussions activées."
 
-#: app/src\main.rs:2346
+#: app/src\main.rs:2353
 msgid "Chats voice alerts off."
 msgstr "Alertes vocales des discussions désactivées."
 
-#: app/src\main.rs:2347
+#: app/src\main.rs:2354
 msgid "Chats sound alerts on."
 msgstr "Alertes sonores des discussions activées."
 
-#: app/src\main.rs:2348
+#: app/src\main.rs:2355
 msgid "Chats sound alerts off."
 msgstr "Alertes sonores des discussions désactivées."
 
-#: app/src\main.rs:2349
+#: app/src\main.rs:2356
 msgid "Notifications voice alerts on."
 msgstr "Alertes vocales des notifications activées."
 
-#: app/src\main.rs:2350
+#: app/src\main.rs:2357
 msgid "Notifications voice alerts off."
 msgstr "Alertes vocales des notifications désactivées."
 
-#: app/src\main.rs:2351
+#: app/src\main.rs:2358
 msgid "Notifications sound alerts on."
 msgstr "Alertes sonores des notifications activées."
 
-#: app/src\main.rs:2352
+#: app/src\main.rs:2359
 msgid "Notifications sound alerts off."
 msgstr "Alertes sonores des notifications désactivées."
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:2443 app/src\main.rs:2469 app/src\main.rs:2642
+#: app/src\main.rs:2451 app/src\main.rs:2477 app/src\main.rs:2660
 #, rust-format
 msgid "Loading {view}…"
 msgstr "Chargement : {view}…"
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:2540
+#: app/src\main.rs:2548
 #, rust-format
 msgid "Back to {view}"
 msgstr "Retour : {view}"
 
-#: app/src\main.rs:2543
+#: app/src\main.rs:2551
 msgid "No previous list to go back to."
 msgstr "Aucune liste précédente où revenir."
 
-#: app/src\main.rs:2658
+#: app/src\main.rs:2676
 msgid "BlindFB needs an installed Chromium browser (Chrome, Brave or Edge) to run its separate browser profile. Firefox can supply your Facebook session but cannot run the backend. Install Google Chrome now?"
 msgstr "BlindFB a besoin d’un navigateur Chromium installé (Chrome, Brave ou Edge) pour faire fonctionner son profil de navigateur séparé. Firefox peut fournir votre session Facebook, mais ne peut pas faire fonctionner le moteur. Installer Google Chrome maintenant ?"
 
-#: app/src\main.rs:2659 app/src\main.rs:2679 app/src\main.rs:2715
-#: app/src\main.rs:2727 app/src\main.rs:5036
+#: app/src\main.rs:2677 app/src\main.rs:2697 app/src\main.rs:2733
+#: app/src\main.rs:2745 app/src\main.rs:5151
 msgid "Sign in"
 msgstr "Se connecter"
 
-#: app/src\main.rs:2669
+#: app/src\main.rs:2687
 #, rust-format
 msgid "{browser} (your default browser)"
 msgstr "{browser} (votre navigateur par défaut)"
 
-#: app/src\main.rs:2675
+#: app/src\main.rs:2693
 msgid "Sign in in a new browser window"
 msgstr "Se connecter dans une nouvelle fenêtre de navigateur"
 
-#: app/src\main.rs:2681
+#: app/src\main.rs:2699
 msgid "Copy your Facebook session from which browser? You must be signed in to Facebook in that browser. Close the browser first if its cookie database is locked. In Chrome, Brave and Edge, tick \"Allow remote debugging\" if the browser asks. Or choose a new browser window to sign in directly."
 msgstr "Copier votre session Facebook depuis quel navigateur ? Vous devez être connecté à Facebook dans ce navigateur. Fermez d'abord le navigateur si sa base de cookies est verrouillée. Dans Chrome, Brave et Edge, cochez « Autoriser le débogage à distance » si le navigateur le demande. Ou choisissez une nouvelle fenêtre de navigateur pour vous connecter directement."
 
-#: app/src\main.rs:2683
+#: app/src\main.rs:2701
 msgid "Copy your Facebook session from which browser? You must be signed in to Facebook in that browser. In Chrome, Brave and Edge, tick \"Allow remote debugging\" if the browser asks."
 msgstr "Depuis quel navigateur copier votre session Facebook ? Vous devez y être connecté à Facebook. Dans Chrome, Brave et Edge, cochez \"Autoriser le débogage à distance\" si le navigateur le demande."
 
-#: app/src\main.rs:2716 app/src\main.rs:5037
+#: app/src\main.rs:2734 app/src\main.rs:5152
 msgid "Sign-in failed. Use Backend → Sign in to retry."
 msgstr "Échec de la connexion. Utilisez Moteur → Se connecter pour réessayer."
 
-#: app/src\main.rs:2724
+#: app/src\main.rs:2742
 #, rust-format
 msgid "{browser} is open. To copy your Facebook sign-in, BlindFB has to restart {browser} with remote debugging turned on. Close every {browser} window now, then press OK. When {browser} opens again and asks whether to allow remote debugging, choose Allow."
 msgstr "{browser} est ouvert. Pour copier votre connexion Facebook, BlindFB doit redémarrer {browser} avec le débogage à distance activé. Fermez maintenant toutes les fenêtres de {browser}, puis appuyez sur OK. Quand {browser} se rouvre et demande s’il faut autoriser le débogage à distance, choisissez Autoriser."
 
-#: app/src\main.rs:2759 app/src\main.rs:2815
+#: app/src\main.rs:2777 app/src\main.rs:2833
 #, rust-format
 msgid "Installing {browser}…"
 msgstr "Installation de {browser}…"
 
-#: app/src\main.rs:2771
+#: app/src\main.rs:2789
 msgid "Signing in through your browser…"
 msgstr "Connexion via votre navigateur…"
 
-#: app/src\main.rs:2797
+#: app/src\main.rs:2815
 #, rust-format
 msgid "{browser} (installed)"
 msgstr "{browser} (installé)"
 
-#: app/src\main.rs:2806
+#: app/src\main.rs:2824
 msgid "Install a browser"
 msgstr "Installer un navigateur"
 
-#: app/src\main.rs:2807
+#: app/src\main.rs:2825
 msgid "Install which browser? Downloads come from the vendor. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session."
 msgstr "Quel navigateur installer ? Le téléchargement vient de son éditeur. Chrome, Chromium, Brave et Edge peuvent faire fonctionner le profil de navigateur séparé de BlindFB. Firefox peut fournir une session Facebook."
 
-#: app/src\main.rs:2829
+#: app/src\main.rs:2847
 msgid "Wait for this section to finish loading before refreshing."
 msgstr "Attendez la fin du chargement de cette section avant d’actualiser."
 
-#: app/src\main.rs:2914
+#: app/src\main.rs:2932
 msgid "Reels are already loading…"
 msgstr "Les Reels sont déjà en cours de chargement…"
 
-#: app/src\main.rs:2916
+#: app/src\main.rs:2934
 msgid "Load the reels list first, or refresh it to retry."
 msgstr "Chargez d’abord la liste des Reels, ou actualisez-la pour réessayer."
 
-#: app/src\main.rs:2925
+#: app/src\main.rs:2943
 msgid "Wait for this section to load before requesting more items."
 msgstr "Attendez la fin du chargement de cette section avant de demander plus d’éléments."
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:2939 app/src\main.rs:2971
+#: app/src\main.rs:2957 app/src\main.rs:2989
 #, rust-format
 msgid "Loading more {view}…"
 msgstr "Chargement de la suite : {view}…"
 
-#: app/src\main.rs:2952
+#: app/src\main.rs:2970
 msgid "Load more is available for feeds, posts, search results, notifications, friends and chat lists."
 msgstr "Charger plus est disponible pour les fils d’actualité, les publications, les résultats de recherche, les notifications, les amis et les listes de discussions."
 
 #. TRANSLATORS: {action} is a "Load more…" row label such as "Load more posts".
-#: app/src\main.rs:2989
+#: app/src\main.rs:3007
 #, rust-format
 msgid "{action}: loading…"
 msgstr "{action} : chargement…"
 
 #. TRANSLATORS: {item} is a list row (a post); the mark says it has no link to open.
-#: app/src\main.rs:3128
+#: app/src\main.rs:3146
 #, rust-format
 msgid "{item} (no link)"
 msgstr "{item} (sans lien)"
 
-#: app/src\main.rs:3153
+#: app/src\main.rs:3171
 #, rust-format
 msgid "Actions: {actions}"
 msgstr "Actions : {actions}"
 
-#: app/src\main.rs:3175 app/src\main.rs:3545
+#: app/src\main.rs:3193 app/src\main.rs:3563
 #, rust-format
 msgid "Image description: {description}"
 msgstr "Description de l’image : {description}"
 
-#: app/src\main.rs:3178
+#: app/src\main.rs:3196
 #, rust-format
 msgid "{label}. Image description: {description}"
 msgstr "{label}. Description de l’image : {description}"
 
 #. TRANSLATORS: {notification} is a notification's text and time.
-#: app/src\main.rs:3235
+#: app/src\main.rs:3253
 #, rust-format
 msgid "Unread. {notification}"
 msgstr "Non lue. {notification}"
 
 #. TRANSLATORS: {name} is a chat's name in the Chats list.
-#: app/src\main.rs:3273
+#: app/src\main.rs:3291
 #, rust-format
 msgid "{name} (unread) (group)"
 msgstr "{name} (non lue) (groupe)"
 
 #. TRANSLATORS: {name} is a chat's name in the Chats list.
-#: app/src\main.rs:3275
+#: app/src\main.rs:3293
 #, rust-format
 msgid "{name} (unread)"
 msgstr "{name} (non lue)"
 
 #. TRANSLATORS: {name} is a chat's name in the Chats list.
-#: app/src\main.rs:3277
+#: app/src\main.rs:3295
 #, rust-format
 msgid "{name} (group)"
 msgstr "{name} (groupe)"
 
-#: app/src\main.rs:3333
+#: app/src\main.rs:3351
 #, rust-format
 msgid ""
 "Author: {author}\n"
@@ -2159,7 +2159,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src\main.rs:3344
+#: app/src\main.rs:3362
 #, rust-format
 msgid ""
 "Name: {name}\n"
@@ -2170,7 +2170,7 @@ msgstr ""
 "Réf. : {reference}\n"
 "{info}"
 
-#: app/src\main.rs:3350
+#: app/src\main.rs:3368
 #, rust-format
 msgid ""
 "Name: {name}\n"
@@ -2179,7 +2179,7 @@ msgstr ""
 "Nom : {name}\n"
 "{info}"
 
-#: app/src\main.rs:3359
+#: app/src\main.rs:3377
 #, rust-format
 msgid ""
 "Chat: {name}\n"
@@ -2194,7 +2194,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src\main.rs:3367
+#: app/src\main.rs:3385
 #, rust-format
 msgid ""
 "Chat: {name}\n"
@@ -2211,7 +2211,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src\main.rs:3382
+#: app/src\main.rs:3400
 #, rust-format
 msgid ""
 "{name}\n"
@@ -2220,7 +2220,7 @@ msgstr ""
 "{name}\n"
 "{info}Sur le web : {url}"
 
-#: app/src\main.rs:3396
+#: app/src\main.rs:3414
 #, rust-format
 msgid ""
 "Group: {name}\n"
@@ -2233,195 +2233,195 @@ msgstr ""
 "\n"
 "Ouvrez le groupe pour afficher sa fenêtre : ses publications et la liste complète de ses membres. Pour publier dans un groupe ou modifier ses paramètres, passez par la page web."
 
-#: app/src\main.rs:3486 crates/core/src\posts.rs:69
+#: app/src\main.rs:3504 crates/core/src\posts.rs:69
 msgid "Full post on Facebook"
 msgstr "Publication complète sur Facebook"
 
-#: app/src\main.rs:3641
+#: app/src\main.rs:3659
 msgid "&Links"
 msgstr "&Liens"
 
-#: app/src\main.rs:3641
+#: app/src\main.rs:3659
 msgid "Open a link in your browser"
 msgstr "Ouvrir un lien dans votre navigateur"
 
-#: app/src\main.rs:3674
+#: app/src\main.rs:3692
 msgid "View photo f&ull screen"
 msgstr "Afficher la photo en plein éc&ran"
 
-#: app/src\main.rs:3675
+#: app/src\main.rs:3693
 msgid "Show a photo full screen, for Be My Eyes or other picture description"
 msgstr "Afficher une photo en plein écran, pour Be My Eyes ou une autre description d’image"
 
-#: app/src\main.rs:3886
+#: app/src\main.rs:3958
 msgid "This item cannot be described."
 msgstr "Cet élément ne peut pas être décrit."
 
-#: app/src\main.rs:3893 app/src\main.rs:4793 app/src\main.rs:4797
-#: app/src\photo_viewer.rs:261 app/src\photo_viewer.rs:292
-#: app/src\photo_viewer.rs:293
+#: app/src\main.rs:3965 app/src\main.rs:4908 app/src\main.rs:4912
+#: app/src\photo_viewer.rs:265 app/src\photo_viewer.rs:294
+#: app/src\photo_viewer.rs:295
 msgid "Describe photo"
 msgstr "Décrire la photo"
 
-#: app/src\main.rs:3897
+#: app/src\main.rs:3969
 msgid "Describing…"
 msgstr "Description en cours…"
 
 #. TRANSLATORS: {action} is a "Load more…" row label such as "Load more posts".
-#: app/src\main.rs:3950
+#: app/src\main.rs:4025
 #, rust-format
 msgid "{action}. Press Enter to load the next batch."
 msgstr "{action}. Appuyez sur Entrée pour charger la suite."
 
-#: app/src\main.rs:3992
+#: app/src\main.rs:4067
 msgid "Load more reels"
 msgstr "Charger plus de Reels"
 
-#: app/src\main.rs:3993
+#: app/src\main.rs:4068
 msgid "Load more notifications"
 msgstr "Charger plus de notifications"
 
-#: app/src\main.rs:3994
+#: app/src\main.rs:4069
 msgid "Load more friends"
 msgstr "Charger plus d’amis"
 
-#: app/src\main.rs:3995
+#: app/src\main.rs:4070
 msgid "Load more groups"
 msgstr "Charger plus de groupes"
 
-#: app/src\main.rs:3996
+#: app/src\main.rs:4071
 msgid "Load more listings"
 msgstr "Charger plus d’annonces"
 
-#: app/src\main.rs:3997
+#: app/src\main.rs:4072
 msgid "Load more conversations"
 msgstr "Charger plus de discussions"
 
-#: app/src\main.rs:4019
+#: app/src\main.rs:4094
 #, rust-format
 msgid "Reactions: {reactions}, comments: {comments}, shares: {shares}"
 msgstr "Réactions : {reactions}, commentaires : {comments}, partages : {shares}"
 
-#: app/src\main.rs:4025
+#: app/src\main.rs:4100
 #, rust-format
 msgid "Reactions / comments / shares: {counts}"
 msgstr "Réactions / commentaires / partages : {counts}"
 
-#: app/src\main.rs:4161
+#: app/src\main.rs:4238
 msgid "(nothing here)"
 msgstr "(rien ici)"
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:4164
+#: app/src\main.rs:4241
 #, rust-format
 msgid "{view} — {n} item"
 msgid_plural "{view} — {n} items"
 msgstr[0] "{view} — {n} élément"
 msgstr[1] "{view} — {n} éléments"
 
-#: app/src\main.rs:4323
+#: app/src\main.rs:4400
 msgid "Preparing image descriptions…"
 msgstr "Préparation des descriptions d’images…"
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:4399 crates/core/src\alerts.rs:121
+#: app/src\main.rs:4517 crates/core/src\alerts.rs:121
 #, rust-format
 msgid "{view}: no items to show."
 msgstr "{view} : aucun élément à afficher."
 
-#: app/src\main.rs:4405
+#: app/src\main.rs:4523
 #, rust-format
 msgid "{n} new item loaded."
 msgid_plural "{n} new items loaded."
 msgstr[0] "{n} nouvel élément chargé."
 msgstr[1] "{n} nouveaux éléments chargés."
 
-#: app/src\main.rs:4406 crates/core/src\alerts.rs:118
+#: app/src\main.rs:4524 crates/core/src\alerts.rs:118
 #, rust-format
 msgid "{n} item total."
 msgid_plural "{n} items total."
 msgstr[0] "{n} élément au total."
 msgstr[1] "{n} éléments au total."
 
-#: app/src\main.rs:4451
+#: app/src\main.rs:4566
 msgid "Messenger needs its history restored. Enter your PIN in the unlock dialog."
 msgstr "Messenger doit restaurer son historique. Saisissez votre code PIN dans la fenêtre de déverrouillage."
 
-#: app/src\main.rs:4454
+#: app/src\main.rs:4569
 msgid "Messenger history is still locked. Use Chat → Unlock encrypted chats to retry."
 msgstr "L’historique Messenger est toujours verrouillé. Utilisez Discussion → Déverrouiller les discussions chiffrées pour réessayer."
 
-#: app/src\main.rs:4458
+#: app/src\main.rs:4573
 msgid "Messenger still blocks input after unlocking. Check your PIN or restore message history in Messenger, then retry."
 msgstr "Messenger bloque toujours la saisie après le déverrouillage. Vérifiez votre code PIN ou restaurez l’historique des messages dans Messenger, puis réessayez."
 
-#: app/src\main.rs:4459
+#: app/src\main.rs:4574
 msgid "Messenger history"
 msgstr "Historique Messenger"
 
-#: app/src\main.rs:4468
+#: app/src\main.rs:4583
 #, rust-format
 msgid "Could not update {view}. Showing earlier results."
 msgstr "Impossible de mettre à jour : {view}. Affichage des résultats précédents."
 
-#: app/src\main.rs:4473 app/src\main.rs:4679 app/src\main.rs:4687
-#: app/src\main.rs:4707 app/src\main.rs:4720 app/src\main.rs:4735
-#: app/src\main.rs:4775 app/src\main.rs:4796 app/src\main.rs:4811
-#: app/src\main.rs:4826 app/src\main.rs:4890 app/src\main.rs:4904
-#: app/src\main.rs:4917 app/src\main.rs:4975 app/src\photo_viewer.rs:94
-#: app/src\photo_viewer.rs:290 app/src\update.rs:55
+#: app/src\main.rs:4588 app/src\main.rs:4794 app/src\main.rs:4802
+#: app/src\main.rs:4822 app/src\main.rs:4835 app/src\main.rs:4850
+#: app/src\main.rs:4890 app/src\main.rs:4911 app/src\main.rs:4926
+#: app/src\main.rs:4941 app/src\main.rs:5005 app/src\main.rs:5019
+#: app/src\main.rs:5032 app/src\main.rs:5090 app/src\photo_viewer.rs:94
+#: app/src\photo_viewer.rs:292 app/src\update.rs:55
 msgid "Error"
 msgstr "Erreur"
 
-#: app/src\main.rs:4482 app/src\main.rs:4757 app/src\post_dialog.rs:1687
+#: app/src\main.rs:4597 app/src\main.rs:4872 app/src\post_dialog.rs:1687
 msgid "Reaction set."
 msgstr "Réaction enregistrée."
 
-#: app/src\main.rs:4524
+#: app/src\main.rs:4639
 msgid "Post ready."
 msgstr "Publication prête."
 
-#: app/src\main.rs:4527 app/src\main.rs:4804
+#: app/src\main.rs:4642 app/src\main.rs:4919
 msgid "Comment sent."
 msgstr "Commentaire envoyé."
 
-#: app/src\main.rs:4536
+#: app/src\main.rs:4651
 msgid "Like changed."
 msgstr "Mention J’aime modifiée."
 
-#: app/src\main.rs:4542
+#: app/src\main.rs:4657
 msgid "Facebook's translation switched. Press Translate again for the original."
 msgstr "Traduction de Facebook basculée. Appuyez à nouveau sur Traduire pour revenir à l’original."
 
-#: app/src\main.rs:4550
+#: app/src\main.rs:4665
 msgid "Shared to your feed."
 msgstr "Partagé sur votre fil d’actualité."
 
-#: app/src\main.rs:4557 app/src\post_dialog.rs:646
+#: app/src\main.rs:4672 app/src\post_dialog.rs:646
 msgid "Share cancelled. Nothing was shared."
 msgstr "Partage annulé. Rien n’a été partagé."
 
-#: app/src\main.rs:4585
+#: app/src\main.rs:4700
 msgid "PIN accepted. Facebook is still restoring your chat history — loading your chats…"
 msgstr "Code PIN accepté. Facebook restaure encore l’historique de vos discussions — chargement de vos discussions…"
 
-#: app/src\main.rs:4587
+#: app/src\main.rs:4702
 msgid "Messenger unlocked. Loading your chats…"
 msgstr "Messenger déverrouillé. Chargement de vos discussions…"
 
-#: app/src\main.rs:4593
+#: app/src\main.rs:4708
 msgid "PIN accepted. Facebook is still restoring your chat history; chats unlock as it finishes."
 msgstr "Code PIN accepté. Facebook restaure encore l’historique de vos discussions ; elles se déverrouilleront une fois la restauration terminée."
 
-#: app/src\main.rs:4595
+#: app/src\main.rs:4710
 msgid "Messenger unlocked."
 msgstr "Messenger déverrouillé."
 
-#: app/src\main.rs:4600
+#: app/src\main.rs:4715
 msgid "Messenger could not be unlocked."
 msgstr "Impossible de déverrouiller Messenger."
 
-#: app/src\main.rs:4604
+#: app/src\main.rs:4719
 #, rust-format
 msgid ""
 "Messenger could not restore your history. Check the PIN, or restore history in Messenger and retry.\n"
@@ -2432,15 +2432,15 @@ msgstr ""
 "\n"
 "{error}"
 
-#: app/src\main.rs:4607 app/src\main.rs:5172
+#: app/src\main.rs:4722 app/src\main.rs:5287
 msgid "Unlock encrypted chats"
 msgstr "Déverrouiller les discussions chiffrées"
 
-#: app/src\main.rs:4633
+#: app/src\main.rs:4748
 msgid "No login request is waiting."
 msgstr "Aucune demande de connexion n'est en attente."
 
-#: app/src\main.rs:4635
+#: app/src\main.rs:4750
 #, rust-format
 msgid ""
 "This login request is no longer waiting for an answer. It may have expired or been answered already.\n"
@@ -2451,129 +2451,129 @@ msgstr ""
 "\n"
 "{page}"
 
-#: app/src\main.rs:4638 app/src\main.rs:4641 app/src\main.rs:4646
-#: app/src\main.rs:4680 app/src\main.rs:4702 app/src\main.rs:4708
+#: app/src\main.rs:4753 app/src\main.rs:4756 app/src\main.rs:4761
+#: app/src\main.rs:4795 app/src\main.rs:4817 app/src\main.rs:4823
 msgid "Login request"
 msgstr "Demande de connexion"
 
-#: app/src\main.rs:4658
+#: app/src\main.rs:4773
 #, rust-format
 msgid "Answering: {answer}…"
 msgstr "Réponse : {answer}…"
 
-#: app/src\main.rs:4674
+#: app/src\main.rs:4789
 msgid "Login request left unanswered."
 msgstr "Demande de connexion laissée sans réponse."
 
-#: app/src\main.rs:4688 app/src\main.rs:5649 app/src\main.rs:5667
+#: app/src\main.rs:4803 app/src\main.rs:5764 app/src\main.rs:5782
 msgid "Facebook post menu"
 msgstr "Menu Facebook de la publication"
 
-#: app/src\main.rs:4695
+#: app/src\main.rs:4810
 msgid "Facebook took your answer."
 msgstr "Facebook a pris votre réponse."
 
-#: app/src\main.rs:4697
+#: app/src\main.rs:4812
 msgid "Your answer was pressed, but Facebook's login request is still showing. Open the notification again to check."
 msgstr "Votre réponse a été envoyée, mais la demande de connexion de Facebook est toujours affichée. Ouvrez à nouveau la notification pour vérifier."
 
-#: app/src\main.rs:4714
+#: app/src\main.rs:4829
 msgid "Debug report saved."
 msgstr "Rapport de débogage enregistré."
 
-#: app/src\main.rs:4715 app/src\main.rs:4721
+#: app/src\main.rs:4830 app/src\main.rs:4836
 msgid "Debug report"
 msgstr "Rapport de débogage"
 
-#: app/src\main.rs:4772 app/src\main.rs:4822 app/src\main.rs:4883
-#: app/src\main.rs:4897 app/src\main.rs:4911 app/src\main.rs:6888
-#: app/src\photo_viewer.rs:117 app/src\photo_viewer.rs:301
+#: app/src\main.rs:4887 app/src\main.rs:4937 app/src\main.rs:4998
+#: app/src\main.rs:5012 app/src\main.rs:5026 app/src\main.rs:7003
+#: app/src\photo_viewer.rs:117 app/src\photo_viewer.rs:303
 msgid "Done"
 msgstr "Terminé"
 
-#: app/src\main.rs:4792
+#: app/src\main.rs:4907
 msgid "This post has no photo to describe."
 msgstr "Cette publication ne contient aucune photo à décrire."
 
-#: app/src\main.rs:4827
+#: app/src\main.rs:4942
 msgid "Join group"
 msgstr "Rejoindre le groupe"
 
-#: app/src\main.rs:4834
+#: app/src\main.rs:4949
 #, rust-format
 msgid "Created group {name}."
 msgstr "Groupe créé : {name}."
 
-#: app/src\main.rs:4843
+#: app/src\main.rs:4958
 msgid "Group creation could not be confirmed."
 msgstr "La création du groupe n’a pas pu être confirmée."
 
-#: app/src\main.rs:4848
+#: app/src\main.rs:4963
 msgid "Group could not be created."
 msgstr "Le groupe n’a pas pu être créé."
 
-#: app/src\main.rs:4851
+#: app/src\main.rs:4966
 msgid "Facebook may have created your group, but BlindFB could not confirm it. Check your groups before trying again."
 msgstr "Facebook a peut-être créé votre groupe, mais BlindFB n’a pas pu le confirmer. Vérifiez vos groupes avant de réessayer."
 
-#: app/src\main.rs:4862
+#: app/src\main.rs:4977
 #, rust-format
 msgid "Invited {count} friend(s) to {group}."
 msgstr "{count} ami(s) invité(s) dans {group}."
 
-#: app/src\main.rs:4871
+#: app/src\main.rs:4986
 msgid "Invitations could not be confirmed."
 msgstr "Les invitations n’ont pas pu être confirmées."
 
-#: app/src\main.rs:4876
+#: app/src\main.rs:4991
 msgid "Invitations could not be sent."
 msgstr "Les invitations n’ont pas pu être envoyées."
 
-#: app/src\main.rs:4918 app/src\main.rs:6925
+#: app/src\main.rs:5033 app/src\main.rs:7040
 msgid "Leave group"
 msgstr "Quitter le groupe"
 
-#: app/src\main.rs:4944
+#: app/src\main.rs:5059
 msgid "Sent"
 msgstr "Envoyé"
 
-#: app/src\main.rs:4955
+#: app/src\main.rs:5070
 msgid "Message could not be sent. Your draft and attachments have been kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit."
 msgstr "Le message n’a pas pu être envoyé. Votre brouillon et vos pièces jointes sont conservés. Utilisez le bouton Pièces jointes pour retirer un fichier, par exemple s’il dépasse la limite de 25 Mo de Messenger."
 
-#: app/src\main.rs:4957
+#: app/src\main.rs:5072
 msgid "Message could not be sent. Your draft has been kept."
 msgstr "Le message n’a pas pu être envoyé. Votre brouillon est conservé."
 
-#: app/src\main.rs:4959
+#: app/src\main.rs:5074
 msgid "Send message"
 msgstr "Envoyer le message"
 
-#: app/src\main.rs:4969
+#: app/src\main.rs:5084
 msgid "Message removed"
 msgstr "Message retiré"
 
-#: app/src\main.rs:4988
+#: app/src\main.rs:5103
 msgid "The backend is installed but not signed in."
 msgstr "Le moteur est installé, mais pas connecté."
 
-#: app/src\main.rs:4990 app/src\main.rs:5011 app/src\main.rs:5044
+#: app/src\main.rs:5105 app/src\main.rs:5126 app/src\main.rs:5159
 msgid "Signed out. Use Backend → Sign in when ready."
 msgstr "Déconnecté. Utilisez Moteur → Se connecter quand vous serez prêt."
 
-#: app/src\main.rs:4995
+#: app/src\main.rs:5110
 msgid "Installing the Facebook backend…"
 msgstr "Installation du moteur Facebook…"
 
-#: app/src\main.rs:5002
+#: app/src\main.rs:5117
 msgid "The Facebook backend could not start."
 msgstr "Le moteur Facebook n’a pas pu démarrer."
 
-#: app/src\main.rs:5003
+#: app/src\main.rs:5118
 msgid "Backend startup"
 msgstr "Démarrage du moteur"
 
-#: app/src\main.rs:5018
+#: app/src\main.rs:5133
 #, rust-format
 msgid ""
 "The backend could not be installed automatically: {error}\n"
@@ -2582,293 +2582,293 @@ msgstr ""
 "Le moteur n’a pas pu être installé automatiquement : {error}\n"
 "Vous pouvez réessayer avec Moteur → Installer ou mettre à jour le moteur."
 
-#: app/src\main.rs:5021
+#: app/src\main.rs:5136
 msgid "Backend install failed"
 msgstr "Échec de l’installation du moteur"
 
-#: app/src\main.rs:5027
+#: app/src\main.rs:5142
 msgid "Signed in."
 msgstr "Connecté."
 
-#: app/src\main.rs:5032
+#: app/src\main.rs:5147
 msgid "Sign-in did not finish — see the details, or try Backend → Sign in."
 msgstr "La connexion n’a pas abouti — consultez les détails, ou essayez Moteur → Se connecter."
 
-#: app/src\main.rs:5033
+#: app/src\main.rs:5148
 msgid "Sign-in did not finish"
 msgstr "La connexion n’a pas abouti"
 
-#: app/src\main.rs:5048 app/src\main.rs:5054
+#: app/src\main.rs:5163 app/src\main.rs:5169
 msgid "Browser install"
 msgstr "Installation du navigateur"
 
-#: app/src\main.rs:5049
+#: app/src\main.rs:5164
 msgid "Browser installation failed."
 msgstr "Échec de l’installation du navigateur."
 
-#: app/src\main.rs:5172
+#: app/src\main.rs:5287
 msgid "Messenger PIN:"
 msgstr "Code PIN Messenger :"
 
-#: app/src\main.rs:5181
+#: app/src\main.rs:5296
 msgid "Unlock cancelled."
 msgstr "Déverrouillage annulé."
 
-#: app/src\main.rs:5204
+#: app/src\main.rs:5319
 msgid "Unlocking Messenger…"
 msgstr "Déverrouillage de Messenger…"
 
-#: app/src\main.rs:5219
+#: app/src\main.rs:5334
 msgid "Facebook post, video or reel link (full https:// URL):"
 msgstr "Lien d’une publication, d’une vidéo ou d’un Reel Facebook (adresse https:// complète) :"
 
-#: app/src\main.rs:5220 app/src\main.rs:5234
+#: app/src\main.rs:5335 app/src\main.rs:5349
 msgid "Open Facebook link"
 msgstr "Ouvrir un lien Facebook"
 
-#: app/src\main.rs:5233
+#: app/src\main.rs:5348
 msgid "Paste a full https:// Facebook post, video or reel link. This link is invalid or unsupported."
 msgstr "Collez le lien https:// complet d’une publication, d’une vidéo ou d’un Reel Facebook. Ce lien n’est pas valide ou pas pris en charge."
 
-#: app/src\main.rs:5255
+#: app/src\main.rs:5370
 msgid "Reading the login request…"
 msgstr "Lecture de la demande de connexion…"
 
-#: app/src\main.rs:5295
+#: app/src\main.rs:5410
 msgid "This row has no link, so there is no post to open. Sponsored and suggested rows usually have none."
 msgstr "Cette ligne n’a pas de lien : il n’y a donc pas de publication à ouvrir. Les lignes sponsorisées et suggérées n’en ont généralement pas."
 
-#: app/src\main.rs:5322
+#: app/src\main.rs:5437
 msgid "Opened notification on Facebook."
 msgstr "Notification ouverte sur Facebook."
 
-#: app/src\main.rs:5346
+#: app/src\main.rs:5461
 msgid "This page has no link, so there is nothing to open."
 msgstr "Cette page n’a pas de lien : il n’y a rien à ouvrir."
 
-#: app/src\main.rs:5347
+#: app/src\main.rs:5462
 msgid "Open page"
 msgstr "Ouvrir la page"
 
-#: app/src\main.rs:5360
+#: app/src\main.rs:5475
 msgid "This row has no link, so there is nothing to open."
 msgstr "Cette ligne n’a pas de lien : il n’y a rien à ouvrir."
 
-#: app/src\main.rs:5361 app/src\main.rs:6842 app/src\main.rs:6852
+#: app/src\main.rs:5476 app/src\main.rs:6957 app/src\main.rs:6967
 msgid "Open"
 msgstr "Ouvrir"
 
-#: app/src\main.rs:5365 app/src\main.rs:5379
+#: app/src\main.rs:5480 app/src\main.rs:5494
 msgid "Opened on Facebook in your browser."
 msgstr "Ouvert sur Facebook dans votre navigateur."
 
-#: app/src\main.rs:5376
+#: app/src\main.rs:5491
 msgid "This profile row has no link to open."
 msgstr "Cette ligne de profil n’a pas de lien à ouvrir."
 
-#: app/src\main.rs:5384
+#: app/src\main.rs:5499
 msgid "Information only. Applications or Shift+F10 opens this person's actions."
 msgstr "Information seulement. Applications ou Maj+F10 ouvre les actions de cette personne."
 
-#: app/src\main.rs:5396
+#: app/src\main.rs:5511
 msgid "This row has no link, so BlindFB cannot open, react to or comment on it. Sponsored and suggested rows usually have none."
 msgstr "Cette ligne n’a pas de lien : BlindFB ne peut donc ni l’ouvrir, ni y réagir, ni la commenter. Les lignes sponsorisées et suggérées n’en ont généralement pas."
 
-#: app/src\main.rs:5398
+#: app/src\main.rs:5513
 msgid "Select a post first."
 msgstr "Sélectionnez d’abord une publication."
 
-#: app/src\main.rs:5412
+#: app/src\main.rs:5527
 msgid "Reaction"
 msgstr "Réaction"
 
-#: app/src\main.rs:5468
+#: app/src\main.rs:5583
 msgid "Your comment:"
 msgstr "Votre commentaire :"
 
-#: app/src\main.rs:5574
+#: app/src\main.rs:5689
 #, rust-format
 msgid "Unfollowing {name}…"
 msgstr "Arrêt du suivi de {name}…"
 
-#: app/src\main.rs:5576
+#: app/src\main.rs:5691
 #, rust-format
 msgid "Following {name}…"
 msgstr "Abonnement à {name}…"
 
-#: app/src\main.rs:5648
+#: app/src\main.rs:5763
 msgid "This row has no link, so there is no post menu to open."
 msgstr "Cette ligne n'a pas de lien, il n'y a donc pas de menu de publication à ouvrir."
 
-#: app/src\main.rs:5657
+#: app/src\main.rs:5772
 msgid "Opening Facebook's post menu…"
 msgstr "Ouverture du menu Facebook de la publication…"
 
-#: app/src\main.rs:5670
+#: app/src\main.rs:5785
 #, rust-format
 msgid "Done: {choice}."
 msgstr "Terminé : {choice}."
 
-#: app/src\main.rs:5671
+#: app/src\main.rs:5786
 msgid "Facebook showed no menu for this post."
 msgstr "Facebook n'a affiché aucun menu pour cette publication."
 
-#: app/src\main.rs:5685
+#: app/src\main.rs:5800
 msgid "This is the post's own menu. Interested and Not interested exist only on the post's card in the News feed, and Facebook has already dropped this card from its feed page; reload the News feed to get them for newer posts."
 msgstr "Ceci est le menu propre à la publication. Intéressé et Pas intéressé n'existent que sur la carte de la publication dans le fil d'actualité, et Facebook a déjà retiré cette carte de sa page du fil ; rechargez le fil d'actualité pour les obtenir sur des publications plus récentes."
 
 #. TRANSLATORS: {choice} is a menu item Facebook shows as switched on.
-#: app/src\main.rs:5699
+#: app/src\main.rs:5814
 #, rust-format
 msgid "{choice} (on)"
 msgstr "{choice} (activé)"
 
-#: app/src\main.rs:5718
+#: app/src\main.rs:5833
 msgid "Facebook post menu closed."
 msgstr "Menu Facebook de la publication fermé."
 
-#: app/src\main.rs:5736
+#: app/src\main.rs:5851
 msgid "This row has no web link (it is a suggestion or ad row)."
 msgstr "Cette ligne n’a pas de lien web (c’est une suggestion ou une publicité)."
 
-#: app/src\main.rs:5737
+#: app/src\main.rs:5852
 msgid "Open on Facebook"
 msgstr "Ouvrir sur Facebook"
 
-#: app/src\main.rs:5818
+#: app/src\main.rs:5933
 msgid "Select or open a chat first."
 msgstr "Sélectionnez ou ouvrez d’abord une discussion."
 
-#: app/src\main.rs:5819
+#: app/src\main.rs:5934
 msgid "Open in Messenger"
 msgstr "Ouvrir dans Messenger"
 
-#: app/src\main.rs:5843
+#: app/src\main.rs:5958
 msgid "Archive chat"
 msgstr "Archiver la discussion"
 
-#: app/src\main.rs:5843 app/src\main.rs:5861
+#: app/src\main.rs:5958 app/src\main.rs:5976
 msgid "Select a chat first."
 msgstr "Sélectionnez d’abord une discussion."
 
-#: app/src\main.rs:5847
+#: app/src\main.rs:5962
 #, rust-format
 msgid "Archiving {name}…"
 msgstr "Archivage de {name}…"
 
-#: app/src\main.rs:5861 app/src\main.rs:5870
+#: app/src\main.rs:5976 app/src\main.rs:5985
 msgid "Delete chat"
 msgstr "Supprimer la discussion"
 
-#: app/src\main.rs:5867
+#: app/src\main.rs:5982
 #, rust-format
 msgid "Delete the chat with {name} permanently? This cannot be undone."
 msgstr "Supprimer définitivement la discussion avec {name} ? Cette action est irréversible."
 
-#: app/src\main.rs:5875
+#: app/src\main.rs:5990
 #, rust-format
 msgid "Deleting {name}…"
 msgstr "Suppression de {name}…"
 
-#: app/src\main.rs:5891
+#: app/src\main.rs:6006
 msgid "Poke"
 msgstr "Poke"
 
-#: app/src\main.rs:5891
+#: app/src\main.rs:6006
 msgid "Select a person first."
 msgstr "Sélectionnez d’abord une personne."
 
-#: app/src\main.rs:5900
+#: app/src\main.rs:6015
 #, rust-format
 msgid "Poking {name}…"
 msgstr "Poke à {name}…"
 
-#: app/src\main.rs:5909
+#: app/src\main.rs:6024
 msgid "Select one of your posts first."
 msgstr "Sélectionnez d’abord une de vos publications."
 
-#: app/src\main.rs:5914
+#: app/src\main.rs:6029
 msgid "Delete this post? Facebook moves it to the trash (permanent removal after 30 days)."
 msgstr "Supprimer cette publication ? Facebook la place dans la corbeille (suppression définitive après 30 jours)."
 
-#: app/src\main.rs:5944 app/src\main.rs:5954
+#: app/src\main.rs:6059 app/src\main.rs:6069
 msgid "Attached files"
 msgstr "Fichiers joints"
 
-#: app/src\main.rs:5951
+#: app/src\main.rs:6066
 msgid "Attached &files"
 msgstr "&Fichiers joints"
 
-#: app/src\main.rs:5970
+#: app/src\main.rs:6085
 msgid "&Remove selected"
 msgstr "&Retirer la sélection"
 
-#: app/src\main.rs:5972
+#: app/src\main.rs:6087
 msgid "Remove &all"
 msgstr "&Tout retirer"
 
-#: app/src\main.rs:6089
+#: app/src\main.rs:6204
 #, rust-format
 msgid "Replying to: {text}. Write your reply in the message box and send as usual."
 msgstr "Réponse à : {text}. Écrivez votre réponse dans la zone de message et envoyez comme d’habitude."
 
-#: app/src\main.rs:6117
+#: app/src\main.rs:6232
 msgid "Open a chat first, then write and send."
 msgstr "Ouvrez d’abord une discussion, puis écrivez et envoyez."
 
-#: app/src\main.rs:6134
+#: app/src\main.rs:6249
 msgid "Wait for your message to finish sending."
 msgstr "Attendez la fin de l’envoi de votre message."
 
-#: app/src\main.rs:6188
+#: app/src\main.rs:6303
 msgid "Share"
 msgstr "Partager"
 
-#: app/src\main.rs:6193
+#: app/src\main.rs:6308
 msgid "BlindFB cannot share this kind of item yet. Open it on Facebook to share it."
 msgstr "BlindFB ne sait pas encore partager ce type d’élément. Ouvrez-le sur Facebook pour le partager."
 
-#: app/src\main.rs:6194 app/src\post_dialog.rs:627
+#: app/src\main.rs:6309 app/src\post_dialog.rs:627
 msgid "Share post"
 msgstr "Partager la publication"
 
-#: app/src\main.rs:6215
+#: app/src\main.rs:6330
 msgid "Copy link"
 msgstr "Copier le lien"
 
-#: app/src\main.rs:6220
+#: app/src\main.rs:6335
 msgid "Opened Facebook's share page in your browser."
 msgstr "Page de partage de Facebook ouverte dans votre navigateur."
 
-#: app/src\main.rs:6224
+#: app/src\main.rs:6339
 msgid "This item has no link to share."
 msgstr "Cet élément n’a pas de lien à partager."
 
-#: app/src\main.rs:6225
+#: app/src\main.rs:6340
 msgid "Share on Facebook"
 msgstr "Partager sur Facebook"
 
-#: app/src\main.rs:6241 app/src\main.rs:6821
+#: app/src\main.rs:6356 app/src\main.rs:6936
 msgid "Opened the listing in your browser."
 msgstr "Annonce ouverte dans votre navigateur."
 
-#: app/src\main.rs:6266
+#: app/src\main.rs:6381
 msgid "Downloading the Facebook backend…"
 msgstr "Téléchargement du moteur Facebook…"
 
-#: app/src\main.rs:6284
+#: app/src\main.rs:6399
 msgid "Remove your newest message in this chat for everyone?"
 msgstr "Retirer pour tout le monde votre dernier message dans cette discussion ?"
 
-#: app/src\main.rs:6285 app/src\main.rs:6293
+#: app/src\main.rs:6400 app/src\main.rs:6408
 msgid "Unsend"
 msgstr "Annuler l’envoi"
 
-#: app/src\main.rs:6293
+#: app/src\main.rs:6408
 msgid "Open a chat first."
 msgstr "Ouvrez d’abord une discussion."
 
-#: app/src\main.rs:6301
+#: app/src\main.rs:6416
 msgid ""
 "Ctrl+O: open a Facebook post, video or reel link.\n"
 "Enter on an item: open it. Applications or Shift+F10: item actions.\n"
@@ -2902,376 +2902,376 @@ msgstr ""
 "Avec Tab, allez à Identité des commentaires pour lire votre identité actuelle dans le groupe et les restrictions. Changer l’identité des commentaires ouvre les choix proposés par Facebook et la configuration du pseudonyme. Continuer applique le choix ; Annuler conserve votre brouillon et la cible de votre réponse.\n"
 "Ctrl+Entrée dans le champ de commentaire envoie. Échap ferme la lecture et arrête la vidéo."
 
-#: app/src\main.rs:6316
+#: app/src\main.rs:6431
 msgid "File, New group: choose a group name, privacy and visibility, then Create group. Tab moves between fields; Escape cancels."
 msgstr "Fichier, Nouveau groupe : choisissez le nom, la confidentialité et la visibilité, puis Créer le groupe. Tab passe d’un champ à l’autre ; Échap annule."
 
-#: app/src\main.rs:6317
+#: app/src\main.rs:6432
 msgid "Groups list, Invite friends: enter each friend's full name on its own line; names must match exactly or no invitations are sent."
 msgstr "Liste des groupes, Inviter des amis : entrez le nom complet de chaque ami sur sa propre ligne ; les noms doivent correspondre exactement, sinon aucune invitation n’est envoyée."
 
-#: app/src\main.rs:6318
+#: app/src\main.rs:6433
 msgid "File, Keyboard shortcuts: change any of these shortcuts, or give any menu command one."
 msgstr "Fichier, Raccourcis clavier : modifiez n'importe lequel de ces raccourcis, ou attribuez-en un à n'importe quelle commande de menu."
 
-#: app/src\main.rs:6320
+#: app/src\main.rs:6435
 msgid "Keyboard commands"
 msgstr "Commandes clavier"
 
-#: app/src\main.rs:6349
+#: app/src\main.rs:6464
 msgid "Language saved. Restart BlindFB to use it."
 msgstr "Langue enregistrée. Redémarrez BlindFB pour l’appliquer."
 
-#: app/src\main.rs:6350
+#: app/src\main.rs:6465
 msgid "Language"
 msgstr "Langue"
 
-#: app/src\main.rs:6357
+#: app/src\main.rs:6472
 msgid "Debug logging on. Repeat what failed, then use Help, Save debug report."
 msgstr "Journal de débogage activé. Refaites ce qui a échoué, puis utilisez Aide, Enregistrer un rapport de débogage."
 
-#: app/src\main.rs:6359
+#: app/src\main.rs:6474
 msgid "Debug logging off."
 msgstr "Journal de débogage désactivé."
 
-#: app/src\main.rs:6360
+#: app/src\main.rs:6475
 msgid "Debug logging"
 msgstr "Journal de débogage"
 
-#: app/src\main.rs:6365
+#: app/src\main.rs:6480
 msgid "Save debug report"
 msgstr "Enregistrer un rapport de débogage"
 
 #. TRANSLATORS: a file-type filter; translate "Text files" only, keep "(*.txt)|*.txt".
-#: app/src\main.rs:6368
+#: app/src\main.rs:6483
 msgid "Text files (*.txt)|*.txt"
 msgstr "Fichiers texte (*.txt)|*.txt"
 
-#: app/src\main.rs:6373
+#: app/src\main.rs:6488
 msgid "Saving the debug report…"
 msgstr "Enregistrement du rapport de débogage…"
 
-#: app/src\main.rs:6418
+#: app/src\main.rs:6533
 msgid "Copy"
 msgstr "Copier"
 
-#: app/src\main.rs:6418 app/src\photo_viewer.rs:174
+#: app/src\main.rs:6533 app/src\photo_viewer.rs:174
 msgid "Could not copy to the clipboard."
 msgstr "Impossible de copier dans le presse-papiers."
 
-#: app/src\main.rs:6478 app/src\main.rs:6656
+#: app/src\main.rs:6593 app/src\main.rs:6771
 msgid "&Open group"
 msgstr "&Ouvrir le groupe"
 
-#: app/src\main.rs:6479
+#: app/src\main.rs:6594
 msgid "&Join group"
 msgstr "&Rejoindre le groupe"
 
-#: app/src\main.rs:6480 app/src\main.rs:6657
+#: app/src\main.rs:6595 app/src\main.rs:6772
 msgid "&Invite friends…"
 msgstr "&Inviter des amis…"
 
-#: app/src\main.rs:6481 app/src\main.rs:6659
+#: app/src\main.rs:6596 app/src\main.rs:6774
 msgid "Open group on &Facebook (web)"
 msgstr "Ouvrir le groupe sur &Facebook (web)"
 
-#: app/src\main.rs:6488 app/src\main.rs:6583
+#: app/src\main.rs:6603 app/src\main.rs:6698
 msgid "&Profile"
 msgstr "&Profil"
 
-#: app/src\main.rs:6489 app/src\main.rs:6584 app/src\main.rs:6668
+#: app/src\main.rs:6604 app/src\main.rs:6699 app/src\main.rs:6783
 msgid "P&osts"
 msgstr "P&ublications"
 
-#: app/src\main.rs:6492 app/src\main.rs:6514 app/src\main.rs:6577
-#: app/src\main.rs:6586 app/src\main.rs:6673 app/src\post_dialog.rs:1409
+#: app/src\main.rs:6607 app/src\main.rs:6629 app/src\main.rs:6692
+#: app/src\main.rs:6701 app/src\main.rs:6788 app/src\post_dialog.rs:1409
 msgid "Open on &Facebook (web)"
 msgstr "Ouvrir sur &Facebook (web)"
 
-#: app/src\main.rs:6499
+#: app/src\main.rs:6614
 msgid "&Open listing in browser"
 msgstr "&Ouvrir l’annonce dans le navigateur"
 
-#: app/src\main.rs:6500
+#: app/src\main.rs:6615
 msgid "&Message seller…"
 msgstr "Envoyer un &message au vendeur…"
 
-#: app/src\main.rs:6502
+#: app/src\main.rs:6617
 msgid "Share on &Facebook…"
 msgstr "Partager sur &Facebook…"
 
-#: app/src\main.rs:6509 app/src\main.rs:6573
+#: app/src\main.rs:6624 app/src\main.rs:6688
 msgid "&Open"
 msgstr "&Ouvrir"
 
-#: app/src\main.rs:6563
+#: app/src\main.rs:6678
 msgid "Open author on Fa&cebook (web)"
 msgstr "Ouvrir le profil de l’&auteur sur Facebook (web)"
 
-#: app/src\main.rs:6593
+#: app/src\main.rs:6708
 msgid "&Archive chat"
 msgstr "&Archiver la discussion"
 
-#: app/src\main.rs:6594
+#: app/src\main.rs:6709
 msgid "&Delete chat"
 msgstr "&Supprimer la discussion"
 
-#: app/src\main.rs:6595 app/src\main.rs:6602 app/src\main.rs:6638
+#: app/src\main.rs:6710 app/src\main.rs:6717 app/src\main.rs:6753
 msgid "Open in &Messenger (web)"
 msgstr "Ouvrir dans &Messenger (web)"
 
-#: app/src\main.rs:6611
+#: app/src\main.rs:6726
 msgid "&Poke"
 msgstr "&Poke"
 
-#: app/src\main.rs:6611
+#: app/src\main.rs:6726
 msgid "Poke &back"
 msgstr "Rendre le poke (&b)"
 
-#: app/src\main.rs:6645
+#: app/src\main.rs:6760
 msgid "Commenter &profile"
 msgstr "&Profil de l’auteur du commentaire"
 
-#: app/src\main.rs:6647 app/src\main.rs:6671
+#: app/src\main.rs:6762 app/src\main.rs:6786
 msgid "Follo&w"
 msgstr "S&uivre"
 
-#: app/src\main.rs:6648 app/src\main.rs:6672
+#: app/src\main.rs:6763 app/src\main.rs:6787
 msgid "U&nfollow"
 msgstr "Ne plus suivr&e"
 
-#: app/src\main.rs:6649
+#: app/src\main.rs:6764
 msgid "&Message commenter"
 msgstr "Envoyer un &message à l’auteur du commentaire"
 
-#: app/src\main.rs:6661
+#: app/src\main.rs:6776
 msgid "&Leave group…"
 msgstr "&Quitter le groupe…"
 
-#: app/src\main.rs:6728
+#: app/src\main.rs:6843
 msgid "This group row has no link, so nobody can be invited."
 msgstr "Cette ligne de groupe n’a pas de lien, donc personne ne peut être invité."
 
-#: app/src\main.rs:6734
+#: app/src\main.rs:6849
 #, rust-format
 msgid "Inviting {n} friend(s) to {name}…"
 msgstr "Invitation de {n} ami(s) dans {name}…"
 
-#: app/src\main.rs:6746
+#: app/src\main.rs:6861
 msgid "Anonymously"
 msgstr "Anonymement"
 
-#: app/src\main.rs:6746
+#: app/src\main.rs:6861
 msgid "With my name"
 msgstr "Avec mon nom"
 
-#: app/src\main.rs:6749
+#: app/src\main.rs:6864
 #, rust-format
 msgid "How do you want to post in {group}? Anonymous posts hide your name from group members, but group admins, moderators and Facebook can still see who you are."
 msgstr "Comment voulez-vous publier dans {group} ? Les publications anonymes masquent votre nom aux membres du groupe, mais les administrateurs, les modérateurs du groupe et Facebook peuvent toujours voir qui vous êtes."
 
-#: app/src\main.rs:6752
+#: app/src\main.rs:6867
 msgid "Post as"
 msgstr "Publier en tant que"
 
-#: app/src\main.rs:6776
+#: app/src\main.rs:6891
 msgid "Only me"
 msgstr "Moi uniquement"
 
-#: app/src\main.rs:6779
+#: app/src\main.rs:6894
 msgid "Audience"
 msgstr "Audience"
 
-#: app/src\main.rs:6779
+#: app/src\main.rs:6894
 msgid "Who can see this?"
 msgstr "Qui peut voir cette publication ?"
 
-#: app/src\main.rs:6823
+#: app/src\main.rs:6938
 msgid "This listing row has no link to open."
 msgstr "Cette ligne d’annonce n’a pas de lien à ouvrir."
 
-#: app/src\main.rs:6830
+#: app/src\main.rs:6945
 msgid "This row has no link, so there is no post to open."
 msgstr "Cette ligne n’a pas de lien : il n’y a donc pas de publication à ouvrir."
 
-#: app/src\main.rs:6841
+#: app/src\main.rs:6956
 msgid "This row has no link, so it cannot be opened."
 msgstr "Cette ligne n’a pas de lien : impossible de l’ouvrir."
 
-#: app/src\main.rs:6851
+#: app/src\main.rs:6966
 msgid "BlindFB cannot read this kind of item yet. Open it in your web browser?"
 msgstr "BlindFB ne sait pas encore lire ce type d’élément. L’ouvrir dans votre navigateur web ?"
 
-#: app/src\main.rs:6868
+#: app/src\main.rs:6983
 msgid "This group row has no link, so it cannot be joined."
 msgstr "Cette ligne de groupe n’a pas de lien : impossible de rejoindre le groupe."
 
-#: app/src\main.rs:6871
+#: app/src\main.rs:6986
 #, rust-format
 msgid "Joining {group}…"
 msgstr "Adhésion au groupe {group}…"
 
-#: app/src\main.rs:6895
+#: app/src\main.rs:7010
 msgid "Membership questions"
 msgstr "Questions d’adhésion"
 
 #. TRANSLATORS: {question} is a group's membership question, asked in a text box.
-#: app/src\main.rs:6895
+#: app/src\main.rs:7010
 #, rust-format
 msgid "{question}:"
 msgstr "{question} :"
 
-#: app/src\main.rs:6897
+#: app/src\main.rs:7012
 msgid "Join cancelled: the membership questions were not answered."
 msgstr "Adhésion annulée : les questions d’adhésion sont restées sans réponse."
 
-#: app/src\main.rs:6902
+#: app/src\main.rs:7017
 msgid "Submitting your answers…"
 msgstr "Envoi de vos réponses…"
 
-#: app/src\main.rs:6915
+#: app/src\main.rs:7030
 msgid "This group row has no link, so it cannot be left."
 msgstr "Cette ligne de groupe n’a pas de lien : impossible de quitter le groupe."
 
-#: app/src\main.rs:6922
+#: app/src\main.rs:7037
 #, rust-format
 msgid "Leave the group {name}? You can rejoin later, but private groups will need approval again."
 msgstr "Quitter le groupe {name} ? Vous pourrez le rejoindre plus tard, mais les groupes privés demanderont une nouvelle approbation."
 
-#: app/src\main.rs:6929
+#: app/src\main.rs:7044
 #, rust-format
 msgid "Leaving {name}…"
 msgstr "Départ du groupe {name}…"
 
-#: app/src\main.rs:6942
+#: app/src\main.rs:7057
 msgid "This listing row has no link, so its seller cannot be messaged."
 msgstr "Cette ligne d’annonce n’a pas de lien : impossible d’écrire au vendeur."
 
-#: app/src\main.rs:6947
+#: app/src\main.rs:7062
 #, rust-format
 msgid "Message to the seller of {listing}:"
 msgstr "Message au vendeur de {listing} :"
 
-#: app/src\main.rs:6948
+#: app/src\main.rs:7063
 msgid "Message seller"
 msgstr "Envoyer un message au vendeur"
 
-#: app/src\main.rs:6955
+#: app/src\main.rs:7070
 msgid "Messaging the seller…"
 msgstr "Envoi du message au vendeur…"
 
-#: app/src\main.rs:6965
+#: app/src\main.rs:7080
 msgid "Listing title:"
 msgstr "Titre de l’annonce :"
 
-#: app/src\main.rs:6965 app/src\main.rs:6974 app/src\main.rs:6984
-#: app/src\main.rs:6998 app/src\main.rs:7015 app/src\main.rs:7021
-#: app/src\main.rs:7031
+#: app/src\main.rs:7080 app/src\main.rs:7089 app/src\main.rs:7099
+#: app/src\main.rs:7113 app/src\main.rs:7130 app/src\main.rs:7136
+#: app/src\main.rs:7146
 msgid "Sell on Marketplace"
 msgstr "Vendre sur Marketplace"
 
-#: app/src\main.rs:6973
+#: app/src\main.rs:7088
 msgid "Price (0 lists it as free):"
 msgstr "Prix (0 pour une annonce gratuite) :"
 
-#: app/src\main.rs:6983
+#: app/src\main.rs:7098
 msgid "Enter the price as a number, for example 40 or 12.50. Use 0 for a free listing."
 msgstr "Saisissez le prix en chiffres, par exemple 40 ou 12,50. Indiquez 0 pour une annonce gratuite."
 
-#: app/src\main.rs:6989
+#: app/src\main.rs:7104
 msgid "New"
 msgstr "Neuf"
 
-#: app/src\main.rs:6990
+#: app/src\main.rs:7105
 msgid "Used - like new"
 msgstr "D’occasion - comme neuf"
 
-#: app/src\main.rs:6991
+#: app/src\main.rs:7106
 msgid "Used - good"
 msgstr "D’occasion - bon état"
 
-#: app/src\main.rs:6992
+#: app/src\main.rs:7107
 msgid "Used - fair"
 msgstr "D’occasion - état correct"
 
-#: app/src\main.rs:6997
+#: app/src\main.rs:7112
 msgid "Condition:"
 msgstr "État :"
 
-#: app/src\main.rs:7014
+#: app/src\main.rs:7129
 msgid "Category (leave empty to skip):"
 msgstr "Catégorie (laisser vide pour ignorer) :"
 
-#: app/src\main.rs:7020
+#: app/src\main.rs:7135
 msgid "Description (leave empty to skip):"
 msgstr "Description (laisser vide pour ignorer) :"
 
-#: app/src\main.rs:7030
+#: app/src\main.rs:7145
 msgid "Marketplace allows at most 10 photos and videos per listing."
 msgstr "Marketplace accepte au plus 10 photos et vidéos par annonce."
 
-#: app/src\main.rs:7035
+#: app/src\main.rs:7150
 #, rust-format
 msgid "Listing {title} on Marketplace…"
 msgstr "Mise en vente de {title} sur Marketplace…"
 
-#: app/src\main.rs:7058
+#: app/src\main.rs:7173
 msgid "Everything"
 msgstr "Tout"
 
-#: app/src\main.rs:7060
+#: app/src\main.rs:7175
 msgid "People"
 msgstr "Personnes"
 
-#: app/src\main.rs:7062
+#: app/src\main.rs:7177
 msgid "Photos"
 msgstr "Photos"
 
-#: app/src\main.rs:7093
+#: app/src\main.rs:7208
 msgid "Search Facebook"
 msgstr "Rechercher sur Facebook"
 
-#: app/src\main.rs:7100
+#: app/src\main.rs:7215
 msgid "Search &for:"
 msgstr "&Texte à rechercher :"
 
-#: app/src\main.rs:7105
+#: app/src\main.rs:7220
 msgid "Search for"
 msgstr "Texte à rechercher"
 
-#: app/src\main.rs:7107
+#: app/src\main.rs:7222
 msgid "Search &in:"
 msgstr "Rechercher &dans :"
 
-#: app/src\main.rs:7115
+#: app/src\main.rs:7230
 msgid "Search in"
 msgstr "Rechercher dans"
 
-#: app/src\main.rs:7120
+#: app/src\main.rs:7235
 msgid "&Search"
 msgstr "&Rechercher"
 
-#: app/src\main.rs:7122
+#: app/src\main.rs:7237
 msgid "Search"
 msgstr "Rechercher"
 
-#: app/src\main.rs:7130
+#: app/src\main.rs:7245
 msgid "C&lear field"
 msgstr "&Effacer le champ"
 
-#: app/src\main.rs:7132
+#: app/src\main.rs:7247
 msgid "Clear field"
 msgstr "Effacer le champ"
 
-#: app/src\main.rs:7165
+#: app/src\main.rs:7280
 msgid "Report an issue"
 msgstr "Signaler un problème"
 
-#: app/src\main.rs:7168
+#: app/src\main.rs:7283
 msgid "Issue title: one line saying what went wrong or what you would like"
 msgstr "Titre du ticket : une ligne qui dit ce qui ne va pas ou ce que vous aimeriez"
 
-#: app/src\main.rs:7177
+#: app/src\main.rs:7292
 msgid ""
 "Describe what you did, what happened, and what you expected.\n"
 "Your browser then opens GitHub with this filled in. Sign in, attach a debug report if you have one, and press Create."
@@ -3279,40 +3279,40 @@ msgstr ""
 "Décrivez ce que vous avez fait, ce qui s’est passé et ce que vous attendiez.\n"
 "Votre navigateur ouvre ensuite GitHub avec ces informations. Connectez-vous, joignez un rapport de débogage si vous en avez un, puis appuyez sur Create."
 
-#: app/src\main.rs:7220
+#: app/src\main.rs:7335
 msgid "Enter starts a new line. Tab to OK when done."
 msgstr "Entrée commence une nouvelle ligne. Une fois terminé, Tab jusqu’à OK."
 
-#: app/src\main.rs:7235
+#: app/src\main.rs:7350
 msgid "No OCR engine is available on this system. On Linux, install tesseract-ocr."
 msgstr "Aucun logiciel de reconnaissance de texte (OCR) n’est disponible sur ce système. Sous Linux, installez tesseract-ocr."
 
-#: app/src\main.rs:7236
+#: app/src\main.rs:7351
 msgid "OCR an image"
 msgstr "Reconnaître le texte d’une image (OCR)"
 
-#: app/src\main.rs:7242
+#: app/src\main.rs:7357
 msgid "Choose a picture file (a screenshot or a saved photo) to read the text written in it"
 msgstr "Choisissez un fichier image (capture d’écran ou photo enregistrée) pour lire le texte qui y est écrit"
 
-#: app/src\main.rs:7246
+#: app/src\main.rs:7361
 msgid "Pictures"
 msgstr "Images"
 
-#: app/src\main.rs:7247
+#: app/src\main.rs:7362
 msgid "All files"
 msgstr "Tous les fichiers"
 
-#: app/src\main.rs:7257
+#: app/src\main.rs:7372
 msgid "Reading image text…"
 msgstr "Lecture du texte de l’image…"
 
-#: app/src\main.rs:7269
+#: app/src\main.rs:7384
 #, rust-format
 msgid "could not open image: {error}"
 msgstr "impossible d’ouvrir l’image : {error}"
 
-#: app/src\main.rs:7273
+#: app/src\main.rs:7388
 #, rust-format
 msgid "OCR failed: {error}"
 msgstr "Échec de l’OCR : {error}"
@@ -3353,8 +3353,7 @@ msgstr "Texte alternatif de la photo"
 msgid "Alternative text status"
 msgstr "État du texte alternatif"
 
-#: app/src\media_post_dialog.rs:130 app/src\photo_viewer.rs:270
-#: crates/core/src\describe.rs:512
+#: app/src\media_post_dialog.rs:130 crates/core/src\describe.rs:566
 #, rust-format
 msgid "could not read the photo: {error}"
 msgstr "impossible de lire la photo : {error}"
@@ -3450,8 +3449,8 @@ msgstr "Impossible d’enregistrer la photo : {error}"
 msgid "Describing the photo…"
 msgstr "Description de la photo en cours…"
 
-#: app/src\photo_viewer.rs:303 app/src\photo_viewer.rs:304
-#: app/src\photo_viewer.rs:314
+#: app/src\photo_viewer.rs:305 app/src\photo_viewer.rs:306
+#: app/src\photo_viewer.rs:316
 msgid "Image description"
 msgstr "Description de l’image"
 
@@ -4685,11 +4684,11 @@ msgstr "impossible de lire la réponse d’OpenRouter : {error}"
 msgid "OpenRouter's reply was not understood: {error}"
 msgstr "la réponse d’OpenRouter n’a pas été comprise : {error}"
 
-#: crates/core/src\describe.rs:484 crates/core/src\describe.rs:510
+#: crates/core/src\describe.rs:536 crates/core/src\describe.rs:556
 msgid "Facebook did not show this photo."
 msgstr "Facebook n’a pas affiché cette photo."
 
-#: crates/core/src\describe.rs:528
+#: crates/core/src\describe.rs:619
 #, rust-format
 msgid "Photo {n}: {text}"
 msgstr "Photo {n} : {text}"

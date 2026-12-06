@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.139 - 2026-12-05
+
+- Reuse OpenRouter descriptions across equivalent feed, profile, group, and saved-post links. The photo viewer shares the same cache.
+- Show ready feed rows in order while later descriptions finish. Reopening profile and group post lists uses their cached rows, and switching sections gives the new view priority over unfinished background work.
+
 ## v0.7.138 - 2026-12-05
 
 - With automatic descriptions enabled, each batch of posts includes its available image descriptions before the rows become selectable. You can keep reading the current rows while more posts are prepared.

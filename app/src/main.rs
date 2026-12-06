@@ -257,7 +257,7 @@ const FEED_FIRST: u32 = 10;
 /// there, so the backend must not scroll far past the post being read.
 const FEED_AHEAD: u32 = 10;
 /// Rows from the end of the News feed list that start the next read-ahead.
-const FEED_NEAR_END: usize = 3;
+const FEED_NEAR_END: usize = 5;
 /// Most Recent reads ahead by the same batch: without it every Load more
 /// re-scrolls from the top in the foreground and gets slower as the list
 /// grows, which is why it felt far slower than the News feed.
@@ -380,6 +380,7 @@ enum Tag {
     /// An image description finished: shown over the photo viewer.
     DescribeImage,
     PreparingPostDescriptions { view: View, request: u64 },
+    PostListPrefix { view: View, request: u64, append: bool, rows: Vec<Record> },
     PreparedPosts { original: Box<Tag>, rows: Vec<Record> },
     /// A description the user asked for with Ctrl+D on a post list row:
     /// the same pipeline as the automatic one, but the answer is shown
@@ -604,9 +605,7 @@ struct State {
     /// Author name -> profile URL, learned from post URLs as views load.
     /// Powers the "open on Facebook" link-outs (profiles, Messenger web).
     author_urls: HashMap<String, String>,
-    /// Auto-descriptions that arrived this session, by post target: a
-    /// list shown again re-applies them without paying for them twice
-    /// (the on-disk cache in the core covers the next session).
+    /// Descriptions shown in this session, keyed by Facebook story or photo.
     descriptions: HashMap<String, String>,
     /// Last parsed backend output and request per section, so switching back is instant.
     cache: HashMap<View, (Vec<Record>, Instant, Vec<String>)>,
@@ -619,6 +618,8 @@ struct State {
     /// Set while a Back navigation loads, so it does not push itself.
     back_nav: bool,
     prefetched: bool,
+    /// View, request and original row count for a list already showing a ready prefix.
+    post_preview: Option<(View, u64, usize)>,
     /// The list request refreshing a cached section the user is already reading.
     background: Option<u64>,
 }
@@ -635,6 +636,13 @@ struct ListRequests {
 }
 
 impl ListRequests {
+    fn activate(&mut self, previous: &View, current: &View) {
+        if previous != current && self.pending.contains(previous) {
+            self.background.insert(previous.clone());
+        }
+        self.background.remove(current);
+    }
+
     /// A read the user is waiting for: it outranks background work.
     fn begin(&mut self, view: &View) -> u64 {
         self.next = self.next.wrapping_add(1);
@@ -982,6 +990,7 @@ fn run() {
         selection_memory: HashMap::new(),
         back_nav: false,
         prefetched: false,
+        post_preview: None,
         background: None,
     }));
     let ui = Ui {
@@ -1374,7 +1383,7 @@ fn spawn_worker(
     thread::spawn(move || {
         let mut fb = fb;
         let read_gate = std::sync::Arc::new(ReadGate::new(2));
-        let describe_gate = std::sync::Arc::new(ReadGate::new(3));
+        let describe_gate = std::sync::Arc::new(ReadGate::new(2));
         // Before the first backend command, so an old daemon never serves this session.
         if blindfb_core::backend::managed_outdated() {
             startup_log("setup: updating the Facebook backend");
@@ -1467,14 +1476,12 @@ fn spawn_worker(
                 continue;
             }
             if let Task::DescribePost { target } = &job.task {
-                // Reserve a slot for Ctrl+D while a list is being described.
+                // Ctrl+D gets its own slot while post lists are being prepared.
                 let (fb, target, tag, done) =
                     (fb.clone(), target.clone(), job.tag, done.clone());
-                let gate = describe_gate.clone();
                 thread::spawn(move || {
                     static MANUAL: Mutex<()> = Mutex::new(());
                     let _manual = MANUAL.lock().unwrap();
-                    let _permit = gate.acquire(|| false);
                     let result = match (fb, blindfb_core::describe::api_key()) {
                         (Some(fb), Some(key)) => {
                             let model = blindfb_core::describe::model();
@@ -2380,9 +2387,9 @@ fn toggle_alert(ui: &Ui, kind: alerts::Kind) {
 }
 
 fn activate_view(ui: &Ui, view: &View) {
-    ui.latest_list.lock().unwrap().background.remove(view);
     let selected = ui.items.get_selection();
     let mut state = ui.state.borrow_mut();
+    ui.latest_list.lock().unwrap().activate(&state.view, view);
     let clear = state.records_view != *view;
     if clear {
         // Remember the outgoing list's cursor before its records and the
@@ -2396,6 +2403,7 @@ fn activate_view(ui: &Ui, view: &View) {
             state.selection_memory.insert(outgoing, key);
         }
         state.records.clear();
+        state.post_preview = None;
     }
     if !quote_follows_chat(&state.view, view) {
         // A reply quote names a message in one conversation: opening another
@@ -2573,6 +2581,14 @@ fn prefetch(ui: &Ui) {
     }
 }
 
+fn prefetch_once(ui: &Ui) {
+    if ui.state.borrow().prefetched {
+        return;
+    }
+    ui.state.borrow_mut().prefetched = true;
+    prefetch(ui);
+}
+
 fn cacheable(view: &View, args: &[String]) -> bool {
     matches!(
         view,
@@ -2583,6 +2599,8 @@ fn cacheable(view: &View, args: &[String]) -> bool {
             | View::Friends
             | View::FriendsOf(_)
             | View::MyPosts
+            | View::PostsOf(_)
+            | View::GroupPosts(_)
             | View::Chats
             | View::ArchivedChats
             | View::ActiveChats
@@ -3807,20 +3825,59 @@ fn describes_post_list(view: &View) -> bool {
 fn prepare_post_descriptions(
     view: &View,
     rows: &mut [Record],
+    cached: impl Fn(&str) -> Option<Option<String>>,
     describe: impl Fn(&str) -> Option<String> + Sync,
+    mut publish: impl FnMut(&[Record]),
 ) {
-    // A slow photo can overlap the other half of the page without reordering rows.
-    let chunk_size = rows.len().div_ceil(2).max(1);
+    let mut ready = vec![true; rows.len()];
+    let mut jobs = Vec::new();
+    for (index, row) in rows.iter_mut().enumerate() {
+        if row.description.is_some() {
+            continue;
+        }
+        let Some(target) = describe_key(view, row) else { continue };
+        if let Some(description) = cached(&target) {
+            row.description = description;
+        } else {
+            ready[index] = false;
+            jobs.push((index, target));
+        }
+    }
+    let mut shown = ready.iter().take_while(|&&ready| ready).count();
+    if shown > 0 && shown < rows.len() {
+        publish(&rows[..shown]);
+    }
+    if jobs.is_empty() {
+        return;
+    }
+    let jobs = Mutex::new(jobs.into_iter());
     thread::scope(|scope| {
-        for chunk in rows.chunks_mut(chunk_size) {
+        let (send, receive) = std::sync::mpsc::channel();
+        for _ in 0..2 {
+            let send = send.clone();
+            let jobs = &jobs;
             let describe = &describe;
-            scope.spawn(move || {
-                for row in chunk {
-                    if row.description.is_none() {
-                        row.description = describe_key(view, row).and_then(|target| describe(&target));
-                    }
+            scope.spawn(move || loop {
+                let job = jobs.lock().unwrap().next();
+                let Some((index, target)) = job else { break };
+                if send.send((index, describe(&target))).is_err() {
+                    break;
                 }
             });
+        }
+        drop(send);
+        while let Ok((index, description)) = receive.recv() {
+            rows[index].description = description;
+            ready[index] = true;
+            for (index, description) in receive.try_iter() {
+                rows[index].description = description;
+                ready[index] = true;
+            }
+            let end = shown + ready[shown..].iter().take_while(|&&ready| ready).count();
+            if end > shown && end < rows.len() {
+                publish(&rows[..end]);
+            }
+            shown = end;
         }
     });
 }
@@ -3836,7 +3893,7 @@ fn prepare_post_list(
     result: &Result<String, String>,
 ) -> Tag {
     let (view, request) = match &tag {
-        Tag::List { view, request, .. } if describes_post_list(view) => (view, Some(*request)),
+        Tag::List { view, request, append, .. } if describes_post_list(view) => (view, Some((*request, *append))),
         Tag::GroupPosts(_) => (&View::Feed, None),
         _ => return tag,
     };
@@ -3849,24 +3906,39 @@ fn prepare_post_list(
     if !rows.iter().any(|row| describe_key(view, row).is_some()) {
         return tag;
     }
-    if let Some(request) = request {
+    if let Some((request, _)) = request {
         let _ = done.send(Done {
             tag: Tag::PreparingPostDescriptions { view: view.clone(), request },
             result: Ok(String::new()),
         });
     }
     let model = blindfb_core::describe::model();
-    prepare_post_descriptions(view, &mut rows, |target| {
-        let current = || request.is_none_or(|request| requests.lock().unwrap().current(view, request));
-        if !current() {
-            return None;
-        }
-        let _permit = gate.acquire(|| true);
-        if !current() {
-            return None;
-        }
-        blindfb_core::describe::describe_post(fb, target, &key, &model).ok().flatten()
-    });
+    prepare_post_descriptions(
+        view,
+        &mut rows,
+        blindfb_core::describe::cached_post_description,
+        |target| {
+            let current = || request.is_none_or(|(request, _)| requests.lock().unwrap().current(view, request));
+            if !current() {
+                return None;
+            }
+            let _permit = gate.acquire(|| {
+                request.is_some() && requests.lock().unwrap().background.contains(view)
+            });
+            if !current() {
+                return None;
+            }
+            blindfb_core::describe::describe_post(fb, target, &key, &model).ok().flatten()
+        },
+        |prefix| {
+            if let Some((request, append)) = request {
+                let _ = done.send(Done {
+                    tag: Tag::PostListPrefix { view: view.clone(), request, append, rows: prefix.to_vec() },
+                    result: Ok(String::new()),
+                });
+            }
+        },
+    );
     Tag::PreparedPosts { original: Box::new(tag), rows }
 }
 
@@ -3906,14 +3978,17 @@ fn describe_selected(ui: &Ui) {
 /// repaint the rows showing now — the same in-place update reel
 /// titles use, so the selection and the reader's place survive.
 fn apply_description(ui: &Ui, target: &str, text: &str) {
+    let key = blindfb_core::describe::post_cache_key(target);
+    let matches = |view: &View, record: &Record| describe_key(view, record)
+        .is_some_and(|target| blindfb_core::describe::post_cache_key(&target) == key);
     let changed = {
         let mut state = ui.state.borrow_mut();
         state
             .descriptions
-            .insert(target.to_owned(), text.to_owned());
+            .insert(key.clone(), text.to_owned());
         for (view, (records, _, _)) in &mut state.cache {
             for record in records {
-                if describe_key(view, record).as_deref() == Some(target) {
+                if matches(view, record) {
                     record.description = Some(text.to_owned());
                 }
             }
@@ -3925,7 +4000,7 @@ fn apply_description(ui: &Ui, target: &str, text: &str) {
             .iter_mut()
             .enumerate()
             .filter_map(|(index, record)| {
-                if describe_key(&view, record).as_deref() == Some(target) {
+                if matches(&view, record) {
                     record.description = Some(text.to_owned());
                     current.then(|| (index, list_label(&view, record)))
                 } else {
@@ -4048,13 +4123,15 @@ fn show_records(ui: &Ui, view: &View, mut records: Vec<Record>, body: Option<Str
     // disk cache covers the rest) ride onto the fresh rows, so a
     // refreshed or revisited list keeps the ones it already had.
     {
-        let state = ui.state.borrow();
-        if !state.descriptions.is_empty() {
+        let mut state = ui.state.borrow_mut();
+        if !state.descriptions.is_empty() || records.iter().any(|record| record.description.is_some()) {
             for record in &mut records {
-                if record.description.is_none() {
-                    if let Some(key) = describe_key(view, record) {
-                        record.description = state.descriptions.get(&key).cloned();
-                    }
+                let Some(target) = describe_key(view, record) else { continue };
+                let key = blindfb_core::describe::post_cache_key(&target);
+                if let Some(text) = &record.description {
+                    state.descriptions.entry(key).or_insert_with(|| text.clone());
+                } else {
+                    record.description = state.descriptions.get(&key).cloned();
                 }
             }
         }
@@ -4325,7 +4402,40 @@ fn apply_done(ui: &Ui, done: Done) {
                 if ui.items.get_count() == 0 {
                     set_details(ui, &message, None);
                 }
+                if view == View::Feed {
+                    prefetch_once(ui);
+                }
             }
+        }
+        Tag::PostListPrefix { view, request, append, rows } => {
+            if !current_list(ui, &view, request) {
+                return;
+            }
+            let previous = {
+                let mut state = ui.state.borrow_mut();
+                let showing_prefix = state.post_preview.as_ref()
+                    .is_some_and(|(shown, id, _)| shown == &view && *id == request);
+                // A refresh leaves its old list readable until the replacement is ready.
+                if !append && !showing_prefix && !state.records.is_empty() {
+                    return;
+                }
+                if !showing_prefix {
+                    state.post_preview = Some((view.clone(), request, state.records.len()));
+                }
+                append.then(|| state.records.clone())
+            };
+            let rows = if let Some(previous) = previous {
+                let before = previous.len();
+                let rows = merge_records(&view, previous, rows);
+                if rows.len() == before {
+                    return;
+                }
+                rows
+            } else {
+                rows
+            };
+            show_records(ui, &view, rows, None);
+            label_more_row(ui, &view, true);
         }
         Tag::PreparedPosts { .. } => unreachable!("prepared posts wrap a list result"),
         Tag::List {
@@ -4353,9 +4463,9 @@ fn apply_done(ui: &Ui, done: Done) {
             };
             match result {
                 Ok((records, body)) => {
-                    let previous = {
-                        let state = ui.state.borrow();
-                        if current {
+                    let (previous, before) = {
+                        let mut state = ui.state.borrow_mut();
+                        let previous = if current {
                             state.records.clone()
                         } else {
                             state
@@ -4363,9 +4473,17 @@ fn apply_done(ui: &Ui, done: Done) {
                                 .get(&view)
                                 .map(|(rows, _, _)| rows.clone())
                                 .unwrap_or_default()
-                        }
+                        };
+                        let before = if current {
+                            state.post_preview.take().and_then(|(shown, id, before)| {
+                                (shown == view && id == request).then_some(before)
+                            })
+                        } else {
+                            None
+                        };
+                        let before = before.unwrap_or(previous.len());
+                        (previous, before)
                     };
-                    let before = previous.len();
                     let records = if append {
                         merge_records(&view, previous, records)
                     } else {
@@ -4422,10 +4540,7 @@ fn apply_done(ui: &Ui, done: Done) {
                         // Warm the other sections first: the feed's read-ahead
                         // re-scrolls the whole column, and a switch to Chats or
                         // Notifications should not queue behind that scroll.
-                        if !ui.state.borrow().prefetched {
-                            ui.state.borrow_mut().prefetched = true;
-                            prefetch(ui);
-                        }
+                        prefetch_once(ui);
                     }
                     if view == View::RecentFeed && !append && ui.items.get_count() > 0 {
                         load_recent_ahead(ui);
@@ -7481,17 +7596,64 @@ mod tests {
     }
 
     #[test]
+    fn leaving_a_loading_view_gives_the_new_view_priority() {
+        let mut requests = ListRequests::default();
+        let feed = requests.begin(&View::Feed);
+        let chats = requests.begin_background(&View::Chats);
+        requests.activate(&View::Feed, &View::Chats);
+        assert!(requests.background.contains(&View::Feed));
+        assert!(!requests.background.contains(&View::Chats));
+        assert!(requests.current(&View::Feed, feed));
+        assert!(requests.current(&View::Chats, chats));
+    }
+
+    #[test]
+    fn a_slow_photo_does_not_hold_ready_rows_or_reorder_the_list() {
+        let mut rows = parse_feed(concat!(
+            "/alice/posts/1\tAlice\tNow\t0/0/0\tCached first\n",
+            "/alice/posts/2\tAlice\tNow\t0/0/0\tSlow second\n",
+            "/alice/posts/3\tAlice\tNow\t0/0/0\tReady third\n"
+        ));
+        let (unblock, wait) = std::sync::mpsc::channel();
+        let wait = Mutex::new(wait);
+        let mut prefixes = Vec::new();
+        prepare_post_descriptions(
+            &View::Feed,
+            &mut rows,
+            |target| (target == "/alice/posts/1").then(|| Some("Cached photo.".to_owned())),
+            |target| match target {
+                "/alice/posts/2" => {
+                    assert_eq!(wait.lock().unwrap().recv_timeout(Duration::from_secs(2)), Ok(()));
+                    Some("Second photo.".to_owned())
+                }
+                "/alice/posts/3" => Some("Third photo.".to_owned()),
+                _ => panic!("cached posts must skip description requests"),
+            },
+            |prefix| {
+                assert_eq!(prefix[0].description.as_deref(), Some("Cached photo."));
+                prefixes.push(prefix.len());
+                if prefix.len() == 1 {
+                    unblock.send(()).unwrap();
+                }
+            },
+        );
+        assert_eq!(prefixes.first(), Some(&1));
+        assert_eq!(rows[1].description.as_deref(), Some("Second photo."));
+        assert_eq!(rows[2].description.as_deref(), Some("Third photo."));
+    }
+
+    #[test]
     fn prepared_post_rows_have_their_description_in_the_first_label() {
         let mut rows = parse_feed(concat!(
             "/photo/?fbid=123\tAuthor\tNow\t0/0/0\tFirst post\n",
             "-\tAuthor\tNow\t0/0/0\tNo link\n",
             "/author/posts/456\tAuthor\tNow\t0/0/0\tLast post\n"
         ));
-        prepare_post_descriptions(&View::Feed, &mut rows, |target| match target {
+        prepare_post_descriptions(&View::Feed, &mut rows, |_| None, |target| match target {
             "/photo/?fbid=123" => Some("A mountain.".to_owned()),
             "/author/posts/456" => None,
             _ => panic!("unexpected description target"),
-        });
+        }, |_| {});
         assert!(list_label(&View::Feed, &rows[0]).contains("Image description: A mountain."));
         let details = details_for(&View::Feed, &rows[0]);
         assert!(details_with_description(&details, rows[0].description.as_deref())

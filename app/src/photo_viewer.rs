@@ -245,9 +245,13 @@ fn describe(ui: &Ui) {
         let open = open.as_mut().filter(|open| !open.loading && !open.describing)?;
         open.describing = true;
         open.frame.set_title(&t("Describing the photo…"));
-        Some((open.frame, open.path.clone()))
+        Some((open.frame, open.url.clone(), open.path.clone()))
     });
-    let Some((frame, path)) = job else { return };
+    let Some((frame, url, path)) = job else { return };
+    if let Some(text) = describe::cached_description(&describe::image_key(&url)) {
+        show_description(ui, Ok(text));
+        return;
+    }
     let Some(key) = describe::api_key() else {
         OPEN.with(|open| {
             if let Some(open) = open.borrow_mut().as_mut() {
@@ -266,9 +270,7 @@ fn describe(ui: &Ui) {
     let model = describe::model();
     let done_tx = ui.done_tx.clone();
     std::thread::spawn(move || {
-        let result = std::fs::read(&path)
-            .map_err(|e| tf!("could not read the photo: {error}", error = e))
-            .and_then(|bytes| describe::describe_image(&bytes, &key, &model));
+        let result = describe::describe_photo_file(&url, std::path::Path::new(&path), &key, &model);
         let _ = done_tx.send(Done { tag: Tag::DescribeImage, result });
     });
 }
