@@ -44,18 +44,23 @@ pub(super) fn show(ui: &super::Ui) {
     media_note.wrap(510);
     root.add(&media_note, 0, SizerFlag::Expand | SizerFlag::All, 6);
 
-    let key_label = StaticText::builder(&dialog)
-        .with_label(&t("OpenRouter API &key"))
-        .build();
+    let key_name = if describe::api_key().is_some() {
+        t("OpenRouter API &key (a key is saved)")
+    } else {
+        t("OpenRouter API &key")
+    };
+    let key_label = StaticText::builder(&dialog).with_label(&key_name).build();
     let key = TextCtrl::builder(&dialog)
         .with_style(TextCtrlStyle::Password)
         .build();
-    key.set_name(&t("OpenRouter API key"));
-    if let Some(saved) = describe::api_key() {
-        key.set_value(&saved);
-    }
+    key.set_name(&key_name.replace('&', ""));
     root.add(&key_label, 0, SizerFlag::All, 6);
     root.add(&key, 0, SizerFlag::Expand | SizerFlag::All, 6);
+    let remove_key = CheckBox::builder(&dialog)
+        .with_label(&t("Remove saved OpenRouter key"))
+        .build();
+    remove_key.set_name(&t("Remove saved OpenRouter key"));
+    root.add(&remove_key, 0, SizerFlag::All, 6);
 
     let model_label = StaticText::builder(&dialog)
         .with_label(&t("&Model for image descriptions"))
@@ -82,7 +87,7 @@ pub(super) fn show(ui: &super::Ui) {
 
     let note = StaticText::builder(&dialog)
         .with_label(&t(
-            "OpenRouter may charge for descriptions. BlindFB saves descriptions of Facebook photos for reuse. Models marked (text only) cannot describe images. Save an empty key to remove it.",
+            "OpenRouter may charge for descriptions. BlindFB saves descriptions of Facebook photos for reuse. Models marked (text only) cannot describe images. Leave the key field blank to keep the saved key.",
         ))
         .build();
     note.wrap(510);
@@ -105,21 +110,29 @@ pub(super) fn show(ui: &super::Ui) {
     dialog.centre();
     key.set_focus();
 
-    if dialog.show_modal() == ID_OK {
+    remove_key.on_toggled(move |_| key.enable(!remove_key.get_value()));
+    save.on_click(move |_| {
         let picked = choices[model.get_selection().unwrap_or(0) as usize].id.clone();
-        let saved = describe::save_api_key(&key.get_value())
+        let input = key.get_value();
+        let saved = describe::save_api_key((!remove_key.get_value()).then_some(input.as_str()))
             .and_then(|()| describe::save_model(&picked))
             .and_then(|()| describe::save_auto_describe_lists(auto.get_value()));
         if let Err(error) = saved {
-            show_error(&ui.frame, &error, &t("Settings"));
+            show_error(&dialog, &error, &t("Settings"));
+            if key.is_enabled() {
+                key.set_focus();
+            }
         } else {
-            ui.status(&t("Settings saved."));
-            let (view, records) = {
-                let state = ui.state.borrow();
-                (state.records_view.clone(), state.records.clone())
-            };
-            super::queue_auto_describe(ui, &view, &records);
+            dialog.end_modal(ID_OK);
         }
+    });
+    if dialog.show_modal() == ID_OK {
+        ui.status(&t("Settings saved."));
+        let (view, records) = {
+            let state = ui.state.borrow();
+            (state.records_view.clone(), state.records.clone())
+        };
+        super::queue_auto_describe(ui, &view, &records);
     }
     dialog.destroy();
 }

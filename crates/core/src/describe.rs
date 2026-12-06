@@ -3,7 +3,8 @@
 //! only in BlindFB's data folder on their machine. The key is never logged
 //! (the debug log records backend commands, and this call is not one).
 
-use std::path::PathBuf;
+use std::io::Write;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -47,39 +48,62 @@ fn model_path() -> Option<PathBuf> {
 
 /// The user's saved OpenRouter key; None when they have not added one.
 pub fn api_key() -> Option<String> {
-    let key = std::fs::read_to_string(key_path()?).ok()?;
-    let key = key.trim().to_owned();
-    if key.is_empty() {
-        None
-    } else {
-        Some(key)
-    }
+    read_api_key(&key_path()?)
 }
 
-/// Remember the key for the next start. An empty key clears the saved one.
-pub fn save_api_key(key: &str) -> Result<(), String> {
-    let path = key_path().ok_or_else(|| t("could not find BlindFB's data folder"))?;
+fn read_api_key(path: &Path) -> Option<String> {
+    let key = std::fs::read_to_string(path).ok()?;
     let key = key.trim();
+    valid_api_key(key).then(|| key.to_owned())
+}
+
+fn valid_api_key(key: &str) -> bool {
+    key.strip_prefix("sk-or-v1-")
+        .is_some_and(|token| token.len() == 64 && token.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
+/// Remember a replacement for the next start. Blank keeps the saved key. None removes it.
+pub fn save_api_key(key: Option<&str>) -> Result<(), String> {
+    let path = key_path().ok_or_else(|| t("could not find BlindFB's data folder"))?;
+    save_api_key_at(&path, key)
+}
+
+fn save_api_key_at(path: &Path, key: Option<&str>) -> Result<(), String> {
+    let Some(key) = key.map(str::trim) else {
+        return match std::fs::remove_file(path) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(tf!("could not save the setting: {error}", error = e)),
+        };
+    };
     if key.is_empty() {
-        if path.is_file() {
-            std::fs::remove_file(&path)
-                .map_err(|e| tf!("could not save the setting: {error}", error = e))?;
-        }
         return Ok(());
+    }
+    if !valid_api_key(key) {
+        return Err(t("Enter the complete OpenRouter API key."));
     }
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)
             .map_err(|e| tf!("could not save the setting: {error}", error = e))?;
     }
-    std::fs::write(&path, key)
-        .map_err(|e| tf!("could not save the setting: {error}", error = e))?;
-    // The key is a credential: keep the file readable only by its owner.
+    // Finish writing the replacement before touching the existing credential.
+    let temp = path.with_extension(format!("{}.tmp", std::process::id()));
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
     #[cfg(unix)]
     {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
     }
-    Ok(())
+    let mut file = options.open(&temp)
+        .map_err(|e| tf!("could not save the setting: {error}", error = e))?;
+    let result = file.write_all(key.as_bytes()).and_then(|()| file.sync_all());
+    drop(file);
+    let result = result.and_then(|()| std::fs::rename(&temp, path));
+    if result.is_err() {
+        let _ = std::fs::remove_file(temp);
+    }
+    result.map_err(|e| tf!("could not save the setting: {error}", error = e))
 }
 
 /// The model id the user picked in Settings; the cheapest by default.
@@ -572,6 +596,21 @@ pub fn describe_post(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_truncated_openrouter_key_cannot_replace_a_saved_key() {
+        let path = std::env::temp_dir().join(format!("blindfb-key-test-{}", std::process::id()));
+        let fixture = format!("sk-or-v1-{}", "a".repeat(64));
+        std::fs::write(&path, "x").unwrap();
+        assert_eq!(read_api_key(&path), None);
+        save_api_key_at(&path, Some(&format!(" {fixture}\n"))).unwrap();
+        assert!(save_api_key_at(&path, Some("x")).is_err());
+        assert!(save_api_key_at(&path, Some("sk-or-v1-1234")).is_err());
+        save_api_key_at(&path, Some(" ")).unwrap();
+        assert_eq!(read_api_key(&path).as_deref(), Some(fixture.as_str()));
+        save_api_key_at(&path, None).unwrap();
+        assert_eq!(read_api_key(&path), None);
+    }
 
     #[test]
     fn base64_matches_the_standard() {

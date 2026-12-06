@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BlindFB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:39-0700\n"
+"POT-Creation-Date: 2026-12-05 17:12-0700\n"
 "PO-Revision-Date: 2026-11-15 00:00-0800\n"
 "Last-Translator: BlindFB\n"
 "Language-Team: Estonian\n"
@@ -615,7 +615,7 @@ msgstr "Jätkamine muudab sinu Facebooki identiteeti või lõpetab selle seadist
 msgid "&Continue"
 msgstr "&Jätka"
 
-#: app/src\comment_identity_dialog.rs:110 app/src\create_group_dialog.rs:50 app/src\group_picker.rs:185 app/src\invite_dialog.rs:48 app/src\main.rs:7088 app/src\main.rs:7090 app/src\media_post_dialog.rs:156 app/src\participation_dialog.rs:88 app/src\settings_dialog.rs:97 app/src\shortcuts_dialog.rs:379 app/src\update.rs:50
+#: app/src\comment_identity_dialog.rs:110 app/src\create_group_dialog.rs:50 app/src\group_picker.rs:185 app/src\invite_dialog.rs:48 app/src\main.rs:7088 app/src\main.rs:7090 app/src\media_post_dialog.rs:156 app/src\participation_dialog.rs:88 app/src\settings_dialog.rs:102 app/src\shortcuts_dialog.rs:379 app/src\update.rs:50
 msgid "Cancel"
 msgstr "Tühista"
 
@@ -3285,7 +3285,7 @@ msgstr "Foto asendustekst"
 msgid "Alternative text status"
 msgstr "Asendusteksti olek"
 
-#: app/src\media_post_dialog.rs:130 app/src\photo_viewer.rs:270 crates/core/src\describe.rs:497
+#: app/src\media_post_dialog.rs:130 app/src\photo_viewer.rs:270 crates/core/src\describe.rs:525
 #, rust-format
 msgid "could not read the photo: {error}"
 msgstr "fotot ei saanud lugeda: {error}"
@@ -3877,7 +3877,7 @@ msgstr "Identiteedi valik tühistati. Mustand on säilitatud."
 msgid "Comment identity refreshed. Your draft has been kept."
 msgstr "Kommenteerimise identiteet uuendati. Mustand on säilitatud."
 
-#: app/src\settings_dialog.rs:27 app/src\settings_dialog.rs:114
+#: app/src\settings_dialog.rs:27 app/src\settings_dialog.rs:121
 msgid "Settings"
 msgstr "Seaded"
 
@@ -3890,38 +3890,42 @@ msgid "Photos you select for a new media post are also sent to OpenRouter to sug
 msgstr "Uue meediapostituse jaoks valitud fotod saadetakse samuti OpenRouterile muudetava asendusteksti soovitamiseks."
 
 #: app/src\settings_dialog.rs:48
+msgid "OpenRouter API &key (a key is saved)"
+msgstr "OpenRouteri API-&võti (võti on salvestatud)"
+
+#: app/src\settings_dialog.rs:50
 msgid "OpenRouter API &key"
 msgstr "OpenRouteri API-&võti"
 
-#: app/src\settings_dialog.rs:53
-msgid "OpenRouter API key"
-msgstr "OpenRouteri API-võti"
+#: app/src\settings_dialog.rs:60 app/src\settings_dialog.rs:62
+msgid "Remove saved OpenRouter key"
+msgstr "Eemalda salvestatud OpenRouteri võti"
 
-#: app/src\settings_dialog.rs:61
+#: app/src\settings_dialog.rs:66
 msgid "&Model for image descriptions"
 msgstr "Pildikirjelduse &mudel"
 
-#: app/src\settings_dialog.rs:64
+#: app/src\settings_dialog.rs:69
 msgid "Model for image descriptions"
 msgstr "Pildikirjelduse mudel"
 
-#: app/src\settings_dialog.rs:77
+#: app/src\settings_dialog.rs:82
 msgid "&Automatically describe images in post lists"
 msgstr "Kirjelda postituste loendis olevaid pilte &automaatselt"
 
-#: app/src\settings_dialog.rs:79
+#: app/src\settings_dialog.rs:84
 msgid "Automatically describe images in post lists"
 msgstr "Kirjelda postituste loendis olevaid pilte automaatselt"
 
-#: app/src\settings_dialog.rs:85
-msgid "OpenRouter may charge for descriptions. BlindFB saves descriptions of Facebook photos for reuse. Models marked (text only) cannot describe images. Save an empty key to remove it."
-msgstr "OpenRouter võib kirjelduste eest tasu võtta. BlindFB salvestab Facebooki fotode kirjeldused edaspidiseks kasutamiseks. Ainult teksti toetavad mudelid ei saa pilte kirjeldada. Võtme eemaldamiseks salvesta tühi väli."
+#: app/src\settings_dialog.rs:90
+msgid "OpenRouter may charge for descriptions. BlindFB saves descriptions of Facebook photos for reuse. Models marked (text only) cannot describe images. Leave the key field blank to keep the saved key."
+msgstr "OpenRouter võib kirjelduste eest tasu võtta. BlindFB salvestab Facebooki fotode kirjeldused edaspidiseks kasutamiseks. Ainult teksti toetavad mudelid ei saa pilte kirjeldada. Salvestatud võtme alleshoidmiseks jäta võtmeväli tühjaks."
 
-#: app/src\settings_dialog.rs:93
+#: app/src\settings_dialog.rs:98
 msgid "&Save"
 msgstr "&Salvesta"
 
-#: app/src\settings_dialog.rs:116
+#: app/src\settings_dialog.rs:130
 msgid "Settings saved."
 msgstr "Seaded salvestatud."
 
@@ -4167,11 +4171,11 @@ msgid_plural "{view} loaded. {n} items."
 msgstr[0] "{view} laaditud. {n} üksus."
 msgstr[1] "{view} laaditud. {n} üksust."
 
-#: crates/core/src\alerts.rs:128 crates/core/src\alerts.rs:130 crates/core/src\debug.rs:48 crates/core/src\debug.rs:50 crates/core/src\describe.rs:60 crates/core/src\describe.rs:98 crates/core/src\describe.rs:236 crates/core/src\i18n.rs:82 crates/core/src\media.rs:41 crates/core/src\media.rs:474 crates/core/src\mpv.rs:48 crates/core/src\tray_hotkey.rs:123
+#: crates/core/src\alerts.rs:128 crates/core/src\alerts.rs:130 crates/core/src\debug.rs:48 crates/core/src\debug.rs:50 crates/core/src\describe.rs:67 crates/core/src\describe.rs:123 crates/core/src\describe.rs:261 crates/core/src\i18n.rs:82 crates/core/src\media.rs:41 crates/core/src\media.rs:474 crates/core/src\mpv.rs:48 crates/core/src\tray_hotkey.rs:123
 msgid "could not find BlindFB's data folder"
 msgstr "BlindFB andmekausta ei leitud"
 
-#: crates/core/src\alerts.rs:132 crates/core/src\alerts.rs:134 crates/core/src\alerts.rs:137 crates/core/src\debug.rs:52 crates/core/src\debug.rs:54 crates/core/src\debug.rs:57 crates/core/src\describe.rs:65 crates/core/src\describe.rs:71 crates/core/src\describe.rs:74 crates/core/src\describe.rs:101 crates/core/src\describe.rs:103 crates/core/src\describe.rs:239 crates/core/src\describe.rs:242 crates/core/src\i18n.rs:85 crates/core/src\i18n.rs:88 crates/core/src\media.rs:43 crates/core/src\media.rs:46 crates/core/src\tray_hotkey.rs:126 crates/core/src\tray_hotkey.rs:129
+#: crates/core/src\alerts.rs:132 crates/core/src\alerts.rs:134 crates/core/src\alerts.rs:137 crates/core/src\debug.rs:52 crates/core/src\debug.rs:54 crates/core/src\debug.rs:57 crates/core/src\describe.rs:76 crates/core/src\describe.rs:87 crates/core/src\describe.rs:99 crates/core/src\describe.rs:106 crates/core/src\describe.rs:126 crates/core/src\describe.rs:128 crates/core/src\describe.rs:264 crates/core/src\describe.rs:267 crates/core/src\i18n.rs:85 crates/core/src\i18n.rs:88 crates/core/src\media.rs:43 crates/core/src\media.rs:46 crates/core/src\tray_hotkey.rs:126 crates/core/src\tray_hotkey.rs:129
 #, rust-format
 msgid "could not save the setting: {error}"
 msgstr "seadet ei õnnestunud salvestada: {error}"
@@ -4548,51 +4552,55 @@ msgstr ""
 "\n"
 "Saada see fail arendajale. Selles on, mida BlindFB käivitas ja milliseid vigu sai, ning Facebooki lingid, mida avasid või millele reageerisid. Sinu postituste teksti, sõnumeid ega PIN-i selles pole."
 
-#: crates/core/src\describe.rs:314
+#: crates/core/src\describe.rs:83
+msgid "Enter the complete OpenRouter API key."
+msgstr "Sisesta täielik OpenRouteri API-võti."
+
+#: crates/core/src\describe.rs:339
 #, rust-format
 msgid "OpenRouter said: {message}"
 msgstr "OpenRouteri teade: {message}"
 
-#: crates/core/src\describe.rs:317
+#: crates/core/src\describe.rs:342
 msgid "OpenRouter returned an empty description."
 msgstr "OpenRouter tagastas tühja kirjelduse."
 
-#: crates/core/src\describe.rs:342
+#: crates/core/src\describe.rs:367
 msgid "That picture's format is not one image descriptions can read."
 msgstr "Selle pildi vormingut ei saa kirjeldamiseks lugeda."
 
-#: crates/core/src\describe.rs:364
+#: crates/core/src\describe.rs:389
 msgid "OpenRouter rejected the API key. Check the key under File, Settings."
 msgstr "OpenRouter lükkas API-võtme tagasi. Kontrolli võtit menüüs Fail, Seaded."
 
-#: crates/core/src\describe.rs:366
+#: crates/core/src\describe.rs:391
 msgid "OpenRouter says this account is out of credit."
 msgstr "OpenRouteri teatel pole sellel kontol krediiti."
 
-#: crates/core/src\describe.rs:368
+#: crates/core/src\describe.rs:393
 msgid "OpenRouter is limiting requests right now; wait a moment and try again."
 msgstr "OpenRouter piirab praegu päringuid. Oota hetk ja proovi uuesti."
 
-#: crates/core/src\describe.rs:370
+#: crates/core/src\describe.rs:395
 #, rust-format
 msgid "could not reach OpenRouter: {error}"
 msgstr "OpenRouteriga ei saanud ühendust: {error}"
 
-#: crates/core/src\describe.rs:373
+#: crates/core/src\describe.rs:398
 #, rust-format
 msgid "could not read OpenRouter's reply: {error}"
 msgstr "OpenRouteri vastust ei saanud lugeda: {error}"
 
-#: crates/core/src\describe.rs:375
+#: crates/core/src\describe.rs:400
 #, rust-format
 msgid "OpenRouter's reply was not understood: {error}"
 msgstr "OpenRouteri vastus oli arusaamatu: {error}"
 
-#: crates/core/src\describe.rs:495
+#: crates/core/src\describe.rs:523
 msgid "Facebook did not show this photo."
 msgstr "Facebook ei näidanud seda fotot."
 
-#: crates/core/src\describe.rs:513
+#: crates/core/src\describe.rs:541
 #, rust-format
 msgid "Photo {n}: {text}"
 msgstr "Foto {n}: {text}"
@@ -5273,6 +5281,12 @@ msgstr "Facebook ei näidanud täpset komplekti. Näitan hoopis kasutaja {author
 #: crates/core/src\tray_hotkey.rs:82
 msgid "Off (no hotkey)"
 msgstr "Väljas (ilma klahvita)"
+
+#~ msgid "OpenRouter API key"
+#~ msgstr "OpenRouteri API-võti"
+
+#~ msgid "OpenRouter may charge for descriptions. BlindFB saves descriptions of Facebook photos for reuse. Models marked (text only) cannot describe images. Save an empty key to remove it."
+#~ msgstr "OpenRouter võib kirjelduste eest tasu võtta. BlindFB salvestab Facebooki fotode kirjeldused edaspidiseks kasutamiseks. Ainult teksti toetavad mudelid ei saa pilte kirjeldada. Võtme eemaldamiseks salvesta tühi väli."
 
 #, rust-format
 #~ msgid "{description}. Right and Left arrows: next and previous photo. Escape closes, Ctrl+C copies the photo, Ctrl+S saves it."

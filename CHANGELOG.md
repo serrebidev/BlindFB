@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.137 - 2026-12-05
+
+- Settings shows when an OpenRouter key is saved. Leaving the key field blank keeps the saved key, and an incomplete replacement is rejected. Use the removal checkbox to clear it.
+
 ## v0.7.136 - 2026-12-05
 
 - OpenRouter requests leave more room for the image description and retry an empty answer once. Ctrl+D can describe the selected post while automatic descriptions continue in the background.

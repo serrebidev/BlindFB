@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BlindFB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:39-0700\n"
+"POT-Creation-Date: 2026-12-05 17:12-0700\n"
 "PO-Revision-Date: 2026-11-15 00:00-0800\n"
 "Last-Translator: BlindFB\n"
 "Language-Team: French\n"
@@ -614,7 +614,7 @@ msgstr "Continuer change votre identité Facebook ou termine sa configuration. L
 msgid "&Continue"
 msgstr "&Continuer"
 
-#: app/src\comment_identity_dialog.rs:110 app/src\create_group_dialog.rs:50 app/src\group_picker.rs:185 app/src\invite_dialog.rs:48 app/src\main.rs:7088 app/src\main.rs:7090 app/src\media_post_dialog.rs:156 app/src\participation_dialog.rs:88 app/src\settings_dialog.rs:97 app/src\shortcuts_dialog.rs:379 app/src\update.rs:50
+#: app/src\comment_identity_dialog.rs:110 app/src\create_group_dialog.rs:50 app/src\group_picker.rs:185 app/src\invite_dialog.rs:48 app/src\main.rs:7088 app/src\main.rs:7090 app/src\media_post_dialog.rs:156 app/src\participation_dialog.rs:88 app/src\settings_dialog.rs:102 app/src\shortcuts_dialog.rs:379 app/src\update.rs:50
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -3284,7 +3284,7 @@ msgstr "Texte alternatif de la photo"
 msgid "Alternative text status"
 msgstr "État du texte alternatif"
 
-#: app/src\media_post_dialog.rs:130 app/src\photo_viewer.rs:270 crates/core/src\describe.rs:497
+#: app/src\media_post_dialog.rs:130 app/src\photo_viewer.rs:270 crates/core/src\describe.rs:525
 #, rust-format
 msgid "could not read the photo: {error}"
 msgstr "impossible de lire la photo : {error}"
@@ -3876,7 +3876,7 @@ msgstr "Choix d’identité annulé. Votre brouillon est conservé."
 msgid "Comment identity refreshed. Your draft has been kept."
 msgstr "Identité des commentaires actualisée. Votre brouillon est conservé."
 
-#: app/src\settings_dialog.rs:27 app/src\settings_dialog.rs:114
+#: app/src\settings_dialog.rs:27 app/src\settings_dialog.rs:121
 msgid "Settings"
 msgstr "Paramètres"
 
@@ -3889,38 +3889,42 @@ msgid "Photos you select for a new media post are also sent to OpenRouter to sug
 msgstr "Les photos choisies pour une nouvelle publication sont également envoyées à OpenRouter pour proposer du texte alternatif modifiable."
 
 #: app/src\settings_dialog.rs:48
+msgid "OpenRouter API &key (a key is saved)"
+msgstr "&Clé API OpenRouter (une clé est enregistrée)"
+
+#: app/src\settings_dialog.rs:50
 msgid "OpenRouter API &key"
 msgstr "&Clé API OpenRouter"
 
-#: app/src\settings_dialog.rs:53
-msgid "OpenRouter API key"
-msgstr "Clé API OpenRouter"
+#: app/src\settings_dialog.rs:60 app/src\settings_dialog.rs:62
+msgid "Remove saved OpenRouter key"
+msgstr "Supprimer la clé OpenRouter enregistrée"
 
-#: app/src\settings_dialog.rs:61
+#: app/src\settings_dialog.rs:66
 msgid "&Model for image descriptions"
 msgstr "&Modèle de description d’images"
 
-#: app/src\settings_dialog.rs:64
+#: app/src\settings_dialog.rs:69
 msgid "Model for image descriptions"
 msgstr "Modèle de description d’images"
 
-#: app/src\settings_dialog.rs:77
+#: app/src\settings_dialog.rs:82
 msgid "&Automatically describe images in post lists"
 msgstr "Décrire &automatiquement les images des listes de publications"
 
-#: app/src\settings_dialog.rs:79
+#: app/src\settings_dialog.rs:84
 msgid "Automatically describe images in post lists"
 msgstr "Décrire automatiquement les images des listes de publications"
 
-#: app/src\settings_dialog.rs:85
-msgid "OpenRouter may charge for descriptions. BlindFB saves descriptions of Facebook photos for reuse. Models marked (text only) cannot describe images. Save an empty key to remove it."
-msgstr "OpenRouter peut facturer les descriptions. BlindFB conserve les descriptions des photos Facebook pour les réutiliser. Les modèles « texte uniquement » ne peuvent pas décrire d’images. Enregistrez une clé vide pour la supprimer."
+#: app/src\settings_dialog.rs:90
+msgid "OpenRouter may charge for descriptions. BlindFB saves descriptions of Facebook photos for reuse. Models marked (text only) cannot describe images. Leave the key field blank to keep the saved key."
+msgstr "OpenRouter peut facturer les descriptions. BlindFB conserve les descriptions des photos Facebook pour les réutiliser. Les modèles « texte uniquement » ne peuvent pas décrire d’images. Laissez le champ de la clé vide pour conserver la clé enregistrée."
 
-#: app/src\settings_dialog.rs:93
+#: app/src\settings_dialog.rs:98
 msgid "&Save"
 msgstr "&Enregistrer"
 
-#: app/src\settings_dialog.rs:116
+#: app/src\settings_dialog.rs:130
 msgid "Settings saved."
 msgstr "Paramètres enregistrés."
 
@@ -4166,11 +4170,11 @@ msgid_plural "{view} loaded. {n} items."
 msgstr[0] "{view} : chargement terminé. {n} élément."
 msgstr[1] "{view} : chargement terminé. {n} éléments."
 
-#: crates/core/src\alerts.rs:128 crates/core/src\alerts.rs:130 crates/core/src\debug.rs:48 crates/core/src\debug.rs:50 crates/core/src\describe.rs:60 crates/core/src\describe.rs:98 crates/core/src\describe.rs:236 crates/core/src\i18n.rs:82 crates/core/src\media.rs:41 crates/core/src\media.rs:474 crates/core/src\mpv.rs:48 crates/core/src\tray_hotkey.rs:123
+#: crates/core/src\alerts.rs:128 crates/core/src\alerts.rs:130 crates/core/src\debug.rs:48 crates/core/src\debug.rs:50 crates/core/src\describe.rs:67 crates/core/src\describe.rs:123 crates/core/src\describe.rs:261 crates/core/src\i18n.rs:82 crates/core/src\media.rs:41 crates/core/src\media.rs:474 crates/core/src\mpv.rs:48 crates/core/src\tray_hotkey.rs:123
 msgid "could not find BlindFB's data folder"
 msgstr "impossible de trouver le dossier de données de BlindFB"
 
-#: crates/core/src\alerts.rs:132 crates/core/src\alerts.rs:134 crates/core/src\alerts.rs:137 crates/core/src\debug.rs:52 crates/core/src\debug.rs:54 crates/core/src\debug.rs:57 crates/core/src\describe.rs:65 crates/core/src\describe.rs:71 crates/core/src\describe.rs:74 crates/core/src\describe.rs:101 crates/core/src\describe.rs:103 crates/core/src\describe.rs:239 crates/core/src\describe.rs:242 crates/core/src\i18n.rs:85 crates/core/src\i18n.rs:88 crates/core/src\media.rs:43 crates/core/src\media.rs:46 crates/core/src\tray_hotkey.rs:126 crates/core/src\tray_hotkey.rs:129
+#: crates/core/src\alerts.rs:132 crates/core/src\alerts.rs:134 crates/core/src\alerts.rs:137 crates/core/src\debug.rs:52 crates/core/src\debug.rs:54 crates/core/src\debug.rs:57 crates/core/src\describe.rs:76 crates/core/src\describe.rs:87 crates/core/src\describe.rs:99 crates/core/src\describe.rs:106 crates/core/src\describe.rs:126 crates/core/src\describe.rs:128 crates/core/src\describe.rs:264 crates/core/src\describe.rs:267 crates/core/src\i18n.rs:85 crates/core/src\i18n.rs:88 crates/core/src\media.rs:43 crates/core/src\media.rs:46 crates/core/src\tray_hotkey.rs:126 crates/core/src\tray_hotkey.rs:129
 #, rust-format
 msgid "could not save the setting: {error}"
 msgstr "impossible d’enregistrer le réglage : {error}"
@@ -4547,51 +4551,55 @@ msgstr ""
 "\n"
 "Envoyez ce fichier au développeur. Il contient ce que BlindFB a exécuté et les erreurs obtenues, ainsi que les liens Facebook que vous avez ouverts ou auxquels vous avez réagi. Il ne contient ni le texte de vos publications, ni vos messages, ni votre code PIN."
 
-#: crates/core/src\describe.rs:314
+#: crates/core/src\describe.rs:83
+msgid "Enter the complete OpenRouter API key."
+msgstr "Saisissez la clé API OpenRouter complète."
+
+#: crates/core/src\describe.rs:339
 #, rust-format
 msgid "OpenRouter said: {message}"
 msgstr "Message d’OpenRouter : {message}"
 
-#: crates/core/src\describe.rs:317
+#: crates/core/src\describe.rs:342
 msgid "OpenRouter returned an empty description."
 msgstr "OpenRouter a renvoyé une description vide."
 
-#: crates/core/src\describe.rs:342
+#: crates/core/src\describe.rs:367
 msgid "That picture's format is not one image descriptions can read."
 msgstr "Le format de cette image ne permet pas de la décrire."
 
-#: crates/core/src\describe.rs:364
+#: crates/core/src\describe.rs:389
 msgid "OpenRouter rejected the API key. Check the key under File, Settings."
 msgstr "OpenRouter a refusé la clé API. Vérifiez-la dans Fichier, Paramètres."
 
-#: crates/core/src\describe.rs:366
+#: crates/core/src\describe.rs:391
 msgid "OpenRouter says this account is out of credit."
 msgstr "Selon OpenRouter, ce compte n’a plus de crédit."
 
-#: crates/core/src\describe.rs:368
+#: crates/core/src\describe.rs:393
 msgid "OpenRouter is limiting requests right now; wait a moment and try again."
 msgstr "OpenRouter limite actuellement les requêtes. Patientez un instant et réessayez."
 
-#: crates/core/src\describe.rs:370
+#: crates/core/src\describe.rs:395
 #, rust-format
 msgid "could not reach OpenRouter: {error}"
 msgstr "impossible de joindre OpenRouter : {error}"
 
-#: crates/core/src\describe.rs:373
+#: crates/core/src\describe.rs:398
 #, rust-format
 msgid "could not read OpenRouter's reply: {error}"
 msgstr "impossible de lire la réponse d’OpenRouter : {error}"
 
-#: crates/core/src\describe.rs:375
+#: crates/core/src\describe.rs:400
 #, rust-format
 msgid "OpenRouter's reply was not understood: {error}"
 msgstr "la réponse d’OpenRouter n’a pas été comprise : {error}"
 
-#: crates/core/src\describe.rs:495
+#: crates/core/src\describe.rs:523
 msgid "Facebook did not show this photo."
 msgstr "Facebook n’a pas affiché cette photo."
 
-#: crates/core/src\describe.rs:513
+#: crates/core/src\describe.rs:541
 #, rust-format
 msgid "Photo {n}: {text}"
 msgstr "Photo {n} : {text}"
@@ -5272,6 +5280,12 @@ msgstr "Facebook n’a pas fourni la série exacte. Affichage des Reels de {auth
 #: crates/core/src\tray_hotkey.rs:82
 msgid "Off (no hotkey)"
 msgstr "Désactivé (aucun raccourci)"
+
+#~ msgid "OpenRouter API key"
+#~ msgstr "Clé API OpenRouter"
+
+#~ msgid "OpenRouter may charge for descriptions. BlindFB saves descriptions of Facebook photos for reuse. Models marked (text only) cannot describe images. Save an empty key to remove it."
+#~ msgstr "OpenRouter peut facturer les descriptions. BlindFB conserve les descriptions des photos Facebook pour les réutiliser. Les modèles « texte uniquement » ne peuvent pas décrire d’images. Enregistrez une clé vide pour la supprimer."
 
 #, rust-format
 #~ msgid "{description}. Right and Left arrows: next and previous photo. Escape closes, Ctrl+C copies the photo, Ctrl+S saves it."
