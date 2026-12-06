@@ -885,7 +885,7 @@ pub fn reel_react(fb: &Fb, page: &str, reaction: &str) -> Result<String, String>
 pub fn share_open(fb: &Fb, page: &str) -> Result<String, String> {
     // Facebook ignores script clicks on Share inside a post dialog: click it through the
     // browser when the page can name it, else let the script press it.
-    let target = eval(fb, page, "window.__blindfbPost.shareTarget()")?;
+    let target = recover_eval(fb, page, "window.__blindfbPost.shareTarget()")?;
     let clicked = match serde_json::from_str::<Option<String>>(&target) {
         Ok(Some(reference)) => fb.run(&["page", page, "click", &reference]).is_ok(),
         _ => false,

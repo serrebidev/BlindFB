@@ -171,7 +171,7 @@ function fixture(mode = false) {
   const window = {__fb: F};
   vm.runInNewContext(source, {window, document, location: {href: mode === 'video-reel' ? 'https://www.facebook.com/reel/123/' : 'https://www.facebook.com/a/posts/1'}, Node: {DOCUMENT_POSITION_PRECEDING: 2, DOCUMENT_POSITION_FOLLOWING: 4}, NodeFilter: {SHOW_TEXT: 4, SHOW_ELEMENT: 1}, URL, Date: {now: () => now}, innerHeight: 600,
     getSelection: () => ({selectAllChildren() {}, collapseToEnd() { collapsed = true; }})});
-  return {api: window.__blindfbPost, document, scope: isReel ? reelCard : root, article, makeEditor, replyBox, replyAction, remove: e => {e.isConnected = false;}, snapshot: value => { named = value; }, get focused() {return focus;}, get collapsed() {return collapsed;}, set comments(value) {comments = value;}, get paused() {return paused;}, get timeSpentWaiting() {return now;}};
+  return {api: window.__blindfbPost, F, document, scope: isReel ? reelCard : root, article, makeEditor, replyBox, replyAction, remove: e => {e.isConnected = false;}, snapshot: value => { named = value; }, get focused() {return focus;}, get collapsed() {return collapsed;}, set comments(value) {comments = value;}, get paused() {return paused;}, get timeSpentWaiting() {return now;}};
 }
 
 // Facebook's CometUFIReactButtonBase exposes React only while the Like button has
@@ -203,6 +203,69 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
 }
 
 (async () => {
+  for (const layout of ['reused', 'replaced', 'menu', 'fallback', 'unchanged', 'rerendered']) {
+    const f = fixture();
+    await f.api.initialize('https://www.facebook.com/a/posts/1');
+    const post = f.scope;
+    post.closest = () => null;
+    let routeClicks = 0, shareClicks = 0, layers = [post];
+    const controls = new Map();
+    const button = (owner, name, click = () => {}) => ({
+      isConnected: true, getAttribute: key => key === 'aria-label' ? name : null,
+      closest: selector => selector.includes('[role=dialog]') ? owner : null, click
+    });
+    const layer = role => ({
+      isConnected: true, getAttribute: key => key === 'role' ? role : null,
+      closest: () => null, contains: () => false, querySelectorAll: () => []
+    });
+    const menu = layer('menu');
+    const editor = layout === 'reused' ? post : layer('dialog');
+    const submit = button(editor, 'Share now', () => { shareClicks++; editor.isConnected = false; });
+    const privacy = button(editor, 'Edit privacy, Sharing with Friends');
+    const showEditor = () => {
+      controls.set(editor, layout === 'reused' ? [trigger, submit, privacy] : [submit, privacy]);
+      layers = [editor];
+    };
+    const route = button(menu, 'Share to Feed', () => { routeClicks++; showEditor(); });
+    const trigger = button(post, 'Partager', () => {
+      if (layout === 'unchanged') return;
+      if (layout === 'rerendered') {
+        controls.set(post, [button(post, 'Partager', () => shareClicks++)]);
+        return;
+      }
+      controls.set(post, []);
+      if (layout === 'menu') { controls.set(menu, [route]); layers = [post, menu]; }
+      else {
+        if (layout === 'replaced') post.isConnected = false;
+        showEditor();
+      }
+    });
+    controls.set(post, [trigger]);
+    for (const node of new Set([post, menu, editor])) {
+      const query = node.querySelectorAll;
+      node.querySelectorAll = selector => selector.includes('[role=button]')
+        ? controls.get(node) || [] : query(selector);
+    }
+    f.document.querySelectorAll = selector => selector === '[role=button],button'
+      ? layers.flatMap(node => controls.get(node) || []) : selector.includes('[role=dialog]')
+        ? layers.filter(node => node !== menu || selector.includes('[role=menu]')) : [];
+    f.F.pageSnapshot = name => `ref\tbutton\t${name}\t`;
+    f.F.waitFor = async find => find() || find();
+    assert.equal(JSON.parse(f.api.shareTarget()), 'ref');
+    if (layout !== 'fallback') trigger.click(); // The trusted browser click has already happened.
+    if (layout === 'unchanged' || layout === 'rerendered') {
+      await assert.rejects(f.api.shareOpen(true), /did not open its share dialog/);
+    } else {
+      assert.equal(JSON.parse(await f.api.shareOpen(layout !== 'fallback')).audience, 'Friends', layout);
+      assert.equal(routeClicks, layout === 'menu' ? 1 : 0);
+    }
+    assert.equal(shareClicks, 0, 'opening a share must never publish');
+    if (layout === 'reused' || layout === 'replaced') {
+      assert.equal(await f.api.shareNow(), 'shared');
+      assert.equal(shareClicks, 1, 'only explicit confirmation publishes the fixture');
+    }
+  }
+
   const photoLinks = fs.readFileSync(__dirname + '/photo-links.js', 'utf8');
   const link = (href, excluded = false) => ({href, closest: () => excluded ? {} : null});
   const postWithPhotos = {

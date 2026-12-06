@@ -637,13 +637,22 @@
   }
 
   let sharing = null;
+  let openingShare = null;
   // Facebook answers some buttons (Share) only to a full pointer sequence, not a bare click().
   const activate = element => (F.press ? F.press(element) : element.click());
-  const shareNowButton = dialog => [...dialog.querySelectorAll('[role=button],button')].filter(element => F.visible(element) && W.shareNow.test(label(element) || F.clean(element.innerText || '')));
+  const SHARE_LAYER = '[role=dialog],[role=menu]';
+  const SHARE_ACTION = '[role=button],button,[role=menuitem]';
+  const shareVisible = element => F.visible(element) && !element.closest('[aria-hidden=true],[inert]');
+  const shareLayers = () => [...document.querySelectorAll(SHARE_LAYER)].filter(shareVisible);
+  const shareControls = (layer, selector) => [...layer.querySelectorAll(selector)]
+    .filter(element => shareVisible(element) && element.closest(SHARE_LAYER) === layer);
+  const shareName = element => label(element) || F.clean(element.innerText || '');
+  const shareNowButton = dialog => shareControls(dialog, '[role=button],button')
+    .filter(element => W.shareNow.test(shareName(element)));
 
   function shareButton() {
     current();
-    const buttons = [...(card || root).querySelectorAll('[role=button],button')].filter(element => !element.closest(ARTICLE) && F.visible(element) && W.share.test(label(element)));
+    const buttons = [...(card || root).querySelectorAll('[role=button],button')].filter(element => !element.closest(ARTICLE) && shareVisible(element) && W.share.test(label(element)));
     if (buttons.length !== 1) throw Error('This post has no unique Share button. Nothing was shared.');
     return buttons[0];
   }
@@ -654,6 +663,8 @@
   // which is the snapshot's order.
   function shareTarget() {
     const button = shareButton();
+    const layers = shareLayers();
+    openingShare = { button, before: new Set([button, ...layers, ...layers.flatMap(layer => shareControls(layer, SHARE_ACTION))]) };
     const name = label(button);
     if (!F.pageSnapshot || !name) return JSON.stringify(null);
     const same = [...document.querySelectorAll('[role=button],button')].filter(element => F.visible(element) && label(element) === name);
@@ -665,38 +676,57 @@
   // Open Facebook's own share dialog for this post and report its audience; nothing is shared yet.
   // `clicked`: the backend already clicked Share (see shareTarget); otherwise press it here.
   async function shareOpen(clicked = false) {
-    const button = shareButton();
-    if (!clicked) activate(button);
-    let toFeed = null;
-    const dialog = await F.waitFor(() => {
-      const dialogs = [...document.querySelectorAll('[role=dialog]')].filter(element => element !== root && !element.contains(root) && F.visible(element));
-      const found = dialogs.filter(element => shareNowButton(element).length === 1);
-      if (found.length === 1) return found[0];
-      // French Facebook asks where to share first ("Options de partage"); the feed opens the editor.
-      const options = dialogs.find(element => W.shareOptions.test(label(element)));
-      const feed = options ? [...options.querySelectorAll('[role=button],button')].filter(element => F.visible(element) && W.shareToFeed.test(F.clean(element.innerText || '') || label(element))) : [];
-      if (feed.length === 1 && toFeed !== feed[0]) {
-        toFeed = feed[0];
-        activate(toFeed);
+    if (!openingShare && !clicked) shareTarget();
+    const opening = openingShare;
+    openingShare = null;
+    sharing = null;
+    if (!opening || location.href !== address) throw Error('Facebook did not open its share dialog. Nothing was shared.');
+    // A browser click can replace the original post dialog and its Share button.
+    if (!clicked) {
+      const button = shareButton();
+      if (button !== opening.button) throw Error('This post has no unique Share button. Nothing was shared.');
+      activate(button);
+    }
+    const fresh = element => !opening.before.has(element) && F.enabled(element);
+    let wentToFeed = false;
+    const found = await F.waitFor(() => {
+      if (location.href !== address) throw Error('Facebook did not open its share dialog. Nothing was shared.');
+      const layers = shareLayers();
+      const dialogs = layers.filter(layer => layer.getAttribute('role') === 'dialog');
+      const editors = dialogs.flatMap(dialog => {
+        const buttons = shareNowButton(dialog).filter(element => !opening.before.has(element));
+        if (buttons.length !== 1 || !F.enabled(buttons[0])) return [];
+        const submit = buttons[0];
+        // An ordinary Share button can re-render inside the old post dialog.
+        if (opening.before.has(dialog) && !W.shareNowExplicit.test(shareName(submit))
+          && !shareControls(dialog, '[role=button],button').some(element => W.editPrivacy.test(shareName(element)))) return [];
+        return [{dialog, submit}];
+      });
+      if (editors.length === 1) return editors[0];
+      if (editors.length || wentToFeed) return null;
+      const feed = layers.flatMap(layer => shareControls(layer, SHARE_ACTION))
+        .filter(element => fresh(element) && W.shareToFeed.test(shareName(element)));
+      if (feed.length === 1) {
+        wentToFeed = true;
+        activate(feed[0]);
       }
       return null;
     }, 10000);
-    if (!dialog) throw Error('Facebook did not open its share dialog. Nothing was shared.');
-    const privacy = [...dialog.querySelectorAll('[role=button],button')].map(label).find(text => W.editPrivacy.test(text)) || '';
-    sharing = {dialog, text: ''};
+    if (!found) throw Error('Facebook did not open its share dialog. Nothing was shared.');
+    const privacy = shareControls(found.dialog, '[role=button],button').map(shareName).find(text => W.editPrivacy.test(text)) || '';
+    sharing = {...found, before: opening.before, text: ''};
     return JSON.stringify({audience: (privacy.match(W.sharingWith) || [])[1] || 'Facebook default'});
   }
 
   function shareDialog() {
-    current();
-    if (!sharing || !sharing.dialog.isConnected || !F.visible(sharing.dialog)) throw Error('The share dialog closed. Nothing was shared.');
+    if (location.href !== address || !sharing || !sharing.dialog.isConnected || !shareVisible(sharing.dialog)) throw Error('The share dialog closed. Nothing was shared.');
     return sharing.dialog;
   }
 
   // Focus the share dialog's text box and return its backend reference for `page fill`.
   function shareFill(text) {
     const dialog = shareDialog();
-    const boxes = [...dialog.querySelectorAll(EDITOR)].filter(element => F.visible(element) && F.enabled(element));
+    const boxes = shareControls(dialog, EDITOR).filter(F.enabled);
     if (boxes.length !== 1) throw Error('The share dialog has no unique text box. Nothing was shared.');
     const editor = boxes[0];
     if (contents(editor)) throw Error('The share text box already contains text. Nothing was shared.');
@@ -713,8 +743,8 @@
   async function shareNow() {
     const dialog = shareDialog();
     if (sharing.editor && contents(sharing.editor) !== sharing.text) throw Error('The share text did not match. Nothing was shared.');
-    const buttons = shareNowButton(dialog);
-    if (buttons.length !== 1) throw Error('The Share now button is missing. Nothing was shared.');
+    const buttons = shareNowButton(dialog).filter(element => !sharing.before.has(element));
+    if (buttons.length !== 1 || buttons[0] !== sharing.submit || !F.enabled(buttons[0])) throw Error('The Share now button is missing. Nothing was shared.');
     sharing = null;
     buttons[0].click();
     if (!await F.waitFor(() => !dialog.isConnected || !F.visible(dialog), 15000)) throw Error('Facebook did not confirm the share. Check your profile before trying again; do not share again automatically.');
@@ -725,9 +755,10 @@
   async function shareClose() {
     const dialog = sharing && sharing.dialog;
     sharing = null;
-    const close = dialog && dialog.isConnected && [...dialog.querySelectorAll('[role=button],button')].find(element => W.close.test(label(element)));
-    if (!close) return 'closed';
-    close.click();
+    const close = dialog?.isConnected && shareVisible(dialog)
+      ? shareControls(dialog, '[role=button],button').filter(element => W.close.test(shareName(element))) : [];
+    if (close.length !== 1) return 'closed';
+    close[0].click();
     const discard = await F.waitFor(() => [...document.querySelectorAll('[role=button],button')].find(element => F.visible(element) && W.discardDraft.test(F.clean(element.innerText || '') || label(element))), 2000);
     if (discard) discard.click();
     return 'closed';

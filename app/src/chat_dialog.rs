@@ -48,8 +48,8 @@ struct ChatState {
     group: bool,
     count: u32,
     files: Vec<String>,
-    /// Text of the message the next send replies to (quotes).
-    reply_to: Option<(String, usize)>,
+    /// Stable ID of the message the next send quotes.
+    reply_to: Option<String>,
     sending: Option<PendingSend>,
     /// True when the next delivery should land on the newest message
     /// (open, refresh, after sending). Load more sets it false: the reader
@@ -94,8 +94,8 @@ impl ChatState {
             return None;
         }
         let files = std::mem::take(&mut self.files);
-        let args = match &self.reply_to {
-            Some((target, nth)) => reply_args(&self.id, text, &files, target, *nth),
+        let args = match self.reply_to.as_deref() {
+            Some(target) => reply_args(&self.id, text, &files, target),
             None => send_args(&self.id, text, &files),
         };
         self.sending = Some(PendingSend { files, text_edited: false, reply_edited: false });
@@ -122,7 +122,7 @@ impl ChatState {
         }
     }
 
-    fn set_reply(&mut self, reply: Option<(String, usize)>) {
+    fn set_reply(&mut self, reply: Option<String>) {
         self.reply_to = reply;
         if let Some(sent) = &mut self.sending {
             sent.reply_edited = true;
@@ -370,11 +370,18 @@ impl ChatWindow {
                     self.note(&t("Reply cancelled. Your next message sends normally."));
                     return;
                 }
-                let Some((text, nth)) = self.selected_match() else {
-                    self.note(&t("That message has no text to reply to."));
+                let Some(index) = self.messages.get_selection() else {
                     return;
                 };
-                self.state.lock().unwrap().set_reply(Some((text.clone(), nth)));
+                let mut state = self.state.lock().unwrap();
+                let Some(target) = state.message_ids.get(index as usize).filter(|id| !id.is_empty()).cloned() else {
+                    drop(state);
+                    self.note(&t("Messenger did not identify this message. Refresh the chat and try again."));
+                    return;
+                };
+                state.set_reply(Some(target));
+                drop(state);
+                let text = message_match_text(&self.messages.get_string(index).unwrap_or_default());
                 self.note(&tf!(
                     "Replying to: {text}. Write your reply and send as usual.",
                     text = text
@@ -806,6 +813,10 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
                 window.note(&chat_voice::message(error));
                 return;
             }
+            let old_sel = window.messages.get_selection().map(|i| i as usize);
+            let selected_id = old_sel.and_then(|index| {
+                window.state.lock().unwrap().message_ids.get(index).filter(|id| !id.is_empty()).cloned()
+            });
             let (lines, history) = if let Some((data, rows)) =
                 payload.as_ref().and_then(|data| data["rows"].as_array().map(|rows| (data, rows)))
             {
@@ -818,17 +829,21 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
                 (rows.iter().map(voice_line).collect(), data["complete"].as_bool())
             } else {
                 let mut state = window.state.lock().unwrap();
-                state.message_ids.clear();
-                state.clips.clear();
-                let raw_lines =
-                    raw.lines().filter(|l| !l.trim().is_empty()).map(str::to_owned).collect();
-                split_history_marker(raw_lines)
+                let rows = blindfb_core::fb::parse_chat_records(&raw);
+                let (lines, history) = split_history_marker(rows.iter().map(|row| row.raw.clone()).collect());
+                state.message_ids = rows.iter().take(lines.len()).map(|row| row.field(1).to_owned()).collect();
+                state.clips = vec![false; lines.len()];
+                (lines, history)
             };
             let old: Vec<String> = (0..window.messages.get_count())
                 .filter_map(|i| window.messages.get_string(i))
                 .collect();
-            let old_sel = window.messages.get_selection().map(|i| i as usize);
-            let follow_tail = window.state.lock().unwrap().follow_tail;
+            let state = window.state.lock().unwrap();
+            let follow_tail = state.follow_tail;
+            let selected_by_id = selected_id
+                .filter(|_| !follow_tail)
+                .and_then(|id| state.message_ids.iter().position(|candidate| candidate == &id));
+            drop(state);
             if old != lines {
                 // Update in place like the main window: rows that did not
                 // change are not touched, so a refresh with nothing new
@@ -843,9 +858,12 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
                 while window.messages.get_count() as usize > lines.len() {
                     window.messages.delete(window.messages.get_count() - 1);
                 }
-                if let Some(selected) = restored_selection(&old, &lines, old_sel, follow_tail) {
-                    window.messages.set_selection(selected as u32, true);
-                }
+            }
+            let selected = selected_by_id.or_else(|| {
+                (old != lines).then(|| restored_selection(&old, &lines, old_sel, follow_tail)).flatten()
+            });
+            if let Some(selected) = selected.filter(|index| Some(*index) != old_sel) {
+                window.messages.set_selection(selected as u32, true);
             }
             let name = window.state.lock().unwrap().name.clone();
             let counted = ntf!(
@@ -983,34 +1001,44 @@ mod tests {
     fn sending_twice_only_builds_one_command_and_success_keeps_new_draft() {
         let mut state = chat_state();
         state.files.push("first.txt".into());
-        state.set_reply(Some(("first".into(), 0)));
+        state.set_reply(Some("first".into()));
         assert_eq!(
             state.begin_send("draft"),
-            Some(reply_args("/messages/t/42", "draft", &["first.txt".into()], "first", 0)),
+            Some(reply_args("/messages/t/42", "draft", &["first.txt".into()], "first")),
         );
         assert_eq!(state.begin_send("draft"), None);
         state.mark_text_edited();
         state.files.push("next.txt".into());
-        state.set_reply(Some(("next".into(), 0)));
+        state.set_reply(Some("next".into()));
         assert_eq!(state.finish_send(true), Some(false));
         assert_eq!(state.files, ["next.txt"]);
-        assert_eq!(state.reply_to, Some(("next".into(), 0)));
+        assert_eq!(state.reply_to.as_deref(), Some("next"));
     }
 
     #[test]
     fn sending_failure_keeps_attachments_from_both_drafts_and_allows_retry() {
         let mut state = chat_state();
         state.files.push("first.txt".into());
-        state.set_reply(Some(("first".into(), 0)));
+        state.set_reply(Some("first".into()));
         assert!(state.begin_send("draft").is_some());
         state.files.push("next.txt".into());
         assert_eq!(state.finish_send(false), Some(false));
         assert_eq!(state.files, ["first.txt", "next.txt"]);
-        assert_eq!(state.reply_to, Some(("first".into(), 0)));
+        assert_eq!(state.reply_to.as_deref(), Some("first"));
         assert!(state.begin_send("draft").is_some());
         assert_eq!(state.finish_send(true), Some(true));
         assert!(state.files.is_empty());
         assert_eq!(state.reply_to, None);
+    }
+
+    #[test]
+    fn an_incoming_message_cannot_change_the_pending_reply_target() {
+        let mut state = chat_state();
+        state.message_ids.push("m_selected".into());
+        state.set_reply(Some(state.message_ids[0].clone()));
+        state.message_ids.push("m_newer_duplicate".into());
+        let args = state.begin_send("reply").unwrap();
+        assert_eq!(args, ["reply", "--message-id=m_selected", "--", "/messages/t/42", "reply"]);
     }
 
     #[test]

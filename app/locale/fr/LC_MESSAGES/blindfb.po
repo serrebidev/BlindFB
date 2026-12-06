@@ -340,8 +340,8 @@ msgid "Reply cancelled. Your next message sends normally."
 msgstr "Réponse annulée. Votre prochain message partira normalement."
 
 #: app/src\chat_dialog.rs:307 app/src\main.rs:6190
-msgid "That message has no text to reply to."
-msgstr "Ce message n’a pas de texte auquel répondre."
+msgid "Messenger did not identify this message. Refresh the chat and try again."
+msgstr "Messenger n’a pas identifié ce message. Actualisez la conversation et réessayez."
 
 #: app/src\chat_dialog.rs:312
 #, rust-format
@@ -5619,3 +5619,33 @@ msgstr ""
 "code PIN n’a pas été vérifié. Ouvrez Messenger dans le navigateur que vous "
 "utilisez avec BlindFB. Si Messenger vous propose de restaurer l’historique "
 "de vos discussions, suivez ses instructions, puis réessayez dans BlindFB."
+
+msgid ""
+"{error}\n"
+"Could not restore the previous browser session: {restore_error}"
+msgstr ""
+"{error}\n"
+"Impossible de restaurer la session précédente du navigateur : {restore_error}"
+
+msgid "The backend browser could not back up its stored cookies."
+msgstr ""
+"Le navigateur utilisé en arrière-plan n’a pas pu sauvegarder ses cookies."
+
+msgid "The backend browser did not restore its stored cookies."
+msgstr "Le navigateur utilisé en arrière-plan n’a pas restauré ses cookies."
+
+#: app/src\settings_dialog.rs:99
+msgid "OpenRouter model list"
+msgstr "Liste des modèles OpenRouter"
+
+#: app/src\settings_dialog.rs:103
+msgid "Loading OpenRouter models…"
+msgstr "Chargement des modèles OpenRouter…"
+
+#: app/src\settings_dialog.rs:170
+msgid "OpenRouter models loaded."
+msgstr "Les modèles OpenRouter sont chargés."
+
+#: app/src\settings_dialog.rs:174
+msgid "Could not load OpenRouter models. Built-in choices are available."
+msgstr "Impossible de charger les modèles OpenRouter. Les modèles intégrés sont disponibles."

@@ -4,6 +4,14 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.151 - 2026-12-06
+
+- Share follows Facebook's sharing menu and recognizes the editor when it replaces the post dialog. BlindFB still asks for confirmation before sharing.
+- News Feed and Most Recent keep distinct posts with identical captions. Load more displays the full batch while image descriptions load.
+- Settings opens with your saved model selected and loads the OpenRouter model list in the background.
+- A failed browser-session import restores your previous Facebook sign-in.
+- Messenger replies stay tied to the selected message when another message arrives with the same text.
+
 ## v0.7.150 - 2026-12-06
 
 - Backend 0.1.5-blindfb.117: a shared post's source name stays in the author line when it heads no later message, instead of dropping out of the author line and leaving a stray paragraph.

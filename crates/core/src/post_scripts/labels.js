@@ -71,8 +71,8 @@
     // "Share", "Share X's post, 18 shares", "Partager la publication de X", "Partager, 4 partages".
     share: /^(?:Share|Partager|Jaga|Поделиться)(?!\p{L})/iu,
     shareNow: exact('Share now|Partager maintenant|Partager|Jaga kohe|Jaga|Поделиться'),
-    // French Facebook first asks where to share; "to the feed" opens the editor with Partager.
-    shareOptions: exact('Share options|Options de partage'),
+    shareNowExplicit: exact('Share now|Partager maintenant|Jaga kohe'),
+    // Some layouts ask where to share first. The feed option opens the editor.
     shareToFeed: exact('Share to Feed|Partager sur le Fil'),
     // Closing an unsent share asks what to do with its draft.
     discardDraft: exact('Discard|Discard post|Supprimer le brouillon|Loobu|Сбросить'),

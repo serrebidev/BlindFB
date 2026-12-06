@@ -164,10 +164,8 @@ pub struct ModelChoice {
 /// it first instead of burying it among hundreds of models.
 pub const FREE_ROUTER: &str = "openrouter/free";
 
-/// The built-in choices, used when the live model list cannot be
-/// fetched: the three from the first version of this feature, all
-/// verified vision models.
-fn builtin_choices() -> Vec<ModelChoice> {
+/// The built-in vision models, available while the live list is loading or offline.
+pub fn builtin_choices() -> Vec<ModelChoice> {
     MODELS
         .iter()
         .map(|(id, name)| ModelChoice {
@@ -218,30 +216,19 @@ pub fn parse_models(value: &Value) -> Vec<ModelChoice> {
     choices
 }
 
-/// Every model OpenRouter currently offers, for the Settings picker.
-/// The fetch runs on its own thread with a short wait, so opening
-/// Settings on a dead network falls back to the built-in choices
-/// instead of hanging the dialog.
-pub fn model_choices() -> Vec<ModelChoice> {
-    let (tx, rx) = std::sync::mpsc::channel();
-    std::thread::spawn(move || {
-        let fetched = crate::http::agent()
-            .get("https://openrouter.ai/api/v1/models")
-            .call()
-            .and_then(|mut response| {
-                let text = crate::http::download_body(response.body_mut())?;
-                Ok(text)
-            })
-            .ok()
-            .and_then(|text| serde_json::from_slice::<Value>(&text).ok())
-            .map(|value| parse_models(&value))
-            .filter(|choices| !choices.is_empty());
-        let _ = tx.send(fetched);
-    });
-    match rx.recv_timeout(std::time::Duration::from_secs(6)) {
-        Ok(Some(choices)) => choices,
-        _ => builtin_choices(),
-    }
+/// Fetch the current OpenRouter model list. Call this on a worker thread.
+pub fn fetch_model_choices() -> Option<Vec<ModelChoice>> {
+    let mut response = crate::http::agent()
+        .get("https://openrouter.ai/api/v1/models")
+        .config()
+        .timeout_global(Some(Duration::from_secs(6)))
+        .build()
+        .call()
+        .ok()?;
+    let body = crate::http::download_body(response.body_mut()).ok()?;
+    let value = serde_json::from_slice(&body).ok()?;
+    let choices = parse_models(&value);
+    (!choices.is_empty()).then_some(choices)
 }
 
 /// The picker list with the saved model guaranteed present: a model

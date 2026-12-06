@@ -100,7 +100,7 @@ pub fn sanitize_args(args: &[&str]) -> String {
                 return (*arg).to_owned();
             }
             if let Some((option, value)) = arg.split_once('=').filter(|(option, _)| {
-                matches!(*option, "--image-alt" | "--file" | "--match")
+                matches!(*option, "--image-alt" | "--file" | "--match" | "--message-id")
             }) {
                 return format!("{option}=<{} characters>", value.chars().count());
             }
@@ -303,6 +303,10 @@ mod tests {
         assert_eq!(
             sanitize_args(&["send", "--", "/messages/t/42", "--match=private"]),
             "send -- <14 characters> <15 characters>"
+        );
+        assert_eq!(
+            sanitize_args(&["reply", "--message-id=m_123", "--", "Alice", "ok"]),
+            "reply --message-id=<5 characters> -- <5 characters> <2 characters>"
         );
     }
 

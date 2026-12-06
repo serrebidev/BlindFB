@@ -1,9 +1,9 @@
 //! File, Settings: the user's own OpenRouter API key, the model image
 //! descriptions use, and whether post lists describe their photos on
-//! their own. The key lives only in BlindFB's data folder on this
-//! machine; nothing is sent anywhere until a photo is described.
+//! their own. The model catalog request does not send the saved key.
 use blindfb_core::describe;
 use patois::t;
+use std::{cell::RefCell, rc::Rc, sync::mpsc};
 use wx_utils::show_error;
 use wxdragon::prelude::*;
 
@@ -18,12 +18,36 @@ fn choice_label(choice: &describe::ModelChoice) -> String {
     }
 }
 
+fn load_models(
+    fetch: impl FnOnce() -> Option<Vec<describe::ModelChoice>> + Send + 'static,
+) -> mpsc::Receiver<Vec<describe::ModelChoice>> {
+    let (sender, results) = mpsc::channel();
+    std::thread::spawn(move || {
+        if let Some(choices) = fetch() {
+            let _ = sender.send(choices);
+        }
+    });
+    results
+}
+
+fn set_models(model: Choice, choices: &[describe::ModelChoice], selected: &str) {
+    model.freeze();
+    model.clear();
+    for choice in choices {
+        model.append(&choice_label(choice));
+    }
+    if let Some(index) = choices.iter().position(|choice| choice.id == selected) {
+        model.set_selection(index as u32);
+    }
+    model.thaw();
+}
+
 pub(super) fn show(ui: &super::Ui) {
-    // Every model OpenRouter offers, newest first (the free router
-    // pinned to the front); the built-in few when the list cannot be
-    // fetched. The saved model keeps a row even if it left the list.
     let saved_model = describe::model();
-    let choices = describe::choices_with_saved(describe::model_choices(), &saved_model);
+    let choices = Rc::new(RefCell::new(describe::choices_with_saved(
+        describe::builtin_choices(),
+        &saved_model,
+    )));
     let dialog = Dialog::builder(&ui.frame, &t("Settings"))
         .with_size(560, 380)
         .with_style(DialogStyle::DefaultDialogStyle | DialogStyle::ResizeBorder)
@@ -68,16 +92,20 @@ pub(super) fn show(ui: &super::Ui) {
         .build();
     let model = Choice::builder(&dialog).build();
     model.set_name(&t("Model for image descriptions"));
-    for choice in &choices {
-        model.append(&choice_label(choice));
-    }
-    let selected = choices
-        .iter()
-        .position(|choice| choice.id == saved_model)
-        .unwrap_or(0);
-    model.set_selection(selected as u32);
+    set_models(model, &choices.borrow(), &saved_model);
     root.add(&model_label, 0, SizerFlag::All, 6);
     root.add(&model, 0, SizerFlag::Expand | SizerFlag::All, 6);
+
+    let status_name = t("OpenRouter model list");
+    let status_label = StaticText::builder(&dialog).with_label(&status_name).build();
+    let status = TextCtrl::builder(&dialog)
+        .with_style(TextCtrlStyle::ReadOnly)
+        .with_value(&t("Loading OpenRouter models…"))
+        .build();
+    status.set_name(&status_name);
+    status.enable_focus_from_keyboard();
+    root.add(&status_label, 0, SizerFlag::All, 6);
+    root.add(&status, 0, SizerFlag::Expand | SizerFlag::All, 6);
 
     let auto = CheckBox::builder(&dialog)
         .with_label(&t("&Automatically describe images in post lists and the reader"))
@@ -113,8 +141,9 @@ pub(super) fn show(ui: &super::Ui) {
     key.set_focus();
 
     remove_key.on_toggled(move |_| key.enable(!remove_key.get_value()));
+    let save_choices = choices.clone();
     save.on_click(move |_| {
-        let picked = choices[model.get_selection().unwrap_or(0) as usize].id.clone();
+        let picked = save_choices.borrow()[model.get_selection().unwrap_or(0) as usize].id.clone();
         let input = key.get_value();
         let saved = describe::save_api_key((!remove_key.get_value()).then_some(input.as_str()))
             .and_then(|()| describe::save_model(&picked))
@@ -128,7 +157,33 @@ pub(super) fn show(ui: &super::Ui) {
             dialog.end_modal(ID_OK);
         }
     });
-    if dialog.show_modal() == ID_OK {
+    let timer = Rc::new(Timer::new(&dialog));
+    let timer_ref = Rc::downgrade(&timer);
+    let results = load_models(describe::fetch_model_choices);
+    let tick = timer.on_tick(move |_| {
+        match results.try_recv() {
+            Ok(fetched) => {
+                let mut choices = choices.borrow_mut();
+                let selected = choices[model.get_selection().unwrap_or(0) as usize].id.clone();
+                *choices = describe::choices_with_saved(fetched, &selected);
+                set_models(model, &choices, &selected);
+                status.change_value(&t("OpenRouter models loaded."));
+            }
+            Err(mpsc::TryRecvError::Empty) => return,
+            Err(mpsc::TryRecvError::Disconnected) => status.change_value(&t(
+                "Could not load OpenRouter models. Built-in choices are available.",
+            )),
+        }
+        if let Some(timer) = timer_ref.upgrade() {
+            timer.stop();
+        }
+    });
+    timer.start(120, false);
+    let result = dialog.show_modal();
+    timer.stop();
+    dialog.unbind(tick);
+    drop(timer);
+    if result == ID_OK {
         ui.status(&t("Settings saved."));
         let view = ui.state.borrow().records_view.clone();
         if (!automatic_before || !had_key)
@@ -145,6 +200,29 @@ pub(super) fn show(ui: &super::Ui) {
 #[cfg(test)]
 mod tests {
     use blindfb_core::describe::ModelChoice;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    #[test]
+    fn model_loading_does_not_wait_for_openrouter() {
+        let (release_fetch, wait_for_release) = mpsc::channel();
+        let (send_receiver, receive_receiver) = mpsc::channel();
+        std::thread::spawn(move || {
+            let models = super::load_models(move || {
+                wait_for_release.recv().ok()?;
+                Some(vec![ModelChoice {
+                    id: "example/vision".into(),
+                    name: "Vision".into(),
+                    vision: true,
+                }])
+            });
+            send_receiver.send(models).unwrap();
+        });
+        let models = receive_receiver.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert_eq!(models.try_recv(), Err(mpsc::TryRecvError::Empty));
+        release_fetch.send(()).unwrap();
+        assert_eq!(models.recv_timeout(Duration::from_secs(2)).unwrap()[0].id, "example/vision");
+    }
 
     #[test]
     fn only_models_without_image_input_are_marked() {

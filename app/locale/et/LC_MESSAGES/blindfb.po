@@ -341,8 +341,8 @@ msgid "Reply cancelled. Your next message sends normally."
 msgstr "Vastamine tühistatud. Järgmine sõnum saadetakse tavaliselt."
 
 #: app/src\chat_dialog.rs:307 app/src\main.rs:6190
-msgid "That message has no text to reply to."
-msgstr "Selles sõnumis pole teksti, millele vastata."
+msgid "Messenger did not identify this message. Refresh the chat and try again."
+msgstr "Messenger ei tuvastanud seda sõnumit. Värskenda vestlust ja proovi uuesti."
 
 #: app/src\chat_dialog.rs:312
 #, rust-format
@@ -5536,3 +5536,33 @@ msgstr ""
 "kontrollitud. Ava Messenger brauseris, mida kasutad koos BlindFB-ga. Kui "
 "Messenger pakub vestlusajaloo taastamist, järgi juhiseid ja proovi siis "
 "BlindFB-s uuesti."
+
+msgid ""
+"{error}\n"
+"Could not restore the previous browser session: {restore_error}"
+msgstr ""
+"{error}\n"
+"Eelmist brauseriseanssi ei õnnestunud taastada: {restore_error}"
+
+msgid "The backend browser could not back up its stored cookies."
+msgstr ""
+"Taustal töötav brauser ei saanud salvestatud küpsistest varukoopiat teha."
+
+msgid "The backend browser did not restore its stored cookies."
+msgstr "Taustal töötav brauser ei taastanud salvestatud küpsiseid."
+
+#: app/src\settings_dialog.rs:99
+msgid "OpenRouter model list"
+msgstr "OpenRouteri mudelite loend"
+
+#: app/src\settings_dialog.rs:103
+msgid "Loading OpenRouter models…"
+msgstr "OpenRouteri mudelite laadimine…"
+
+#: app/src\settings_dialog.rs:170
+msgid "OpenRouter models loaded."
+msgstr "OpenRouteri mudelid on laaditud."
+
+#: app/src\settings_dialog.rs:174
+msgid "Could not load OpenRouter models. Built-in choices are available."
+msgstr "OpenRouteri mudeleid ei õnnestunud laadida. Saadaval on sisseehitatud mudelid."

@@ -121,6 +121,28 @@ pub fn parse_records(output: &str) -> Vec<Record> {
         .collect()
 }
 
+/// Messenger rows keep the stable message ID in field 1 and the readable line in field 0.
+pub fn parse_chat_records(output: &str) -> Vec<Record> {
+    output
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(|line| {
+            let (id, text) = line
+                .strip_prefix("id\t")
+                .and_then(|row| row.split_once('\t'))
+                .unwrap_or(("", line));
+            Record {
+                fields: vec![text.to_owned(), id.to_owned()],
+                raw: text.to_owned(),
+                author_ref: None,
+                reaction: None,
+                links: Vec::new(),
+                description: None,
+            }
+        })
+        .collect()
+}
+
 /// Feed rows (`ref, author, time, counts, text…`) without Facebook's badge
 /// text in the author, posts repeated by the feed scroller, or text the
 /// page rendered twice back to back.
@@ -224,7 +246,6 @@ pub fn parse_feed(output: &str) -> Vec<Record> {
             record.fields.push(text);
             record.raw = record.fields.join("\t");
         }
-        // The same post can come back under different photo links, so text wins over the link.
         let key = feed_record_key(&record);
         if seen.insert(key) {
             rows.push(record);
@@ -235,6 +256,11 @@ pub fn parse_feed(output: &str) -> Vec<Record> {
 
 /// Stable identity for a normalized feed row, including alternate photo links.
 pub fn feed_record_key(record: &Record) -> String {
+    let target = crate::describe::post_cache_key(record.field(0));
+    if target.starts_with("post:") || target.starts_with("video:") {
+        return target;
+    }
+    // Alternate photo links can belong to the same post.
     let text = crate::labels::without_see_more(record.field(4))
         .split_whitespace()
         .collect::<String>();
@@ -381,6 +407,15 @@ impl Fb {
     pub fn run(&self, args: &[&str]) -> Result<String, String> {
         let started = std::time::Instant::now();
         let result = self.run_unlogged(args);
+        let result = if args.first() == Some(&"read")
+            && args.last() == Some(&"--ids")
+            && result.as_ref().is_err_and(|error| error.contains("unknown option --ids ("))
+        {
+            // Older custom backends can still read chats. Their rows cannot be quoted by ID.
+            self.run_unlogged(&args[..args.len() - 1])
+        } else {
+            result
+        };
         crate::debug::record(args, started, &result);
         result
     }
@@ -789,13 +824,14 @@ pub fn read_args(chat: &str, count: u32) -> Vec<String> {
         chat.to_owned(),
         "-n".to_owned(),
         count.to_string(),
+        "--ids".to_owned(),
     ]
 }
 
 /// The whole history of a chat, oldest first: the backend scrolls to the
 /// start of the conversation and ends with a `# all` / `# more` marker.
 pub fn read_all_args(chat: &str) -> Vec<String> {
-    vec!["read".to_owned(), chat.to_owned(), "--all".to_owned()]
+    vec!["read".to_owned(), chat.to_owned(), "--all".to_owned(), "--ids".to_owned()]
 }
 
 pub fn send_args(chat: &str, text: &str, files: &[String]) -> Vec<String> {
@@ -830,14 +866,9 @@ pub fn reply_args(
     chat: &str,
     text: &str,
     files: &[String],
-    match_text: &str,
-    nth: usize,
+    message_id: &str,
 ) -> Vec<String> {
-    let mut args = vec!["reply".to_owned(), format!("--match={match_text}")];
-    if nth > 0 {
-        args.push("--nth".to_owned());
-        args.push(nth.to_string());
-    }
+    let mut args = vec!["reply".to_owned(), format!("--message-id={message_id}")];
     args.extend(files.iter().map(|file| format!("--file={file}")));
     args.extend(["--".to_owned(), chat.to_owned()]);
     if !text.is_empty() {
@@ -1316,7 +1347,7 @@ mod tests {
     fn read_all_args_ask_for_the_whole_history() {
         assert_eq!(
             read_all_args("/messages/t/42"),
-            ["read", "/messages/t/42", "--all"]
+            ["read", "/messages/t/42", "--all", "--ids"]
         );
     }
 
@@ -1379,12 +1410,11 @@ mod tests {
                 "/messages/t/42",
                 "on my way",
                 &["a.png".to_owned()],
-                "see you",
-                0
+                "m_123"
             ),
             [
                 "reply",
-                "--match=see you",
+                "--message-id=m_123",
                 "--file=a.png",
                 "--",
                 "/messages/t/42",
@@ -1392,20 +1422,8 @@ mod tests {
             ]
         );
         assert_eq!(
-            reply_args("/messages/t/42", "", &[], "see you", 0),
-            ["reply", "--match=see you", "--", "/messages/t/42"]
-        );
-        assert_eq!(
-            reply_args("/messages/t/42", "mine", &[], "ok", 1),
-            [
-                "reply",
-                "--match=ok",
-                "--nth",
-                "1",
-                "--",
-                "/messages/t/42",
-                "mine"
-            ]
+            reply_args("/messages/t/42", "", &[], "m_123"),
+            ["reply", "--message-id=m_123", "--", "/messages/t/42"]
         );
     }
 
@@ -1418,8 +1436,8 @@ mod tests {
             ["send", "--file=--photo.png", "--", chat, "--dry"]
         );
         assert_eq!(
-            reply_args(chat, "-n", &files, "--dry", 2),
-            ["reply", "--match=--dry", "--nth", "2", "--file=--photo.png", "--", chat, "-n"]
+            reply_args(chat, "-n", &files, "m_123"),
+            ["reply", "--message-id=m_123", "--file=--photo.png", "--", chat, "-n"]
         );
         assert_eq!(
             msg_react_args(chat, "love", Some("--dry"), 0),
@@ -1548,6 +1566,17 @@ mod tests {
         assert_eq!(rows[0].field(1), "Michal Suchy / Odyssey Group");
         assert_eq!(rows[0].field(4), "Hello group");
         assert_eq!(rows[1].author_ref, None);
+    }
+
+    #[test]
+    fn feed_uses_the_same_post_id_across_permalink_formats() {
+        let rows = parse_feed(concat!(
+            "/alice/posts/123\tAlice\tnow\t0/0/0\tThe caption\n",
+            "https://www.facebook.com/permalink.php?story_fbid=123&id=42\tAlice\tlater\t2/0/0\tThe edited caption\n",
+            "/alice/posts/456\tAlice\tnow\t0/0/0\tThe caption"
+        ));
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[1].field(0), "/alice/posts/456");
     }
 
     #[test]

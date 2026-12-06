@@ -954,11 +954,10 @@ fn import_chromium_debugging(fb: &Fb, browser: &Browser) -> Result<String, Strin
         if launched {
             args.push("--close-source");
         }
-        fb.run(&args)?;
-        return verify_import(fb);
+        return import_native(fb, &args);
     }
-    match import_cookies_from_endpoint(fb, &endpoint) {
-        Ok(status) => Ok(status),
+    let cookies = match read_cookies_from_endpoint(&endpoint) {
+        Ok(cookies) => cookies,
         Err(error) => {
             // The endpoint was live when checked, but the browser may still
             // have been starting (socket accepting, handler not ready) or may
@@ -972,12 +971,13 @@ fn import_chromium_debugging(fb: &Fb, browser: &Browser) -> Result<String, Strin
             };
             match recovered {
                 Some(retry_endpoint) => {
-                    import_cookies_from_endpoint(fb, &retry_endpoint).map_err(|_| error)
+                    read_cookies_from_endpoint(&retry_endpoint).map_err(|_| error)?
                 }
-                None => Err(error),
+                None => return Err(error),
             }
         }
-    }
+    };
+    import_cookies(fb, &cookies)
 }
 
 /// The live Facebook cookies in a `Storage.getCookies` result, in the
@@ -1007,12 +1007,10 @@ fn facebook_cookies(result: &serde_json::Value) -> Vec<FfCookie> {
         .unwrap_or_default()
 }
 
-/// Read the source browser's cookies through its own debugging socket
-/// (the browser decrypts them itself) and set them in the backend's
-/// browser, exactly like the Firefox import.
-fn import_cookies_from_endpoint(fb: &Fb, endpoint: &(u16, String)) -> Result<String, String> {
+/// Read cookies through the source browser, which decrypts them itself.
+fn read_cookies_from_endpoint(endpoint: &(u16, String)) -> Result<Vec<FfCookie>, String> {
     let result = cdp_call(endpoint, "Storage.getCookies", &serde_json::json!({}))?;
-    import_cookies(fb, &facebook_cookies(&result))
+    Ok(facebook_cookies(&result))
 }
 
 #[cfg(windows)]
@@ -1119,9 +1117,122 @@ fn import_cookies(fb: &Fb, cookies: &[FfCookie]) -> Result<String, String> {
     fb.run(&["stop"])?;
     let params: serde_json::Value =
         serde_json::from_str(&cookies_param_json(cookies)).map_err(|e| e.to_string())?;
-    cdp_call(&endpoint, "Storage.clearCookies", &serde_json::json!({}))?;
-    cdp_call(&endpoint, "Storage.setCookies", &params)?;
-    verify_import(fb)
+    with_cookie_rollback(
+        &endpoint,
+        || {
+            cdp_call(&endpoint, "Storage.clearCookies", &serde_json::json!({}))?;
+            cdp_call(&endpoint, "Storage.setCookies", &params)?;
+            verify_import(fb)
+        },
+        || fb.run(&["stop"]),
+    )
+}
+
+/// Import with the backend's native Chromium profile selection and consent flow.
+pub fn import_native(fb: &Fb, args: &[&str]) -> Result<String, String> {
+    status(fb)?;
+    let endpoint = fb.browser_endpoint()?;
+    with_cookie_rollback(
+        &endpoint,
+        || {
+            fb.run(args)?;
+            verify_import(fb)
+        },
+        || fb.run(&["stop"]),
+    )
+}
+
+fn with_cookie_rollback(
+    endpoint: &(u16, String),
+    import: impl FnOnce() -> Result<String, String>,
+    stop: impl FnOnce() -> Result<String, String>,
+) -> Result<String, String> {
+    let previous = cookie_snapshot(endpoint)?;
+    let error = match import() {
+        Ok(status) => return Ok(status),
+        Err(error) => error,
+    };
+    // Verification can leave account-specific caches for the rejected session.
+    let stopped = stop();
+    let restored = restore_cookies(endpoint, &previous);
+    if let Err(restore_error) = restored.and(stopped) {
+        return Err(tf!(
+            "{error}\nCould not restore the previous browser session: {restore_error}",
+            error = error,
+            restore_error = restore_error
+        ));
+    }
+    Err(error)
+}
+
+fn cookie_snapshot(endpoint: &(u16, String)) -> Result<Vec<serde_json::Value>, String> {
+    use serde_json::{Value, json};
+
+    let result = cdp_call(endpoint, "Storage.getCookies", &json!({}))?;
+    let snapshot_error = || t("The backend browser could not back up its stored cookies.");
+    let cookies = result["cookies"].as_array().ok_or_else(snapshot_error)?;
+    cookies
+        .iter()
+        .map(|cookie| {
+            if cookie["partitionKeyOpaque"] == true
+                || ["name", "value", "domain", "path"].iter().any(|key| !cookie[*key].is_string())
+            {
+                return Err(snapshot_error());
+            }
+            // CookieParam preserves cookie attributes and omits fields reported only by getCookies.
+            let mut params = serde_json::Map::new();
+            for key in [
+                "name",
+                "value",
+                "domain",
+                "path",
+                "secure",
+                "httpOnly",
+                "sameSite",
+                "priority",
+                "sourceScheme",
+                "sourcePort",
+                "partitionKey",
+                "sameParty",
+            ] {
+                if let Some(value) = cookie.get(key) {
+                    params.insert(key.to_owned(), value.clone());
+                }
+            }
+            if cookie["expires"].as_f64().is_some_and(|expires| expires >= 0.0) {
+                params.insert("expires".to_owned(), cookie["expires"].clone());
+            }
+            Ok(Value::Object(params))
+        })
+        .collect()
+}
+
+fn restore_cookies(endpoint: &(u16, String), previous: &[serde_json::Value]) -> Result<(), String> {
+    use serde_json::json;
+
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0.0, |elapsed| elapsed.as_secs_f64());
+    let previous: Vec<_> = previous
+        .iter()
+        .filter(|cookie| cookie["expires"].as_f64().is_none_or(|expiry| expiry > now))
+        .collect();
+    let matches_previous = |current: &[serde_json::Value]| {
+        current.len() == previous.len() && previous.iter().all(|cookie| current.contains(cookie))
+    };
+    // A native login can fail before it changes any cookies.
+    if cookie_snapshot(endpoint).is_ok_and(|current| matches_previous(&current)) {
+        return Ok(());
+    }
+    cdp_call(endpoint, "Storage.clearCookies", &json!({}))?;
+    if !previous.is_empty() {
+        cdp_call(endpoint, "Storage.setCookies", &json!({"cookies": previous}))?;
+    }
+    if matches_previous(&cookie_snapshot(endpoint)?) {
+        Ok(())
+    } else {
+        Err(t("The backend browser did not restore its stored cookies."))
+    }
 }
 
 /// Check the imported session. The backend's status only checks for a login
@@ -1434,6 +1545,12 @@ pub(crate) fn cdp_call(
             continue;
         }
         if let Some(error) = value.get("error") {
+            let error = if matches!(method, "Storage.getCookies" | "Storage.setCookies") {
+                // Protocol errors can include fields from the cookie command.
+                error["code"].as_i64().map_or_else(|| "unknown".to_owned(), |code| code.to_string())
+            } else {
+                error.to_string()
+            };
             return Err(tf!(
                 "the backend browser refused {method}: {error}",
                 method = method,
@@ -1926,6 +2043,88 @@ mod tests {
         let xs = cookies.iter().find(|c| c.name == "xs").unwrap();
         assert_eq!(xs.expiry, 0);
         assert!(xs.http_only);
+    }
+
+    #[test]
+    fn rejected_import_restores_browser_cookies() {
+        use serde_json::json;
+        use std::net::{Ipv4Addr, TcpListener};
+        use tungstenite::Message;
+
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let endpoint = (listener.local_addr().unwrap().port(), "/".to_owned());
+        let original = json!([
+            {"name":"xs", "value":"old", "domain":".facebook.com", "path":"/", "secure":true,
+             "httpOnly":true, "sameSite":"Lax", "priority":"High", "sourceScheme":"Secure",
+             "sourcePort":443, "expires":-1.0, "session":true, "size":5},
+            {"name":"prefs", "value":"kept", "domain":"example.com", "path":"/settings",
+             "secure":true, "httpOnly":false, "priority":"Medium", "sourceScheme":"Secure",
+             "sourcePort":443, "expires":1999999999.5, "session":false, "size":9}
+        ]);
+        let mut cookies = original.clone();
+        let browser = std::thread::spawn(move || {
+            loop {
+                let mut socket = tungstenite::accept(listener.accept().unwrap().0).unwrap();
+                let request: serde_json::Value =
+                    serde_json::from_str(socket.read().unwrap().to_text().unwrap()).unwrap();
+                let action = request["method"].as_str().unwrap();
+                let result = match action {
+                    "Storage.getCookies" | "Test.finish" => json!({"cookies": cookies}),
+                    "Storage.clearCookies" => {
+                        cookies = json!([]);
+                        json!({})
+                    }
+                    "Storage.setCookies" => {
+                        cookies = request["params"]["cookies"].clone();
+                        for cookie in cookies.as_array_mut().unwrap() {
+                            assert!(cookie.get("size").is_none());
+                            assert!(cookie.get("session").is_none());
+                            cookie["session"] = json!(cookie.get("expires").is_none());
+                            if cookie["session"] == true {
+                                cookie["expires"] = json!(-1.0);
+                            }
+                            cookie["size"] = json!(
+                                cookie["name"].as_str().unwrap().len()
+                                    + cookie["value"].as_str().unwrap().len()
+                            );
+                        }
+                        json!({})
+                    }
+                    _ => panic!("Unexpected CDP method {action}"),
+                };
+                socket
+                    .send(Message::Text(json!({"id": 1, "result":result}).to_string().into()))
+                    .unwrap();
+                if action == "Test.finish" {
+                    break;
+                }
+            }
+        });
+
+        let mut reset_daemon = false;
+        let import = with_cookie_rollback(
+            &endpoint,
+            || {
+                cdp_call(&endpoint, "Storage.clearCookies", &json!({}))?;
+                cdp_call(
+                    &endpoint,
+                    "Storage.setCookies",
+                    &json!({"cookies":[
+                        {"name":"xs", "value":"rejected", "domain":".facebook.com", "path":"/"}
+                    ]}),
+                )?;
+                Err("Facebook rejected the session".to_owned())
+            },
+            || {
+                reset_daemon = true;
+                Ok(String::new())
+            },
+        );
+        let result = cdp_call(&endpoint, "Test.finish", &json!({})).unwrap();
+        browser.join().unwrap();
+        assert_eq!(import.unwrap_err(), "Facebook rejected the session");
+        assert_eq!(result["cookies"], original);
+        assert!(reset_daemon);
     }
 
     #[test]

@@ -56,7 +56,7 @@ use blindfb_core::fb::{
     follow_args, friend_add_args, friends_args, group_apply_args, group_invite_args, group_join_args,
     group_leave_args,
     groups_args, link_url, listing_message_args, marketplace_args, msg_react_args, notifs_args,
-    pages_args, parse_feed, parse_notifications, parse_records, places_args, poke_args, pokes_args, post_args,
+    pages_args, parse_chat_records, parse_feed, parse_notifications, parse_records, places_args, poke_args, pokes_args, post_args,
     post_done_message, post_unconfirmed_message,
     posts_args, profile_args,
     profile_url_from_post_url, react_args, read_args, recent_feed_args, reply_args, search_args,
@@ -375,6 +375,7 @@ enum Tag {
     PreparingPostDescriptions { view: View, request: u64 },
     PostListPrefix { view: View, request: u64, append: bool, rows: Vec<Record> },
     PreparedPosts { original: Box<Tag>, rows: Vec<Record> },
+    FeedDescriptions { view: View, account: u64, rows: Vec<Record> },
     /// A description the user asked for in a post list or the reader:
     /// the same pipeline as the automatic one, but the answer is shown
     /// (and a failure says why) instead of staying silent.
@@ -502,6 +503,7 @@ enum Task {
     Photo { url: String, step: i32 },
     /// Describe the selected post with the user's OpenRouter key.
     DescribePost { target: String },
+    DescribeFeedAppend { generation: u64 },
     PostLinks(String),
     DescribeReaderPhotos(Vec<String>),
     PostReelReact {
@@ -588,7 +590,7 @@ struct State {
     attachments: Vec<String>,
     /// (Text, --nth) of the message the next send replies to (quotes),
     /// from the message context menu's Reply.
-    reply_to: Option<(String, usize)>,
+    reply_to: Option<String>,
     /// A selection whose details pane update is waiting out the debounce:
     /// arrowing fast should not rebuild the details and links per row.
     pending_details: Option<(usize, Instant)>,
@@ -626,6 +628,7 @@ struct State {
 #[derive(Default)]
 struct ListRequests {
     next: u64,
+    generation: u64,
     latest: HashMap<View, u64>,
     pending: HashSet<View>,
     /// Sections being read without the user waiting for them (launch prefetch,
@@ -672,6 +675,7 @@ impl ListRequests {
     }
 
     fn invalidate(&mut self) {
+        self.generation = self.generation.wrapping_add(1);
         self.latest.clear();
         self.pending.clear();
         self.background.clear();
@@ -1476,6 +1480,42 @@ fn spawn_worker(
                 });
                 continue;
             }
+            if let Task::DescribeFeedAppend { generation } = job.task {
+                let Tag::FeedDescriptions { view, account, mut rows } = job.tag else {
+                    unreachable!("feed descriptions carry their rows");
+                };
+                if let (Some(fb), Some(key)) = (fb.clone(), blindfb_core::describe::api_key()) {
+                    let (done, requests, gate) =
+                        (done.clone(), latest_list.clone(), describe_gate.clone());
+                    thread::spawn(move || {
+                        let current = || requests.lock().unwrap().generation == generation;
+                        let model = blindfb_core::describe::model();
+                        prepare_post_descriptions(
+                            &view,
+                            &mut rows,
+                            blindfb_core::describe::cached_post_description,
+                            |target| {
+                                if !current() {
+                                    return None;
+                                }
+                                let _permit = gate.acquire(|| true);
+                                if !current() {
+                                    return None;
+                                }
+                                blindfb_core::describe::describe_post(&fb, target, &key, &model).ok().flatten()
+                            },
+                            |_| {},
+                        );
+                        if current() {
+                            let _ = done.send(Done {
+                                tag: Tag::FeedDescriptions { view, account, rows },
+                                result: Ok(String::new()),
+                            });
+                        }
+                    });
+                }
+                continue;
+            }
             if let Task::DescribePost { target } = &job.task {
                 // Ctrl+D gets its own slot while post lists are being prepared.
                 let (fb, target, tag, done) =
@@ -1624,6 +1664,7 @@ fn spawn_worker(
                 Task::PostVideo { .. } => unreachable!("video preparation runs independently"),
                 Task::Photo { .. } => unreachable!("photo downloads run independently"),
                 Task::DescribePost { .. } => unreachable!("descriptions run independently"),
+                Task::DescribeFeedAppend { .. } => unreachable!("descriptions run independently"),
                 Task::PostLinks(_) => unreachable!("links are read independently"),
                 Task::DescribeReaderPhotos(_) => unreachable!("descriptions run independently"),
                 Task::PostReelReact { page, reaction } => match &fb {
@@ -1718,8 +1759,7 @@ fn login_flow(fb: &Fb, sign: SignIn) -> Result<String, String> {
             // cannot always read. An open Chrome must be closed first: the
             // backend could only open a blank tab in it.
             browsers::wait_until_closed(&browser)?;
-            fb.run(&["login"])?;
-            browsers::verify_import(fb)
+            browsers::import_native(fb, &["login"])
         }
         SignIn::Browser(browser) => browsers::import_chromium(fb, &browser),
         SignIn::Visible => {
@@ -3511,6 +3551,7 @@ fn record_key(view: &View, record: &Record) -> String {
             | View::GroupPosts(_)
             | View::Saved
             | View::SearchResults => &record.raw,
+            View::ChatWith(..) if !record.field(1).is_empty() => record.field(1),
             _ => record.field(0),
         })
         .to_owned()
@@ -3944,7 +3985,12 @@ fn prepare_post_descriptions(
     });
 }
 
-/// Prepare the labels on the worker before the UI can publish the new rows.
+/// Display the entire incoming feed page before looking up its image descriptions.
+fn describe_feed_append_after_display(view: &View, append: bool) -> bool {
+    append && matches!(view, View::Feed | View::RecentFeed)
+}
+
+/// Prepare the other post lists on the worker before the UI can publish the new rows.
 /// Keep the existing page selectable during read-ahead or Load more.
 fn prepare_post_list(
     fb: &Fb,
@@ -3955,7 +4001,8 @@ fn prepare_post_list(
     result: &Result<String, String>,
 ) -> Tag {
     let (view, request) = match &tag {
-        Tag::List { view, request, append, .. } if describes_post_list(view) => (view, Some((*request, *append))),
+        Tag::List { view, request, append, .. } if describes_post_list(view)
+            && !describe_feed_append_after_display(view, *append) => (view, Some((*request, *append))),
         Tag::GroupPosts(_) => (&View::Feed, None),
         _ => return tag,
     };
@@ -4548,6 +4595,15 @@ fn apply_done(ui: &Ui, done: Done) {
             label_more_row(ui, &view, true);
         }
         Tag::PreparedPosts { .. } => unreachable!("prepared posts wrap a list result"),
+        Tag::FeedDescriptions { view, account, rows } => {
+            if ui.state.borrow().account == account {
+                for row in rows {
+                    if let (Some(target), Some(text)) = (describe_key(&view, &row), row.description) {
+                        apply_description(ui, &target, &text);
+                    }
+                }
+            }
+        }
         Tag::List {
             view,
             request,
@@ -4600,6 +4656,21 @@ fn apply_done(ui: &Ui, done: Done) {
                         records
                     };
                     let added = records.len().saturating_sub(before);
+                    if added > 0
+                        && describe_feed_append_after_display(&view, append)
+                        && blindfb_core::describe::auto_describe_lists()
+                    {
+                        let generation = ui.latest_list.lock().unwrap().generation;
+                        let account = ui.state.borrow().account;
+                        let _ = ui.jobs.send(Job {
+                            task: Task::DescribeFeedAppend { generation },
+                            tag: Tag::FeedDescriptions {
+                                view: view.clone(),
+                                account,
+                                rows: records[before..].to_vec(),
+                            },
+                        });
+                    }
                     if cacheable(&view, &args) {
                         ui.state.borrow_mut().cache.insert(
                             view.clone(),
@@ -5326,20 +5397,7 @@ fn parse_for(view: &View, raw: &str) -> Result<(Vec<Record>, Option<String>), St
         | View::PostsOf(_)
         | View::GroupPosts(_)
         | View::Saved => (parse_feed(raw), None),
-        View::ChatWith(..) => (
-            raw.lines()
-                .filter(|l| !l.trim().is_empty())
-                .map(|l| Record {
-                    author_ref: None,
-                    reaction: None,
-                    links: Vec::new(),
-                    description: None,
-                    fields: vec![l.to_owned()],
-                    raw: l.to_owned(),
-                })
-                .collect(),
-            None,
-        ),
+        View::ChatWith(..) => (parse_chat_records(raw), None),
         View::CommentsOf(_) => {
             let mut body_lines = Vec::new();
             let mut comments: Vec<Record> = Vec::new();
@@ -6341,11 +6399,12 @@ fn reply_selected(ui: &Ui) {
         ui.status(&t("Reply cancelled. Your next message sends normally."));
         return;
     }
-    let Some((text, nth)) = selected_message_match(ui) else {
-        ui.status(&t("That message has no text to reply to."));
+    let Some((_, row)) = selected(ui).filter(|(_, row)| !row.field(1).is_empty()) else {
+        ui.status(&t("Messenger did not identify this message. Refresh the chat and try again."));
         return;
     };
-    ui.state.borrow_mut().reply_to = Some((text.clone(), nth));
+    let text = message_match_text(row.field(0));
+    ui.state.borrow_mut().reply_to = Some(row.field(1).to_owned());
     ui.status(&tf!(
         "Replying to: {text}. Write your reply in the message box and send as usual.",
         text = text
@@ -6396,8 +6455,8 @@ fn send_composed(ui: &Ui) {
         return;
     }
     let reply_to = ui.state.borrow().reply_to.clone();
-    let args = match &reply_to {
-        Some((target, nth)) => reply_args(&chat, &text, &files, target, *nth),
+    let args = match reply_to.as_deref() {
+        Some(target) => reply_args(&chat, &text, &files, target),
         None => send_args(&chat, &text, &files),
     };
     ui.send(Job {
@@ -7694,6 +7753,17 @@ mod tests {
     }
 
     #[test]
+    fn chat_wire_ids_distinguish_identical_rows_without_showing_the_ids() {
+        let view = View::ChatWith("/messages/t/42".into(), "Alice".into());
+        let (rows, _) = parse_for(&view, "id\tm_old\t07:00 Alice: ok\nid\tm_new\t07:00 Alice: ok\n# Today").unwrap();
+        assert_eq!(rows[0].field(0), "07:00 Alice: ok");
+        assert_eq!(rows[0].raw, rows[1].raw);
+        assert_eq!(record_key(&view, &rows[0]), "m_old");
+        assert_eq!(record_key(&view, &rows[1]), "m_new");
+        assert_eq!(rows[2].field(1), "");
+    }
+
+    #[test]
     fn message_match_text_strips_time_sender_and_reactions() {
         assert_eq!(
             message_match_text("10:00 Alice: see you at 5"),
@@ -8623,6 +8693,44 @@ mod tests {
         let old = parse_feed("/photo/?fbid=1&set=a.9\tJeremy Smith\tnow\t0/0/0\tSame photo post");
         let new = parse_feed("/photo/?fbid=2&set=a.9\tJeremy Smith\tnow\t0/0/0\tSame photo post");
         assert_eq!(merge_records(&View::Feed, old, new).len(), 1);
+    }
+
+    #[test]
+    fn eight_more_requests_keep_distinct_posts_with_identical_captions() {
+        let page = |start, end| {
+            let raw = (start..end)
+                .map(|id| format!("/alice/posts/{id}\tAlice\tnow\t0/0/0\tGood morning"))
+                .collect::<Vec<_>>()
+                .join("\n");
+            parse_feed(&raw)
+        };
+        for view in [View::Feed, View::RecentFeed] {
+            let mut rows = page(1, 11);
+            assert_eq!(rows.len(), 10, "{view:?} initial page");
+            let mut args = first_feed_remainder(&view, FEED_FIRST as usize).unwrap();
+            for batch in 1..=8 {
+                args = more_args(&view, &args, rows.len(), false).unwrap();
+                let count: u32 = args.windows(2).find(|pair| pair[0] == "-n").unwrap()[1].parse().unwrap();
+                let (start, end) = if view == View::Feed {
+                    let start = rows.len() as u32 + 1;
+                    (start, start + count)
+                } else {
+                    assert!(args.iter().any(|arg| arg == "--continue"));
+                    (1, count + 1)
+                };
+                rows = merge_records(&view, rows, page(start, end));
+                assert_eq!(rows.len(), (PAGE + batch * POSTS_MORE) as usize, "{view:?} batch {batch}");
+            }
+        }
+    }
+
+    #[test]
+    fn loading_more_in_either_feed_does_not_wait_for_image_descriptions() {
+        for view in [View::Feed, View::RecentFeed] {
+            assert!(describe_feed_append_after_display(&view, true));
+            assert!(!describe_feed_append_after_display(&view, false));
+        }
+        assert!(!describe_feed_append_after_display(&View::MyPosts, true));
     }
 
     #[test]

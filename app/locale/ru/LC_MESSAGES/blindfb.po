@@ -341,8 +341,8 @@ msgid "Reply cancelled. Your next message sends normally."
 msgstr "Ответ отменён. Следующее сообщение отправится как обычно."
 
 #: app/src\chat_dialog.rs:307 app/src\main.rs:6190
-msgid "That message has no text to reply to."
-msgstr "В этом сообщении нет текста для ответа."
+msgid "Messenger did not identify this message. Refresh the chat and try again."
+msgstr "Messenger не смог определить это сообщение. Обновите переписку и повторите попытку."
 
 #: app/src\chat_dialog.rs:312
 #, rust-format
@@ -5555,3 +5555,36 @@ msgstr ""
 "код не проверялся. Откройте Messenger в браузере, который вы используете с "
 "BlindFB. Если Messenger предложит восстановить историю переписки, следуйте "
 "его указаниям и повторите попытку в BlindFB."
+
+msgid ""
+"{error}\n"
+"Could not restore the previous browser session: {restore_error}"
+msgstr ""
+"{error}\n"
+"Не удалось восстановить предыдущий сеанс браузера: {restore_error}"
+
+msgid "The backend browser could not back up its stored cookies."
+msgstr ""
+"Браузеру, работающему в фоновом режиме, не удалось создать резервную копию "
+"сохранённых файлов cookie."
+
+msgid "The backend browser did not restore its stored cookies."
+msgstr ""
+"Браузер, работающий в фоновом режиме, не восстановил сохранённые файлы "
+"cookie."
+
+#: app/src\settings_dialog.rs:99
+msgid "OpenRouter model list"
+msgstr "Список моделей OpenRouter"
+
+#: app/src\settings_dialog.rs:103
+msgid "Loading OpenRouter models…"
+msgstr "Загрузка моделей OpenRouter…"
+
+#: app/src\settings_dialog.rs:170
+msgid "OpenRouter models loaded."
+msgstr "Модели OpenRouter загружены."
+
+#: app/src\settings_dialog.rs:174
+msgid "Could not load OpenRouter models. Built-in choices are available."
+msgstr "Не удалось загрузить модели OpenRouter. Доступны встроенные модели."
