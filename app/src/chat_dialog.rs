@@ -227,6 +227,22 @@ fn chat_target(record: &Record) -> Option<(String, String, bool)> {
     Some((id, name, record.field(1).contains('g')))
 }
 
+/// The first status a chat window shows. A row with a backend ref opens
+/// directly; a name-only row first makes the backend scan the chat list by
+/// name — bounded to one scan now, but that can still take up to a minute,
+/// so say so up front and name the way out instead of leaving a bare
+/// "Loading messages…" up with no sign of life (function audit H1).
+fn initial_status(name_only: bool, name: &str) -> String {
+    if name_only {
+        tf!(
+            "Finding {name} in your chat list — this can take up to a minute. You can close this window and open the chat from the Chats list instead.",
+            name = name
+        )
+    } else {
+        t("Loading messages…")
+    }
+}
+
 impl ChatWindow {
     /// The dialog, so the frame's results timer can parent popups to it
     /// while it is up.
@@ -423,6 +439,9 @@ pub(super) fn open(ui: &Ui, record: &Record) {
         ui.status(&t("This chat row has no name or link, so its window cannot open."));
         return;
     };
+    // No backend ref in field 0: the window opens by name, which is the
+    // slow chat-list scan — the first status must say so (see initial_status).
+    let name_only = record.field(0).is_empty();
     let session = NEXT_SESSION.fetch_add(1, Ordering::Relaxed);
     let title = if group {
         tf!("Group chat: {name}", name = name)
@@ -465,7 +484,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     let status = TextCtrl::builder(&dialog).with_style(TextCtrlStyle::ReadOnly).build();
     status.set_name(&t("Chat status"));
     status.enable_focus_from_keyboard();
-    status.change_value(&t("Loading messages…"));
+    status.change_value(&initial_status(name_only, &name));
     let close = Button::builder(&dialog)
         .with_id(ID_CANCEL)
         .with_label(&t("C&lose"))
@@ -1104,6 +1123,16 @@ mod tests {
     fn a_chat_row_with_nothing_opens_nothing() {
         assert!(chat_target(&record(&["", "", "", ""])).is_none());
         assert!(chat_target(&record(&[])).is_none());
+    }
+
+    #[test]
+    fn a_name_only_open_warns_it_searches_the_chat_list() {
+        // H1: the name-only first status must name the wait and the way
+        // out; a ref open keeps the plain loading text.
+        let searching = initial_status(true, "Bob");
+        assert!(searching.contains("Bob"), "{searching}");
+        assert!(searching.contains("Chats list"), "{searching}");
+        assert_eq!(initial_status(false, "Bob"), "Loading messages…");
     }
 
     fn lines(rows: &[&str]) -> Vec<String> {
