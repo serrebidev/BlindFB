@@ -163,7 +163,11 @@
 
     function describe(layer) {
       const rows = fields(layer);
-      const candidates = [...layer.querySelectorAll(OPTION)].filter(element => visible(element) && name(element) && !CANCEL.test(name(element)) &&
+      // A Close/Cancel control is excluded by shape first: an icon-only
+      // button (a name but no visible text — the header X in any language).
+      // The CANCEL wordlist is only the fallback for text-bearing controls.
+      const isClose = element => !clean(element.innerText || '') || CANCEL.test(name(element));
+      const candidates = [...layer.querySelectorAll(OPTION)].filter(element => visible(element) && name(element) && !isClose(element) &&
         !element.getAttribute('href') && !rows.some(row => row.members.includes(element)));
       const elements = candidates.filter(element => !candidates.some(other => other !== element && other.contains(element)));
       if (elements.length > 30) throw Error('Facebook exposed too many identity actions. Nothing was submitted.');
@@ -268,7 +272,11 @@
       for (let count = 0; count < 5; count++) {
         const shown = panel();
         if (!shown) { saved = null; return read(); }
-        const close = [...shown.querySelectorAll(BUTTON)].filter(element => enabled(element) && CANCEL.test(name(element)));
+        // Close by shape first: an icon-only enabled button (name but no
+        // visible text). The CANCEL wordlist is the fallback.
+        const allButtons = [...shown.querySelectorAll(BUTTON)].filter(enabled);
+        const iconOnly = allButtons.filter(element => !clean(element.innerText || '') && name(element));
+        const close = iconOnly.length ? iconOnly : allButtons.filter(element => CANCEL.test(name(element)));
         if (close.length === 1) press(close[0]);
         else if (role(shown) === 'menu' || role(shown) === 'listbox' || (!fields(shown).length && saved.description.layer === shown)) {
           if (!enabled(saved.button)) throw Error('Close the Facebook identity menu before continuing.');

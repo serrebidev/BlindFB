@@ -42,18 +42,22 @@ function fixture(mode = false) {
     getAttribute: () => repliesShown ? 'Hide replies' : 'View 1 reply',
     click() { if (!repliesShown) { repliesShown = true; const reply = article('2', comments[0]); reply.lines[2] = 'A hidden reply'; } }};
   let moreShown = false;
+  // German mode: "Mehr Kommentare anzeigen" is in no wordlist; the button is
+  // found by shape (after a comment, no menu) and says so via compareDocumentPosition.
   const viewMore = {innerText: '', isConnected: true, closest: () => null,
-    getAttribute: () => moreShown ? '' : 'Zobrazit další komentáře',
+    getAttribute: name => mode === 'more-de' ? (name === 'aria-label' ? (moreShown ? '' : 'Mehr Kommentare anzeigen') : null) : (moreShown ? '' : 'Zobrazit další komentáře'),
+    compareDocumentPosition: () => 2,
     click() { if (!moreShown) { moreShown = true; const extra = article('2'); extra.lines[2] = 'A later comment'; } }};
   // "Most relevant" sort: one comment is filtered out until "All comments" is chosen.
   let menuOpen = false, allShown = false;
   // Live shape (2026-11-17): no aria-label; the trigger text ends in U+FEFF and each menu item
   // is its name over a description line.
-  const sortButton = {get innerText() { return (allShown ? 'All comments' : 'Most relevant') + '﻿'; }, isConnected: true, closest: () => null,
-    getAttribute: () => null,
+  const germanSort = mode === 'sorted-de';
+  const sortButton = {get innerText() { return (allShown ? (germanSort ? 'Alle Kommentare' : 'All comments') : (germanSort ? 'Relevanteste Kommentare' : 'Most relevant')) + '﻿'; }, isConnected: true, closest: () => null,
+    getAttribute: name => germanSort && name === 'aria-haspopup' ? 'menu' : null,
     click() { if (!allShown) menuOpen = !menuOpen; }};
-  const allOption = {innerText: 'All comments\nShow all comments, including potential spam.', get isConnected() {return menuOpen;}, closest: () => null,
-    getAttribute: () => null,
+  const allOption = {innerText: germanSort ? 'Alle Kommentare\nAlle Kommentare anzeigen, einschließlich möglichem Spam.' : 'All comments\nShow all comments, including potential spam.', get isConnected() {return menuOpen;}, closest: () => null,
+    getAttribute: name => germanSort && name === 'role' ? 'menuitem' : null,
     click() { menuOpen = false; if (!allShown) { allShown = true; const extra = article('2'); extra.lines[2] = 'A filtered comment'; } }};
   // A load-more button Facebook never answers: the click changes nothing.
   const stuckButton = {innerText: '', isConnected: true, closest: () => null,
@@ -63,7 +67,7 @@ function fixture(mode = false) {
     getAttribute: () => '', querySelector: () => ({alt: 'A mountain'})};
   const commentPhoto = {...photoLink, href: 'https://www.facebook.com/photo/?fbid=456', closest: () => ({})};
   const root = {isConnected: true, getAttribute: () => mode === 'ambiguous' ? 'main' : 'dialog', contains: e => e === root || e === list || comments.includes(e) || cards.includes(e) || boxes.includes(e),    querySelector: selector => selector.includes('profile_name') ? profile : isReel && selector.includes('contenteditable') ? {} : null,
-    querySelectorAll: selector => selector === 'video' && mode === 'embedded-video' ? [embeddedVideo] : selector === '[data-ad-rendering-role=like_button]' ? [reactionButton] : selector === ARTICLE ? comments : selector === 'a[href]' && mode === 'post-photo' ? [photoLink, photoLink, commentPhoto] : selector === 'a[href]' && mode === 'external-video' ? [sharedVideo] : selector === 'a[href]' && mode === 'card' ? [linkCard] : selector === '[data-ad-rendering-role=profile_name]' && mode === 'shared-source' ? profiles : selector === '[role=button],button' && mode === 'slow' ? [expand] : selector === '[role=button],button' && mode === 'replies' ? [viewReplies] : selector === '[role=button],button' && mode === 'more' ? [viewMore] : selector === '[role=button],button' && mode === 'sorted' ? [sortButton] : selector === '[role=menuitem],[role=option],[role=button],button' && mode === 'sorted' ? (menuOpen ? [allOption] : []) : selector === '[role=button],button' && mode === 'stuck' ? [stuckButton] : selector.includes('story_message') ? watch ? [] : messages : selector.includes('text-align') && watch ? [{closest: () => null, contains: () => false}] : selector === EDITOR ? boxes : []};
+    querySelectorAll: selector => selector === 'video' && mode === 'embedded-video' ? [embeddedVideo] : selector === '[data-ad-rendering-role=like_button]' ? [reactionButton] : selector === ARTICLE ? comments : selector === 'a[href]' && mode === 'post-photo' ? [photoLink, photoLink, commentPhoto] : selector === 'a[href]' && mode === 'external-video' ? [sharedVideo] : selector === 'a[href]' && mode === 'card' ? [linkCard] : selector === '[data-ad-rendering-role=profile_name]' && mode === 'shared-source' ? profiles : selector === '[role=button],button' && mode === 'slow' ? [expand] : selector === '[role=button],button' && mode === 'replies' ? [viewReplies] : selector === '[role=button],button' && (mode === 'more' || mode === 'more-de') ? [viewMore] : selector === '[role=button],button' && (mode === 'sorted' || mode === 'sorted-de') ? [sortButton] : selector === '[role=menuitem],[role=option],[role=button],button' && (mode === 'sorted' || mode === 'sorted-de') ? (menuOpen ? [allOption] : []) : selector === '[role=button],button' && mode === 'stuck' ? [stuckButton] : selector.includes('story_message') ? watch ? [] : messages : selector.includes('text-align') && watch ? [{closest: () => null, contains: () => false}] : selector === EDITOR ? boxes : []};
   const profile = {innerText: 'Post author', closest: () => null, parentElement: {parentElement: {parentElement: {querySelectorAll: () => []}}}};
   let revealed = false;
   const sourceLink = {get href() {return revealed ? 'https://www.facebook.com/bistro/posts/2?__cft__[0]=tracking' : 'https://www.facebook.com/a/posts/1?__cft__[0]=tracking';},
@@ -176,23 +180,27 @@ function fixture(mode = false) {
 
 // Facebook's CometUFIReactButtonBase exposes React only while the Like button has
 // keyboard focus, and calls it "Change <reaction> reaction" after a selection.
-function reactionFixture({watch = false, selected = 'none', focusOnly = false, duplicate = false, confirm = true} = {}) {
+function reactionFixture({watch = false, selected = 'none', focusOnly = false, duplicate = false, confirm = true, de = false} = {}) {
+  // German reaction names: in no wordlist in labels.js, so only shape can work:
+  // the Like button's pressed state, the lone React trigger, the picker's order.
+  const deNames = {like: 'Gefällt mir', love: 'Liebe', care: 'Fürsorge', haha: 'Haha', wow: 'Wow', sad: 'Traurig', angry: 'Wütend'};
   const f = fixture(watch || 'reel');
   let opened = false, focused = false, clicks = 0;
   const title = kind => kind[0].toUpperCase() + kind.slice(1);
   const button = {closest: () => null, getAttribute: name => name === 'aria-label'
-    ? selected === 'none' ? watch ? "React with Like to Post author's post" : 'Like, 434 reactions'
+    ? de ? selected === 'none' ? 'Gefällt mir, 434 Reaktionen' : deNames[selected] + ' entfernen, 435 Reaktionen'
+      : selected === 'none' ? watch ? "React with Like to Post author's post" : 'Like, 434 reactions'
       : 'Remove ' + title(selected) + (watch ? " from Post author's post" : ', 435 reactions')
-    : null,
+    : de && name === 'aria-pressed' ? String(selected !== 'none') : null,
     focus() { focused = true; },
     click() { clicks++; if (confirm) selected = selected === 'none' ? 'like' : 'none'; }};
   const trigger = {closest: () => null, get visible() {return !focusOnly || focused;},
-    getAttribute: name => name === 'aria-label' ? selected === 'none' ? watch ? "React to Post author's post" : 'React' : 'Change ' + title(selected) + ' reaction' : null,
+    getAttribute: name => name === 'aria-label' ? de ? selected === 'none' ? 'Reagieren' : 'Reaktion ändern' : selected === 'none' ? watch ? "React to Post author's post" : 'React' : 'Change ' + title(selected) + ' reaction' : null,
     click() { opened = true; }};
   const choices = ['like', 'love', 'care', 'haha', 'wow', 'sad', 'angry'].map(kind => ({
-    getAttribute: () => title(kind), click() { clicks++; if (confirm) selected = kind; opened = false; }
+    getAttribute: () => de ? deNames[kind] : title(kind), click() { clicks++; if (confirm) selected = kind; opened = false; }
   }));
-  const picker = {getAttribute: () => 'Reactions', querySelectorAll: () => choices};
+  const picker = {getAttribute: () => de ? 'Reaktionen' : 'Reactions', querySelectorAll: () => choices};
   const query = f.scope.querySelectorAll;
   f.scope.querySelectorAll = selector => selector === '[role=button][aria-label]'
     ? [...query(selector), button, trigger, ...(duplicate ? [trigger] : [])]
@@ -321,6 +329,73 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
     assert.equal(shareClicks, 1, 'only explicit confirmation publishes the fixture');
   }
 
+  // The share dialog in German: "Teilen" / "Jetzt teilen" are in no wordlist.
+  // The Share button comes from the post's action row (anchored on the
+  // like_button marker, last button), the submit from its place after the
+  // dialog's text box, and Close from its icon-only shape ahead of the box.
+  {
+    const f = fixture();
+    await f.api.initialize('https://www.facebook.com/a/posts/1');
+    const post = f.scope;
+    post.closest = () => null;
+    let shareClicks = 0, closeClicks = 0, layers = [post];
+    const controls = new Map();
+    const pos = new Map();
+    const button = (owner, name, click = () => {}) => ({
+      isConnected: true, innerText: '', getAttribute: key => key === 'aria-label' ? name : null,
+      closest: selector => selector.includes('[role=dialog]') ? owner : null,
+      compareDocumentPosition: other => (pos.get(other) ?? 99) < (pos.get(this) ?? 0) ? 2 : 4, click
+    });
+    const layer = role => ({
+      isConnected: true, getAttribute: key => key === 'role' ? role : null,
+      closest: () => null, contains: () => false, querySelectorAll: () => []
+    });
+    const editor = layer('dialog');
+    const textBox = {isConnected: true, innerText: '', value: undefined,
+      getAttribute: key => key === 'aria-label' ? 'Sag etwas dazu' : null,
+      closest: selector => selector.includes('[role=dialog]') ? editor : null,
+      compareDocumentPosition: other => (pos.get(other) ?? 99) < (pos.get(textBox) ?? 0) ? 2 : 4};
+    const closeBtn = button(editor, 'Schließen', () => { closeClicks++; });
+    closeBtn.compareDocumentPosition = other => (pos.get(other) ?? 99) < (pos.get(closeBtn) ?? 0) ? 2 : 4;
+    const privacy = button(editor, 'Privatsphäre bearbeiten');
+    privacy.innerText = 'Privatsphäre bearbeiten'; // Text-bearing: not the icon-only Close.
+    privacy.compareDocumentPosition = other => (pos.get(other) ?? 99) < (pos.get(privacy) ?? 0) ? 2 : 4;
+    const submit = button(editor, 'Jetzt teilen', () => { shareClicks++; editor.isConnected = false; });
+    submit.innerText = 'Jetzt teilen';
+    submit.compareDocumentPosition = other => (pos.get(other) ?? 99) < (pos.get(submit) ?? 0) ? 2 : 4;
+    pos.set(closeBtn, 0); pos.set(privacy, 1); pos.set(textBox, 2); pos.set(submit, 3);
+    const trigger = button(post, 'Teilen', () => { controls.set(editor, [closeBtn, privacy, submit]); layers = [editor]; });
+    const likeBtn = button(post, 'Gefällt mir');
+    const commentBtn = button(post, 'Kommentieren');
+    const row = {parentElement: post, querySelectorAll: () => [likeBtn, commentBtn, trigger]};
+    const likeMarker = {parentElement: row, querySelectorAll: () => []};
+    const query = post.querySelector;
+    post.querySelector = selector => selector.includes('like_button') ? likeMarker : query(selector);
+    controls.set(post, [likeBtn, commentBtn, trigger]);
+    for (const node of [post, editor]) {
+      const q = node.querySelectorAll;
+      node.querySelectorAll = selector => selector === '[role=textbox][contenteditable=true],textarea' && node === editor ? [textBox]
+        : selector.includes('[role=button]') ? controls.get(node) || [] : q(selector);
+    }
+    f.document.querySelectorAll = selector => selector === '[role=button],button'
+      ? layers.flatMap(node => controls.get(node) || []) : selector.includes('[role=dialog]')
+        ? layers.filter(node => node === editor) : [];
+    f.F.pageSnapshot = name => `ref\tbutton\t${name}\t`;
+    f.F.waitFor = async find => find() || find();
+    assert.equal(JSON.parse(f.api.shareTarget()), 'ref');
+    trigger.click(); // The trusted browser click has already happened.
+    assert.equal(JSON.parse(await f.api.shareOpen(true)).audience, 'Facebook default');
+    assert.equal(shareClicks, 0, 'opening a German share must never publish');
+    assert.equal(await f.api.shareClose(), 'closed');
+    assert.equal(closeClicks, 1, 'German Close found by its icon-only shape');
+    layers = [post]; // Closing the dialog returns the page to the post.
+    assert.equal(JSON.parse(f.api.shareTarget()), 'ref');
+    trigger.click();
+    await f.api.shareOpen(true);
+    assert.equal(await f.api.shareNow(), 'shared');
+    assert.equal(shareClicks, 1, 'German submit found by its place after the text box');
+  }
+
   const photoLinks = fs.readFileSync(__dirname + '/photo-links.js', 'utf8');
   const link = (href, excluded = false) => ({href, closest: () => excluded ? {} : null});
   const postWithPhotos = {
@@ -365,6 +440,16 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   await duplicateReaction.api.initialize('https://www.facebook.com/reel/123/');
   await assert.rejects(duplicateReaction.api.reelReact('love'), /no unique React button/);
   assert.equal(duplicateReaction.clicks, 0, 'ambiguous controls must never change a reaction');
+  // German Facebook: no reaction word is in labels.js. The reel's Like button
+  // is found by its pressed state, the picker choice by its position in
+  // Facebook's canonical order, and removal by the pressed state alone.
+  const germanReaction = reactionFixture({de: true});
+  await germanReaction.api.initialize('https://www.facebook.com/reel/123/');
+  await germanReaction.api.reelReact('wow');
+  assert.equal(germanReaction.selected, 'wow', 'German picker choice by position');
+  assert.equal(germanReaction.clicks, 1);
+  await germanReaction.api.reelReact('none');
+  assert.equal(germanReaction.selected, 'none', 'German reaction removed by pressed state');
   const ownState = JSON.parse(await fixture().api.initialize('https://www.facebook.com/a/posts/1'));
   assert.equal(ownState.reaction_label, "Remove Love from Post author's post");
   assert.equal(ownState.reaction_pressed, true);
@@ -387,6 +472,26 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   estonianComment.actions.push({...likeButton});
   await assert.rejects(estonian.api.like('81', 'like'), /no unique Like button/);
   assert.equal(likeClicks, 2, 'ambiguous buttons must not change a reaction');
+  // German Facebook: "Gefällt mir" and "Antworten" are in no wordlist. The
+  // comment's Like button is found by its aria-pressed state, and Reply as
+  // the button right after it in the comment's button row.
+  const german = fixture();
+  const germanComment = german.article('91');
+  let germanPressed = 'false', germanLikeClicks = 0;
+  const germanLike = {closest: () => germanComment, isConnected: true, className: '',
+    getAttribute: name => name === 'aria-label' ? (germanPressed === 'true' ? 'Gefällt mir entfernen' : 'Gefällt mir') : name === 'aria-pressed' ? germanPressed : null,
+    click() { germanLikeClicks++; germanPressed = germanPressed === 'true' ? 'false' : 'true'; }};
+  const germanBox = german.makeEditor(germanComment);
+  const germanReply = german.replyAction(germanComment, germanBox, '', 'Antworten');
+  germanComment.actions = [germanLike, germanReply];
+  const germanRead = JSON.parse(await german.api.initialize('https://www.facebook.com/a/posts/1'));
+  assert.equal(germanRead.comments[0].reaction_label, 'Gefällt mir', 'German Like button by pressed state');
+  const germanLiked = JSON.parse(await german.api.like('91', 'like'));
+  assert.equal(germanLiked.comments[0].reaction_label, 'Gefällt mir entfernen');
+  assert.equal(germanLikeClicks, 1);
+  await german.api.like('91', 'like');
+  assert.equal(germanLikeClicks, 1, 'German retry must preserve the reaction');
+  assert.equal(await german.api.prepare('91', 'hallo'), '"hallo"', 'German Reply button by position after Like');
   const slow = fixture('slow');
   assert.equal(JSON.parse(await slow.api.initialize('https://www.facebook.com/a/posts/1')).text, 'Entire post text');
   const shared = fixture('shared');
@@ -844,6 +949,20 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   await stuck.api.loadMore();
   assert.equal(stuck.timeSpentWaiting - beforeMore, 5_000, 'explicit load retains its full wait');
   assert.equal(sortedDetail.comments_incomplete, undefined, 'a complete thread carries no flag');
+  // German Facebook: the sort trigger ("Relevanteste Kommentare") and the
+  // load-more button ("Mehr Kommentare anzeigen") are in no wordlist; both
+  // are found by shape — a haspopup button before the comments, and a plain
+  // button after a comment.
+  const sortedDe = fixture('sorted-de');
+  sortedDe.article('1');
+  const sortedDeDetail = JSON.parse(await sortedDe.api.initialize('https://www.facebook.com/a/posts/1'));
+  assert.equal(sortedDeDetail.comments.length, 2, 'German sort switches to all comments by shape');
+  assert.equal(sortedDeDetail.comments.find(c => c.id === '2').text, 'A filtered comment');
+  const moreDe = fixture('more-de');
+  moreDe.article('1');
+  const moreDeDetail = JSON.parse(await moreDe.api.initialize('https://www.facebook.com/a/posts/1'));
+  assert.equal(moreDeDetail.comments.length, 2, 'German load-more button found by shape');
+  assert.equal(moreDeDetail.comments.find(c => c.id === '2').text, 'A later comment');
   console.log('French Facebook fixtures passed: reel and video comments, reactions, counts, times, badges.');
   console.log('Reader safety fixtures passed: missing, stale, changed, ambiguous, no root fallback, exact-thread confirmation, reply boxes beside comments, prefilled names.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

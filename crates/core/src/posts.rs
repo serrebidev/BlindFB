@@ -439,7 +439,14 @@ pub fn is_photo_url(url: &str) -> bool {
         )
 }
 
-const PHOTO_PARENT_SCRIPT: &str = r#"(async()=>{const links=await window.__fb.waitFor(()=>{const found=[...new Set([...document.querySelectorAll('a[href]')].filter(a=>!a.closest('[role=article][aria-label],[aria-hidden=true],[inert]')&&window.__fb.visible(a)&&/^(View post|Voir la publication|Xem bài viết)$/i.test(window.__fb.clean(a.innerText||''))).map(a=>a.href))];return found.length===1?found[0]:null;},3000);return JSON.stringify(links);})()"#;
+const PHOTO_PARENT_SCRIPT: &str = r#"(async()=>{const links=await window.__fb.waitFor(()=>{const shown=[...document.querySelectorAll('a[href]')].filter(a=>!a.closest('[role=article][aria-label],[aria-hidden=true],[inert]')&&window.__fb.visible(a));
+ // The parent post by shape first: the one shown link whose target is a post
+ // permalink (a /posts/ or /permalink/ path, or a story_fbid), in any language.
+ const postTarget=a=>{try{const u=new URL(a.href);return /(^|\.)facebook\.com$/.test(u.hostname)&&(/\/posts\/|\/permalink\//.test(u.pathname)||u.pathname.endsWith('permalink.php')&&u.searchParams.has('story_fbid'));}catch{return false;}};
+ let found=[...new Set(shown.filter(postTarget).map(a=>a.href))];
+ // Fallback: Facebook's "View post" words, in the languages known so far.
+ if(found.length!==1)found=[...new Set(shown.filter(a=>/^(View post|Voir la publication|Xem bài viết)$/i.test(window.__fb.clean(a.innerText||''))).map(a=>a.href))];
+ return found.length===1?found[0]:null;},3000);return JSON.stringify(links);})()"#;
 
 fn parse_photo_parent(raw: &str) -> Option<String> {
     let parent = serde_json::from_str::<Option<String>>(raw).ok()??;

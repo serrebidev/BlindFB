@@ -199,5 +199,33 @@ function fixture(group = true, page = {}) {
   assert.equal(avatarPanel.options.length, 1, 'only Save is an action; avatar radios are answers');
   assert.deepEqual(avatarPanel.answers, [0, 0]);
   await avatar.api.act(avatarPanel.token, avatarPanel.options[0].key, [1, 2]);
+  // Polish nickname dialog: its Close is "Zamknij", in no CANCEL wordlist.
+  // The icon-only shape (a name, no visible text) both keeps it out of the
+  // dialog's actions and makes cancel() find it.
+  const polish = fixture();
+  const normalMenuPl = polish.button.onClick;
+  let plForm, plCreated = 0;
+  polish.button.onClick = () => {
+    normalMenuPl();
+    const create = new polish.Element('div', {role: 'menuitem'}, 'Utwórz pseudonim');
+    create.onClick = () => {
+      polish.menu.remove();
+      plForm = new polish.Element('div', {role: 'dialog', 'aria-label': 'Uczestnicz jako pseudonim'});
+      const input = new polish.Element('input', {type: 'text', 'aria-label': 'Twój pseudonim'}); input.value = 'Sowa'; input.maxLength = 26;
+      const save = new polish.Element('button', {}, 'Zapisz');
+      const close = new polish.Element('button', {'aria-label': 'Zamknij'});
+      save.onClick = () => { plCreated++; plForm.remove(); };
+      close.onClick = () => plForm.remove();
+      plForm.append(input, save, close); polish.body.append(plForm); polish.attach(plForm);
+    };
+    polish.menu.append(create); polish.attach(create);
+  };
+  const plChoices = JSON.parse(await polish.api.open(null)).identity;
+  const plSetup = JSON.parse(await polish.api.act(plChoices.token, plChoices.options.find(o => o.label === 'Utwórz pseudonim').key, [])).identity;
+  assert.deepEqual(plSetup.options.map(o => o.label), ['Zapisz'], 'Polish Close is not an identity action');
+  await polish.api.cancel(plSetup.token);
+  assert.equal(plCreated, 0);
+  assert.equal(polish.visible(plForm), false, 'Polish Close pressed by its icon-only shape');
+
   console.log('Group identity fixtures passed: choices, selection, no side effects on read, cancellation, stale tokens, locked state and pre-send identity drift.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

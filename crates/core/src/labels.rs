@@ -59,10 +59,23 @@ pub fn without_follow(part: &str) -> &str {
 
 /// Feed text without Facebook's "… See more" marker, in any language.
 pub fn without_see_more(text: &str) -> &str {
-    SEE_MORE_SUFFIXES
+    if let Some(stripped) = SEE_MORE_SUFFIXES
         .iter()
         .find_map(|suffix| text.strip_suffix(suffix))
-        .unwrap_or(text)
+    {
+        return stripped;
+    }
+    // Shape fallback for languages the suffix list does not know: the marker
+    // is an ellipsis followed by a short tail (at most three words — the
+    // "see more" phrase) at the very end of the truncated text. A longer
+    // tail is the author's own words and stays.
+    if let Some((head, tail)) = text.rsplit_once('…') {
+        let tail = tail.trim();
+        if !tail.is_empty() && tail.split_whitespace().count() <= 3 && !tail.contains(['.', '!', '?']) {
+            return head.trim_end();
+        }
+    }
+    text
 }
 
 /// The author of a reel notification: the text before "posted".
@@ -107,6 +120,13 @@ mod tests {
         );
         assert_eq!(without_see_more("Text… See more"), "Text");
         assert_eq!(without_see_more("No marker"), "No marker");
+        // German is in no suffix list: the marker's shape (ellipsis plus a
+        // short tail) still strips it, while an author's own long tail stays.
+        assert_eq!(without_see_more("Ein langer Beitrag… Mehr anzeigen"), "Ein langer Beitrag");
+        assert_eq!(
+            without_see_more("Sie sagte… und dann gingen wir alle nach Hause"),
+            "Sie sagte… und dann gingen wir alle nach Hause"
+        );
     }
 
     #[test]

@@ -30,10 +30,18 @@ impl ReelSource {
 
 pub fn notification_source(record: &Record) -> Option<ReelSource> {
     let text = record.field(2);
-    if !crate::labels::many_reels(text) || !is_reel(record.field(3)) {
+    if !is_reel(record.field(3)) {
         return None;
     }
     let metadata = serde_json::from_str::<Value>(record.field(4)).unwrap_or(Value::Null);
+    // Structural first: Facebook's own tracking metadata naming more than
+    // one reel makes this a multi-reel notification in any language. The
+    // notification's words ("posted 3 new reels") are only the fallback for
+    // a row whose metadata did not survive.
+    let grouped = metadata["urls"].as_array().is_some_and(|urls| urls.len() > 1);
+    if !grouped && !crate::labels::many_reels(text) {
+        return None;
+    }
     Some(ReelSource::Notification {
         target: crate::fb::web_url(record.field(3)),
         author: crate::labels::reel_notification_author(text).to_owned(),
@@ -376,6 +384,30 @@ mod tests {
         let mut bad = record;
         bad.fields[3] = "https://www.facebook.com.evil/reel/123/".into();
         assert!(notification_source(&bad).is_none());
+    }
+    #[test]
+    fn grouped_reel_notification_is_recognised_by_metadata_not_words() {
+        // German notification prose: no known "new reels" words anywhere, so
+        // only Facebook's tracking metadata (three reel urls) can group it.
+        let record = Record {
+            author_ref: None,
+            reaction: None,
+            links: Vec::new(),
+            description: None,
+            fields: vec![
+                "3h".into(),
+                "!".into(),
+                "The Verge hat 3 neue Reels veröffentlicht".into(),
+                "/reel/123/?notif_id=456".into(),
+                r#"{"urls":["https://www.facebook.com/reel/123/","https://www.facebook.com/reel/124/","https://www.facebook.com/reel/125/"],"account":null}"#.into(),
+            ],
+            raw: String::new(),
+        };
+        let source = notification_source(&record).expect("metadata groups the notification");
+        let ReelSource::Notification { urls, .. } = source else {
+            panic!("expected a notification source")
+        };
+        assert_eq!(urls.len(), 3);
     }
     #[test]
     fn notification_keeps_exact_ids_after_facebook_drops_the_original_row() {

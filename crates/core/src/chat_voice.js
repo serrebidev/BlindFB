@@ -40,7 +40,15 @@
     const PLAY = /^(play|lecture|lire|phát|воспроизвести|přehrát|prehrať|esita|reproducir|abspielen|riproduci|reproduzir)(?:\s+(?:audio|voice message))?$/i;
     const PAUSE = /^(pause|mettre en pause|tạm dừng|пауза|приостановить|pozastavit|pozastaviť|peata|pausar|pausa)(?:\s+(?:audio|voice message))?$/i;
     const slider = row => row.querySelector('[role=slider][aria-valuemax]');
-    const isVoice = row => !!(slider(row) && (button(row, PLAY) || button(row, PAUSE)));
+    // A voice clip by shape, in any language: a message row holding an audio
+    // seek slider plus a toggle button. The PLAY/PAUSE wordlists are only the
+    // fallback for a row whose button cannot be enumerated.
+    const toggle = row => [...(row?.querySelectorAll('button,[role=button]') || [])]
+        .find(e => F.visible(e) && F.enabled(e));
+    const isVoice = row => !!(slider(row) && (toggle(row) || button(row, PLAY) || button(row, PAUSE)));
+    // Whether the clip is playing: its toggle carries the pressed state, or
+    // (fallback) the toggle's name is a known Pause word.
+    const isPlaying = row => !!(button(row, PAUSE) || toggle(row)?.getAttribute('aria-pressed') === 'true');
     const voiceId = row => row.querySelector('[data-message-id]')?.getAttribute('data-message-id');
     const decorate = (m, voice) => ({
         id: m.id || '',
@@ -63,17 +71,18 @@
     const draft = () => button(composer, SEND) && button(composer, CANCEL);
     const recorder = () => recording() ? 'recording' : draft() ? 'ready' : 'idle';
     const stopPlayback = () => {
-        if (active?.isConnected) button(active, PAUSE)?.click();
+        if (active?.isConnected) (button(active, PAUSE) || (isPlaying(active) ? toggle(active) : null))?.click();
         active = null;
         queue.length = 0;
     };
 
     async function play(row) {
-        const playButton = button(row, PLAY);
+        // The row's toggle by shape first; its known Play words are the fallback.
+        const playButton = toggle(row) || button(row, PLAY);
         if (!playButton) return false;
         playButton.click();
         active = row;
-        return !!await F.waitFor(() => button(row, PAUSE), 4000, 100);
+        return !!await F.waitFor(() => isPlaying(row), 4000, 100);
     }
 
     async function read(count) {
@@ -111,7 +120,7 @@
     }
 
     async function pulse() {
-        const playing = active?.isConnected && button(active, PAUSE);
+        const playing = active?.isConnected && isPlaying(active);
         if (!playing) active = null;
         const scroller = log() && F.scroller(log());
         if (scroller && scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 10) {
@@ -147,7 +156,7 @@
         case 'pulse': return {...await pulse(), recorder: recorder()};
         case 'play': {
             if (recorder() !== 'idle') return {error: 'recording'};
-            const wasPlaying = active && voiceId(active) === value && button(active, PAUSE);
+            const wasPlaying = active && voiceId(active) === value && isPlaying(active);
             stopPlayback();
             if (wasPlaying) return {};
             let row = rows().find(row => voiceId(row) === value);
@@ -176,7 +185,12 @@
             start.click();
             const ready = await F.waitFor(() => recording() || [...document.querySelectorAll('[role=dialog]')]
                 .find(d => F.visible(d) && MIC_DIALOG.test(label(d))), 5000, 100);
-            if (ready?.matches('[role=dialog]')) button(ready, /^(ok|okay)$/i)?.click();
+            if (ready?.matches('[role=dialog]')) {
+                // The permission dialog's confirm by shape: its last text
+                // button. The OK wordlist is the fallback.
+                const choices = [...ready.querySelectorAll('button,[role=button]')].filter(e => F.visible(e) && F.enabled(e) && label(e));
+                (button(ready, /^(ok|okay)$/i) || choices[choices.length - 1])?.click();
+            }
             await F.waitFor(recording, 5000, 100);
             return {recorder: recorder(), error: recording() ? undefined : 'microphone'};
         }

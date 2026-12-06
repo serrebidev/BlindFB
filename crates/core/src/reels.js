@@ -96,20 +96,19 @@
       return r.height > 0 && r.top >= -10 && r.top < innerHeight / 2;
     });
     const hasAuthor = card => [...card.querySelectorAll('a[href]')].some(a => F.clean(a.innerText || ''));
+    // The card by shape first, in any language: the first ancestor of the
+    // video holding both a labeled action button (any wording) and the
+    // author's link.
     let card = video;
-    while (card && ![...card.querySelectorAll('[role=button][aria-label]')].some(b => F.visible(b) && W.comment.test(label(b)))) card = card.parentElement;
-    if (card && hasAuthor(card)) return card;
-    // The comment label above is only known in the languages in labels.js.
-    // In any other Facebook language the labeled climb never matches and
-    // the list came back empty, so fall back to the card's shape: the
-    // first ancestor holding both a labeled action button (any wording)
-    // and the author's link.
-    card = video;
     for (let depth = 0; card && depth < 20; depth++, card = card.parentElement) {
       const hasAction = [...card.querySelectorAll('[role=button][aria-label]')].some(b => F.visible(b) && label(b));
       if (hasAction && hasAuthor(card)) return card;
     }
-    return null;
+    // Fallback: climb to the ancestor holding the Comment button, by its
+    // known words.
+    card = video;
+    while (card && ![...card.querySelectorAll('[role=button][aria-label]')].some(b => F.visible(b) && W.comment.test(label(b)))) card = card.parentElement;
+    return card && hasAuthor(card) ? card : null;
   }
 
   async function recommended(count) {
@@ -135,7 +134,16 @@
       }
       if (rows.length >= count) break;
       const before = location.href;
-      const next = [...document.querySelectorAll('[role=button][aria-label]')].filter(b => F.visible(b) && W.nextReel.test(label(b)));
+      let next = [...document.querySelectorAll('[role=button][aria-label]')].filter(b => F.visible(b) && W.nextReel.test(label(b)));
+      if (next.length !== 1) {
+        // Shape fallback: the one labeled button inside the current card's
+        // container but outside the card itself, after the card's own
+        // buttons in document order — the viewer's next-card control.
+        const container = card.parentElement;
+        const all = [...document.querySelectorAll('[role=button][aria-label]')].filter(b => F.visible(b) && label(b));
+        const structural = container ? all.filter(b => container.contains(b) && !card.contains(b)) : [];
+        next = structural.length === 1 ? structural : next;
+      }
       if (next.length !== 1) break;
       next[0].click();
       if (!await F.waitFor(() => location.href !== before && currentCard(), 6000)) break;

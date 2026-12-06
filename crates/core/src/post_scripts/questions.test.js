@@ -114,3 +114,69 @@ function fixture() {
   assert.equal(f.submitted, 1);
   console.log('Participation fixtures passed: DOM order, native choices, rules, validation, stale forms, cancel, single submission.');
 })().catch(error => {console.error(error); process.exitCode = 1;});
+
+// German Participation review: "Absenden" (submit) and "Abbrechen" (cancel)
+// are in no wordlist in questions.js. Submit is found by shape — the button
+// after every answer control; Cancel by shape — the button before them all.
+// Positions are real document order, as in Facebook's dialog (header first,
+// footer last).
+function fixtureDe() {
+  let submitted = 0, cancelled = 0;
+  const order = [];
+  const node = (attrs = {}, extra = {}) => {
+    const made = {
+      isConnected: true, visible: true, innerText: '', labels: [],
+      getAttribute: key => attrs[key] || '', closest: () => null,
+      compareDocumentPosition: other => order.indexOf(other) < order.indexOf(made) ? 2 : 4, ...extra,
+    };
+    order.push(made);
+    return made;
+  };
+  const root = node({}, {contains: () => false});
+  const d = node({}, {innerText: 'Gruppenfragen\nWohnst du in Hope?'});
+  const cancel = node({'aria-label': 'Abbrechen'}, {click() {cancelled++; d.isConnected = false;}});
+  const section = node({}, {parentElement: d, lines: ['Wohnst du in Hope?'], contains: e => radios.includes(e)});
+  const radios = ['ja', 'nein'].map(value => node({'aria-labelledby': value}, {
+    type: 'radio', name: 'radio', checked: false, parentElement: section,
+    closest: () => section, click() { radios.forEach(e => e.checked = e === this); },
+  }));
+  const text = node({'aria-label': 'Handelt dein Inhalt von Hope?'}, {
+    type: 'textarea', tagName: 'TEXTAREA', parentElement: d, value: '', dispatchEvent() {},
+  });
+  const check = node({'aria-label': 'Ich stimme den Gruppenregeln zu'}, {
+    type: 'checkbox', checked: false, parentElement: d, click() {this.checked = !this.checked;},
+  });
+  const submit = node({'aria-label': 'Absenden'}, {click() {submitted++; d.isConnected = false;}});
+  const fields = [text, ...radios, check];
+  d.contains = e => fields.includes(e) || e === submit || e === cancel;
+  d.querySelector = selector => selector.includes('input[type=radio]') ? text : null;
+  d.querySelectorAll = selector => selector === '[role=button],button' ? [cancel, submit] : fields;
+  const document = {
+    querySelectorAll: () => [root, d],
+    getElementById: id => ({textContent: id}),
+    createTreeWalker: p => {
+      const nodes = (p.lines || []).map(value => ({nodeValue: value, parentElement: node()}));
+      return {nextNode: () => nodes.shift()};
+    },
+  };
+  const F = {clean: s => s.trim(), visible: e => e.visible && e.isConnected, enabled: () => true, waitFor: async fn => fn()};
+  class Input {set value(value) {this.valueWritten = value;}}
+  const window = {__fb: F};
+  vm.runInNewContext(source, {window, document, NodeFilter: {SHOW_TEXT: 4}, HTMLInputElement: Input, HTMLTextAreaElement: Input, Event: class {}});
+  return {api: window.__blindfbQuestions, d, radios, text, check,
+    get submitted() {return submitted;}, get cancelled() {return cancelled;}};
+}
+
+(async () => {
+  const de = fixtureDe();
+  const form = JSON.parse(de.api.read(de.d)).participation;
+  assert.deepEqual(form.fields.map(x => x.kind), ['text', 'choice', 'check']);
+  assert.equal(await de.api.submit(form.token, ['Ja, aus Hope.', 0, true]), 'submitted', 'German Submit found by shape');
+  assert.equal(de.submitted, 1);
+  assert.equal(de.radios[0].checked, true);
+  const de2 = fixtureDe();
+  const form2 = JSON.parse(de2.api.read(de2.d)).participation;
+  assert.equal(de2.api.cancel(form2.token), 'cancelled', 'German Cancel found by shape');
+  assert.equal(de2.cancelled, 1);
+  assert.equal(de2.submitted, 0);
+})().catch(error => {console.error(error); process.exitCode = 1;});

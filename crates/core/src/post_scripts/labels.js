@@ -1,8 +1,16 @@
-// Facebook's own words for every button, badge and time BlindFB looks for, in each
-// language seen so far (English, French, Vietnamese, Russian, Estonian, Czech, Slovak). Facebook mixes languages on one
-// page — a French page can keep an English Share button — so every pattern accepts
-// all of them. French values come from docs/fr-labels.md. Facebook writes the
-// apostrophe as ’ (U+2019); patterns accept ' as well.
+// FALLBACK ONLY (language overhaul, 2026-12-06): these wordlists are the last
+// resort, not the detector. Every consumer first tries a structural signal —
+// roles, document order, aria-pressed / aria-expanded / aria-haspopup, the
+// [data-ad-rendering-role] markers, href patterns, or what an element contains
+// — which Facebook's DOM provides in every interface language. A pattern below
+// runs only when the structural check finds nothing (or the value being read
+// is plain backend text with no DOM behind it at all). Facebook's own words
+// for every button, badge and time BlindFB looks for, in each language seen so
+// far (English, French, Vietnamese, Russian, Estonian, Czech, Slovak). Facebook
+// mixes languages on one page — a French page can keep an English Share
+// button — so every pattern accepts all of them. French values come from
+// docs/fr-labels.md. Facebook writes the apostrophe as ’ (U+2019); patterns
+// accept ' as well.
 (() => {
   const A = "['’]";
   const exact = (body, flags = 'i') => new RegExp('^(?:' + body + ')$', flags);
@@ -142,6 +150,45 @@
       if (removal) return kind;
       return kind === 'like' && String(pressed) !== 'true' ? 'none' : kind;
     },
+  };
+  // --- Structural signals (language-independent; consumers try these first) ---
+  // True when `b` comes after `a` in document order, whichever of the two
+  // implements compareDocumentPosition. False when neither does (fixtures and
+  // very old layouts), so a structural check can never fire on a guess.
+  L.after = (a, b) => {
+    try {
+      if (a && b && typeof b.compareDocumentPosition === 'function' && (b.compareDocumentPosition(a) & 2)) return true;
+      if (a && b && typeof a.compareDocumentPosition === 'function' && (a.compareDocumentPosition(b) & 4)) return true;
+    } catch {}
+    return false;
+  };
+  // The canonical order of Facebook's reaction picker, in every language:
+  // Like, Love, Care, Haha, Wow, Sad, Angry. A picker dialog's choices can be
+  // picked by index instead of by name.
+  L.REACTION_ORDER = ['like', 'love', 'care', 'haha', 'wow', 'sad', 'angry'];
+  // A post's action row, found from Facebook's own like_button marker: climb
+  // from the marker to the first ancestor holding at least three buttons —
+  // that row is Like, Comment, Share in this order in every language.
+  // Returns the row's button roots in document order, or [] when the marker
+  // or the row shape is not there.
+  L.actionRowButtons = scope => {
+    try {
+      const like = scope && typeof scope.querySelector === 'function'
+        ? scope.querySelector('[data-ad-rendering-role=like_button]') : null;
+      if (!like) return [];
+      for (let row = like; row && typeof row.querySelectorAll === 'function'; row = row.parentElement) {
+        const buttons = [...new Set([...row.querySelectorAll('[role=button],button')]
+          .map(element => (typeof element.closest === 'function' && element.closest('[role=button]')) || element))];
+        if (buttons.length >= 3) return buttons;
+        if (row === scope) break;
+      }
+    } catch {}
+    return [];
+  };
+  // The post's Share button by shape: the last button of its action row.
+  L.postShareButton = scope => {
+    const buttons = L.actionRowButtons(scope);
+    return buttons.length >= 3 ? buttons[buttons.length - 1] : null;
   };
   if (typeof window !== 'undefined') window.__blindfbLabels = L;
   if (typeof module !== 'undefined') module.exports = L;

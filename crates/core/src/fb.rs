@@ -759,7 +759,11 @@ pub fn notifs_args(count: u32) -> Vec<String> {
     vec![
         "eval".to_owned(),
         "https://www.facebook.com/notifications/".to_owned(),
-        format!("{};window.__fb.notifs({count}).then(out=>JSON.stringify({{...out,rows:out.rows.map(row=>{{if(!window.__blindfbLabels.manyReels.test(row[2]))return row;const metadata=window.__blindfbReels.notificationNow(new URL(row[3].v,window.location.origin).href);return metadata?[...row,metadata]:row}})}}))", concat!(include_str!("post_scripts/labels.js"), include_str!("reels.js"))),
+        // A multi-reel notification is recognised by Facebook's own tracking
+        // data (notificationNow validates the alert and content ids and
+        // returns every reel id), never by the notification's words: attach
+        // the metadata whenever it names more than one reel, in any language.
+        format!("{};window.__fb.notifs({count}).then(out=>JSON.stringify({{...out,rows:out.rows.map(row=>{{const metadata=window.__blindfbReels.notificationNow(new URL(row[3].v,window.location.origin).href);return metadata&&metadata.urls.length>1?[...row,metadata]:row}})}}))", concat!(include_str!("post_scripts/labels.js"), include_str!("reels.js"))),
     ]
 }
 

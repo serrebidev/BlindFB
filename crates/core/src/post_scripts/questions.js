@@ -3,6 +3,14 @@
   const F = window.__fb;
   const CONTROL = 'input[type=radio],input[type=checkbox],input[type=text],textarea,[role=textbox][contenteditable=true]';
   const text = e => F.clean(e.innerText || '');
+  // Document order, language-independent: true when b comes after a.
+  const after = (a, b) => {
+    try {
+      if (typeof b.compareDocumentPosition === 'function' && (b.compareDocumentPosition(a) & 2)) return true;
+      if (typeof a.compareDocumentPosition === 'function' && (a.compareDocumentPosition(b) & 4)) return true;
+    } catch {}
+    return false;
+  };
   const name = e => F.clean(e.getAttribute('aria-label') || (e.getAttribute('aria-labelledby') || '').split(/\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ') || [...(e.labels || [])].map(text).join(' '));
   let saved = null, serial = 0;
   const snapshot = (form, answers = [], error = '') => JSON.stringify({participation: {
@@ -86,7 +94,13 @@
     try {
       button = await F.waitFor(() => {
         current(token);
-        const buttons = [...form.d.querySelectorAll('[role=button],button')].filter(e => F.visible(e) && F.enabled(e) && /^(Submit|Submit answers|Send|Gửi|Envoyer|Soumettre|Отправить|Saada)$/i.test(name(e) || text(e)));
+        const all = [...form.d.querySelectorAll('[role=button],button')].filter(e => F.visible(e) && F.enabled(e));
+        // Submit by shape first: a native submit button, or the one button
+        // that comes after every answer control in the form (the footer
+        // action, any language). Its known words are the fallback.
+        const controls = [...form.d.querySelectorAll(CONTROL)];
+        const afterAll = all.filter(e => e.type === 'submit' || controls.length && controls.every(c => after(c, e)));
+        const buttons = afterAll.length ? [afterAll[afterAll.length - 1]] : all.filter(e => /^(Submit|Submit answers|Send|Gửi|Envoyer|Soumettre|Отправить|Saada)$/i.test(name(e) || text(e)));
         return buttons.length === 1 ? buttons[0] : null;
       }, 3000);
       if (!button) throw Error('Facebook has not enabled Submit. Check your answers and agreement to the group rules.');
@@ -103,7 +117,13 @@
 
   function cancel(token) {
     const {d} = current(token);
-    const buttons = [...d.querySelectorAll('[role=button],button')].filter(e => F.visible(e) && /^(Cancel|Close|Hủy|Đóng|Annuler|Fermer|Отмена|Закрыть|Tühista|Sulge)$/i.test(name(e) || text(e)));
+    const all = [...d.querySelectorAll('[role=button],button')].filter(e => F.visible(e));
+    // Close by shape first: the one button that comes before every answer
+    // control (the dialog header's X / Cancel, any language). Its known
+    // words are the fallback.
+    const controls = [...d.querySelectorAll(CONTROL)];
+    const beforeAll = all.filter(e => controls.length && controls.every(c => after(e, c)));
+    const buttons = beforeAll.length ? beforeAll : all.filter(e => /^(Cancel|Close|Hủy|Đóng|Annuler|Fermer|Отмена|Закрыть|Tühista|Sulge)$/i.test(name(e) || text(e)));
     if (buttons.length !== 1) throw Error('Close the participation review on Facebook before trying again.');
     saved = null;
     buttons[0].click();
