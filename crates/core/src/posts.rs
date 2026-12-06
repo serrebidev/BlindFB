@@ -473,7 +473,11 @@ pub fn photo_id(url: &str) -> &str {
 /// only a small preview (about 470 pixels wide), the photo page the original.
 /// `step` 1 or -1 moves to the next or previous photo of the same post or album
 /// first (Facebook goes round: after the last comes the first).
-/// Returns JSON `{"path": <saved file>, "alt": <Facebook's description>, "url": <photo page>}`.
+/// Returns JSON `{"path": <saved file>, "alt": <Facebook's description>, "url": <photo page>,
+/// "display_path": <raw RGBA display copy>, "width": …, "height": …}`.
+/// The display copy is decoded and downscaled here, on the photo worker
+/// thread, so the viewer's UI thread never decodes a full-size photo
+/// (audit H4); `path` still names the original download for save/describe.
 pub fn photo(fb: &Fb, url: &str, step: i32) -> Result<String, String> {
     if !is_photo_url(url) {
         return Err(t("This link is not a Facebook photo."));
@@ -500,7 +504,18 @@ pub fn photo(fb: &Fb, url: &str, step: i32) -> Result<String, String> {
     let path = photo_path(page, &bytes);
     std::fs::write(&path, bytes)
         .map_err(|e| tf!("The photo could not be saved: {error}", error = e))?;
-    Ok(json!({"path": path, "alt": found["alt"].as_str().unwrap_or(""), "url": page}).to_string())
+    // Decode + downscale the display copy now, on this worker thread; the
+    // UI thread only reads the raw pixels back (photo_display module).
+    let display = crate::photo_display::prepare(&path, &path.with_extension("display.rgba"))?;
+    Ok(json!({
+        "path": path,
+        "alt": found["alt"].as_str().unwrap_or(""),
+        "url": page,
+        "display_path": display.rgba_path,
+        "width": display.width,
+        "height": display.height,
+    })
+    .to_string())
 }
 
 fn photo_path(page: &str, bytes: &[u8]) -> std::path::PathBuf {

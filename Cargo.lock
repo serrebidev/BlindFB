@@ -273,6 +273,7 @@ name = "blindfb-core"
 version = "0.7.152"
 dependencies = [
  "flate2",
+ "image",
  "patois",
  "rookie-cookies",
  "rusqlite",

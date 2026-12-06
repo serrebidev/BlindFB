@@ -17,6 +17,8 @@ tar = "0.4"
 # rookie-cookies 0.6.0 also links libsqlite3-sys 0.38.2.
 rusqlite = { version = "=0.40.2", features = ["bundled"] }
 tungstenite = "0.30"
+# Same feature set the app crate uses: photo display copies decode JPEG/PNG only.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 
 [target.'cfg(windows)'.dependencies]
 rookie-cookies = "=0.6.0"

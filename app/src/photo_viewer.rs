@@ -86,10 +86,22 @@ pub(super) fn show(ui: &Ui, modal: Option<Dialog>, step: i32, result: Result<Str
         let path = value["path"].as_str().unwrap_or_default().to_owned();
         let url = value["url"].as_str().unwrap_or_default().to_owned();
         let alt = value["alt"].as_str().unwrap_or_default().trim().to_owned();
-        let picture = image::open(&path)
-            .map_err(|e| tf!("The photo could not be opened: {error}", error = e))?
-            .to_rgba8();
-        let bitmap = Bitmap::from_rgba(picture.as_raw(), picture.width(), picture.height())
+        // No decode on this UI thread (audit H4): the photo worker already
+        // decoded and downscaled a raw-RGBA display copy; reading it back
+        // and building the bitmap is a memory copy. `path` still names the
+        // original download, which Ctrl+S saves and Ctrl+D describes.
+        let display = blindfb_core::photo_display::DisplayPhoto {
+            rgba_path: value["display_path"].as_str().unwrap_or_default().into(),
+            width: u32::try_from(value["width"].as_u64().unwrap_or_default())
+                .unwrap_or_default(),
+            height: u32::try_from(value["height"].as_u64().unwrap_or_default())
+                .unwrap_or_default(),
+        };
+        if display.width == 0 || display.height == 0 {
+            return Err(t("The photo could not be opened."));
+        }
+        let raw = blindfb_core::photo_display::read_rgba(&display)?;
+        let bitmap = Bitmap::from_rgba(&raw, display.width, display.height)
             .ok_or_else(|| t("The photo could not be opened."))?;
         Ok((path, url, alt, bitmap))
     });

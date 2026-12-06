@@ -20,6 +20,7 @@ pub mod labels;
 pub mod login_approval;
 pub mod media;
 pub mod page_errors;
+pub mod photo_display;
 pub mod mpv;
 pub mod post_menu;
 pub mod posts;
