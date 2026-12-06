@@ -135,6 +135,8 @@ struct ReaderState {
     links: Vec<Link>,
     /// The post's own links, restored when no comment with links is selected.
     post_links: Vec<Link>,
+    /// The latest reader text and links before appending image descriptions.
+    post_source: Option<(String, Vec<Link>)>,
     comments_incomplete: bool,
     /// The comment whose links are showing, when the list is a comment's.
     links_for: Option<String>,
@@ -220,6 +222,26 @@ impl PostReader {
         .to_owned();
         self.message(ui, &t("Describing…"));
         super::request_description(ui, target, Some(self.session));
+    }
+
+    fn render_post(&self, preserve_selection: bool) {
+        let mut state = self.state.borrow_mut();
+        let Some((body, links)) = &state.post_source else { return };
+        let mut links = links.clone();
+        let photos = describe_reader_photos(&mut links, super::cached_photo_text);
+        let text = photos.as_deref().map_or_else(
+            || body.as_str().into(),
+            |photos| super::details_with_description(body.trim_end(), Some(photos)),
+        );
+        if self.post.get_value() != text.as_ref() {
+            let selection = preserve_selection.then(|| self.post.get_selection());
+            self.post.change_value(&text);
+            if let Some((start, end)) = selection {
+                let last = self.post.get_last_position();
+                self.post.set_selection(start.min(last), end.min(last));
+            }
+        }
+        state.post_links = links;
     }
 
     fn controls(&self) {
@@ -1115,6 +1137,7 @@ fn open_requested(
             comments: Vec::new(),
             links: initial_links.clone(),
             post_links: initial_links,
+            post_source: None,
             comments_incomplete: false,
             links_for: None,
             video: autoplay.then(|| target.to_owned()),
@@ -1734,6 +1757,23 @@ fn description_target<'a>(opened: &'a str, post: &'a str, link: Option<&'a str>)
         .unwrap_or(post)
 }
 
+fn reader_photo_targets(opened: &str, links: &[Link]) -> Vec<String> {
+    let mut seen = std::collections::HashSet::new();
+    std::iter::once(opened)
+        .chain(links.iter().map(|link| link.url.as_str()))
+        .filter(|url| is_photo_url(url) && seen.insert(blindfb_core::posts::photo_id(url)))
+        .take(blindfb_core::describe::MAX_POST_PHOTOS)
+        .map(str::to_owned)
+        .collect()
+}
+
+pub(super) fn photos_ready(ui: &Ui, session: u64) {
+    if let Some(reader) = active(ui, session) {
+        reader.render_post(true);
+        reader.follow_comment_links();
+    }
+}
+
 fn describe_reader_photos(
     links: &mut [Link],
     cached: impl Fn(&str) -> Option<String>,
@@ -1741,7 +1781,7 @@ fn describe_reader_photos(
     let mut photos = Vec::new();
     for link in links.iter_mut().filter(|link| is_photo_url(&link.url)) {
         let photo = cached(&link.url).or_else(|| {
-            (link.label != "Photo" && link.label != t("Full post on Facebook"))
+            (link.label != "Photo" && link.label != t("Photo") && link.label != t("Full post on Facebook"))
                 .then(|| link.label.clone())
         });
         link.label = super::photo_link_label(photo.as_deref());
@@ -1769,6 +1809,12 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
             reader.message(ui, &tf!("{error} Your draft has been kept.", error = error));
         }
         Ok(mut detail) => {
+            if is_photo_url(&reader.url)
+                && !detail.links.iter().any(|link| is_photo_url(&link.url)
+                    && blindfb_core::posts::photo_id(&link.url) == blindfb_core::posts::photo_id(&reader.url))
+            {
+                detail.links.push(Link { label: t("Photo"), url: reader.url.clone(), profile: None });
+            }
             if let Some(confirmed) = reader.state.borrow().confirmed_reaction.clone() {
                 detail.reaction = Some(confirmed);
             }
@@ -1790,15 +1836,14 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
                     .map(|c| c.id.clone())
             });
             let text = format!("{}\n\n{}\n\n{}", detail.author, detail.text, detail.time);
-            let photos = describe_reader_photos(&mut detail.links, super::cached_photo_text);
-            let text = if let Some(photos) = photos.as_deref() {
-                super::details_with_description(text.trim_end(), Some(photos))
+            let auto_photos = if alert && blindfb_core::describe::auto_describe_lists() {
+                reader_photo_targets(&reader.url, &detail.links)
+                    .into_iter()
+                    .filter(|url| super::cached_photo_text(url).is_none())
+                    .collect()
             } else {
-                text.as_str().into()
+                Vec::new()
             };
-            if reader.post.get_value() != text.as_ref() {
-                reader.post.change_value(&text);
-            }
             for (index, comment) in detail.comments.iter().enumerate() {
                 let row = comment_row(comment, &detail.comments);
                 if index < reader.comments.get_count() as usize {
@@ -1840,7 +1885,7 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
                 state.comments = detail.comments;
                 state.comments_incomplete = incomplete;
                 state.target = detail.url;
-                state.post_links = detail.links;
+                state.post_source = Some((text, detail.links));
                 state.video = detail.video;
                 state.reaction = detail.reaction;
                 let identity = detail.comment_identity.as_ref().map(|identity| {
@@ -1853,7 +1898,14 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
                 state.comment_identity = detail.comment_identity;
                 state.loaded = true;
             }
+            reader.render_post(false);
             reader.follow_comment_links();
+            if !auto_photos.is_empty() {
+                let _ = ui.jobs.send(Job {
+                    task: Task::DescribeReaderPhotos(auto_photos),
+                    tag: Tag::ReaderPhotosReady(session),
+                });
+            }
             if sent {
                 reader.composer.change_value("");
                 reader.cancel_reply();
@@ -1928,6 +1980,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn opened_and_attached_photos_queue_once_by_id_with_the_existing_limit() {
+        let opened = "https://www.facebook.com/photo/?fbid=12&set=a.34";
+        let links = ["/photo.php?fbid=12", "/photo/?fbid=13", "/photo/?fbid=14",
+            "/photo/?fbid=15", "/photo/?fbid=16", "/other/posts/10"]
+            .map(|path| Link {
+                label: String::new(),
+                url: format!("https://www.facebook.com{path}"),
+                profile: None,
+            });
+        assert_eq!(reader_photo_targets(opened, &links), [
+            opened,
+            "https://www.facebook.com/photo/?fbid=13",
+            "https://www.facebook.com/photo/?fbid=14",
+            "https://www.facebook.com/photo/?fbid=15",
+        ]);
+    }
+
+    #[test]
     fn describe_shortcut_keeps_the_opened_photo_after_resolving_its_parent_post() {
         let photo = "https://www.facebook.com/photo/?fbid=12&set=a.34";
         let parent = "https://www.facebook.com/example/posts/42";
@@ -1978,6 +2048,7 @@ mod tests {
             comments: Vec::new(),
             links: Vec::new(),
             post_links: Vec::new(),
+            post_source: None,
             comments_incomplete: false,
             links_for: None,
             video: None,

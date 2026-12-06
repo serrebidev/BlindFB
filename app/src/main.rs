@@ -379,6 +379,7 @@ enum Tag {
     /// the same pipeline as the automatic one, but the answer is shown
     /// (and a failure says why) instead of staying silent.
     DescribePost { target: String, reader: Option<u64> },
+    ReaderPhotosReady(u64),
     Reacted { post: String, reaction: String, account: u64, reader: Option<u64> },
     /// A comment sent from the list views: success must say so, not "Done",
     /// and a comments view showing that post refreshes to show it (issue #22).
@@ -500,6 +501,7 @@ enum Task {
     Photo { url: String, step: i32 },
     /// Describe the selected post with the user's OpenRouter key.
     DescribePost { target: String },
+    DescribeReaderPhotos(Vec<String>),
     PostReelReact {
         page: String,
         reaction: String,
@@ -1492,6 +1494,22 @@ fn spawn_worker(
                 });
                 continue;
             }
+            if let Task::DescribeReaderPhotos(targets) = job.task {
+                if let (Some(fb), Some(key)) = (fb.clone(), blindfb_core::describe::api_key()) {
+                    let (tag, done) = (job.tag, done.clone());
+                    thread::spawn(move || {
+                        let model = blindfb_core::describe::model();
+                        let mut ready = false;
+                        for target in targets {
+                            ready |= blindfb_core::describe::describe_photo(&fb, &target, &key, &model).is_ok();
+                        }
+                        if ready {
+                            let _ = done.send(Done { tag, result: Ok(String::new()) });
+                        }
+                    });
+                }
+                continue;
+            }
             let video = match &job.task {
                 Task::PostVideo { page, target } => Some((page.clone(), target.clone())),
                 _ => None,
@@ -1589,6 +1607,7 @@ fn spawn_worker(
                 Task::PostVideo { .. } => unreachable!("video preparation runs independently"),
                 Task::Photo { .. } => unreachable!("photo downloads run independently"),
                 Task::DescribePost { .. } => unreachable!("descriptions run independently"),
+                Task::DescribeReaderPhotos(_) => unreachable!("descriptions run independently"),
                 Task::PostReelReact { page, reaction } => match &fb {
                     Some(fb) => blindfb_core::posts::reel_react(fb, &page, &reaction),
                     None => Err(t("The Facebook backend is not installed")),
@@ -4936,6 +4955,7 @@ fn apply_done(ui: &Ui, done: Done) {
             }
         },
         Tag::DescribeImage => photo_viewer::show_description(ui, done.result),
+        Tag::ReaderPhotosReady(session) => post_dialog::photos_ready(ui, session),
         Tag::DescribePost { target, reader } => {
             // The user asked, so the answer is
             // spoken — the description in its dialog (and on the row),
@@ -4952,7 +4972,9 @@ fn apply_done(ui: &Ui, done: Done) {
             match done.result {
                 Ok(text) if !text.is_empty() => {
                     apply_description(ui, &target, &text);
-                    if reader.is_none() {
+                    if let Some(session) = reader {
+                        post_dialog::photos_ready(ui, session);
+                    } else {
                         ui.status(&t("Done"));
                     }
                     photo_viewer::show_description_text(parent, &text);

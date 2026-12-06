@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.146 - 2026-12-06
+
+- The post reader automatically describes opened and attached photos when automatic descriptions are enabled, including photos in shared posts. Descriptions appear in the post text and Links list without moving keyboard focus.
+- A shared photo's hidden title no longer pulls scrambled timestamp characters into the post caption.
+
 ## v0.7.145 - 2026-12-05
 
 - Ctrl+D and the Describe photo command work directly in the post reader. A selected photo link or the photo you opened takes priority over the parent post, and the description opens over the reader.

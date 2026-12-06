@@ -3982,12 +3982,12 @@ msgid "Model for image descriptions"
 msgstr "Pildikirjelduse mudel"
 
 #: app/src\settings_dialog.rs:83
-msgid "&Automatically describe images in post lists"
-msgstr "Kirjelda postituste loendis olevaid pilte &automaatselt"
+msgid "&Automatically describe images in post lists and the reader"
+msgstr "Kirjelda postituste loendis ja lugejas olevaid pilte &automaatselt"
 
 #: app/src\settings_dialog.rs:85
-msgid "Automatically describe images in post lists"
-msgstr "Kirjelda postituste loendis olevaid pilte automaatselt"
+msgid "Automatically describe images in post lists and the reader"
+msgstr "Kirjelda postituste loendis ja lugejas olevaid pilte automaatselt"
 
 #: app/src\settings_dialog.rs:92
 msgid "OpenRouter may charge for descriptions. BlindFB saves descriptions of Facebook photos for reuse. Models marked (text only) cannot describe images. Leave the key field blank to keep the saved key."

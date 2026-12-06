@@ -80,9 +80,9 @@ pub(super) fn show(ui: &super::Ui) {
     root.add(&model, 0, SizerFlag::Expand | SizerFlag::All, 6);
 
     let auto = CheckBox::builder(&dialog)
-        .with_label(&t("&Automatically describe images in post lists"))
+        .with_label(&t("&Automatically describe images in post lists and the reader"))
         .build();
-    auto.set_name(&t("Automatically describe images in post lists"));
+    auto.set_name(&t("Automatically describe images in post lists and the reader"));
     let automatic_before = describe::auto_describe_lists();
     auto.set_value(automatic_before);
     root.add(&auto, 0, SizerFlag::All, 6);

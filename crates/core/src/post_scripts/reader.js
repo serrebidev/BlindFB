@@ -235,7 +235,8 @@
       if (title.closest(ARTICLE) || messages.some(message => message.contains(title))) continue;
       let card = title;
       while (card && card !== scope && !lines(card).length) card = card.parentElement;
-      if (!card || card === scope || messages.some(message => card.contains(message)) || card.querySelector('[data-ad-rendering-role=like_button]') || found.some(other => other.contains(card))) continue;
+      // A hidden title beside a shared photo can lead up into the post's header.
+      if (!card || card === scope || messages.some(message => card.contains(message)) || card.querySelector('[data-ad-rendering-role=profile_name],[data-ad-rendering-role=like_button]') || found.some(other => other.contains(card))) continue;
       found.push(card);
     }
     return found.map(card => {

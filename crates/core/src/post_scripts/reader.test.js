@@ -646,6 +646,16 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   const photos = fixture('post-photo');
   const photoDetail = JSON.parse(await photos.api.initialize('https://www.facebook.com/a/posts/1'));
   assert.deepEqual(photoDetail.links, [{label: 'A mountain', url: 'https://www.facebook.com/photo/?fbid=123'}]);
+  const sharedPhoto = fixture('post-photo');
+  const originalQuery = sharedPhoto.scope.querySelectorAll;
+  const header = {lines: ['Original author', 's', 'S', 'r'], closest: () => null,
+    querySelector: selector => selector.includes('profile_name') ? {} : null};
+  const hiddenTitle = {visible: false, lines: ['Hidden title'], parentElement: header, closest: () => null};
+  sharedPhoto.scope.querySelectorAll = selector => selector === '[data-ad-rendering-role=title]' ? [hiddenTitle] :
+    selector === '[data-ad-rendering-role=story_message]' ? [] : originalQuery(selector);
+  const sharedPhotoDetail = JSON.parse(await sharedPhoto.api.initialize('https://www.facebook.com/a/posts/1'));
+  assert.equal(sharedPhotoDetail.text, '', 'an unrelated hidden title must not pull header fragments into the caption');
+  assert.deepEqual(sharedPhotoDetail.links, photoDetail.links);
   const paged = fixture('more');
   paged.article('1');
   const firstBatch = JSON.parse(await paged.api.initialize('https://www.facebook.com/a/posts/1', 1));
