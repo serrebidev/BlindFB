@@ -186,6 +186,7 @@ fn reaction_label(reaction: &str) -> String {
         "wow" => t("Wow"),
         "sad" => t("Sad"),
         "angry" => t("Angry"),
+        "none" => t("Remove reaction"),
         other => other[..1].to_uppercase() + &other[1..],
     }
 }
@@ -390,9 +391,6 @@ impl ChatWindow {
             }
             id if (ID_MSG_REACT..ID_MSG_REACT + REACTIONS.len() as i32).contains(&id) => {
                 let reaction = REACTIONS[(id - ID_MSG_REACT) as usize];
-                if reaction == "none" {
-                    return;
-                }
                 let Some((text, nth)) = self.selected_match() else {
                     self.note(&t("That message has no text to react to."));
                     return;
@@ -402,12 +400,16 @@ impl ChatWindow {
                     task: Task::Fb(msg_react_args(&id, reaction, Some(&text), nth), None),
                     tag: Tag::Text,
                 });
-                // TRANSLATORS: {reaction} is a reaction name in lower case (like, love…)
-                self.note(&tf!(
-                    "Reacting {reaction} to: {text}",
-                    reaction = reaction_label(reaction).to_lowercase(),
-                    text = text
-                ));
+                if reaction == "none" {
+                    self.note(&tf!("Removing your reaction to: {text}", text = text));
+                } else {
+                    // TRANSLATORS: {reaction} is a reaction name in lower case (like, love…)
+                    self.note(&tf!(
+                        "Reacting {reaction} to: {text}",
+                        reaction = reaction_label(reaction).to_lowercase(),
+                        text = text
+                    ));
+                }
             }
             _ => {}
         }
@@ -571,9 +573,6 @@ pub(super) fn open(ui: &Ui, record: &Record) {
             .build();
         let react = Menu::builder().build();
         for (i, reaction) in REACTIONS.iter().enumerate() {
-            if *reaction == "none" {
-                continue;
-            }
             let label = reaction_label(reaction);
             react.append(ID_MSG_REACT + i as i32, &label, "", ItemKind::Normal);
         }

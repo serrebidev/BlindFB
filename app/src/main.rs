@@ -6424,11 +6424,15 @@ fn msg_react_selected(ui: &Ui, reaction: &str) {
         task: Task::Fb(msg_react_args(&chat, reaction, Some(&text), nth), None),
         tag: Tag::Text,
     });
-    ui.status(&tf!(
-        "Reacting {reaction} to: {text}",
-        reaction = reaction_name(reaction),
-        text = text
-    ));
+    if reaction == "none" {
+        ui.status(&tf!("Removing your reaction to: {text}", text = text));
+    } else {
+        ui.status(&tf!(
+            "Reacting {reaction} to: {text}",
+            reaction = reaction_name(reaction),
+            text = text
+        ));
+    }
 }
 
 fn send_composed(ui: &Ui) {
@@ -6943,9 +6947,6 @@ fn show_item_menu(ui: &Ui) {
             );
             let react = Menu::builder().build();
             for (i, reaction) in REACTIONS.iter().enumerate() {
-                if *reaction == "none" {
-                    continue;
-                }
                 let label = reaction_label(reaction);
                 react.append(ID_MSG_REACT_BASE + i as i32, &label, "", ItemKind::Normal);
             }
