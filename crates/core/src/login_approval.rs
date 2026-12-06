@@ -50,6 +50,35 @@ pub fn answer(fb: &Fb, choice: &str) -> Result<String, String> {
     result
 }
 
+/// True when an answer label reads as denying the login: it says
+/// "not me" or uses the word "No" (case-insensitive). Facebook returns the
+/// answers in DOM order with no semantics, so the deny answer must be
+/// recognised by its wording, never by its position.
+pub fn is_deny_choice(label: &str) -> bool {
+    let lower = label.to_lowercase();
+    if lower.contains("not me") {
+        return true;
+    }
+    lower
+        .split(|c: char| !c.is_alphanumeric())
+        .any(|word| word == "no")
+}
+
+/// Index of the answer to pre-select in the approval dialog: the deny
+/// answer ([`is_deny_choice`]), so a blind user who just presses Enter
+/// sends the safe answer even if Facebook reorders the buttons or adds
+/// another one. Falls back to the last choice only when no choice reads
+/// as a denial. `None` when there are no choices.
+pub fn default_choice_index(choices: &[String]) -> Option<usize> {
+    if choices.is_empty() {
+        return None;
+    }
+    choices
+        .iter()
+        .position(|choice| is_deny_choice(choice))
+        .or(Some(choices.len() - 1))
+}
+
 pub fn parse(output: &str) -> Result<Request, String> {
     let value: serde_json::Value = serde_json::from_str(output.trim())
         .map_err(|_| t("Facebook's login request page could not be read."))?;
@@ -91,6 +120,50 @@ mod tests {
         assert!(!request.answered);
         assert!(parse(r#"{"err":"answer not found"}"#).is_err());
         assert!(parse("not json").is_err());
+    }
+
+    #[test]
+    fn deny_choice_is_recognised_by_wording_not_position() {
+        assert!(is_deny_choice("No, it’s not me"));
+        assert!(is_deny_choice("No, it's not me"));
+        assert!(is_deny_choice("no"));
+        assert!(is_deny_choice("This was not me"));
+        assert!(!is_deny_choice("Yes, it’s me"));
+        assert!(!is_deny_choice("Yes, it's me"));
+        assert!(!is_deny_choice("Report"));
+    }
+
+    #[test]
+    fn default_choice_is_the_deny_answer_wherever_it_sits() {
+        let choices = |labels: &[&str]| labels.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        // The usual order: deny happens to be last.
+        assert_eq!(
+            default_choice_index(&choices(&["Yes, it’s me", "No, it’s not me"])),
+            Some(1)
+        );
+        // Reordered: the old "pick the last" rule would pre-select "Yes".
+        assert_eq!(
+            default_choice_index(&choices(&["No, it’s not me", "Yes, it’s me"])),
+            Some(0)
+        );
+        // An extra button after the deny answer: the old rule would
+        // pre-select that button instead.
+        assert_eq!(
+            default_choice_index(&choices(&["Yes, it’s me", "No, it’s not me", "Report"])),
+            Some(1)
+        );
+        // Case does not matter.
+        assert_eq!(
+            default_choice_index(&choices(&["YES, IT'S ME", "NO, IT'S NOT ME"])),
+            Some(1)
+        );
+    }
+
+    #[test]
+    fn default_choice_falls_back_to_last_only_without_a_deny_answer() {
+        let choices = vec!["Yes, it’s me".to_string(), "Report".to_string()];
+        assert_eq!(default_choice_index(&choices), Some(1));
+        assert_eq!(default_choice_index(&[]), None);
     }
 
     #[test]

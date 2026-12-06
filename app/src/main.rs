@@ -4933,15 +4933,30 @@ fn apply_done(ui: &Ui, done: Done) {
                 Ok(request) => {
                     ui.status(&t("Login request"));
                     let labels: Vec<&str> = request.choices.iter().map(String::as_str).collect();
+                    // Pre-select the deny answer ("No, it's not me"), found by
+                    // its wording, not its position: Facebook returns the
+                    // answers in DOM order, so the last one is not safely the
+                    // deny answer if the buttons are reordered or one is added.
+                    let default_index =
+                        blindfb_core::login_approval::default_choice_index(&request.choices)
+                            .unwrap_or(0);
+                    let preselected = request.choices[default_index].clone();
+                    let text = format!(
+                        "{}\n\n{}",
+                        request.text,
+                        tf!(
+                            "{answer} is selected by default. Press Enter to send that answer, or choose a different answer.",
+                            answer = preselected
+                        )
+                    );
                     let dialog = SingleChoiceDialog::builder(
                         parent,
-                        &request.text,
+                        &text,
                         &t("Login request"),
                         &labels,
                     )
                     .build();
-                    // Facebook's own advice: when unsure, the last answer ("No, it's not me").
-                    dialog.set_selection(labels.len() as i32 - 1);
+                    dialog.set_selection(default_index as i32);
                     let choice = (dialog.show_modal() == ID_OK)
                         .then(|| dialog.get_string_selection())
                         .flatten();
@@ -4969,6 +4984,18 @@ fn apply_done(ui: &Ui, done: Done) {
                     }
                 }
                 Err(e) => {
+                    // Close the tab the read opened, as the no-choices and
+                    // user-cancel paths do; otherwise it stays open in the
+                    // backend browser.
+                    ui.send(Job {
+                        task: Task::Fb(
+                            ["page", blindfb_core::login_approval::PAGE, "close"]
+                                .map(str::to_owned)
+                                .to_vec(),
+                            None,
+                        ),
+                        tag: Tag::Silent,
+                    });
                     ui.status(&t("Error"));
                     show_error(parent, &e, &t("Login request"));
                 }
