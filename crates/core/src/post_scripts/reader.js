@@ -349,9 +349,20 @@
     if (controls().some(element => W.allComments.test(text(element)))) return;
     const triggers = controls().filter(element => W.commentSort.test(text(element)));
     if (triggers.length !== 1) {
-      // Unknown language: the sort control is the one menu trigger outside the
-      // comments themselves; any doubt still leaves the sort as Facebook left it.
-      const structural = controls().filter(element => !element.closest(ARTICLE) && ['menu', 'listbox', 'dialog', 'true'].includes(element.getAttribute('aria-haspopup')));
+      // Unknown language: the sort control is the one menu trigger that sits in
+      // the comments doorway — after the post's Like row, before the first
+      // comment. The post's own menu sits in its header, before the Like row,
+      // so it can never be mistaken for the sort control.
+      const like = root.querySelector('[data-ad-rendering-role=like_button]');
+      const firstArticle = root.querySelectorAll(ARTICLE)[0] || null;
+      const structural = controls().filter(element => {
+        if (element.closest(ARTICLE)) return false;
+        if (!['menu', 'listbox', 'dialog', 'true'].includes(element.getAttribute('aria-haspopup'))) return false;
+        if (typeof element.compareDocumentPosition !== 'function') return true;
+        if (like && !(element.compareDocumentPosition(like) & 2)) return false;
+        if (firstArticle && !(element.compareDocumentPosition(firstArticle) & 4)) return false;
+        return true;
+      });
       if (structural.length !== 1) return;
       triggers.splice(0, triggers.length, structural[0]);
     }
@@ -407,12 +418,14 @@
     };
     // Unknown language: a load control is a button that is not a comment action
     // (not one of the comment's first two own buttons, not its Like, nothing with
-    // a pressed state or a popup) — outside every comment for more comments, or
-    // after the action row inside one for its replies.
+    // a pressed state or a popup, not a bare count) — and it lives in the comments
+    // region: inside a comment, or after the first comment. The post's own
+    // buttons all sit before the first comment and are never load controls.
     const fallbackLoad = element => {
       const text = F.clean(element.innerText || '') || label(element);
       if (!text || W.commentAction.test(text) || W.seeMore.test(text)) return false;
       if (W.allComments.test(text) || W.commentSort.test(text)) return false;
+      if (new RegExp('^(?:' + W.COUNT + ')$').test(text)) return false;
       if (element.getAttribute('aria-haspopup')) return false;
       if (['true', 'false'].includes(element.getAttribute('aria-pressed'))) return false;
       const host = element.closest(ARTICLE);
@@ -424,7 +437,18 @@
     const remaining = () => {
       const all = [...root.querySelectorAll('[role=button],button')].filter(element => F.visible(element));
       const named = all.filter(loadsMore);
-      return named.length ? named : all.filter(fallbackLoad);
+      if (named.length) return named;
+      // No comment loaded yet: nothing structural to expand — never guess at
+      // the post's own buttons while the comments are still arriving.
+      const firstArticle = root.querySelectorAll(ARTICLE)[0] || null;
+      if (!firstArticle) return [];
+      return all.filter(element => {
+        if (!fallbackLoad(element)) return false;
+        if (element.closest(ARTICLE)) return true;
+        // Outside a comment, a load control follows the first comment.
+        if (typeof element.compareDocumentPosition !== 'function') return true;
+        return !(element.compareDocumentPosition(firstArticle) & 2);
+      });
     };
     for (let round = 0; round < 25; round++) {
       if (root.querySelectorAll(ARTICLE).length >= commentLimit) return false;
@@ -727,7 +751,7 @@
       const like = scope.querySelector('[data-ad-rendering-role=like_button]');
       for (let row = like, depth = 0; row && depth < 5; depth++, row = row.parentElement) {
         const actions = [...row.querySelectorAll('[role=button],button')].filter(element => !element.closest(ARTICLE) && shareVisible(element));
-        if (actions.length >= 3) return actions[actions.length - 1];
+        if (actions.length === 3) return actions[actions.length - 1];
       }
       throw Error('This post has no unique Share button. Nothing was shared.');
     }
