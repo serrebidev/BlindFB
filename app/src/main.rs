@@ -380,6 +380,9 @@ enum Tag {
     /// the same pipeline as the automatic one, but the answer is shown
     /// (and a failure says why) instead of staying silent.
     DescribePost { target: String, reader: Option<u64> },
+    /// Automatic descriptions latched off for this session (bad key or
+    /// out of credit): the result carries the reason, shown once.
+    DescribeFailureNotice,
     PostLinks { target: String, account: u64 },
     ReaderPhotosReady(u64),
     Reacted { post: String, reaction: String, account: u64, reader: Option<u64> },
@@ -1453,6 +1456,12 @@ fn spawn_worker(
                     };
                     let tag = prepare_post_list(&fb, &descriptions, &requests, &done, tag, &result);
                     let _ = done.send(Done { tag, result });
+                    if let Some(reason) = blindfb_core::describe::take_failure_notice() {
+                        let _ = done.send(Done {
+                            tag: Tag::DescribeFailureNotice,
+                            result: Ok(reason),
+                        });
+                    }
                 });
                 continue;
             }
@@ -1490,6 +1499,17 @@ fn spawn_worker(
                     thread::spawn(move || {
                         let current = || requests.lock().unwrap().generation == generation;
                         let model = blindfb_core::describe::model();
+                        if blindfb_core::describe::blocked_reason(&key, &model).is_some() {
+                            // Describing is latched off (bad key / no credit):
+                            // publish the rows as they are, no paid calls.
+                            if current() {
+                                let _ = done.send(Done {
+                                    tag: Tag::FeedDescriptions { view, account, rows },
+                                    result: Ok(String::new()),
+                                });
+                            }
+                            return;
+                        }
                         prepare_post_descriptions(
                             &view,
                             &mut rows,
@@ -1511,6 +1531,12 @@ fn spawn_worker(
                                 tag: Tag::FeedDescriptions { view, account, rows },
                                 result: Ok(String::new()),
                             });
+                            if let Some(reason) = blindfb_core::describe::take_failure_notice() {
+                                let _ = done.send(Done {
+                                    tag: Tag::DescribeFailureNotice,
+                                    result: Ok(reason),
+                                });
+                            }
                         }
                     });
                 }
@@ -1546,11 +1572,19 @@ fn spawn_worker(
                     thread::spawn(move || {
                         let model = blindfb_core::describe::model();
                         let mut ready = false;
-                        for target in targets {
-                            ready |= blindfb_core::describe::describe_photo(&fb, &target, &key, &model).is_ok();
+                        if blindfb_core::describe::blocked_reason(&key, &model).is_none() {
+                            for target in targets {
+                                ready |= blindfb_core::describe::describe_photo(&fb, &target, &key, &model).is_ok();
+                            }
                         }
                         if ready {
                             let _ = done.send(Done { tag, result: Ok(String::new()) });
+                        }
+                        if let Some(reason) = blindfb_core::describe::take_failure_notice() {
+                            let _ = done.send(Done {
+                                tag: Tag::DescribeFailureNotice,
+                                result: Ok(reason),
+                            });
                         }
                     });
                 }
@@ -4022,6 +4056,12 @@ fn prepare_post_list(
         });
     }
     let model = blindfb_core::describe::model();
+    if blindfb_core::describe::blocked_reason(&key, &model).is_some() {
+        // Describing is latched off for this session (bad key / no
+        // credit): publish the rows undescribed instead of re-queueing
+        // paid calls on every refresh.
+        return Tag::PreparedPosts { original: Box::new(tag), rows };
+    }
     prepare_post_descriptions(
         view,
         &mut rows,
@@ -5093,6 +5133,14 @@ fn apply_done(ui: &Ui, done: Done) {
             drop(state);
             if let Some(index) = current.filter(|_| !due) {
                 show_details(ui, index as usize);
+            }
+        }
+        Tag::DescribeFailureNotice => {
+            if let Ok(reason) = done.result {
+                ui.status(&tf!(
+                    "Image descriptions are failing: {reason} Check File, Settings.",
+                    reason = reason
+                ));
             }
         }
         Tag::DescribePost { target, reader } => {

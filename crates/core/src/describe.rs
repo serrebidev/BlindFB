@@ -5,8 +5,9 @@
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use patois::t;
 use serde_json::{json, Value};
@@ -53,9 +54,26 @@ fn description_prompt(language: &str) -> String {
     format!("{PROMPT} Write the description, section headings, and unreadable markers in {language}. Keep the image's actual text verbatim in its original language.")
 }
 
-fn description_cache_key(key: &str, language: &str) -> String {
+/// A description's cache identity beyond the photo itself: a short
+/// hash of the model that produced it and the exact prompt it was
+/// given (which carries the language). Switching models in Settings —
+/// or a prompt improvement shipping in an update — therefore misses
+/// every old entry instead of silently reusing another model's words
+/// forever; the orphaned files are swept by the cache prune.
+fn cache_tag(model: &str, language: &str) -> String {
+    let (_, language_name) = description_language(language);
+    let prompt = description_prompt(language_name);
+    format!("{:08x}", (fnv1a(&format!("{model}\n{prompt}")) >> 32) as u32)
+}
+
+fn description_cache_key(key: &str, language: &str, model: &str) -> String {
+    let tag = cache_tag(model, language);
     // Existing descriptions were requested in English.
-    if language == "en" { key.to_owned() } else { format!("{key}-{language}") }
+    if language == "en" {
+        format!("{key}-m{tag}")
+    } else {
+        format!("{key}-{language}-m{tag}")
+    }
 }
 
 fn key_path() -> Option<PathBuf> {
@@ -410,6 +428,75 @@ fn request_description(body: &Value, key: &str) -> Result<Value, String> {
         .map_err(|e| tf!("OpenRouter's reply was not understood: {error}", error = e))
 }
 
+/// An error that will keep failing until the user changes something:
+/// OpenRouter refused the key (401/403) or the account is out of
+/// credit (402). Rate limits and network failures are transient and
+/// deliberately not in this class — they clear on their own.
+fn failure_is_terminal(error: &str) -> bool {
+    error == t("OpenRouter rejected the API key. Check the key under File, Settings.")
+        || error == t("OpenRouter says this account is out of credit.")
+}
+
+/// The session's latched terminal describe failure, keyed by a hash of
+/// the key and model it happened under: while it stands, no further
+/// paid describe calls are attempted for that key+model (automatic
+/// paths re-queue the same posts on every refresh, and each attempt
+/// would be another paid call answered with the same refusal).
+/// Changing the key or the model in Settings — or restarting the
+/// app — clears it. `notice_pending` is set once per latch so the app
+/// can tell the user exactly once.
+struct DescribeFailure {
+    id: u64,
+    reason: String,
+    notice_pending: bool,
+}
+
+static DESCRIBE_FAILURE: Mutex<Option<DescribeFailure>> = Mutex::new(None);
+
+fn failure_id(key: &str, model: &str) -> u64 {
+    fnv1a(&format!("{key}\n{model}"))
+}
+
+fn lock_failure() -> std::sync::MutexGuard<'static, Option<DescribeFailure>> {
+    DESCRIBE_FAILURE.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+/// The reason describing is latched off for this key+model, if it is.
+pub fn blocked_reason(key: &str, model: &str) -> Option<String> {
+    lock_failure()
+        .as_ref()
+        .filter(|failure| failure.id == failure_id(key, model))
+        .map(|failure| failure.reason.clone())
+}
+
+fn note_describe_failure(key: &str, model: &str, error: &str) {
+    if !failure_is_terminal(error) {
+        return;
+    }
+    let id = failure_id(key, model);
+    let mut slot = lock_failure();
+    if slot.as_ref().is_some_and(|failure| failure.id == id) {
+        return;
+    }
+    *slot = Some(DescribeFailure {
+        id,
+        reason: error.to_owned(),
+        notice_pending: true,
+    });
+}
+
+/// Take the latched failure's reason for a one-time user notice;
+/// later calls return None until a different key+model fails.
+pub fn take_failure_notice() -> Option<String> {
+    let mut slot = lock_failure();
+    let failure = slot.as_mut()?;
+    if !failure.notice_pending {
+        return None;
+    }
+    failure.notice_pending = false;
+    Some(failure.reason.clone())
+}
+
 /// FNV-1a, a small stable hash: cache file names must not change
 /// between runs, which the standard library's hasher does not promise.
 fn fnv1a(text: &str) -> u64 {
@@ -443,8 +530,10 @@ pub fn post_cache_key(target: &str) -> String {
     if crate::posts::validate_target(&url).is_err() {
         return url;
     }
-    let (_, rest) = url.split_once("://").unwrap();
-    let (_, rest) = rest.split_once('/').unwrap();
+    // A caller with a bare ref (no scheme/host) gets it back unchanged
+    // rather than a panic inside a worker.
+    let Some((_, rest)) = url.split_once("://") else { return url };
+    let Some((_, rest)) = rest.split_once('/') else { return url };
     let rest = rest.split('#').next().unwrap_or(rest);
     let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
     let path = path.trim_end_matches('/');
@@ -468,15 +557,35 @@ pub fn post_cache_key(target: &str) -> String {
     }
 }
 
+/// A cached description older than this is treated as absent (and
+/// the file removed): photos do not change, but a bad early result —
+/// or a model era the tag no longer distinguishes — must not stick
+/// literally forever.
+const CACHE_MAX_AGE: Duration = Duration::from_secs(90 * 24 * 60 * 60);
+
+/// The on-disk cache holds at most this many files; storing past the
+/// limit sweeps unreachable pre-model-tag files and then evicts the
+/// least recently written entries.
+const MAX_CACHE_FILES: usize = 5_000;
+
+fn cache_entry_fresh(modified: SystemTime, now: SystemTime) -> bool {
+    now.duration_since(modified).map_or(true, |age| age <= CACHE_MAX_AGE)
+}
+
 /// A description paid for earlier, from the on-disk cache; results are
 /// kept across sessions so an image is never described twice.
 pub fn cached_description(key: &str) -> Option<String> {
     let (language, _) = description_language(&patois::locale());
-    read_description(&cache_dir()?, &description_cache_key(key, language))
+    read_description(&cache_dir()?, &description_cache_key(key, language, &model()))
 }
 
 fn read_description(dir: &Path, key: &str) -> Option<String> {
     let path = dir.join(format!("{key}.txt"));
+    let modified = std::fs::metadata(&path).and_then(|meta| meta.modified()).ok()?;
+    if !cache_entry_fresh(modified, SystemTime::now()) {
+        let _ = std::fs::remove_file(&path);
+        return None;
+    }
     let text = std::fs::read_to_string(path).ok()?;
     let text = text.trim();
     if text.is_empty() {
@@ -501,12 +610,64 @@ fn prioritize_cached_text(text: &str) -> String {
     text.to_owned()
 }
 
-fn store_description(key: &str, text: &str) {
-    let Some(dir) = cache_dir() else { return };
-    if std::fs::create_dir_all(&dir).is_err() {
+/// Write a cache file whole or not at all (temp file + rename, the
+/// pattern the key writer above uses): a crash mid-write must not
+/// leave a truncated file that later reads back as a description.
+fn write_cache_file(dir: &Path, name: &str, bytes: &[u8]) {
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    let temp = dir.join(format!(
+        ".{name}.{}.{}.tmp",
+        std::process::id(),
+        COUNTER.fetch_add(1, Ordering::Relaxed)
+    ));
+    if std::fs::write(&temp, bytes).is_ok() && std::fs::rename(&temp, dir.join(name)).is_ok() {
         return;
     }
-    let _ = std::fs::write(dir.join(format!("{key}.txt")), text);
+    let _ = std::fs::remove_file(&temp);
+}
+
+/// Bound the cache dir: delete description files left by the
+/// pre-model-tag naming (unreachable under the current key), then, if
+/// the dir still holds more than `max_files`, evict the least
+/// recently written files until it fits.
+fn prune_cache_dir(dir: &Path, max_files: usize) {
+    let Ok(entries) = std::fs::read_dir(dir) else { return };
+    let mut files: Vec<(SystemTime, PathBuf)> = Vec::new();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Some(name) = path.file_name().and_then(|name| name.to_str()) else { continue };
+        if name.ends_with(".txt") && !name.contains("-m") {
+            // Written before cache keys carried the model tag.
+            let _ = std::fs::remove_file(&path);
+            continue;
+        }
+        let modified = entry
+            .metadata()
+            .and_then(|meta| meta.modified())
+            .unwrap_or(SystemTime::UNIX_EPOCH);
+        files.push((modified, path));
+    }
+    if files.len() <= max_files {
+        return;
+    }
+    files.sort_by_key(|(modified, _)| *modified);
+    let excess = files.len() - max_files;
+    for (_, path) in files.into_iter().take(excess) {
+        let _ = std::fs::remove_file(path);
+    }
+}
+
+fn store_description(key: &str, text: &str) {
+    let Some(dir) = cache_dir() else { return };
+    store_description_in(&dir, key, text);
+}
+
+fn store_description_in(dir: &Path, key: &str, text: &str) {
+    if std::fs::create_dir_all(dir).is_err() {
+        return;
+    }
+    write_cache_file(dir, &format!("{key}.txt"), text.as_bytes());
+    prune_cache_dir(dir, MAX_CACHE_FILES);
 }
 
 /// The photo page URLs a post was already found to carry, so showing
@@ -530,7 +691,9 @@ fn read_post_photos(dir: &Path, target: &str) -> Option<Vec<String>> {
     let legacy = post_cache_path(dir, &crate::fb::web_url(target));
     let photos = read(&legacy)?;
     if let Ok(bytes) = serde_json::to_vec(&photos) {
-        let _ = std::fs::write(path, bytes);
+        if let Some(name) = path.file_name().and_then(|name| name.to_str()) {
+            write_cache_file(dir, name, &bytes);
+        }
     }
     Some(photos)
 }
@@ -541,10 +704,10 @@ fn store_post_photos(post_url: &str, urls: &[String]) {
         return;
     }
     if let Ok(text) = serde_json::to_string(urls) {
-        let _ = std::fs::write(
-            post_cache_path(&dir, &post_cache_key(post_url)),
-            text,
-        );
+        let path = post_cache_path(&dir, &post_cache_key(post_url));
+        if let Some(name) = path.file_name().and_then(|name| name.to_str()) {
+            write_cache_file(&dir, name, text.as_bytes());
+        }
     }
 }
 
@@ -599,14 +762,27 @@ fn describe_cached_photo(
     bytes: impl FnOnce() -> Result<Vec<u8>, String>,
 ) -> Result<String, String> {
     let (language, _) = description_language(&patois::locale());
-    let id = description_cache_key(&image_key(photo_url), language);
+    let id = description_cache_key(&image_key(photo_url), language, model);
     // A manual request can overlap the list worker for the same photo.
+    // A poisoned gate (a describer thread panicked holding it) must not
+    // kill every later describe in this bucket: take the guard anyway.
     static PHOTO_GATES: [Mutex<()>; 64] = [const { Mutex::new(()) }; 64];
-    let _permit = PHOTO_GATES[fnv1a(&id) as usize % PHOTO_GATES.len()].lock().unwrap();
+    let _permit = PHOTO_GATES[fnv1a(&id) as usize % PHOTO_GATES.len()]
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     if let Some(text) = cache_dir().and_then(|dir| read_description(&dir, &id)) {
         return Ok(text);
     }
-    let text = describe_image(&bytes()?, key, model)?;
+    if let Some(reason) = blocked_reason(key, model) {
+        return Err(reason);
+    }
+    let text = match describe_image(&bytes()?, key, model) {
+        Ok(text) => text,
+        Err(error) => {
+            note_describe_failure(key, model, &error);
+            return Err(error);
+        }
+    };
     store_description(&id, &text);
     Ok(text)
 }
@@ -615,10 +791,10 @@ fn describe_cached_photo(
 pub fn cached_post_description(target: &str) -> Option<Option<String>> {
     let dir = cache_dir()?;
     let (language, _) = description_language(&patois::locale());
-    cached_post_description_in(&dir, target, language)
+    cached_post_description_in(&dir, target, language, &model())
 }
 
-fn cached_post_description_in(dir: &Path, target: &str, language: &str) -> Option<Option<String>> {
+fn cached_post_description_in(dir: &Path, target: &str, language: &str, model: &str) -> Option<Option<String>> {
     let url = crate::fb::web_url(target);
     if post_cache_key(&url).starts_with("video:") {
         return Some(None);
@@ -629,7 +805,7 @@ fn cached_post_description_in(dir: &Path, target: &str, language: &str) -> Optio
         read_post_photos(dir, &url)?
     };
     let descriptions = photos.iter()
-        .map(|photo| read_description(dir, &description_cache_key(&image_key(photo), language)))
+        .map(|photo| read_description(dir, &description_cache_key(&image_key(photo), language, model)))
         .collect::<Option<Vec<_>>>()?;
     Some(combine_descriptions(&descriptions))
 }
@@ -671,9 +847,12 @@ pub fn describe_post(
     let photos = if crate::posts::is_photo_url(&target) {
         vec![target.clone()]
     } else {
-        // Two views can discover the same post at once.
+        // Two views can discover the same post at once. Poison-proof,
+        // like the photo gates: a panicked holder must not wedge the bucket.
         static POST_GATES: [Mutex<()>; 64] = [const { Mutex::new(()) }; 64];
-        let _permit = POST_GATES[fnv1a(&post_cache_key(&target)) as usize % POST_GATES.len()].lock().unwrap();
+        let _permit = POST_GATES[fnv1a(&post_cache_key(&target)) as usize % POST_GATES.len()]
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         match cached_post_photos(&target) {
             Some(urls) => urls,
             None => {
@@ -727,20 +906,97 @@ mod tests {
         let alias = "/story.php?story_fbid=123&id=7";
         let legacy = post_cache_path(&dir, original);
         std::fs::write(&legacy, r#"["https://www.facebook.com/photo/?fbid=987"]"#).unwrap();
-        std::fs::write(dir.join("photo-987.txt"), "A blue boat.").unwrap();
-        assert_eq!(cached_post_description_in(&dir, original, "en"), Some(Some("A blue boat.".to_owned())));
+        let en_file = format!("{}.txt", description_cache_key("photo-987", "en", DEFAULT_MODEL));
+        let fr_file = format!("{}.txt", description_cache_key("photo-987", "fr", DEFAULT_MODEL));
+        std::fs::write(dir.join(&en_file), "A blue boat.").unwrap();
+        assert_eq!(cached_post_description_in(&dir, original, "en", DEFAULT_MODEL), Some(Some("A blue boat.".to_owned())));
         std::fs::remove_file(legacy).unwrap();
-        assert_eq!(cached_post_description_in(&dir, alias, "en"), Some(Some("A blue boat.".to_owned())));
-        assert_eq!(cached_post_description_in(&dir, "/photo.php?fbid=987", "en"), Some(Some("A blue boat.".to_owned())));
-        assert_eq!(cached_post_description_in(&dir, original, "fr"), None);
-        std::fs::write(dir.join("photo-987-fr.txt"), "Un bateau bleu.").unwrap();
-        assert_eq!(cached_post_description_in(&dir, original, "fr"), Some(Some("Un bateau bleu.".to_owned())));
-        assert_eq!(cached_post_description_in(&dir, "/alice/posts/999", "en"), None);
-        assert_eq!(cached_post_description_in(&dir, "/watch/?v=987", "en"), Some(None));
+        assert_eq!(cached_post_description_in(&dir, alias, "en", DEFAULT_MODEL), Some(Some("A blue boat.".to_owned())));
+        assert_eq!(cached_post_description_in(&dir, "/photo.php?fbid=987", "en", DEFAULT_MODEL), Some(Some("A blue boat.".to_owned())));
+        assert_eq!(cached_post_description_in(&dir, original, "fr", DEFAULT_MODEL), None);
+        std::fs::write(dir.join(&fr_file), "Un bateau bleu.").unwrap();
+        assert_eq!(cached_post_description_in(&dir, original, "fr", DEFAULT_MODEL), Some(Some("Un bateau bleu.".to_owned())));
+        assert_eq!(cached_post_description_in(&dir, "/alice/posts/999", "en", DEFAULT_MODEL), None);
+        assert_eq!(cached_post_description_in(&dir, "/watch/?v=987", "en", DEFAULT_MODEL), Some(None));
+        // Another model's descriptions are a different cache entirely.
+        assert_eq!(cached_post_description_in(&dir, original, "en", "other/model"), None);
         std::fs::remove_file(post_cache_path(&dir, &post_cache_key(original))).unwrap();
-        std::fs::remove_file(dir.join("photo-987.txt")).unwrap();
-        std::fs::remove_file(dir.join("photo-987-fr.txt")).unwrap();
+        std::fs::remove_file(dir.join(&en_file)).unwrap();
+        std::fs::remove_file(dir.join(&fr_file)).unwrap();
         std::fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn cache_keys_change_with_the_model() {
+        let base = description_cache_key("photo-1", "en", "a/model");
+        assert_eq!(base, description_cache_key("photo-1", "en", "a/model"));
+        assert_ne!(base, description_cache_key("photo-1", "en", "b/model"));
+        assert_ne!(base, description_cache_key("photo-1", "fr", "a/model"));
+        assert_ne!(base, description_cache_key("photo-2", "en", "a/model"));
+        assert!(base.contains("-m"));
+    }
+
+    #[test]
+    fn expired_cache_entries_are_missed_and_removed() {
+        let dir = std::env::temp_dir().join(format!("blindfb-cache-expiry-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("photo-1-m00000001.txt");
+        std::fs::write(&path, "A boat.").unwrap();
+        assert_eq!(read_description(&dir, "photo-1-m00000001").as_deref(), Some("A boat."));
+        let old = SystemTime::now() - (CACHE_MAX_AGE + Duration::from_secs(60));
+        std::fs::File::open(&path).unwrap().set_modified(old).unwrap();
+        assert_eq!(read_description(&dir, "photo-1-m00000001"), None);
+        assert!(!path.exists());
+        std::fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn the_prune_sweeps_legacy_files_and_evicts_the_oldest() {
+        let dir = std::env::temp_dir().join(format!("blindfb-cache-prune-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let now = SystemTime::now();
+        let write_at = |name: &str, age_secs: u64| {
+            let path = dir.join(name);
+            std::fs::write(&path, "x").unwrap();
+            std::fs::File::open(&path)
+                .unwrap()
+                .set_modified(now - Duration::from_secs(age_secs))
+                .unwrap();
+        };
+        write_at("photo-1-m00000001.txt", 10);
+        write_at("photo-2-m00000002.txt", 20);
+        write_at("photo-3-m00000003.txt", 30);
+        write_at("photo-4.txt", 5);
+        prune_cache_dir(&dir, 2);
+        assert!(dir.join("photo-1-m00000001.txt").exists());
+        assert!(dir.join("photo-2-m00000002.txt").exists());
+        assert!(!dir.join("photo-3-m00000003.txt").exists());
+        assert!(!dir.join("photo-4.txt").exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn only_auth_and_credit_failures_are_terminal() {
+        assert!(failure_is_terminal(&t("OpenRouter rejected the API key. Check the key under File, Settings.")));
+        assert!(failure_is_terminal(&t("OpenRouter says this account is out of credit.")));
+        assert!(!failure_is_terminal(&t("OpenRouter is limiting requests right now; wait a moment and try again.")));
+        assert!(!failure_is_terminal("could not reach OpenRouter: timed out"));
+    }
+
+    #[test]
+    fn a_terminal_failure_latches_for_its_key_and_model_only() {
+        let (key, model) = ("sk-or-v1-latch-test", "latch/model");
+        assert_eq!(blocked_reason(key, model), None);
+        note_describe_failure(key, model, "could not reach OpenRouter: timed out");
+        assert_eq!(blocked_reason(key, model), None);
+        let credit = t("OpenRouter says this account is out of credit.");
+        note_describe_failure(key, model, &credit);
+        assert_eq!(blocked_reason(key, model).as_deref(), Some(credit.as_str()));
+        assert_eq!(blocked_reason("sk-or-v1-other", model), None);
+        assert_eq!(blocked_reason(key, "other/model"), None);
+        // The user is told once, not on every refresh.
+        assert_eq!(take_failure_notice().as_deref(), Some(credit.as_str()));
+        assert_eq!(take_failure_notice(), None);
     }
 
     #[test]
