@@ -258,6 +258,7 @@ name = "blindfb"
 version = "0.7.152"
 dependencies = [
  "blindfb-core",
+ "homeport",
  "image",
  "native-ocr",
  "patois",
