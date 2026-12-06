@@ -989,6 +989,51 @@ pub fn group_apply_args(group: &str, answers: &[String]) -> Vec<String> {
     args
 }
 
+/// One membership question from `group-join`'s questions output. A question
+/// with `choices` must be answered with one of them (the backend matches the
+/// answer against the option labels); an empty `choices` means free text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GroupQuestion {
+    pub prompt: String,
+    pub choices: Vec<String>,
+}
+
+/// The parsed questions output: the questions to ask, plus how many more
+/// the group asked that the backend could not read (`dropped`). A dropped
+/// count above zero means the answer set will be incomplete; callers must
+/// say so rather than let the user believe every question was answered.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct GroupQuestions {
+    pub questions: Vec<GroupQuestion>,
+    pub dropped: usize,
+}
+
+/// Parse `group-join`'s questions output: a `questions<TAB>n` header, one
+/// `q<TAB>kind<TAB>prompt[<TAB>option…]` line per question, and an optional
+/// `dropped<TAB>n` line. The pre-choice format (`q<TAB>prompt`, no kind) is
+/// still understood, as a text question.
+pub fn parse_group_questions(output: &str) -> GroupQuestions {
+    let mut parsed = GroupQuestions::default();
+    for line in output.lines() {
+        if let Some(rest) = line.strip_prefix("q\t") {
+            let mut fields = rest.split('\t');
+            let first = fields.next().unwrap_or_default();
+            let (prompt, choices) = match first {
+                "choice" => (
+                    fields.next().unwrap_or_default().to_owned(),
+                    fields.map(str::to_owned).filter(|o| !o.trim().is_empty()).collect(),
+                ),
+                "text" => (fields.next().unwrap_or_default().to_owned(), Vec::new()),
+                _ => (rest.to_owned(), Vec::new()),
+            };
+            parsed.questions.push(GroupQuestion { prompt, choices });
+        } else if let Some(count) = line.strip_prefix("dropped\t") {
+            parsed.dropped = count.trim().parse().unwrap_or(0);
+        }
+    }
+    parsed
+}
+
 pub fn group_leave_args(group: &str) -> Vec<String> {
     vec!["group-leave".to_owned(), group.to_owned()]
 }
@@ -1691,6 +1736,35 @@ mod tests {
             group_apply_args("u1abc", &["because chairs".to_owned(), "Yes".to_owned()]),
             ["group-apply", "u1abc", "because chairs", "Yes"]
         );
+    }
+
+    #[test]
+    fn group_questions_parse_kinds_choices_and_dropped() {
+        let parsed = parse_group_questions(
+            "questions\t3\n\
+             q\ttext\tWhy do you want to join?\n\
+             q\tchoice\tDo you agree to the rules?\tYes\tNo\n\
+             q\ttext\tWhere did you hear about us?\n\
+             dropped\t2\n",
+        );
+        assert_eq!(parsed.dropped, 2);
+        assert_eq!(parsed.questions.len(), 3);
+        assert_eq!(parsed.questions[0].prompt, "Why do you want to join?");
+        assert!(parsed.questions[0].choices.is_empty());
+        assert_eq!(parsed.questions[1].prompt, "Do you agree to the rules?");
+        assert_eq!(parsed.questions[1].choices, ["Yes", "No"]);
+        assert_eq!(parsed.questions[2].prompt, "Where did you hear about us?");
+    }
+
+    #[test]
+    fn group_questions_parse_legacy_lines_as_text() {
+        // the pre-choice output had no kind field: q<TAB>prompt
+        let parsed = parse_group_questions("questions\t1\nq\tWhy do you want to join?\n");
+        assert_eq!(parsed.dropped, 0);
+        assert_eq!(parsed.questions.len(), 1);
+        assert_eq!(parsed.questions[0].prompt, "Why do you want to join?");
+        assert!(parsed.questions[0].choices.is_empty());
+        assert!(parse_group_questions("joined group").questions.is_empty());
     }
 
     #[test]

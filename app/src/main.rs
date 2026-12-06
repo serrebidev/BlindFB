@@ -26,6 +26,7 @@ mod chat_dialog;
 mod create_group_dialog;
 mod group_dialog;
 mod group_picker;
+mod group_questions_dialog;
 mod invite_dialog;
 mod media_post_dialog;
 mod photo_viewer;
@@ -56,7 +57,7 @@ use blindfb_core::fb::{
     follow_args, friend_add_args, friends_args, group_apply_args, group_invite_args, group_join_args,
     group_leave_args,
     groups_args, link_url, listing_message_args, marketplace_args, msg_react_args, notifs_args,
-    pages_args, parse_chat_records, parse_feed, parse_notifications, parse_records, places_args, poke_args, pokes_args, post_args,
+    pages_args, parse_chat_records, parse_feed, parse_group_questions, parse_notifications, parse_records, places_args, poke_args, pokes_args, post_args,
     post_done_message, post_unconfirmed_message,
     posts_args, profile_args,
     profile_url_from_post_url, react_args, read_args, recent_feed_args, reply_args, search_args,
@@ -7196,29 +7197,22 @@ fn group_join_selected(ui: &Ui) {
 }
 
 /// The backend's questions output: a "questions<TAB>n" line, then one
-/// "q<TAB>question" line per question. Ask each in turn and submit the
-/// answers as one group-apply.
+/// "q<TAB>kind<TAB>question" line per question (a choice question's options
+/// follow as extra fields), plus a "dropped<TAB>n" line when the group
+/// asked more than could be read. Show the questions as one form — choices
+/// picked from Facebook's own options — and submit the answers as one
+/// group-apply.
 fn answer_group_questions(ui: &Ui, group: &str, output: &str) {
-    let questions: Vec<&str> = output
-        .lines()
-        .filter_map(|line| line.strip_prefix("q\t"))
-        .collect();
-    if questions.is_empty() {
+    let form = parse_group_questions(output);
+    if form.questions.is_empty() {
         set_details(ui, output, None);
         ui.status(&t("Done"));
         return;
     }
-    let mut answers = Vec::new();
-    for question in &questions {
-        let Some(answer) =
-            // TRANSLATORS: {question} is a group's membership question, asked in a text box.
-            prompt_text(&ui.frame, tf!("{question}:", question = question), &t("Membership questions"))
-        else {
-            ui.status(&t("Join cancelled: the membership questions were not answered."));
-            return;
-        };
-        answers.push(answer);
-    }
+    let Some(answers) = group_questions_dialog::show(ui, &form) else {
+        ui.status(&t("Join cancelled: the membership questions were not answered."));
+        return;
+    };
     ui.status(&t("Submitting your answers…"));
     ui.send(Job {
         task: Task::Fb(group_apply_args(group, &answers), None),
