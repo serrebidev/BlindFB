@@ -512,39 +512,14 @@ impl Fb {
             &serde_json::json!({"targetId": target["targetId"]}),
         )?;
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(900);
-        let mut last_error = String::new();
-        let mut restarted = false;
-        while std::time::Instant::now() < deadline {
-            if crate::engine::endpoint().is_none() {
-                return Err(t("Sign-in was cancelled: the browser window was closed"));
-            }
-            let status = self.run(&["status"])?;
-            if crate::browsers::signed_in(&status) {
-                match self.run(&["profile", "me"]) {
-                    Ok(_) => return Ok(()),
-                    Err(error) => {
-                        last_error = error;
-                        if restarted {
-                            // Facebook accepted the session — status says
-                            // signed in even after a daemon restart — and
-                            // only the profile warm-up will not read (a
-                            // layout the scrape cannot parse, issue #28).
-                            // Do not loop for 15 minutes over a warm-up.
-                            return Ok(());
-                        }
-                        restarted = true;
-                        // A checkpoint can leave the daemon's expired-session flag set until restart.
-                        self.run(&["stop"])?;
-                    }
-                }
-            }
-            std::thread::sleep(std::time::Duration::from_secs(3));
-        }
-        Err(tf!(
-            // TRANSLATORS: "Backend → Sign in" is a menu path; {error} is the backend's last error.
-            "Sign-in did not finish within 15 minutes. Use Backend → Sign in to retry. {error}",
-            error = last_error
-        ))
+        poll_until_signed_in(
+            deadline,
+            || crate::engine::endpoint().is_some(),
+            || self.run(&["status"]),
+            || self.run(&["profile", "me"]),
+            || self.run(&["stop"]).map(|_| ()),
+            || std::thread::sleep(std::time::Duration::from_secs(3)),
+        )
     }
 
     /// Run `fb` feeding `input` on stdin (used for `unlock -`, so a Messenger
@@ -585,6 +560,79 @@ impl Fb {
             })?;
         collect(output)
     }
+}
+
+/// Consecutive `status` failures tolerated during visible sign-in before
+/// giving up. One transient failure (daemon hiccup, engine restart race,
+/// CDP blip) must not abort the whole 15-minute sign-in: `login_visible`'s
+/// cleanup closes the browser window, which reads to the user as a
+/// cancelled sign-in.
+const MAX_CONSECUTIVE_STATUS_FAILURES: u32 = 5;
+
+/// Poll `status` until it reports signed in, then warm up the profile.
+/// A `status` error is treated like "not signed in yet": it is recorded in
+/// `last_error` and polling continues. Polling aborts only when the window
+/// closes, when `MAX_CONSECUTIVE_STATUS_FAILURES` status checks fail in a
+/// row, or when the deadline passes. Split out of `Fb::wait_for_login` so
+/// the poll can be driven by fakes in tests.
+fn poll_until_signed_in(
+    deadline: std::time::Instant,
+    mut window_open: impl FnMut() -> bool,
+    mut status: impl FnMut() -> Result<String, String>,
+    mut warm_up: impl FnMut() -> Result<String, String>,
+    mut restart: impl FnMut() -> Result<(), String>,
+    mut pause: impl FnMut(),
+) -> Result<(), String> {
+    let mut last_error = String::new();
+    let mut restarted = false;
+    let mut consecutive_status_failures = 0;
+    while std::time::Instant::now() < deadline {
+        if !window_open() {
+            return Err(t("Sign-in was cancelled: the browser window was closed"));
+        }
+        match status() {
+            Ok(status) => {
+                consecutive_status_failures = 0;
+                if crate::browsers::signed_in(&status) {
+                    match warm_up() {
+                        Ok(_) => return Ok(()),
+                        Err(error) => {
+                            last_error = error;
+                            if restarted {
+                                // Facebook accepted the session — status says
+                                // signed in even after a daemon restart — and
+                                // only the profile warm-up will not read (a
+                                // layout the scrape cannot parse, issue #28).
+                                // Do not loop for 15 minutes over a warm-up.
+                                return Ok(());
+                            }
+                            restarted = true;
+                            // A checkpoint can leave the daemon's expired-session flag set until restart.
+                            restart()?;
+                        }
+                    }
+                }
+            }
+            Err(error) => {
+                consecutive_status_failures += 1;
+                last_error = error;
+                if consecutive_status_failures >= MAX_CONSECUTIVE_STATUS_FAILURES {
+                    return Err(tf!(
+                        // TRANSLATORS: {error} is the backend's last error.
+                        "Sign-in stopped: the backend status check failed {count} times in a row. {error}",
+                        count = MAX_CONSECUTIVE_STATUS_FAILURES,
+                        error = last_error
+                    ));
+                }
+            }
+        }
+        pause();
+    }
+    Err(tf!(
+        // TRANSLATORS: "Backend → Sign in" is a menu path; {error} is the backend's last error.
+        "Sign-in did not finish within 15 minutes. Use Backend → Sign in to retry. {error}",
+        error = last_error
+    ))
 }
 
 /// Longest page script still passed to `fb` as one argument. Windows caps
@@ -1292,6 +1340,91 @@ pub fn places_args(count: u32) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn login_poll_survives_transient_status_errors() {
+        // Regression (F6): one transient `status` error used to abort the
+        // whole 15-minute visible sign-in via `?`.
+        let calls = std::cell::Cell::new(0);
+        let result = poll_until_signed_in(
+            std::time::Instant::now() + std::time::Duration::from_secs(60),
+            || true,
+            || {
+                calls.set(calls.get() + 1);
+                match calls.get() {
+                    1 | 2 => Err("daemon hiccup".to_owned()),
+                    3 => Ok("not logged in".to_owned()),
+                    _ => Ok("logged in as Brandon".to_owned()),
+                }
+            },
+            || Ok("profile".to_owned()),
+            || Ok(()),
+            || {},
+        );
+        assert_eq!(result, Ok(()));
+        assert_eq!(calls.get(), 4);
+    }
+
+    #[test]
+    fn login_poll_aborts_after_consecutive_status_failures() {
+        let calls = std::cell::Cell::new(0);
+        let result = poll_until_signed_in(
+            std::time::Instant::now() + std::time::Duration::from_secs(60),
+            || true,
+            || {
+                calls.set(calls.get() + 1);
+                Err("daemon hiccup".to_owned())
+            },
+            || Ok("profile".to_owned()),
+            || Ok(()),
+            || {},
+        );
+        let error = result.expect_err("persistent status failure must abort");
+        assert!(error.contains("daemon hiccup"), "error was: {error}");
+        assert_eq!(calls.get(), MAX_CONSECUTIVE_STATUS_FAILURES);
+    }
+
+    #[test]
+    fn login_poll_successful_status_resets_failure_count() {
+        // 4 failures, one good poll, 4 more failures: never 5 in a row,
+        // so the poll must still be alive when sign-in completes.
+        let calls = std::cell::Cell::new(0);
+        let result = poll_until_signed_in(
+            std::time::Instant::now() + std::time::Duration::from_secs(60),
+            || true,
+            || {
+                calls.set(calls.get() + 1);
+                match calls.get() {
+                    5 => Ok("not logged in".to_owned()),
+                    10 => Ok("logged in as Brandon".to_owned()),
+                    _ => Err("daemon hiccup".to_owned()),
+                }
+            },
+            || Ok("profile".to_owned()),
+            || Ok(()),
+            || {},
+        );
+        assert_eq!(result, Ok(()));
+        assert_eq!(calls.get(), 10);
+    }
+
+    #[test]
+    fn login_poll_window_closed_still_aborts() {
+        let calls = std::cell::Cell::new(0);
+        let result = poll_until_signed_in(
+            std::time::Instant::now() + std::time::Duration::from_secs(60),
+            || false,
+            || {
+                calls.set(calls.get() + 1);
+                Ok("not logged in".to_owned())
+            },
+            || Ok("profile".to_owned()),
+            || Ok(()),
+            || {},
+        );
+        assert!(result.expect_err("closed window must abort").contains("cancelled"));
+        assert_eq!(calls.get(), 0);
+    }
 
     #[test]
     fn poke_args_match_the_backend_commands() {
