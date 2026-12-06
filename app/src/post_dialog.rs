@@ -64,6 +64,9 @@ fn like_menu_label(reaction: Option<&str>) -> String {
 }
 
 /// The display label of a reaction keyword; the keyword itself stays English.
+/// Plain text with no mnemonic: `like_menu_label` embeds it inside other
+/// words, where a "&" would be read as a second mnemonic. React menu items
+/// use `reaction_menu_label` instead.
 fn reaction_label(reaction: &str) -> String {
     match reaction {
         "like" => t("Like"),
@@ -74,6 +77,22 @@ fn reaction_label(reaction: &str) -> String {
         "sad" => t("Sad"),
         "angry" => t("Angry"),
         "none" => t("Remove reaction"),
+        other => other[..1].to_uppercase() + &other[1..],
+    }
+}
+
+/// A reaction keyword as a React menu item, each with a mnemonic letter
+/// no other item in that menu uses.
+fn reaction_menu_label(reaction: &str) -> String {
+    match reaction {
+        "like" => t("&Like"),
+        "love" => t("L&ove"),
+        "care" => t("&Care"),
+        "haha" => t("&Haha"),
+        "wow" => t("&Wow"),
+        "sad" => t("&Sad"),
+        "angry" => t("&Angry"),
+        "none" => t("Remove reactio&n"),
         other => other[..1].to_uppercase() + &other[1..],
     }
 }
@@ -1272,7 +1291,7 @@ fn open_requested(
     react.on_click(move |_| {
         let mut menu = Menu::builder().build();
         for (i, reaction) in REACTIONS.iter().enumerate() {
-            menu.append(ID_REACT + i as i32, &reaction_label(reaction), "", ItemKind::Check);
+            menu.append(ID_REACT + i as i32, &reaction_menu_label(reaction), "", ItemKind::Check);
             menu.check_item(ID_REACT + i as i32, r.state.borrow().reaction.as_deref() == Some(*reaction));
         }
         r.react.popup_menu(&mut menu, None);
@@ -1431,7 +1450,7 @@ fn open_requested(
         let react = Menu::builder().build();
         let current = r.state.borrow().reaction.clone();
         for (i, reaction) in REACTIONS.iter().enumerate() {
-            let label = reaction_label(reaction);
+            let label = reaction_menu_label(reaction);
             react.append(ID_REACT + i as i32, &label, "", ItemKind::Check);
             react.check_item(ID_REACT + i as i32, *reaction != "none" && current.as_deref() == Some(*reaction));
         }

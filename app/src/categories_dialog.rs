@@ -434,7 +434,7 @@ fn open_categories(ui: &Ui, title: &str, spec: String, sections: Vec<Section>) {
                 let current = record.reaction.as_deref();
                 let react = Menu::builder().build();
                 for (i, reaction) in REACTIONS.iter().enumerate() {
-                    let label = super::reaction_label(reaction);
+                    let label = super::reaction_menu_label(reaction);
                     react.append(ID_CAT_REACT + i as i32, &label, "", ItemKind::Check);
                     react.check_item(
                         ID_CAT_REACT + i as i32,

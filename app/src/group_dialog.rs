@@ -421,7 +421,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
         let current = record.reaction.as_deref();
         let react = Menu::builder().build();
         for (i, reaction) in REACTIONS.iter().enumerate() {
-            let label = super::reaction_label(reaction);
+            let label = super::reaction_menu_label(reaction);
             react.append(ID_POST_REACT + i as i32, &label, "", ItemKind::Check);
             react.check_item(ID_POST_REACT + i as i32, *reaction != "none" && current == Some(*reaction));
         }

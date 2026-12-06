@@ -184,16 +184,18 @@ const REACTIONS: [&str; 8] = [
 ];
 /// The Post menu's item for a `REACTIONS` keyword, one whole label per
 /// reaction so a translation never has to agree with a separate word.
+/// The mnemonic sits in the reaction's own word, with a letter no other
+/// reaction item uses, so each reaction is one keypress in the menu.
 fn react_menu_label(reaction: &str) -> String {
     match reaction {
-        "like" => t("React: like"),
-        "love" => t("React: love"),
-        "care" => t("React: care"),
-        "haha" => t("React: haha"),
-        "wow" => t("React: wow"),
-        "sad" => t("React: sad"),
-        "angry" => t("React: angry"),
-        "none" => t("React: none"),
+        "like" => t("React: &like"),
+        "love" => t("React: l&ove"),
+        "care" => t("React: &care"),
+        "haha" => t("React: &haha"),
+        "wow" => t("React: &wow"),
+        "sad" => t("React: &sad"),
+        "angry" => t("React: &angry"),
+        "none" => t("React: &none"),
         other => other.to_owned(),
     }
 }
@@ -230,7 +232,10 @@ fn react_submenu_title(current: Option<&str>) -> String {
     }
 }
 
-/// A `REACTIONS` keyword as a context-menu item.
+/// A `REACTIONS` keyword as plain text, with no mnemonic: for the React
+/// submenu's title, which names the current reaction inside other words
+/// ("React (Love)"), where a "&" would be read as a second mnemonic.
+/// Menu items use `reaction_menu_label` instead.
 fn reaction_label(reaction: &str) -> String {
     match reaction {
         "like" => t("Like"),
@@ -241,6 +246,22 @@ fn reaction_label(reaction: &str) -> String {
         "sad" => t("Sad"),
         "angry" => t("Angry"),
         "none" => t("Remove reaction"),
+        other => other.to_owned(),
+    }
+}
+
+/// A `REACTIONS` keyword as a React submenu item, each with a mnemonic
+/// letter no other item in that submenu uses.
+fn reaction_menu_label(reaction: &str) -> String {
+    match reaction {
+        "like" => t("&Like"),
+        "love" => t("L&ove"),
+        "care" => t("&Care"),
+        "haha" => t("&Haha"),
+        "wow" => t("&Wow"),
+        "sad" => t("&Sad"),
+        "angry" => t("&Angry"),
+        "none" => t("Remove reactio&n"),
         other => other.to_owned(),
     }
 }
@@ -6863,7 +6884,7 @@ fn show_item_menu(ui: &Ui) {
             let current = record.reaction.as_deref();
             let react = Menu::builder().build();
             for (i, reaction) in REACTIONS.iter().enumerate() {
-                let label = reaction_label(reaction);
+                let label = reaction_menu_label(reaction);
                 react.append(ID_REACT_BASE + i as i32, &label, "", ItemKind::Check);
                 react.check_item(ID_REACT_BASE + i as i32, *reaction != "none" && current == Some(*reaction));
             }
@@ -6946,7 +6967,7 @@ fn show_item_menu(ui: &Ui) {
                 if *reaction == "none" {
                     continue;
                 }
-                let label = reaction_label(reaction);
+                let label = reaction_menu_label(reaction);
                 react.append(ID_MSG_REACT_BASE + i as i32, &label, "", ItemKind::Normal);
             }
             menu.append_submenu(react, &t("Re&act"), &t("React to this message"));

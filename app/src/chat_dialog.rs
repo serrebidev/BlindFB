@@ -176,7 +176,9 @@ fn restored_selection(
         .map_or(Some(expected), |(index, _)| Some(index))
 }
 
-/// The menu text of a reaction keyword; the keyword itself goes to the backend.
+/// The plain text of a reaction keyword; the keyword itself goes to the
+/// backend. No mnemonic: the "Reacting … to: …" note speaks this text, so
+/// menu items use `reaction_menu_label` instead.
 fn reaction_label(reaction: &str) -> String {
     match reaction {
         "like" => t("Like"),
@@ -186,6 +188,21 @@ fn reaction_label(reaction: &str) -> String {
         "wow" => t("Wow"),
         "sad" => t("Sad"),
         "angry" => t("Angry"),
+        other => other[..1].to_uppercase() + &other[1..],
+    }
+}
+
+/// A reaction keyword as a React menu item, each with a mnemonic letter
+/// no other item in that menu uses.
+fn reaction_menu_label(reaction: &str) -> String {
+    match reaction {
+        "like" => t("&Like"),
+        "love" => t("L&ove"),
+        "care" => t("&Care"),
+        "haha" => t("&Haha"),
+        "wow" => t("&Wow"),
+        "sad" => t("&Sad"),
+        "angry" => t("&Angry"),
         other => other[..1].to_uppercase() + &other[1..],
     }
 }
@@ -574,7 +591,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
             if *reaction == "none" {
                 continue;
             }
-            let label = reaction_label(reaction);
+            let label = reaction_menu_label(reaction);
             react.append(ID_MSG_REACT + i as i32, &label, "", ItemKind::Normal);
         }
         menu.append_submenu(react, &t("Re&act"), &t("React to this message"));
