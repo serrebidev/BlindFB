@@ -5,9 +5,11 @@
 //! delete, batch, login, status, stop, quit. Voice/video calls are not part
 //! of the CLI and therefore not part of BlindFB.
 
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
 use patois::t;
 
@@ -405,14 +407,25 @@ impl Fb {
     /// the CLI's own stderr/stdout text (its messages are short and meant to
     /// be relayed, e.g. "not logged in").
     pub fn run(&self, args: &[&str]) -> Result<String, String> {
+        self.run_inner(args, None)
+    }
+
+    /// Like `run`, but the call is abandoned (and the child killed) as soon
+    /// as `cancel` is set. Used by the sign-in flow, where the user can back
+    /// out of a login that is waiting on them in a browser window.
+    pub fn run_cancellable(&self, args: &[&str], cancel: &AtomicBool) -> Result<String, String> {
+        self.run_inner(args, Some(cancel))
+    }
+
+    fn run_inner(&self, args: &[&str], cancel: Option<&AtomicBool>) -> Result<String, String> {
         let started = std::time::Instant::now();
-        let result = self.run_unlogged(args);
+        let result = self.run_unlogged(args, cancel);
         let result = if args.first() == Some(&"read")
             && args.last() == Some(&"--ids")
             && result.as_ref().is_err_and(|error| error.contains("unknown option --ids ("))
         {
             // Older custom backends can still read chats. Their rows cannot be quoted by ID.
-            self.run_unlogged(&args[..args.len() - 1])
+            self.run_unlogged(&args[..args.len() - 1], cancel)
         } else {
             result
         };
@@ -428,20 +441,49 @@ impl Fb {
         }
     }
 
-    fn run_unlogged(&self, args: &[&str]) -> Result<String, String> {
+    fn run_unlogged(&self, args: &[&str], cancel: Option<&AtomicBool>) -> Result<String, String> {
         if let ["page", page, "eval", script] = args {
             if script.len() > MAX_DIRECT_EVAL {
                 let batch = page_eval_batch(page, script)?;
-                return page_eval_batch_result(self.run_stdin_unlogged(&["batch", "-"], &batch));
+                return page_eval_batch_result(
+                    self.run_stdin_unlogged(&["batch", "-"], &batch, cancel),
+                );
             }
         }
         if self.engine.is_some() && args == ["login", "--visible"] {
-            return self.login_visible();
+            return self.login_visible(cancel);
         }
-        let output = self
+        let output = self.run_timed(args, None, timeout_for(args), cancel)?;
+        let result = collect(output);
+        if self.engine.is_some() && args == ["quit"] {
+            crate::engine::close()?;
+        }
+        result
+    }
+
+    /// Spawn `fb` and wait for it with a deadline: a child that has not
+    /// exited by `timeout` (or whose `cancel` flag is set) is killed and
+    /// reaped, and the call fails instead of hanging forever. Stdout and
+    /// stderr are drained on their own threads so a chatty child cannot
+    /// deadlock on a full pipe while we poll.
+    fn run_timed(
+        &self,
+        args: &[&str],
+        input: Option<&str>,
+        timeout: Duration,
+        cancel: Option<&AtomicBool>,
+    ) -> Result<std::process::Output, String> {
+        let mut child = self
             .command(args)?
             .args(args)
-            .output()
+            .stdin(if input.is_some() {
+                Stdio::piped()
+            } else {
+                Stdio::null()
+            })
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
             .map_err(|e| {
                 tf!(
                     "could not run {program}: {error}",
@@ -449,11 +491,66 @@ impl Fb {
                     error = e
                 )
             })?;
-        let result = collect(output);
-        if self.engine.is_some() && args == ["quit"] {
-            crate::engine::close()?;
+        if let (Some(input), Some(mut stdin)) = (input, child.stdin.take()) {
+            let input = input.to_owned();
+            std::thread::spawn(move || {
+                let _ = stdin.write_all(input.as_bytes());
+            });
         }
-        result
+        let out_reader = child.stdout.take().map(|mut pipe| {
+            std::thread::spawn(move || {
+                let mut buf = Vec::new();
+                let _ = pipe.read_to_end(&mut buf);
+                buf
+            })
+        });
+        let err_reader = child.stderr.take().map(|mut pipe| {
+            std::thread::spawn(move || {
+                let mut buf = Vec::new();
+                let _ = pipe.read_to_end(&mut buf);
+                buf
+            })
+        });
+        let deadline = Instant::now() + timeout;
+        let status = loop {
+            match child.try_wait() {
+                Ok(Some(status)) => break status,
+                Ok(None) => {
+                    if cancel.is_some_and(|flag| flag.load(Ordering::Relaxed)) {
+                        let _ = child.kill();
+                        let _ = child.wait();
+                        return Err(t("Sign-in was cancelled."));
+                    }
+                    if Instant::now() >= deadline {
+                        let _ = child.kill();
+                        let _ = child.wait();
+                        return Err(tf!(
+                            "the backend did not answer within {secs} seconds, so the command was stopped",
+                            secs = timeout.as_secs()
+                        ));
+                    }
+                    std::thread::sleep(Duration::from_millis(50));
+                }
+                Err(e) => {
+                    return Err(tf!(
+                        "could not run {program}: {error}",
+                        program = self.program.display(),
+                        error = e
+                    ));
+                }
+            }
+        };
+        let stdout = out_reader
+            .and_then(|reader| reader.join().ok())
+            .unwrap_or_default();
+        let stderr = err_reader
+            .and_then(|reader| reader.join().ok())
+            .unwrap_or_default();
+        Ok(std::process::Output {
+            status,
+            stdout,
+            stderr,
+        })
     }
 
     fn command(&self, args: &[&str]) -> Result<Command, String> {
@@ -481,7 +578,7 @@ impl Fb {
         Ok(command)
     }
 
-    fn login_visible(&self) -> Result<String, String> {
+    fn login_visible(&self, cancel: Option<&AtomicBool>) -> Result<String, String> {
         let browser = self
             .engine
             .as_ref()
@@ -489,7 +586,7 @@ impl Fb {
         self.run(&["stop"])?;
         crate::engine::close()?;
         let (endpoint, _) = crate::engine::ensure(browser, true)?;
-        let result = self.wait_for_login(&endpoint);
+        let result = self.wait_for_login(&endpoint, cancel);
         self.run(&["stop"])?;
         crate::engine::close()?;
         result?;
@@ -497,7 +594,11 @@ impl Fb {
         self.run(&["status"])
     }
 
-    fn wait_for_login(&self, endpoint: &(u16, String)) -> Result<(), String> {
+    fn wait_for_login(
+        &self,
+        endpoint: &(u16, String),
+        cancel: Option<&AtomicBool>,
+    ) -> Result<(), String> {
         use crate::browsers::cdp_call;
         // Revoked cookies must not satisfy status before the user signs in again.
         cdp_call(endpoint, "Storage.clearCookies", &serde_json::json!({}))?;
@@ -515,6 +616,9 @@ impl Fb {
         let mut last_error = String::new();
         let mut restarted = false;
         while std::time::Instant::now() < deadline {
+            if cancel.is_some_and(|flag| flag.load(Ordering::Relaxed)) {
+                return Err(t("Sign-in was cancelled."));
+            }
             if crate::engine::endpoint().is_none() {
                 return Err(t("Sign-in was cancelled: the browser window was closed"));
             }
@@ -551,40 +655,68 @@ impl Fb {
     /// PIN never appears in a process list).
     pub fn run_stdin(&self, args: &[&str], input: &str) -> Result<String, String> {
         let started = std::time::Instant::now();
-        let result = self.run_stdin_unlogged(args, input);
+        let result = self.run_stdin_unlogged(args, input, None);
         crate::debug::record(args, started, &result);
         result
     }
 
-    fn run_stdin_unlogged(&self, args: &[&str], input: &str) -> Result<String, String> {
-        let mut child = self
-            .command(args)?
-            .args(args)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .map_err(|e| {
-                tf!(
-                    "could not run {program}: {error}",
-                    program = self.program.display(),
-                    error = e
-                )
-            })?;
-        if let Some(mut stdin) = child.stdin.take() {
-            let _ = stdin.write_all(input.as_bytes());
-        }
-        let output = child
-            .wait_with_output()
-            .map_err(|e| {
-                tf!(
-                    "could not run {program}: {error}",
-                    program = self.program.display(),
-                    error = e
-                )
-            })?;
+    fn run_stdin_unlogged(
+        &self,
+        args: &[&str],
+        input: &str,
+        cancel: Option<&AtomicBool>,
+    ) -> Result<String, String> {
+        let output = self.run_timed(args, Some(input), timeout_for(args), cancel)?;
         collect(output)
     }
+}
+
+/// How long `Fb::run` waits for one `fb` call before killing the child.
+///
+/// The daemon already caps a command itself (150 s by default, more for
+/// commands with uploads or long gathers, 1200 s for `login` — see
+/// `command_limit` in the backend's cmd.rs); this watchdog sits 60 s past
+/// that cap, so it only ever fires when the child or the daemon socket is
+/// truly wedged, never during a slow-but-legitimate command. `login` waits
+/// on a human in a browser window, so it gets the daemon's 1200 s plus a
+/// minute. FB_TIMEOUT mirrors the daemon's own override of the base cap.
+fn timeout_for(args: &[&str]) -> Duration {
+    let daemon_limit = match args.first().copied() {
+        Some("login") => 1200,
+        Some(first) => {
+            let base: u64 = std::env::var("FB_TIMEOUT")
+                .ok()
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(150);
+            let files = if matches!(first, "send" | "reply") {
+                args.iter()
+                    .filter(|a| matches!(a.split('=').next(), Some("--file" | "--img")))
+                    .count() as u64
+            } else {
+                0
+            };
+            let post = if matches!(first, "post" | "group-create") {
+                120
+            } else {
+                0
+            };
+            let unlock = if first == "unlock" { 300 } else { 0 };
+            let gathered = if matches!(first, "members" | "pokes") {
+                let per_row_ms = if first == "members" { 60 } else { 120 };
+                let n = args
+                    .iter()
+                    .rposition(|a| *a == "-n")
+                    .and_then(|i| args.get(i + 1)?.parse::<u64>().ok())
+                    .unwrap_or(if first == "pokes" { 100 } else { 0 });
+                (n.saturating_mul(per_row_ms).clamp(25_000, 120_000) - 25_000) / 1000
+            } else {
+                0
+            };
+            base + files * 130 + post + unlock + gathered
+        }
+        None => 150,
+    };
+    Duration::from_secs(daemon_limit + 60)
 }
 
 /// Longest page script still passed to `fb` as one argument. Windows caps
@@ -1293,6 +1425,82 @@ pub fn places_args(count: u32) -> Vec<String> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn watchdog_timeouts_sit_past_the_daemon_limits() {
+        // Ordinary command: daemon base 150 s + 60 s of slack.
+        assert_eq!(timeout_for(&["feed", "-n", "20"]), Duration::from_secs(210));
+        assert_eq!(timeout_for(&["status"]), Duration::from_secs(210));
+        // login waits on a human: daemon 1200 s + 60 s.
+        assert_eq!(timeout_for(&["login"]), Duration::from_secs(1260));
+        assert_eq!(
+            timeout_for(&["login", "--visible"]),
+            Duration::from_secs(1260)
+        );
+        // unlock: +300 s of PIN verification on top of the base.
+        assert_eq!(timeout_for(&["unlock"]), Duration::from_secs(510));
+        // Each attachment on a send earns its own 130 s, like the daemon's.
+        assert_eq!(
+            timeout_for(&["send", "x", "--file=a", "--img=b"]),
+            Duration::from_secs(210 + 260)
+        );
+        // post: +120 s.
+        assert_eq!(timeout_for(&["post", "hi"]), Duration::from_secs(330));
+    }
+
+    #[cfg(unix)]
+    fn fb_pointing_at(program: &str) -> Fb {
+        Fb {
+            program: PathBuf::from(program),
+            engine: None,
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn watchdog_kills_a_child_that_never_answers() {
+        let fb = fb_pointing_at("/bin/sleep");
+        let started = Instant::now();
+        let error = fb
+            .run_timed(&["30"], None, Duration::from_millis(300), None)
+            .expect_err("a sleeping child must time out");
+        assert!(error.contains("did not answer"), "unexpected error: {error}");
+        assert!(
+            started.elapsed() < Duration::from_secs(10),
+            "the watchdog waited too long: {:?}",
+            started.elapsed()
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn watchdog_passes_through_a_fast_child() {
+        let fb = fb_pointing_at("/bin/echo");
+        let output = fb
+            .run_timed(&["hello"], None, Duration::from_secs(30), None)
+            .expect("echo must succeed");
+        assert!(output.status.success());
+        assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "hello");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn watchdog_honours_the_cancel_flag() {
+        let fb = fb_pointing_at("/bin/sleep");
+        let cancel = AtomicBool::new(false);
+        let flag = &cancel;
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                std::thread::sleep(Duration::from_millis(200));
+                flag.store(true, Ordering::Relaxed);
+            });
+            let error = fb
+                .run_timed(&["30"], None, Duration::from_secs(300), Some(flag))
+                .expect_err("a cancelled call must fail");
+            assert!(error.contains("cancelled"), "unexpected error: {error}");
+        });
+    }
+
+    #[test]
     #[test]
     fn poke_args_match_the_backend_commands() {
         assert_eq!(pokes_args(50), ["pokes", "-n", "50"]);

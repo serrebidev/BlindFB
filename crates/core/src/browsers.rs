@@ -1130,12 +1130,27 @@ fn import_cookies(fb: &Fb, cookies: &[FfCookie]) -> Result<String, String> {
 
 /// Import with the backend's native Chromium profile selection and consent flow.
 pub fn import_native(fb: &Fb, args: &[&str]) -> Result<String, String> {
+    import_native_cancellable(fb, args, None)
+}
+
+/// `import_native` with a cancel flag for the sign-in flow: the `login`
+/// command can wait minutes on an Allow click in the user's browser, and
+/// the user must be able to back out of that wait. The rollback `stop`
+/// deliberately stays uncancellable — it is the cleanup.
+pub fn import_native_cancellable(
+    fb: &Fb,
+    args: &[&str],
+    cancel: Option<&std::sync::atomic::AtomicBool>,
+) -> Result<String, String> {
     status(fb)?;
     let endpoint = fb.browser_endpoint()?;
     with_cookie_rollback(
         &endpoint,
         || {
-            fb.run(args)?;
+            match cancel {
+                Some(flag) => fb.run_cancellable(args, flag)?,
+                None => fb.run(args)?,
+            };
             verify_import(fb)
         },
         || fb.run(&["stop"]),

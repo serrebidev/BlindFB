@@ -43,6 +43,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -153,6 +154,7 @@ const ID_LISTING_MESSAGE: i32 = 10088;
 const ID_SELL: i32 = 10089;
 const ID_LISTING_OPEN: i32 = 10092;
 const ID_SHARE_LINK: i32 = 10093;
+const ID_CANCEL_LOGIN: i32 = 10064;
 const ID_STOP_DAEMON: i32 = 10062;
 const ID_QUIT_DAEMON: i32 = 10063;
 const ID_ABOUT: i32 = 10070;
@@ -440,6 +442,9 @@ enum Tag {
     PostShareClosed(u64),
     LoginRequest,
     LoginAnswered,
+    /// A periodic "sign-in is still running" note from the login thread;
+    /// handling it only updates the status line.
+    LoginWaiting,
     /// A step of Facebook's own post menu: the labels pressed so far.
     PostMenu {
         post: String,
@@ -480,8 +485,10 @@ enum Task {
     /// Download and install/update the managed backend binary.
     InstallBackend,
     /// Guided browser sign-in: import the session from the chosen browser,
-    /// fall back to a visible browser window, then report the status.
-    LoginFlow(SignIn),
+    /// fall back to a visible browser window, then report the status. The
+    /// flag is the user's cancel for a flow that can wait on them in a
+    /// browser window.
+    LoginFlow(SignIn, Arc<AtomicBool>),
     /// Download and install a missing browser (also covers the backend's
     /// own need for a Chrome/Chromium to drive).
     InstallBrowser(BrowserKind),
@@ -586,6 +593,10 @@ struct State {
     last_args: Vec<String>,
     pending_unlock: Option<RetryList>,
     unlocking: bool,
+    /// Cancel flag of the sign-in flow currently running, if any. Backend →
+    /// Cancel sign-in sets it; the login thread and the core watchdog
+    /// honour it.
+    login_cancel: Option<Arc<AtomicBool>>,
     records: Vec<Record>,
     attachments: Vec<String>,
     /// (Text, --nth) of the message the next send replies to (quotes),
@@ -1601,6 +1612,66 @@ fn spawn_worker(
                 });
                 continue;
             }
+            let login = match &job.task {
+                Task::LoginFlow(sign, cancel) => Some((sign.clone(), cancel.clone())),
+                _ => None,
+            };
+            if let Some((sign, cancel)) = login {
+                // Sign-in can wait minutes on the user in a browser window:
+                // it must not hold the serial worker (and every action
+                // queued behind it) hostage while it waits.
+                if fb.is_none() {
+                    fb = Fb::discover();
+                }
+                let (fb, tag, done) = (fb.clone(), job.tag, done.clone());
+                thread::spawn(move || {
+                    // While the flow runs, post a "still waiting" note
+                    // every 30 s so the status line never looks frozen.
+                    let stop_notes = Arc::new(AtomicBool::new(false));
+                    let (notes_done, notes_stop) = (done.clone(), stop_notes.clone());
+                    let notes = thread::spawn(move || loop {
+                        thread::sleep(Duration::from_secs(30));
+                        if notes_stop.load(Ordering::Relaxed) {
+                            break;
+                        }
+                        if notes_done
+                            .send(Done {
+                                tag: Tag::LoginWaiting,
+                                result: Ok(String::new()),
+                            })
+                            .is_err()
+                        {
+                            break;
+                        }
+                    });
+                    let result = match &fb {
+                        None => Err(t("the backend is not installed yet")),
+                        Some(fb) => login_flow(fb, sign, &cancel),
+                    };
+                    stop_notes.store(true, Ordering::Relaxed);
+                    let _ = notes.join();
+                    let _ = done.send(Done { tag, result });
+                });
+                continue;
+            }
+            if let Some(page) = post_page(&job.task) {
+                // Reader jobs run on their own threads like photos and
+                // downloads: one slow (or wedged) post action must not
+                // freeze every other action queued behind it. Jobs for
+                // the same page still run one at a time, in order.
+                let (fb, task, tag, done) = (fb.clone(), job.task, job.tag, done.clone());
+                thread::spawn(move || {
+                    let gate = post_gate(&page);
+                    let result = {
+                        let _held = gate.lock().unwrap();
+                        run_post_task(&fb, task)
+                    };
+                    drop(gate);
+                    forget_post_gate(&page);
+                    let _ = done.send(Done { tag, result });
+                });
+                continue;
+            }
             let result = match job.task {
                 Task::ReelsLoad { .. } => unreachable!("reel reads run independently"),
                 Task::DownloadVideo { .. } => unreachable!("downloads run independently"),
@@ -1611,15 +1682,7 @@ fn spawn_worker(
                     }
                     installed
                 }
-                Task::LoginFlow(sign) => {
-                    if fb.is_none() {
-                        fb = Fb::discover();
-                    }
-                    match &fb {
-                        None => Err(t("the backend is not installed yet")),
-                        Some(fb) => login_flow(fb, sign),
-                    }
-                }
+                Task::LoginFlow(..) => unreachable!("sign-in runs independently"),
                 Task::InstallBrowser(kind) => {
                     let installed = browsers::install(kind);
                     if installed.is_ok() {
@@ -1657,71 +1720,26 @@ fn spawn_worker(
                     }
                 }
                 Task::DebugReport(path) => blindfb_core::debug::write_report(fb.as_ref(), &path),
-                Task::PostLoad { page, target } => match &fb {
-                    Some(fb) => blindfb_core::posts::load(fb, &page, &target),
-                    None => Err(t("The Facebook backend is not installed")),
-                },
+                Task::PostLoad { .. } => unreachable!("post jobs run independently"),
                 Task::PostVideo { .. } => unreachable!("video preparation runs independently"),
                 Task::Photo { .. } => unreachable!("photo downloads run independently"),
                 Task::DescribePost { .. } => unreachable!("descriptions run independently"),
                 Task::DescribeFeedAppend { .. } => unreachable!("descriptions run independently"),
                 Task::PostLinks(_) => unreachable!("links are read independently"),
                 Task::DescribeReaderPhotos(_) => unreachable!("descriptions run independently"),
-                Task::PostReelReact { page, reaction } => match &fb {
-                    Some(fb) => blindfb_core::posts::reel_react(fb, &page, &reaction),
-                    None => Err(t("The Facebook backend is not installed")),
-                },
-                Task::PostRefresh { page, more } => match &fb {
-                    Some(fb) if more => blindfb_core::posts::load_more(fb, &page),
-                    Some(fb) => blindfb_core::posts::refresh(fb, &page),
-                    None => Err(t("The Facebook backend is not installed")),
-                },
-                Task::PostTranslate { page } => match &fb {
-                    Some(fb) => blindfb_core::posts::translate(fb, &page),
-                    None => Err(t("The Facebook backend is not installed")),
-                },
-                Task::PostSend { page, parent, text, expected_identity } => match &fb {
-                    Some(fb) => {
-                        blindfb_core::posts::send_comment(fb, &page, parent.as_deref(), &text, expected_identity.as_deref())
-                    }
-                    None => Err(t("The Facebook backend is not installed")),
-                },
-                Task::PostLike { page, id, liked } => match &fb {
-                    Some(fb) => blindfb_core::posts::like_comment(fb, &page, &id, liked),
-                    None => Err(t("The Facebook backend is not installed")),
-                },
-                Task::PostParticipation { page, token, answers } => match &fb {
-                    Some(fb) => blindfb_core::posts::participation(fb, &page, &token, answers.as_ref()),
-                    None => Err(t("The Facebook backend is not installed")),
-                },
-                Task::PostIdentityOpen { page, parent } => match &fb {
-                    Some(fb) => blindfb_core::posts::identity_open(fb, &page, parent.as_deref()),
-                    None => Err(t("The Facebook backend is not installed")),
-                },
-                Task::PostIdentityAct { page, token, choice, answers } => match &fb {
-                    Some(fb) => blindfb_core::posts::identity_act(fb, &page, &token, choice.as_deref(), Some(&answers)),
-                    None => Err(t("The Facebook backend is not installed")),
-                },
-                Task::PostIdentityCancel { page, token } => match &fb {
-                    Some(fb) => blindfb_core::posts::identity_cancel(fb, &page, &token),
-                    None => Err(t("The Facebook backend is not installed")),
-                },
-                Task::PostShareOpen { page } => match &fb {
-                    Some(fb) => blindfb_core::posts::share_open(fb, &page),
-                    None => Err(t("The Facebook backend is not installed")),
-                },
-                Task::PostShare { page, text } => match &fb {
-                    Some(fb) => blindfb_core::posts::share_now(fb, &page, &text),
-                    None => Err(t("The Facebook backend is not installed")),
-                },
-                Task::PostShareCancel { page } => match &fb {
-                    Some(fb) => blindfb_core::posts::share_cancel(fb, &page),
-                    None => Ok(String::new()),
-                },
-                Task::PostClose { page } => match &fb {
-                    Some(fb) => blindfb_core::posts::close(fb, &page),
-                    None => Ok(String::new()),
-                },
+                Task::PostReelReact { .. }
+                | Task::PostRefresh { .. }
+                | Task::PostTranslate { .. }
+                | Task::PostSend { .. }
+                | Task::PostLike { .. }
+                | Task::PostParticipation { .. }
+                | Task::PostIdentityOpen { .. }
+                | Task::PostIdentityAct { .. }
+                | Task::PostIdentityCancel { .. }
+                | Task::PostShareOpen { .. }
+                | Task::PostShare { .. }
+                | Task::PostShareCancel { .. }
+                | Task::PostClose { .. } => unreachable!("post jobs run independently"),
                 Task::LoginRead(target) => match &fb {
                     Some(fb) => blindfb_core::login_approval::read(fb, &target),
                     None => Err(t("The Facebook backend is not installed")),
@@ -1744,10 +1762,150 @@ fn spawn_worker(
     });
 }
 
+/// The reader page a post job acts on, for the ones that run on their own
+/// threads; `None` for every other task.
+fn post_page(task: &Task) -> Option<String> {
+    match task {
+        Task::PostLoad { page, .. }
+        | Task::PostReelReact { page, .. }
+        | Task::PostRefresh { page, .. }
+        | Task::PostTranslate { page }
+        | Task::PostSend { page, .. }
+        | Task::PostLike { page, .. }
+        | Task::PostParticipation { page, .. }
+        | Task::PostIdentityOpen { page, .. }
+        | Task::PostIdentityAct { page, .. }
+        | Task::PostIdentityCancel { page, .. }
+        | Task::PostShareOpen { page }
+        | Task::PostShare { page, .. }
+        | Task::PostShareCancel { page }
+        | Task::PostClose { page } => Some(page.clone()),
+        _ => None,
+    }
+}
+
+/// One lock per reader page: post jobs for a page run one at a time (the
+/// backend keeps sequential state per page — an opened share, a reply
+/// target), while jobs for different pages run in parallel.
+fn post_gates() -> &'static Mutex<HashMap<String, Arc<Mutex<()>>>> {
+    static GATES: std::sync::OnceLock<Mutex<HashMap<String, Arc<Mutex<()>>>>> =
+        std::sync::OnceLock::new();
+    GATES.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn post_gate(page: &str) -> Arc<Mutex<()>> {
+    post_gates()
+        .lock()
+        .unwrap()
+        .entry(page.to_owned())
+        .or_insert_with(|| Arc::new(Mutex::new(())))
+        .clone()
+}
+
+/// Drop a page's gate once nobody holds or waits on it, so the map does
+/// not grow with every post ever opened.
+fn forget_post_gate(page: &str) {
+    let mut gates = post_gates().lock().unwrap();
+    if let Some(gate) = gates.get(page) {
+        if Arc::strong_count(gate) == 1 {
+            gates.remove(page);
+        }
+    }
+}
+
+/// Run one reader-page job (moved off the serial worker; see spawn_worker).
+fn run_post_task(fb: &Option<Fb>, task: Task) -> Result<String, String> {
+    match task {
+        Task::PostLoad { page, target } => match fb {
+            Some(fb) => blindfb_core::posts::load(fb, &page, &target),
+            None => Err(t("The Facebook backend is not installed")),
+        },
+        Task::PostReelReact { page, reaction } => match fb {
+            Some(fb) => blindfb_core::posts::reel_react(fb, &page, &reaction),
+            None => Err(t("The Facebook backend is not installed")),
+        },
+        Task::PostRefresh { page, more } => match fb {
+            Some(fb) if more => blindfb_core::posts::load_more(fb, &page),
+            Some(fb) => blindfb_core::posts::refresh(fb, &page),
+            None => Err(t("The Facebook backend is not installed")),
+        },
+        Task::PostTranslate { page } => match fb {
+            Some(fb) => blindfb_core::posts::translate(fb, &page),
+            None => Err(t("The Facebook backend is not installed")),
+        },
+        Task::PostSend {
+            page,
+            parent,
+            text,
+            expected_identity,
+        } => match fb {
+            Some(fb) => blindfb_core::posts::send_comment(
+                fb,
+                &page,
+                parent.as_deref(),
+                &text,
+                expected_identity.as_deref(),
+            ),
+            None => Err(t("The Facebook backend is not installed")),
+        },
+        Task::PostLike { page, id, liked } => match fb {
+            Some(fb) => blindfb_core::posts::like_comment(fb, &page, &id, liked),
+            None => Err(t("The Facebook backend is not installed")),
+        },
+        Task::PostParticipation {
+            page,
+            token,
+            answers,
+        } => match fb {
+            Some(fb) => blindfb_core::posts::participation(fb, &page, &token, answers.as_ref()),
+            None => Err(t("The Facebook backend is not installed")),
+        },
+        Task::PostIdentityOpen { page, parent } => match fb {
+            Some(fb) => blindfb_core::posts::identity_open(fb, &page, parent.as_deref()),
+            None => Err(t("The Facebook backend is not installed")),
+        },
+        Task::PostIdentityAct {
+            page,
+            token,
+            choice,
+            answers,
+        } => match fb {
+            Some(fb) => {
+                blindfb_core::posts::identity_act(fb, &page, &token, choice.as_deref(), Some(&answers))
+            }
+            None => Err(t("The Facebook backend is not installed")),
+        },
+        Task::PostIdentityCancel { page, token } => match fb {
+            Some(fb) => blindfb_core::posts::identity_cancel(fb, &page, &token),
+            None => Err(t("The Facebook backend is not installed")),
+        },
+        Task::PostShareOpen { page } => match fb {
+            Some(fb) => blindfb_core::posts::share_open(fb, &page),
+            None => Err(t("The Facebook backend is not installed")),
+        },
+        Task::PostShare { page, text } => match fb {
+            Some(fb) => blindfb_core::posts::share_now(fb, &page, &text),
+            None => Err(t("The Facebook backend is not installed")),
+        },
+        Task::PostShareCancel { page } => match fb {
+            Some(fb) => blindfb_core::posts::share_cancel(fb, &page),
+            None => Ok(String::new()),
+        },
+        Task::PostClose { page } => match fb {
+            Some(fb) => blindfb_core::posts::close(fb, &page),
+            None => Ok(String::new()),
+        },
+        _ => unreachable!("run_post_task only receives post jobs"),
+    }
+}
+
 /// Sign in with the session of the browser the user picked: the backend
 /// imports it (one "Allow" click in Chromium browsers; Firefox cookies are
 /// copied from its profile). A direct sign-in window requires its own choice.
-fn login_flow(fb: &Fb, sign: SignIn) -> Result<String, String> {
+fn login_flow(fb: &Fb, sign: SignIn, cancel: &AtomicBool) -> Result<String, String> {
+    if cancel.load(Ordering::Relaxed) {
+        return Err(t("Sign-in was cancelled."));
+    }
     match sign {
         SignIn::Browser(browser) if browser.kind == BrowserKind::Firefox => {
             browsers::import_firefox(fb, &browser)
@@ -1759,11 +1917,14 @@ fn login_flow(fb: &Fb, sign: SignIn) -> Result<String, String> {
             // cannot always read. An open Chrome must be closed first: the
             // backend could only open a blank tab in it.
             browsers::wait_until_closed(&browser)?;
-            browsers::import_native(fb, &["login"])
+            if cancel.load(Ordering::Relaxed) {
+                return Err(t("Sign-in was cancelled."));
+            }
+            browsers::import_native_cancellable(fb, &["login"], Some(cancel))
         }
         SignIn::Browser(browser) => browsers::import_chromium(fb, &browser),
         SignIn::Visible => {
-            fb.run(&["login", "--visible"])?;
+            fb.run_cancellable(&["login", "--visible"], cancel)?;
             fb.run(&["status"])
         }
         SignIn::Install(_) => Err(t("install the browser first")),
@@ -2156,6 +2317,7 @@ fn build_menus(frame: &Frame) {
         )
         .append_item(ID_STATUS, &shortcuts_dialog::menu_label(ID_STATUS, t("Backend &status")), &t("Show fb daemon status"))
         .append_item(ID_LOGIN, &shortcuts_dialog::menu_label(ID_LOGIN, t("&Sign in…")), &t("Sign in through your browser"))
+        .append_item(ID_CANCEL_LOGIN, &shortcuts_dialog::menu_label(ID_CANCEL_LOGIN, t("&Cancel sign-in")), &t("Stop a sign-in that is waiting in a browser window"))
         .append_item(
             ID_INSTALL_BROWSER,
             &shortcuts_dialog::menu_label(ID_INSTALL_BROWSER, t("Install a &browser…")),
@@ -2864,8 +3026,10 @@ fn offer_sign_in(ui: &Ui, tag: Tag) -> bool {
             true
         }
         Some(sign) => {
+            let cancel = Arc::new(AtomicBool::new(false));
+            ui.state.borrow_mut().login_cancel = Some(cancel.clone());
             ui.send(Job {
-                task: Task::LoginFlow(sign),
+                task: Task::LoginFlow(sign, cancel),
                 tag,
             });
             ui.status(&t("Signing in through your browser…"));
@@ -5353,7 +5517,12 @@ fn apply_done(ui: &Ui, done: Done) {
                 );
             }
         },
-        Tag::SetupLogin => match done.result {
+        Tag::LoginWaiting => {
+            ui.status(&t("Still signing in — if a browser window is waiting, check it and choose Allow. To cancel, use Backend → Cancel sign-in."))
+        }
+        Tag::SetupLogin => {
+            ui.state.borrow_mut().login_cancel = None;
+            match done.result {
             Ok(out) if out.contains("logged in") && !out.contains("not logged in") => {
                 ui.status(&t("Signed in."));
                 load_view(ui, View::Feed);
@@ -5366,6 +5535,7 @@ fn apply_done(ui: &Ui, done: Done) {
             Err(error) => {
                 show_error(parent, error, &t("Sign in"));
                 ui.status(&t("Sign-in failed. Use Backend → Sign in to retry."));
+            }
             }
         },
         Tag::BrowserInstalled => match done.result {
@@ -6590,6 +6760,16 @@ fn handle_menu(ui: &Ui, id: i32) {
             });
         }
         ID_LOGIN => start_sign_in(ui, Tag::SetupLogin),
+        ID_CANCEL_LOGIN => {
+            let flag = ui.state.borrow().login_cancel.clone();
+            match flag {
+                Some(flag) => {
+                    flag.store(true, Ordering::Relaxed);
+                    ui.status(&t("Cancelling sign-in…"));
+                }
+                None => ui.status(&t("No sign-in is running.")),
+            }
+        }
         ID_INSTALL_BROWSER => install_browser_menu(ui),
         ID_UNLOCK => {
             if !ui.state.borrow().unlocking {
