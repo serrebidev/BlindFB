@@ -709,6 +709,20 @@
       if (feed.length === 1) {
         wentToFeed = true;
         activate(feed[0]);
+        return null;
+      }
+      // The choice window's words are only taught in English and French. In any
+      // other language (Estonian "Jaga uudisvoos", Russian, …) no row matches, so
+      // recognise the window by its shape instead: a fresh layer of three or
+      // more fresh targets with no text box and no Share now button of its own.
+      // The feed target is first in every language recorded (English, French),
+      // so press the first row — the editor it opens is verified as usual.
+      const sheets = layers.map(layer => ({layer, rows: shareControls(layer, SHARE_ACTION).filter(fresh)}))
+        .filter(({layer, rows}) => rows.length >= 3 && shareNowButton(layer).length === 0
+          && shareControls(layer, EDITOR).length === 0);
+      if (sheets.length === 1) {
+        wentToFeed = true;
+        activate(sheets[0].rows[0]);
       }
       return null;
     }, 10000);

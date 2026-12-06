@@ -266,6 +266,61 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
     }
   }
 
+  // The choice window in a language labels.js has no share-sheet words for
+  // (Brandon's Estonian Facebook; Russian likewise): no row matches
+  // "Share to Feed", so the window must be recognised by its shape and its
+  // first row pressed, or sharing fails for every post.
+  for (const shareText of [
+    {trigger: 'Jaga kasutaja Post author postitust',
+     rows: ['Jaga uudisvoos', 'Jaga oma loos', 'Saada Messengeris', 'Jaga grupis', 'Jaga sõbra profiilil'],
+     privacy: 'Muuda privaatsust. Jagamine: Sõbrad.', audience: 'Sõbrad', submit: 'Jaga'},
+    {trigger: 'Поделиться публикацией пользователя Post author',
+     rows: ['Поделиться в ленте', 'Поделиться в истории', 'Отправить в Messenger', 'Поделиться в группе', 'Поделиться на странице друга'],
+     privacy: 'Изменить конфиденциальность. Аудитория: Друзья.', audience: 'Друзья', submit: 'Поделиться'},
+  ]) {
+    const f = fixture();
+    await f.api.initialize('https://www.facebook.com/a/posts/1');
+    const post = f.scope;
+    post.closest = () => null;
+    let routeClicks = 0, wrongClicks = 0, shareClicks = 0, layers = [post];
+    const controls = new Map();
+    const button = (owner, name, click = () => {}) => ({
+      isConnected: true, getAttribute: key => key === 'aria-label' ? name : null,
+      closest: selector => selector.includes('[role=dialog]') ? owner : null, click
+    });
+    const layer = role => ({
+      isConnected: true, getAttribute: key => key === 'role' ? role : null,
+      closest: () => null, contains: () => false, querySelectorAll: () => []
+    });
+    const menu = layer('menu');
+    const editor = layer('dialog');
+    const submit = button(editor, shareText.submit, () => { shareClicks++; editor.isConnected = false; });
+    const privacy = button(editor, shareText.privacy);
+    const showEditor = () => { controls.set(editor, [submit, privacy]); layers = [editor]; };
+    const rows = shareText.rows.map((name, index) => button(menu, name,
+      index === 0 ? () => { routeClicks++; showEditor(); } : () => { wrongClicks++; }));
+    const trigger = button(post, shareText.trigger, () => { controls.set(post, []); controls.set(menu, rows); layers = [post, menu]; });
+    controls.set(post, [trigger]);
+    for (const node of new Set([post, menu, editor])) {
+      const query = node.querySelectorAll;
+      node.querySelectorAll = selector => selector.includes('[role=button]')
+        ? controls.get(node) || [] : query(selector);
+    }
+    f.document.querySelectorAll = selector => selector === '[role=button],button'
+      ? layers.flatMap(node => controls.get(node) || []) : selector.includes('[role=dialog]')
+        ? layers.filter(node => node !== menu || selector.includes('[role=menu]')) : [];
+    f.F.pageSnapshot = name => `ref\tbutton\t${name}\t`;
+    f.F.waitFor = async find => find() || find();
+    assert.equal(JSON.parse(f.api.shareTarget()), 'ref');
+    trigger.click(); // The trusted browser click has already happened.
+    assert.equal(JSON.parse(await f.api.shareOpen(true)).audience, shareText.audience);
+    assert.equal(routeClicks, 1, 'the first choice row opens the editor');
+    assert.equal(wrongClicks, 0, 'no other share target is pressed');
+    assert.equal(shareClicks, 0, 'opening a share must never publish');
+    assert.equal(await f.api.shareNow(), 'shared');
+    assert.equal(shareClicks, 1, 'only explicit confirmation publishes the fixture');
+  }
+
   const photoLinks = fs.readFileSync(__dirname + '/photo-links.js', 'utf8');
   const link = (href, excluded = false) => ({href, closest: () => excluded ? {} : null});
   const postWithPhotos = {

@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.152 - 2026-12-06
+
+- Sharing works when Facebook's interface is in a language BlindFB has no share-menu words for — Estonian included. The "where to share" window is now recognised by its shape when none of its rows match a known label, and its first row (the feed) opens the share editor as before. BlindFB still asks for confirmation before sharing.
+
 ## v0.7.151 - 2026-12-06
 
 - Share follows Facebook's sharing menu and recognizes the editor when it replaces the post dialog. BlindFB still asks for confirmation before sharing.
