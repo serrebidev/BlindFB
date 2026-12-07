@@ -7109,10 +7109,10 @@ fn show_item_menu(ui: &Ui) {
             // cannot act on them, so do not offer them (issue #73).
             let mut items = vec![(ID_OPEN, t("&Open post and comments"))];
             if post_target(&view, &record).is_some() {
-                items.push((ID_SHARE, t("S&hare\u{2026}")));
-                items.push((ID_COMMENT, t("&Comment\u{2026}")));
+                items.push((ID_SHARE, t("S&hare…")));
+                items.push((ID_COMMENT, t("&Comment…")));
             }
-            items.push((ID_POST_MENU, t("Facebook post &menu\u{2026}")));
+            items.push((ID_POST_MENU, t("Facebook post &menu…")));
             add(&menu, &items);
             // A group post's author line names the group but resolves no
             // profile; open the group itself instead (author posts only
