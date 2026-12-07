@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.158 - 2026-12-07
+
+- Automatic image descriptions keep up with your reading. The post the cursor rests on is described first, and each description appears as soon as it is ready instead of after the whole batch of newly loaded posts. Before, the background describer worked through the feed in order, a post every few seconds, so posts you had already arrowed to could still be waiting.
+
 ## v0.7.157 - 2026-12-07
 
 - Remove from saved takes the post off the Saved posts list right away. Facebook keeps listing an unsaved item for a few seconds, so the list used to reload with the post still in it.

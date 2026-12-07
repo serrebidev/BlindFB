@@ -392,6 +392,8 @@ enum Tag {
     /// the same pipeline as the automatic one, but the answer is shown
     /// (and a failure says why) instead of staying silent.
     DescribePost { target: String, reader: Option<u64> },
+    /// The row under the cursor was described automatically (see `describe_under_cursor`).
+    CursorDescribed { target: String, account: u64 },
     PostLinks { target: String, account: u64 },
     ReaderPhotosReady(u64),
     Reacted { post: String, reaction: String, account: u64, reader: Option<u64> },
@@ -524,7 +526,9 @@ enum Task {
     /// Download a photo page's full-size picture for the viewer, `step` photos on.
     Photo { url: String, step: i32 },
     /// Describe the selected post with the user's OpenRouter key.
-    DescribePost { target: String },
+    /// `cursor`: the automatic description of the row under the cursor, which must not
+    /// queue a Ctrl+D behind it.
+    DescribePost { target: String, cursor: bool },
     DescribeFeedAppend { generation: u64 },
     PostLinks(String),
     DescribeReaderPhotos(Vec<String>),
@@ -628,6 +632,8 @@ struct State {
     author_urls: HashMap<String, String>,
     /// Descriptions shown in this session, keyed by Facebook story or photo.
     descriptions: HashMap<String, String>,
+    /// The post `describe_under_cursor` is describing now; one at a time.
+    cursor_describing: Option<String>,
     post_links: HashMap<String, Vec<Link>>,
     reading_post_links: Option<String>,
     /// Last parsed backend output and request per section, so switching back is instant.
@@ -1012,6 +1018,7 @@ fn run() {
         attachments: Vec::new(),
         reply_to: None,
         pending_details: None,
+        cursor_describing: None,
         pending_view: None,
         sending: None,
         account: 0,
@@ -1267,6 +1274,7 @@ fn run() {
             ui_tick.state.borrow_mut().pending_details = None;
             if ui_tick.items.get_selection() == Some(index as u32) {
                 show_details(&ui_tick, index);
+                describe_under_cursor(&ui_tick, None);
             }
         }
         let rested = rested_view(ui_tick.state.borrow().pending_view.clone(), VIEW_REST);
@@ -1576,7 +1584,16 @@ fn spawn_worker(
                                 }
                                 blindfb_core::describe::describe_post(&fb, target, &key, &model).ok().flatten()
                             },
-                            |_| {},
+                            // Hand over what is done now: a batch takes 20 s or more, and
+                            // the user reads past rows while it runs.
+                            |ready| {
+                                if current() {
+                                    let _ = done.send(Done {
+                                        tag: Tag::FeedDescriptions { view: view.clone(), account, rows: ready.to_vec() },
+                                        result: Ok(String::new()),
+                                    });
+                                }
+                            },
                         );
                         if current() {
                             let _ = done.send(Done {
@@ -1588,13 +1605,13 @@ fn spawn_worker(
                 }
                 continue;
             }
-            if let Task::DescribePost { target } = &job.task {
+            if let Task::DescribePost { target, cursor } = &job.task {
                 // Ctrl+D gets its own slot while post lists are being prepared.
-                let (fb, target, tag, done) =
-                    (fb.clone(), target.clone(), job.tag, done.clone());
+                let (fb, target, cursor, tag, done) =
+                    (fb.clone(), target.clone(), *cursor, job.tag, done.clone());
                 thread::spawn(move || {
                     static MANUAL: Mutex<()> = Mutex::new(());
-                    let _manual = MANUAL.lock().unwrap();
+                    let _manual = (!cursor).then(|| MANUAL.lock().unwrap());
                     let result = if let Some(text) = blindfb_core::describe::cached_post_description(&target) {
                         Ok(text.unwrap_or_default())
                     } else {
@@ -4239,9 +4256,46 @@ fn describe_selected(ui: &Ui) {
     request_description(ui, target, None);
 }
 
+/// Automatic descriptions run in the background in list order, a post every few
+/// seconds, so the user reads past rows they have not reached yet. The row the
+/// cursor rests on goes first, one request at a time; when it finishes, the row
+/// the cursor is on by then is next.
+/// `finished`: the post just done, never asked for again (a post with no photo, or a
+/// failed one, would otherwise repeat while the cursor stays on it).
+fn describe_under_cursor(ui: &Ui, finished: Option<&str>) {
+    if !blindfb_core::describe::auto_describe_lists() || blindfb_core::describe::api_key().is_none() {
+        return;
+    }
+    let target = {
+        let state = ui.state.borrow();
+        if state.cursor_describing.is_some() || state.records_view != state.view {
+            return;
+        }
+        let Some(index) = ui.items.get_selection() else { return };
+        let Some(record) = state.records.get(index as usize) else { return };
+        if !describes_post_list(&state.view) || record.description.is_some() {
+            return;
+        }
+        let Some(target) = describe_key(&state.view, record) else { return };
+        if finished == Some(target.as_str()) {
+            return;
+        }
+        target
+    };
+    let account = {
+        let mut state = ui.state.borrow_mut();
+        state.cursor_describing = Some(target.clone());
+        state.account
+    };
+    let _ = ui.jobs.send(Job {
+        task: Task::DescribePost { target: target.clone(), cursor: true },
+        tag: Tag::CursorDescribed { target, account },
+    });
+}
+
 fn request_description(ui: &Ui, target: String, reader: Option<u64>) {
     let _ = ui.jobs.send(Job {
-        task: Task::DescribePost { target: target.clone() },
+        task: Task::DescribePost { target: target.clone(), cursor: false },
         tag: Tag::DescribePost { target, reader },
     });
 }
@@ -5296,6 +5350,18 @@ fn apply_done(ui: &Ui, done: Done) {
             if let Some(index) = current.filter(|_| !due) {
                 show_details(ui, index as usize);
             }
+        }
+        Tag::CursorDescribed { target, account } => {
+            ui.state.borrow_mut().cursor_describing = None;
+            if ui.state.borrow().account != account {
+                return;
+            }
+            // No photo, or it failed: the background pass still comes to it; go on to
+            // the cursor's next row either way.
+            if let Some(text) = done.result.as_ref().ok().filter(|text| !text.is_empty()) {
+                apply_description(ui, &target, text);
+            }
+            describe_under_cursor(ui, Some(&target));
         }
         Tag::DescribePost { target, reader } => {
             // The user asked, so the answer is
