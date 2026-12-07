@@ -30,6 +30,9 @@
   // A reel has no post dialog: its card holds the caption and actions, a side panel the comments.
   // Opening its comments hides the card's author and caption, so they are read before that.
   let card = null, reel = null;
+  // A reel caption whose See more never worked: read() cannot re-check the
+  // card once the comments panel hides it, so initialize records it here.
+  let reelTextIncomplete = false;
   const identities = new WeakMap();
   const commentIdentities = window.__blindfbIdentities.create({current, editorFor, target: () => target, read});
 
@@ -425,22 +428,25 @@
     // A photo page's side panel holds only this photo's caption and comments.
     const photo = root.getAttribute('role') === 'complementary';
     // Comments and replies loaded by expandReplies() arrive collapsed too: expand again after it.
+    // One See more that never vanishes must not fail the whole post: report
+    // the text as incomplete, like unloaded comments, and show what did expand.
     const expandText = async () => {
       const expand = [...root.querySelectorAll('[role=button],button')].filter(element => F.visible(element) && seeMore(element) && (watch || photo || element.closest(ARTICLE + ',[data-ad-rendering-role=story_message]')));
       for (const button of expand) {
         if (button.isConnected) button.click();
       }
-      if (expand.length && !await F.waitFor(() => expand.every(button => !button.isConnected || !F.visible(button) || !seeMore(button)), 5000)) throw Error('Facebook has not expanded all text. Refresh the reader to retry.');
+      return !expand.length || await F.waitFor(() => expand.every(button => !button.isConnected || !F.visible(button) || !seeMore(button)), 5000);
     };
     await showAllComments(waitForComments);
-    await expandText();
+    const textExpanded = await expandText();
     const complete = Date.now() < deadline && await expandReplies(waitForComments);
-    await expandText();
+    const moreTextExpanded = await expandText();
     const incomplete = complete && !deferred ? {} : {comments_incomplete: true};
+    const textIncomplete = textExpanded && moreTextExpanded && !reelTextIncomplete ? {} : {text_incomplete: true};
     const rows = collect().slice(0, commentLimit);
     records = new Map(rows.map(row => [row.value.id, {...row, key: fingerprint(row.value)}]));
     if (card) {
-      return JSON.stringify({url: target, ...reel, ...ownReaction(card, true), time: '', comments: rows.map(row => row.value), ...incomplete, video: target});
+      return JSON.stringify({url: target, ...reel, ...ownReaction(card, true), time: '', comments: rows.map(row => row.value), ...incomplete, ...textIncomplete, video: target});
     }
     await reveal(root);
     const profile = root.querySelector('[data-ad-rendering-role=profile_name]');
@@ -492,7 +498,7 @@
       return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : position & Node.DOCUMENT_POSITION_PRECEDING ? 1 : 0;
     });
     const text = [...new Set([...ordered.map(([, text]) => text), ...attachments(root, messages)].filter(Boolean))].join('\n');
-    return JSON.stringify({url: target, author, ...ownReaction(root), comment_identity: commentIdentities.state(), time: head.find(text => time.test(text)) || (headRoot ? [...headRoot.querySelectorAll('a[href]')].map(scrambled).find(text => time.test(text)) : '') || '', text, comments: rows.map(row => row.value), ...incomplete, links: [...await sharedLinks(root), ...links(root, messages)], video: videoTarget(root)});
+    return JSON.stringify({url: target, author, ...ownReaction(root), comment_identity: commentIdentities.state(), time: head.find(text => time.test(text)) || (headRoot ? [...headRoot.querySelectorAll('a[href]')].map(scrambled).find(text => time.test(text)) : '') || '', text, comments: rows.map(row => row.value), ...incomplete, ...textIncomplete, links: [...await sharedLinks(root), ...links(root, messages)], video: videoTarget(root)});
   }
 
   function selected(id) {
@@ -875,7 +881,9 @@
         if (!expandable().length && /…/.test(card.innerText || '')) await F.waitFor(() => expandable().length, 3000);
         const expand = expandable();
         for (const button of expand) if (button.isConnected) button.click();
-        if (expand.length && !await F.waitFor(() => expand.every(button => !button.isConnected || !F.visible(button) || !seeMore(button)), 5000)) throw Error('Facebook has not expanded the reel caption. Refresh the reader to retry.');
+        // A caption that will not expand is shown as far as it goes, flagged
+        // incomplete like unexpanded post text, not a failed reel.
+        reelTextIncomplete = expand.length > 0 && !await F.waitFor(() => expand.every(button => !button.isConnected || !F.visible(button) || !seeMore(button)), 5000);
         const author = [...card.querySelectorAll('a[href]')].map(a => F.clean(a.innerText || '')).find(Boolean) || '';
         // Caption lines, without the author, badges, Follow and the reaction, comment and share counts.
         const lines = W.textLines(card, element => !element.closest('script,style,button,[role=button],[aria-hidden=true]') && F.visible(element)).map(text => F.clean(text).replace(/^[\s·]+|[\s·]+$/g, ''));

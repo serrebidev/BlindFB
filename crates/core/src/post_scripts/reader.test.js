@@ -10,7 +10,7 @@ const ARTICLE = '[role=article][aria-label]';
 const EDITOR = '[role=textbox][contenteditable=true],textarea';
 
 function fixture(mode = false) {
-  const watch = mode === true || mode === 'watch-fr', isReel = mode === 'reel' || mode === 'reel-count' || mode === 'reel-fr' || mode === 'reel-et' || mode === 'video-reel' || mode === 'untitled';
+  const watch = mode === true || mode === 'watch-fr', isReel = mode === 'reel' || mode === 'reel-count' || mode === 'reel-fr' || mode === 'reel-et' || mode === 'video-reel' || mode === 'untitled' || mode === 'reel-stuck';
   const french = mode === 'reel-fr' || mode === 'watch-fr';
   let comments = [], focus, editor;
   const boxes = [];
@@ -20,7 +20,7 @@ function fixture(mode = false) {
   const video = {muted: false, querySelectorAll: () => [], pause() { paused = true; }, getBoundingClientRect: () => ({height: 100, top: 0})};
   const expand = {getAttribute: () => french ? expanded ? 'Voir moins' : 'En voir plus' : expanded ? 'See less' : 'See more', isConnected: true,
     closest: () => mode === 'slow' ? {} : null,
-    click() {if (mode === 'slow') expanding = true; else expanded = true;}};
+    click() {if (mode === 'slow') expanding = true; else if (mode !== 'reel-stuck') expanded = true;}};
   const author = {innerText: 'Reel author', href: 'https://www.facebook.com/author', closest: () => null, getAttribute: () => ''};
   const reelCard = {isConnected: true, closest: () => null, contains: () => true, querySelectorAll: selector => selector === 'a[href]' ? [author] : selector === '[role=button][aria-label]' ? (mode === 'reel-et' ? [moreOptions, openComments] : [openComments]) : selector === '[role=button],button' ? [expand] : []};
   // Estonian Facebook: words labels.js does not know. "More options" also expands, as a popup menu.
@@ -58,12 +58,15 @@ function fixture(mode = false) {
   // A load-more button Facebook never answers: the click changes nothing.
   const stuckButton = {innerText: '', isConnected: true, closest: () => null,
     getAttribute: () => 'View more comments', click() {}};
+  // A See more Facebook never answers either: it stays visible after the click.
+  const stuckExpand = {innerText: '', isConnected: true, closest: () => ({}),
+    getAttribute: () => 'See more', click() {}};
   const reactionButton = {closest: () => null, getAttribute: name => name === 'aria-label' ? "Remove Love from Post author's post" : name === 'aria-pressed' ? 'true' : ''};
   const photoLink = {href: 'https://www.facebook.com/photo/?fbid=123&fbclid=tracking', closest: () => null,
     getAttribute: () => '', querySelector: () => ({alt: 'A mountain'})};
   const commentPhoto = {...photoLink, href: 'https://www.facebook.com/photo/?fbid=456', closest: () => ({})};
   const root = {isConnected: true, getAttribute: () => mode === 'ambiguous' ? 'main' : 'dialog', contains: e => e === root || e === list || comments.includes(e) || cards.includes(e) || boxes.includes(e),    querySelector: selector => selector.includes('profile_name') ? profile : isReel && selector.includes('contenteditable') ? {} : null,
-    querySelectorAll: selector => selector === 'video' && mode === 'embedded-video' ? [embeddedVideo] : selector === '[data-ad-rendering-role=like_button]' ? [reactionButton] : selector === ARTICLE ? comments : selector === 'a[href]' && mode === 'post-photo' ? [photoLink, photoLink, commentPhoto] : selector === 'a[href]' && mode === 'external-video' ? [sharedVideo] : selector === 'a[href]' && mode === 'card' ? [linkCard] : selector === '[data-ad-rendering-role=profile_name]' && mode === 'shared-source' ? profiles : selector === '[role=button],button' && mode === 'slow' ? [expand] : selector === '[role=button],button' && mode === 'replies' ? [viewReplies] : selector === '[role=button],button' && mode === 'more' ? [viewMore] : selector === '[role=button],button' && mode === 'sorted' ? [sortButton] : selector === '[role=menuitem],[role=option],[role=button],button' && mode === 'sorted' ? (menuOpen ? [allOption] : []) : selector === '[role=button],button' && mode === 'stuck' ? [stuckButton] : selector.includes('story_message') ? watch ? [] : messages : selector.includes('text-align') && watch ? [{closest: () => null, contains: () => false}] : selector === EDITOR ? boxes : []};
+    querySelectorAll: selector => selector === 'video' && mode === 'embedded-video' ? [embeddedVideo] : selector === '[data-ad-rendering-role=like_button]' ? [reactionButton] : selector === ARTICLE ? comments : selector === 'a[href]' && mode === 'post-photo' ? [photoLink, photoLink, commentPhoto] : selector === 'a[href]' && mode === 'external-video' ? [sharedVideo] : selector === 'a[href]' && mode === 'card' ? [linkCard] : selector === '[data-ad-rendering-role=profile_name]' && mode === 'shared-source' ? profiles : selector === '[role=button],button' && mode === 'slow' ? [expand] : selector === '[role=button],button' && mode === 'replies' ? [viewReplies] : selector === '[role=button],button' && mode === 'more' ? [viewMore] : selector === '[role=button],button' && mode === 'sorted' ? [sortButton] : selector === '[role=menuitem],[role=option],[role=button],button' && mode === 'sorted' ? (menuOpen ? [allOption] : []) : selector === '[role=button],button' && mode === 'stuck' ? [stuckButton] : selector === '[role=button],button' && mode === 'stuck-text' ? [stuckExpand] : selector.includes('story_message') ? watch ? [] : messages : selector.includes('text-align') && watch ? [{closest: () => null, contains: () => false}] : selector === EDITOR ? boxes : []};
   const profile = {innerText: 'Post author', closest: () => null, parentElement: {parentElement: {parentElement: {querySelectorAll: () => []}}}};
   let revealed = false;
   const sourceLink = {get href() {return revealed ? 'https://www.facebook.com/bistro/posts/2?__cft__[0]=tracking' : 'https://www.facebook.com/a/posts/1?__cft__[0]=tracking';},
@@ -844,6 +847,28 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   await stuck.api.loadMore();
   assert.equal(stuck.timeSpentWaiting - beforeMore, 5_000, 'explicit load retains its full wait');
   assert.equal(sortedDetail.comments_incomplete, undefined, 'a complete thread carries no flag');
+  // F-M5: one See more that never vanishes must not fail the whole post. The
+  // detail returns with what did load, flagged text_incomplete — a different
+  // problem from unloaded comments, so comments_incomplete stays off.
+  const stuckText = fixture('stuck-text');
+  stuckText.article('1');
+  const stuckTextDetail = JSON.parse(await stuckText.api.initialize('https://www.facebook.com/a/posts/1'));
+  assert.equal(stuckTextDetail.text_incomplete, true);
+  assert.equal(stuckTextDetail.text, 'Entire post text');
+  assert.equal(stuckTextDetail.comments.length, 1, 'what did load is still shown');
+  assert.equal(stuckTextDetail.comments[0].text, 'Complete comment body');
+  // On a full re-read the thread itself proves complete: stuck text is a
+  // different problem from unloaded comments, so the flags stay distinct.
+  const stuckTextReread = JSON.parse(await stuckText.api.read());
+  assert.equal(stuckTextReread.text_incomplete, true);
+  assert.equal(stuckTextReread.comments_incomplete, undefined, 'stuck text is not a comment-loading problem');
+  // The same downgrade for a reel caption that will not expand: the reel
+  // still opens, with the caption as far as Facebook showed it.
+  const stuckReelDetail = JSON.parse(await fixture('reel-stuck').api.initialize('https://www.facebook.com/reel/123/'));
+  assert.equal(stuckReelDetail.text_incomplete, true);
+  assert.equal(stuckReelDetail.text, 'Short caption…', 'the unexpanded caption is still shown');
+  assert.equal(stuckReelDetail.author, 'Reel author');
+  assert.equal(reeled.text_incomplete, undefined, 'an expanded reel caption carries no flag');
   console.log('French Facebook fixtures passed: reel and video comments, reactions, counts, times, badges.');
   console.log('Reader safety fixtures passed: missing, stale, changed, ambiguous, no root fallback, exact-thread confirmation, reply boxes beside comments, prefilled names.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

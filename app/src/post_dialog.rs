@@ -1880,6 +1880,7 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
             }
             let count = detail.comments.len();
             let incomplete = detail.comments_incomplete;
+            let text_incomplete = detail.text_incomplete;
             {
                 let mut state = reader.state.borrow_mut();
                 state.comments = detail.comments;
@@ -1913,12 +1914,14 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
             // `done` is a whole sentence from the caller; the count is a second
             // sentence of its own, so neither is assembled from pieces.
             let loaded = ntf!("{n} comment loaded.", "{n} comments loaded.", count);
+            let mut message = format!("{done} {loaded}");
             if incomplete {
-                let more = t("More comments may be available. Use Load more comments.");
-                reader.message(ui, &format!("{done} {loaded} {more}"));
-            } else {
-                reader.message(ui, &format!("{done} {loaded}"));
+                message.push_str(&format!(" {}", t("More comments may be available. Use Load more comments.")));
             }
+            if text_incomplete {
+                message.push_str(&format!(" {}", t("Some text could not be expanded.")));
+            }
+            reader.message(ui, &message);
             // A load the user asked for (open or refresh, never a reaction,
             // a send or a translation re-applying the same post): with the
             // post alerts on, say or chime that it is ready (#40).
