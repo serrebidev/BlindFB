@@ -98,6 +98,7 @@ const ID_DELETE_CHAT: i32 = 10023;
 const ID_ACTIVE_CHATS: i32 = 10024;
 const ID_POKES: i32 = 10025;
 const ID_POKE_BACK: i32 = 10026;
+const ID_OPEN_CHAT: i32 = 10027;
 const ID_GROUPS_VIEW: i32 = 10008;
 const ID_RECENT_FEED: i32 = 10009;
 const ID_MORE: i32 = 10016;
@@ -2130,7 +2131,7 @@ fn build_menus(frame: &Frame) {
     let post_menu = post_menu.build();
 
     let chat_menu = Menu::builder()
-        .append_item(ID_OPEN, &shortcuts_dialog::menu_label(ID_OPEN, t("&Open chat")), &t("Open the selected chat"))
+        .append_item(ID_OPEN_CHAT, &shortcuts_dialog::menu_label(ID_OPEN_CHAT, t("&Open chat")), &t("Open the selected chat"))
         .append_item(
             ID_WEB_CHAT,
             &shortcuts_dialog::menu_label(ID_WEB_CHAT, t("Open chat in &Messenger (web)")),
@@ -5554,6 +5555,21 @@ fn open_facebook_link(ui: &Ui) {
     }
 }
 
+/// Chat > Open chat has its own command (issue #63): the generic
+/// ID_OPEN dispatches to whatever the current view's Open action is,
+/// so from the feed it opened a post and from Pokes it poked. Gate to
+/// the chat lists, the only views with a chat to open; anywhere else
+/// the command does nothing and leaves the selected row untouched.
+fn open_chat_selected(ui: &Ui) {
+    if !matches!(
+        ui.state.borrow().view,
+        View::Chats | View::ArchivedChats | View::ActiveChats
+    ) {
+        return;
+    }
+    open_selected(ui);
+}
+
 fn open_selected(ui: &Ui) {
     let more = ui.items.get_selection().is_some_and(|index| {
         let state = ui.state.borrow();
@@ -6502,6 +6518,7 @@ fn handle_menu(ui: &Ui, id: i32) {
         ID_REFRESH => refresh(ui),
         ID_MORE => load_more(ui),
         ID_OPEN => open_selected(ui),
+        ID_OPEN_CHAT => open_chat_selected(ui),
         ID_OPEN_LINK => open_facebook_link(ui),
         ID_COMMENT => comment_selected(ui),
         ID_SHARE => {
@@ -6909,7 +6926,7 @@ fn show_item_menu(ui: &Ui) {
         View::Chats | View::ActiveChats => add(
             &menu,
             &[
-                (ID_OPEN, t("&Open chat")),
+                (ID_OPEN_CHAT, t("&Open chat")),
                 (ID_ARCHIVE_CHAT, t("&Archive chat")),
                 (ID_DELETE_CHAT, t("&Delete chat")),
                 (ID_WEB_CHAT, t("Open in &Messenger (web)")),
@@ -6918,7 +6935,7 @@ fn show_item_menu(ui: &Ui) {
         View::ArchivedChats => add(
             &menu,
             &[
-                (ID_OPEN, t("&Open chat")),
+                (ID_OPEN_CHAT, t("&Open chat")),
                 (ID_WEB_CHAT, t("Open in &Messenger (web)")),
             ],
         ),
