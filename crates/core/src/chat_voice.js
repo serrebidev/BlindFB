@@ -1,4 +1,18 @@
 (() => {
+    const PLAY = /^(play|lecture|lire|phát|воспроизвести|přehrát|prehrať|esita|reproducir|abspielen|riproduci|reproduzir)(?:\s+(?:audio|voice message))?$/i;
+    const PAUSE = /^(pause|mettre en pause|tạm dừng|пауза|приостановить|pozastavit|pozastaviť|peata|pausar|pausa)(?:\s+(?:audio|voice message))?$/i;
+    const labelOf = e => (e.getAttribute('aria-label') || e.getAttribute('title') || e.innerText || '').trim();
+    const buttonIn = (root, pattern, usable = () => true) => [...(root?.querySelectorAll('button,[role=button]') || [])]
+        .find(e => usable(e) && pattern.test(labelOf(e)));
+    const sliderIn = row => row?.querySelector?.('[role=slider][aria-valuemax]') || null;
+    // A voice clip's player mounts lazily: any one of its controls may be
+    // the only part rendered when the row is seen, so any one is enough.
+    // Requiring slider AND play button (the old rule) missed clips that
+    // scrolled past unrendered.
+    const isVoiceRow = (row, usable) => !!row && !!(
+        row.querySelector?.('audio') || sliderIn(row)
+        || buttonIn(row, PLAY, usable) || buttonIn(row, PAUSE, usable));
+
     class Tail {
         ids = null;
         pending = new Set();
@@ -23,7 +37,7 @@
     }
 
     if (typeof module === 'object' && typeof window === 'undefined') {
-        module.exports = {Tail};
+        module.exports = {Tail, isVoice: isVoiceRow};
         return;
     }
 
@@ -34,13 +48,10 @@
     let thread, active, composer;
     const log = () => document.querySelector('[role=log]');
     const rows = () => [...(log()?.querySelectorAll('[role=article]') || [])];
-    const label = e => (e.getAttribute('aria-label') || e.getAttribute('title') || e.innerText || '').trim();
-    const button = (root, pattern) => [...(root?.querySelectorAll('button,[role=button]') || [])]
-        .find(e => F.visible(e) && F.enabled(e) && pattern.test(label(e)));
-    const PLAY = /^(play|lecture|lire|phát|воспроизвести|přehrát|prehrať|esita|reproducir|abspielen|riproduci|reproduzir)(?:\s+(?:audio|voice message))?$/i;
-    const PAUSE = /^(pause|mettre en pause|tạm dừng|пауза|приостановить|pozastavit|pozastaviť|peata|pausar|pausa)(?:\s+(?:audio|voice message))?$/i;
-    const slider = row => row.querySelector('[role=slider][aria-valuemax]');
-    const isVoice = row => !!(slider(row) && (button(row, PLAY) || button(row, PAUSE)));
+    const label = labelOf;
+    const usable = e => F.visible(e) && F.enabled(e);
+    const button = (root, pattern) => buttonIn(root, pattern, usable);
+    const isVoice = row => isVoiceRow(row, usable);
     const voiceId = row => row.querySelector('[data-message-id]')?.getAttribute('data-message-id');
     const decorate = (m, voice) => ({
         id: m.id || '',

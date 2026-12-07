@@ -670,6 +670,22 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     ui.items.set_focus();
 }
 
+/// The body of one message line. A row with no text, no attachment and
+/// no voice flag is almost always a voice clip whose player never
+/// rendered (Messenger M4): show the voice placeholder rather than a
+/// blank line, so no message line is ever empty.
+fn message_body(text: &str, attachment: &str, voice: bool, voice_label: &str) -> String {
+    if voice {
+        format!("[{voice_label}] {text}").trim_end().to_owned()
+    } else if text.trim().is_empty() && attachment.is_empty() {
+        format!("[{voice_label}]")
+    } else if attachment.is_empty() {
+        text.to_owned()
+    } else {
+        format!("[{attachment}] {text}").trim_end().to_owned()
+    }
+}
+
 fn voice_line(row: &Value) -> String {
     let field = |key: &str| row[key].as_str().unwrap_or("");
     if let Some(date) = row["date"].as_str() {
@@ -677,13 +693,12 @@ fn voice_line(row: &Value) -> String {
     }
     let text = field("text").replace('\n', " ⏎ ");
     let attachment = field("attachment");
-    let mut body = if row["voice"].as_bool() == Some(true) {
-        format!("[{}] {text}", t("Voice message")).trim_end().to_owned()
-    } else if attachment.is_empty() {
-        text
-    } else {
-        format!("[{attachment}] {text}").trim_end().to_owned()
-    };
+    let mut body = message_body(
+        &text,
+        attachment,
+        row["voice"].as_bool() == Some(true),
+        &t("Voice message"),
+    );
     if !field("reactions").is_empty() {
         body.push_str(&format!(" {{{}}}", field("reactions")));
     }
@@ -1039,6 +1054,19 @@ mod tests {
         state.message_ids.push("m_newer_duplicate".into());
         let args = state.begin_send("reply").unwrap();
         assert_eq!(args, ["reply", "--message-id=m_selected", "--", "/messages/t/42", "reply"]);
+    }
+
+    #[test]
+    fn a_blank_message_line_gets_the_voice_placeholder() {
+        // Messenger M4: empty text, no attachment, no voice flag.
+        assert_eq!(message_body("", "", false, "Voice message"), "[Voice message]");
+        assert_eq!(message_body("  ", "", false, "Voice message"), "[Voice message]");
+        // Flagged voice, attachment, and plain text keep their old shape.
+        assert_eq!(message_body("", "", true, "Voice message"), "[Voice message]");
+        assert_eq!(message_body("hi", "", true, "Voice message"), "[Voice message] hi");
+        assert_eq!(message_body("hi", "", false, "Voice message"), "hi");
+        assert_eq!(message_body("", "photo", false, "Voice message"), "[photo]");
+        assert_eq!(message_body("hi", "photo", false, "Voice message"), "[photo] hi");
     }
 
     #[test]
