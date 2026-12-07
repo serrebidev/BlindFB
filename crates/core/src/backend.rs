@@ -196,6 +196,15 @@ pub fn install_or_update() -> Result<String, String> {
     finish_install(tag, binary, target)
 }
 
+/// The plain-language error shown when the backend release response does
+/// not carry the information the download needs (its version tag or its
+/// asset list). The developer wording ("no tag/assets in the release
+/// response") is logged by the caller through the debug log instead: a user
+/// cannot act on it, only retry the install.
+fn incomplete_release_error() -> String {
+    t("BlindFB could not download the backend because the release information was incomplete. Try again from Backend → Install or update backend.")
+}
+
 /// Fetch the release at `release_url`, download `asset`, check it against the
 /// release's SHA256SUMS and unpack the `fb` binary. Returns the tag and binary.
 fn download_backend(release_url: &str, asset: &str) -> Result<(String, Vec<u8>), String> {
@@ -204,12 +213,20 @@ fn download_backend(release_url: &str, asset: &str) -> Result<(String, Vec<u8>),
     let tag = json
         .get("tag_name")
         .and_then(|v| v.as_str())
-        .ok_or_else(|| t("download failed: no tag in the release response"))?
+        .ok_or_else(|| {
+            crate::debug::note_failure("backend download failed: no tag in the release response");
+            incomplete_release_error()
+        })?
         .to_owned();
     let assets = json
         .get("assets")
         .and_then(|v| v.as_array())
-        .ok_or_else(|| t("download failed: no assets in the release response"))?;
+        .ok_or_else(|| {
+            crate::debug::note_failure(
+                "backend download failed: no assets in the release response",
+            );
+            incomplete_release_error()
+        })?;
     let url_of = |name: &str| -> Option<String> {
         assets.iter().find_map(|a| {
             (a.get("name").and_then(|v| v.as_str()) == Some(name))
@@ -355,6 +372,18 @@ mod tests {
         assert!(version_outdated(false, current.as_bytes()));
         assert!(version_outdated(true, b"fb 0.1.5\n"));
         assert!(version_outdated(true, b""));
+    }
+
+    #[test]
+    fn incomplete_release_error_is_plain_and_gives_a_remedy() {
+        // The old wording ("download failed: no tag/assets in the release
+        // response") named response internals a user cannot act on.
+        let error = incomplete_release_error();
+        assert!(error.contains("Try again"), "{error}");
+        assert!(error.contains("Install or update backend"), "{error}");
+        assert!(!error.contains("tag"), "{error}");
+        assert!(!error.contains("assets"), "{error}");
+        assert!(!error.contains("release response"), "{error}");
     }
 
     #[test]

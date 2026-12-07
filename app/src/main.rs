@@ -1616,7 +1616,9 @@ fn spawn_worker(
                         fb = Fb::discover();
                     }
                     match &fb {
-                        None => Err(t("the backend is not installed yet")),
+                        None => Err(t(
+                            "the fb backend is not installed — use Backend → Install or update backend"
+                        )),
                         Some(fb) => login_flow(fb, sign),
                     }
                 }

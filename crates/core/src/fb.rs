@@ -498,18 +498,27 @@ impl Fb {
     }
 
     fn wait_for_login(&self, endpoint: &(u16, String)) -> Result<(), String> {
-        use crate::browsers::cdp_call;
+        use crate::browsers::{cdp_call, plain_cdp_error};
         // Revoked cookies must not satisfy status before the user signs in again.
-        cdp_call(endpoint, "Storage.clearCookies", &serde_json::json!({}))?;
-        let target = cdp_call(
-            endpoint,
-            "Target.createTarget",
-            &serde_json::json!({"url": "https://www.facebook.com/"}),
+        plain_cdp_error(
+            "Storage.clearCookies",
+            cdp_call(endpoint, "Storage.clearCookies", &serde_json::json!({})),
         )?;
-        cdp_call(
-            endpoint,
+        let target = plain_cdp_error(
+            "Target.createTarget",
+            cdp_call(
+                endpoint,
+                "Target.createTarget",
+                &serde_json::json!({"url": "https://www.facebook.com/"}),
+            ),
+        )?;
+        plain_cdp_error(
             "Target.activateTarget",
-            &serde_json::json!({"targetId": target["targetId"]}),
+            cdp_call(
+                endpoint,
+                "Target.activateTarget",
+                &serde_json::json!({"targetId": target["targetId"]}),
+            ),
         )?;
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(900);
         let mut last_error = String::new();

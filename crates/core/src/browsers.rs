@@ -1009,7 +1009,10 @@ fn facebook_cookies(result: &serde_json::Value) -> Vec<FfCookie> {
 
 /// Read cookies through the source browser, which decrypts them itself.
 fn read_cookies_from_endpoint(endpoint: &(u16, String)) -> Result<Vec<FfCookie>, String> {
-    let result = cdp_call(endpoint, "Storage.getCookies", &serde_json::json!({}))?;
+    let result = plain_cdp_error(
+        "Storage.getCookies",
+        cdp_call(endpoint, "Storage.getCookies", &serde_json::json!({})),
+    )?;
     Ok(facebook_cookies(&result))
 }
 
@@ -1120,8 +1123,14 @@ fn import_cookies(fb: &Fb, cookies: &[FfCookie]) -> Result<String, String> {
     with_cookie_rollback(
         &endpoint,
         || {
-            cdp_call(&endpoint, "Storage.clearCookies", &serde_json::json!({}))?;
-            cdp_call(&endpoint, "Storage.setCookies", &params)?;
+            plain_cdp_error(
+                "Storage.clearCookies",
+                cdp_call(&endpoint, "Storage.clearCookies", &serde_json::json!({})),
+            )?;
+            plain_cdp_error(
+                "Storage.setCookies",
+                cdp_call(&endpoint, "Storage.setCookies", &params),
+            )?;
             verify_import(fb)
         },
         || fb.run(&["stop"]),
@@ -1168,7 +1177,10 @@ fn with_cookie_rollback(
 fn cookie_snapshot(endpoint: &(u16, String)) -> Result<Vec<serde_json::Value>, String> {
     use serde_json::{Value, json};
 
-    let result = cdp_call(endpoint, "Storage.getCookies", &json!({}))?;
+    let result = plain_cdp_error(
+        "Storage.getCookies",
+        cdp_call(endpoint, "Storage.getCookies", &json!({})),
+    )?;
     let snapshot_error = || t("The backend browser could not back up its stored cookies.");
     let cookies = result["cookies"].as_array().ok_or_else(snapshot_error)?;
     cookies
@@ -1224,9 +1236,15 @@ fn restore_cookies(endpoint: &(u16, String), previous: &[serde_json::Value]) -> 
     if cookie_snapshot(endpoint).is_ok_and(|current| matches_previous(&current)) {
         return Ok(());
     }
-    cdp_call(endpoint, "Storage.clearCookies", &json!({}))?;
+    plain_cdp_error(
+        "Storage.clearCookies",
+        cdp_call(endpoint, "Storage.clearCookies", &json!({})),
+    )?;
     if !previous.is_empty() {
-        cdp_call(endpoint, "Storage.setCookies", &json!({"cookies": previous}))?;
+        plain_cdp_error(
+            "Storage.setCookies",
+            cdp_call(endpoint, "Storage.setCookies", &json!({"cookies": previous})),
+        )?;
     }
     if matches_previous(&cookie_snapshot(endpoint)?) {
         Ok(())
@@ -1512,6 +1530,39 @@ pub fn fb_browser_endpoint() -> Option<(u16, String)> {
         home().join(".cache/fb/chrome")
     };
     devtools_endpoint(&profile)
+}
+
+/// The plain-language error for a failed CDP call made while signing in or
+/// importing a session. `cdp_call` errors name the raw protocol method and
+/// code ("the backend browser refused Storage.setCookies: -32602"), which
+/// mean nothing to an end user; this mapping names what BlindFB was doing
+/// and what to do next, and never carries the method or code.
+pub(crate) fn cdp_sign_in_error(method: &str) -> String {
+    match method {
+        "Storage.getCookies" => t(
+            "BlindFB could not read the browser cookies needed for sign-in. Close the browser normally, then try signing in again.",
+        ),
+        "Storage.clearCookies" => t(
+            "BlindFB could not clear the previous sign-in in the backend browser. Try signing in again.",
+        ),
+        "Storage.setCookies" => t(
+            "BlindFB could not save the imported sign-in in the backend browser. Try signing in again.",
+        ),
+        "Target.createTarget" | "Target.activateTarget" => t(
+            "BlindFB could not open the Facebook sign-in page in the backend browser. Try signing in again.",
+        ),
+        _ => t("BlindFB could not talk to the browser while signing in. Try signing in again."),
+    }
+}
+
+/// Run a CDP call whose failure reaches the user during sign-in or a
+/// session import: keep the raw `cdp_call` error for the debug log, and
+/// return the plain-language version from `cdp_sign_in_error` instead.
+pub(crate) fn plain_cdp_error<T>(method: &str, result: Result<T, String>) -> Result<T, String> {
+    result.map_err(|raw| {
+        crate::debug::note_failure(&raw);
+        cdp_sign_in_error(method)
+    })
 }
 
 /// Send one CDP command to a browser endpoint and return its `result`.
@@ -2125,6 +2176,32 @@ mod tests {
         assert_eq!(import.unwrap_err(), "Facebook rejected the session");
         assert_eq!(result["cookies"], original);
         assert!(reset_daemon);
+    }
+
+    #[test]
+    fn cdp_sign_in_errors_are_plain_and_give_a_remedy() {
+        // The old cdp_call wording reached the user verbatim, e.g.
+        // "the backend browser refused Storage.setCookies: -32602".
+        for method in [
+            "Storage.getCookies",
+            "Storage.clearCookies",
+            "Storage.setCookies",
+            "Target.createTarget",
+            "Target.activateTarget",
+            "Some.unlistedMethod",
+        ] {
+            let error = cdp_sign_in_error(method);
+            assert!(error.contains("signing in again"), "{method}: {error}");
+            assert!(!error.contains(method), "{method}: {error}");
+            assert!(!error.contains("refused"), "{method}: {error}");
+            assert!(!error.contains("-32602"), "{method}: {error}");
+        }
+        // The raw error survives for the debug log; only the plain
+        // version is returned to the caller.
+        let raw = "the backend browser refused Storage.setCookies: -32602".to_owned();
+        let mapped = plain_cdp_error::<()>("Storage.setCookies", Err(raw)).unwrap_err();
+        assert_eq!(mapped, cdp_sign_in_error("Storage.setCookies"));
+        assert!(!mapped.contains("Storage.setCookies"), "{mapped}");
     }
 
     #[test]
