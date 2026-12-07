@@ -121,6 +121,29 @@ pub fn parse_records(output: &str) -> Vec<Record> {
         .collect()
 }
 
+/// A `chats` list, with its completeness marker split off: the backend ends
+/// a plain list whose scan stopped before the end of the list with a
+/// `# more` line (the same convention as `read --all`'s `# all` / `# more`),
+/// and ends it with `# all` if it ever marks a proven-complete scan that
+/// way. Returns the rows (marker never becomes a row) and whether the scan
+/// reported itself incomplete. No marker — every older backend, and every
+/// complete scan today — reads as not incomplete.
+pub fn parse_chat_list(output: &str) -> (Vec<Record>, bool) {
+    let mut lines: Vec<&str> = output.lines().filter(|line| !line.trim().is_empty()).collect();
+    let incomplete = match lines.last().copied() {
+        Some("# more") => {
+            lines.pop();
+            true
+        }
+        Some("# all") => {
+            lines.pop();
+            false
+        }
+        _ => false,
+    };
+    (parse_records(&lines.join("\n")), incomplete)
+}
+
 /// Messenger rows keep the stable message ID in field 1 and the readable line in field 0.
 pub fn parse_chat_records(output: &str) -> Vec<Record> {
     output
@@ -1349,6 +1372,30 @@ mod tests {
             read_all_args("/messages/t/42"),
             ["read", "/messages/t/42", "--all", "--ids"]
         );
+    }
+
+    #[test]
+    fn a_chat_list_more_marker_is_split_off_and_reported_incomplete() {
+        // Messenger M2: a plain chat scan cut short ends with `# more`;
+        // the marker is not a row and the list is flagged incomplete.
+        let raw = "c1\t-\t1m\tAlice\thi\nc2\t!\t2m\tBob\tyo\n# more\n";
+        let (records, incomplete) = parse_chat_list(raw);
+        assert!(incomplete);
+        assert_eq!(records.len(), 2);
+        assert_eq!(records[0].field(3), "Alice");
+        assert_eq!(records[1].field(3), "Bob");
+        // No marker (older backend, or a complete scan): not incomplete.
+        let (records, incomplete) = parse_chat_list("c1\t-\t1m\tAlice\thi\n");
+        assert!(!incomplete);
+        assert_eq!(records.len(), 1);
+        // A proven-complete marker is stripped the same way.
+        let (records, incomplete) = parse_chat_list("c1\t-\t1m\tAlice\thi\n# all\n");
+        assert!(!incomplete);
+        assert_eq!(records.len(), 1);
+        // A marker alone is an empty, incomplete list — not one bogus row.
+        let (records, incomplete) = parse_chat_list("# more\n");
+        assert!(incomplete);
+        assert!(records.is_empty());
     }
 
     #[test]

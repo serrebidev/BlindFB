@@ -56,7 +56,7 @@ use blindfb_core::fb::{
     follow_args, friend_add_args, friends_args, group_apply_args, group_invite_args, group_join_args,
     group_leave_args,
     groups_args, link_url, listing_message_args, marketplace_args, msg_react_args, notifs_args,
-    pages_args, parse_chat_records, parse_feed, parse_notifications, parse_records, places_args, poke_args, pokes_args, post_args,
+    pages_args, parse_chat_list, parse_chat_records, parse_feed, parse_notifications, parse_records, places_args, poke_args, pokes_args, post_args,
     post_done_message, post_unconfirmed_message,
     posts_args, profile_args,
     profile_url_from_post_url, react_args, read_args, recent_feed_args, reply_args, search_args,
@@ -4623,6 +4623,15 @@ fn apply_done(ui: &Ui, done: Done) {
             if append && current {
                 label_more_row(ui, &view, false);
             }
+            // Messenger M2: a plain chat list whose backend scan stopped
+            // before the end of the list ends with a `# more` marker; the
+            // rows alone cannot say the list was cut.
+            let chat_incomplete = prepared.is_none()
+                && matches!(view, View::Chats | View::ArchivedChats | View::ActiveChats)
+                && done
+                    .result
+                    .as_ref()
+                    .is_ok_and(|raw| parse_chat_list(raw).1);
             let result = match prepared {
                 Some(rows) => Ok((rows, None)),
                 None => done.result.and_then(|raw| parse_for(&view, &raw)),
@@ -4722,6 +4731,11 @@ fn apply_done(ui: &Ui, done: Done) {
                         && alert_notifications_loaded(ui, &view, total, added, append);
                     if !chat_announced && !notif_announced && !background_read {
                         alert_list_loaded(ui, &view, total, added, append);
+                    }
+                    if chat_incomplete {
+                        // Last word on the load: a truncated list must not
+                        // read as a complete one (Messenger M2).
+                        ui.status(&t("Chat list may be incomplete — Load more / Refresh to continue"));
                     }
                     if view == View::Feed && !append {
                         // Give common sections the first background slot.
@@ -5398,6 +5412,9 @@ fn parse_for(view: &View, raw: &str) -> Result<(Vec<Record>, Option<String>), St
         | View::GroupPosts(_)
         | View::Saved => (parse_feed(raw), None),
         View::ChatWith(..) => (parse_chat_records(raw), None),
+        // A chat list's `# more` marker is completeness, not a row: split
+        // it off here; the List handler reads it from the raw output.
+        View::Chats | View::ArchivedChats | View::ActiveChats => (parse_chat_list(raw).0, None),
         View::CommentsOf(_) => {
             let mut body_lines = Vec::new();
             let mut comments: Vec<Record> = Vec::new();
@@ -8686,6 +8703,22 @@ mod tests {
         let raw = "cu\t/alice\nc\tAlice\t1h\tHi";
         let (records, _) = parse_for(&view, raw).unwrap();
         assert_eq!(records[0].field(1), "/alice");
+    }
+
+    #[test]
+    fn a_chat_list_more_marker_never_becomes_a_row() {
+        // Messenger M2: the backend's trailing `# more` is a completeness
+        // marker, not a chat; every chat view parses it away.
+        let raw = "c1\t-\t1m\tAlice\thi\nc2\t!\t2m\tBob\tyo\n# more\n";
+        for view in [View::Chats, View::ArchivedChats, View::ActiveChats] {
+            let (records, _) = parse_for(&view, raw).unwrap();
+            assert_eq!(records.len(), 2, "{view:?}");
+            assert_eq!(records[0].field(3), "Alice");
+            assert_eq!(records[1].field(3), "Bob");
+        }
+        // Without the marker the rows parse exactly as before.
+        let (records, _) = parse_for(&View::Chats, "c1\t-\t1m\tAlice\thi\n").unwrap();
+        assert_eq!(records.len(), 1);
     }
 
     #[test]
