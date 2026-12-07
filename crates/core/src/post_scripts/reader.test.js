@@ -321,6 +321,59 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
     assert.equal(shareClicks, 1, 'only explicit confirmation publishes the fixture');
   }
 
+  // F-m7: shareClose must not claim 'closed' when the dialog is still open.
+  // A missing Close button, or a click Facebook ignores, leaves the dialog
+  // (and any typed text) on the page; the next share_open would then start
+  // from that unknown state, so the failure has to be reported instead.
+  for (const mode of ['no-close', 'close-ignored', 'close-works', 'close-discard']) {
+    const f = fixture();
+    await f.api.initialize('https://www.facebook.com/a/posts/1');
+    const post = f.scope;
+    post.closest = () => null;
+    let layers = [post];
+    const controls = new Map();
+    const button = (owner, name, click = () => {}) => ({
+      isConnected: true, getAttribute: key => key === 'aria-label' ? name : null,
+      closest: selector => selector.includes('[role=dialog]') ? owner : null, click
+    });
+    const layer = role => ({
+      isConnected: true, getAttribute: key => key === 'role' ? role : null,
+      closest: () => null, contains: () => false, querySelectorAll: () => []
+    });
+    const editor = layer('dialog');
+    const submit = button(editor, 'Share now');
+    const privacy = button(editor, 'Edit privacy, Sharing with Friends');
+    const discard = button(editor, 'Discard', () => { editor.isConnected = false; });
+    const close = button(editor, 'Close', () => {
+      if (mode === 'close-works') editor.isConnected = false;
+      if (mode === 'close-discard') controls.set(editor, [discard]);
+    });
+    const trigger = button(post, 'Partager', () => {
+      controls.set(post, []);
+      controls.set(editor, mode === 'no-close' ? [submit, privacy] : [submit, privacy, close]);
+      layers = [editor];
+    });
+    controls.set(post, [trigger]);
+    for (const node of [post, editor]) {
+      const query = node.querySelectorAll;
+      node.querySelectorAll = selector => selector.includes('[role=button]')
+        ? controls.get(node) || [] : query(selector);
+    }
+    f.document.querySelectorAll = selector => selector === '[role=button],button'
+      ? layers.flatMap(node => controls.get(node) || []) : selector.includes('[role=dialog]')
+        ? layers : [];
+    f.F.pageSnapshot = name => `ref\tbutton\t${name}\t`;
+    f.F.waitFor = async find => find() || find();
+    assert.equal(JSON.parse(f.api.shareTarget()), 'ref');
+    trigger.click(); // The trusted browser click has already happened.
+    assert.equal(JSON.parse(await f.api.shareOpen(true)).audience, 'Friends', mode);
+    if (mode === 'no-close' || mode === 'close-ignored') {
+      await assert.rejects(f.api.shareClose(), /share dialog may still be open/, mode);
+    } else {
+      assert.equal(await f.api.shareClose(), 'closed', mode);
+    }
+  }
+
   const photoLinks = fs.readFileSync(__dirname + '/photo-links.js', 'utf8');
   const link = (href, excluded = false) => ({href, closest: () => excluded ? {} : null});
   const postWithPhotos = {

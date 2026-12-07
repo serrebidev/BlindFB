@@ -919,10 +919,24 @@ pub fn share_now(fb: &Fb, page: &str, text: &str) -> Result<String, String> {
         }
         eval(fb, page, "window.__blindfbPost.shareNow()")
     })();
-    if result.is_err() {
-        let _ = share_cancel(fb, page);
+    match result {
+        Err(error) => Err(share_failure(error, share_cancel(fb, page))),
+        ok => ok,
     }
-    result
+}
+
+/// The error a failed share reports. The dialog is cancelled as cleanup, but
+/// when that cleanup itself fails the dialog (with the user's typed text) may
+/// still be open on the page, so the error must say so instead of implying a
+/// clean state the next `share_open` cannot rely on.
+fn share_failure(error: String, cleanup: Result<String, String>) -> String {
+    match cleanup {
+        Ok(_) => error,
+        Err(_) => format!(
+            "{error} {}",
+            t("Facebook's share dialog may still be open; reopen the post before sharing again.")
+        ),
+    }
 }
 
 pub fn share_cancel(fb: &Fb, page: &str) -> Result<String, String> {
@@ -944,6 +958,25 @@ fn closed_page(result: Result<String, String>) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn share_failure_reports_failed_cleanup() {
+        let error = "Facebook did not confirm the share.".to_owned();
+        assert_eq!(
+            super::share_failure(error.clone(), Ok(String::new())),
+            error,
+            "successful cleanup leaves the original error untouched"
+        );
+        let reported = super::share_failure(error, Err("page gone".to_owned()));
+        assert!(
+            reported.contains("share dialog may still be open"),
+            "failed cleanup must be reported, got: {reported}"
+        );
+        assert!(
+            reported.contains("reopen the post before sharing again"),
+            "failed cleanup must tell the user what to do, got: {reported}"
+        );
+    }
+
     #[test]
     fn closing_a_page_already_gone_is_not_an_error() {
         let gone = Err("error: page expired or unknown; nothing to close".to_owned());

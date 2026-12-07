@@ -766,15 +766,19 @@
   }
 
   // Close the unsent share; when Facebook asks about the draft, drop it (nothing was shared).
+  // Only report 'closed' once the dialog is actually gone: a missing Close button or a
+  // click Facebook ignores leaves the dialog (and its draft) on the page, and the next
+  // share would start from that unknown state, so say so instead of claiming success.
   async function shareClose() {
     const dialog = sharing && sharing.dialog;
     sharing = null;
-    const close = dialog?.isConnected && shareVisible(dialog)
-      ? shareControls(dialog, '[role=button],button').filter(element => W.close.test(shareName(element))) : [];
-    if (close.length !== 1) return 'closed';
+    if (!dialog?.isConnected || !shareVisible(dialog)) return 'closed';
+    const close = shareControls(dialog, '[role=button],button').filter(element => W.close.test(shareName(element)));
+    if (close.length !== 1) throw Error("Facebook's share dialog may still be open; reopen the post before sharing again.");
     close[0].click();
     const discard = await F.waitFor(() => [...document.querySelectorAll('[role=button],button')].find(element => F.visible(element) && W.discardDraft.test(F.clean(element.innerText || '') || label(element))), 2000);
     if (discard) discard.click();
+    if (!await F.waitFor(() => !dialog.isConnected || !shareVisible(dialog), 5000)) throw Error("Facebook's share dialog may still be open; reopen the post before sharing again.");
     return 'closed';
   }
 
