@@ -138,6 +138,15 @@ pub fn menu_label(id: i32, label: String) -> String {
     }
 }
 
+/// Whether this key press is currently a menu command's shortcut. The main
+/// window's fixed list keys must yield to these, so a shortcut the user
+/// chose is never swallowed by the list key handler.
+pub fn menu_shortcut_matches(code: i32, ctrl: bool, alt: bool, shift: bool) -> bool {
+    menu_table().into_iter().any(|(_, _, key, default)| {
+        shortcuts::matches(shortcuts::get(&key, default).as_deref(), code, ctrl, alt, shift)
+    })
+}
+
 fn section_name(section: &str) -> String {
     match section {
         "file" => t("&File"),
