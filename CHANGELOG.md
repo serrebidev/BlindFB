@@ -8,6 +8,7 @@ same fix stream, they are combined with a version range such as
 
 - On Windows, Full post and Details wrap text at word boundaries for arrow-key reading, including long Cyrillic posts.
 - The post reader gives text and comments more room. Video controls appear when the post has a video.
+- Opening Full post uses less Chromium CPU while waiting for Facebook’s comment sort menu.
 
 ## v0.7.153 - 2026-12-07
 

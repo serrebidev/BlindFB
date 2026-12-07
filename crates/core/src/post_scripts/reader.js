@@ -342,10 +342,27 @@
     const triggers = controls().filter(element => W.commentSort.test(text(element)));
     if (triggers.length !== 1) return;
     triggers[0].click();
-    const option = await wait(() => {
-      const found = [...new Set([...root.querySelectorAll('[role=menuitem],[role=option],[role=button],button'), ...document.querySelectorAll('[role=menuitem],[role=option],[role=button],button')])].filter(element => F.visible(element) && W.allComments.test(text(element)));
-      return found.length === 1 ? found[0] : null;
-    }, 5000);
+    // The menu can be mounted in a portal. Refresh candidate names when the
+    // page changes, and check candidate visibility at the normal poll rate.
+    let candidates = [];
+    let nextScan = 0;
+    const menu = new MutationObserver(() => { nextScan = 0; });
+    menu.observe(document.body, {subtree: true, childList: true, characterData: true, attributes: true});
+    let option;
+    try {
+      option = await wait(() => {
+        const now = Date.now();
+        if (now >= nextScan) {
+          nextScan = now + 250;
+          candidates = [...document.querySelectorAll('[role=menuitem],[role=option],[role=button],button')]
+            .filter(element => W.allComments.test(text(element)));
+        }
+        const found = candidates.filter(element => element.isConnected && F.visible(element));
+        return found.length === 1 ? found[0] : null;
+      }, 5000);
+    } finally {
+      menu.disconnect();
+    }
     if (!option) {
       // Close the menu again so it does not stay over the comments.
       if (triggers[0].isConnected) triggers[0].click();

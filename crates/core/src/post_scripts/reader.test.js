@@ -168,10 +168,19 @@ function fixture(mode = false) {
   };
   const snapshot = F.pageSnapshot;
   F.pageSnapshot = name => { F.lastName = name; return snapshot(name); };
+  let onMutation;
+  class MutationObserver {
+    constructor(callback) { onMutation = callback; }
+    observe() {}
+    disconnect() { onMutation = undefined; }
+  }
+  const scan = document.querySelectorAll;
+  document.querySelectorAll = selector => selector === '[role=menuitem],[role=option],[role=button],button' && mode === 'sorted'
+    ? root.querySelectorAll(selector) : scan(selector);
   const window = {__fb: F};
-  vm.runInNewContext(source, {window, document, location: {href: mode === 'video-reel' ? 'https://www.facebook.com/reel/123/' : 'https://www.facebook.com/a/posts/1'}, Node: {DOCUMENT_POSITION_PRECEDING: 2, DOCUMENT_POSITION_FOLLOWING: 4}, NodeFilter: {SHOW_TEXT: 4, SHOW_ELEMENT: 1}, URL, Date: {now: () => now}, innerHeight: 600,
+  vm.runInNewContext(source, {window, document, MutationObserver, location: {href: mode === 'video-reel' ? 'https://www.facebook.com/reel/123/' : 'https://www.facebook.com/a/posts/1'}, Node: {DOCUMENT_POSITION_PRECEDING: 2, DOCUMENT_POSITION_FOLLOWING: 4}, NodeFilter: {SHOW_TEXT: 4, SHOW_ELEMENT: 1}, URL, Date: {now: () => now}, innerHeight: 600,
     getSelection: () => ({selectAllChildren() {}, collapseToEnd() { collapsed = true; }})});
-  return {api: window.__blindfbPost, F, document, scope: isReel ? reelCard : root, article, makeEditor, replyBox, replyAction, remove: e => {e.isConnected = false;}, snapshot: value => { named = value; }, get focused() {return focus;}, get collapsed() {return collapsed;}, set comments(value) {comments = value;}, get paused() {return paused;}, get timeSpentWaiting() {return now;}};
+  return {api: window.__blindfbPost, F, document, scope: isReel ? reelCard : root, article, makeEditor, replyBox, replyAction, remove: e => {e.isConnected = false;}, snapshot: value => { named = value; }, mutate: () => onMutation?.(), get focused() {return focus;}, get collapsed() {return collapsed;}, set comments(value) {comments = value;}, get paused() {return paused;}, get timeSpentWaiting() {return now;}};
 }
 
 // Facebook's CometUFIReactButtonBase exposes React only while the Like button has
@@ -862,6 +871,33 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   const sortedDetail = JSON.parse(await sorted.api.initialize('https://www.facebook.com/a/posts/1'));
   assert.equal(sortedDetail.comments.length, 2);
   assert.equal(sortedDetail.comments.find(c => c.id === '2').text, 'A filtered comment');
+  for (const mounted of [false, true]) {
+    const delayedSort = fixture('sorted');
+    delayedSort.article('1');
+    const scanSort = delayedSort.scope.querySelectorAll;
+    let scans = 0, ready = false, option;
+    delayedSort.scope.querySelectorAll = selector => {
+      const elements = scanSort(selector);
+      if (selector !== '[role=menuitem],[role=option],[role=button],button') return elements;
+      scans++;
+      if (!mounted && !ready) return [];
+      option = elements[0];
+      option.visible = ready;
+      return elements;
+    };
+    delayedSort.F.waitFor = async find => {
+      const result = find();
+      if (result || ready) return result;
+      for (let poll = 0; poll < 4; poll++) assert.equal(find(), null);
+      ready = true;
+      if (mounted) option.visible = true;
+      else delayedSort.mutate();
+      return find();
+    };
+    const delayedDetail = JSON.parse(await delayedSort.api.initialize('https://www.facebook.com/a/posts/1'));
+    assert.equal(delayedDetail.comments.length, 2, 'an available sort option is found on the next poll');
+    assert.equal(scans, mounted ? 1 : 2, 'unchanged markup is scanned once until the sort menu changes');
+  }
   for (const text of ['Most relevant', 'Most relevant comments', 'Nejrelevantnější', 'Najrelevantnejšie']) assert.ok(W.commentSort.test(text), text);
   for (const text of ['All comments', 'Všechny komentáře', 'Všetky komentáre']) assert.ok(W.allComments.test(text), text);
   for (const text of ['Most relevant', 'Newest comments', 'All comments are here']) assert.ok(!W.allComments.test(text), text);
