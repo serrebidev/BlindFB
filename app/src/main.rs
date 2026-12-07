@@ -1918,9 +1918,11 @@ fn prompt_tray_hotkey(ui: &Ui) {
     let hotkey = choices[index as usize].0;
     match tray_hotkey::save(hotkey) {
         Ok(()) => {
-            // The menu label is built once; the new shortcut shows in
-            // the File menu from the next launch, but the Windows
-            // thread re-registers it right away.
+            // Menu accelerators come from the item labels, so rebuilding
+            // the menus applies the new shortcut now (or clears it when
+            // the hotkey is off); the Windows thread also re-registers
+            // the system-wide hotkey live.
+            build_menus(&ui.frame);
             let words = match hotkey.label() {
                 Some(label) => tf!("Show/hide hotkey: {label}", label = label),
                 None => t("Show/hide hotkey off."),
