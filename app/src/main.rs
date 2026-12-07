@@ -5720,6 +5720,27 @@ fn post_or_warn(ui: &Ui, title: &str) -> Option<String> {
     post
 }
 
+/// The target the Share dialog hands the reader: a search result's web
+/// address when it has one. The row's ref stays with the CLI actions --
+/// the reader cannot open it -- so Share resolves the canonical URL the
+/// backend carried in the row's fifth field, as Copy link does.
+fn share_target(view: &View, record: &Record) -> Option<String> {
+    if *view == View::SearchResults {
+        let web = search_web_target(record);
+        if web.starts_with("http") || web.starts_with('/') {
+            return Some(web.to_owned());
+        }
+    }
+    post_target(view, record).map(str::to_owned)
+}
+
+/// `post_or_warn` with the Share dialog's reader target substituted.
+fn share_or_warn(ui: &Ui) -> Option<String> {
+    let post = post_or_warn(ui, &t("Share"))?;
+    let (_, record) = selected(ui)?;
+    Some(share_target(&ui.state.borrow().view, &record).unwrap_or(post))
+}
+
 fn react_popup(ui: &Ui) {
     let Some(post) = post_or_warn(ui, &t("React")) else {
         return;
@@ -6505,7 +6526,7 @@ fn handle_menu(ui: &Ui, id: i32) {
         ID_OPEN_LINK => open_facebook_link(ui),
         ID_COMMENT => comment_selected(ui),
         ID_SHARE => {
-            if let Some(post) = post_or_warn(ui, &t("Share")) {
+            if let Some(post) = share_or_warn(ui) {
                 match blindfb_core::posts::reader_url(&post) {
                     Some(url) => post_dialog::open(ui, &url, true),
                     None => show_warning(
@@ -6749,7 +6770,10 @@ fn item_link_target(view: &View, record: &Record) -> Option<String> {
         View::CommentsOf(_) => return None,
         View::ProfileOf(person) => person.as_str(),
         View::Notifications => record.field(3),
-        View::Marketplace | View::SearchResults | View::Friends | View::FriendsOf(_) | View::Groups => record.field(1),
+        View::Marketplace | View::Friends | View::FriendsOf(_) | View::Groups => record.field(1),
+        // A search row's link is its web address when the backend carries
+        // one (the fifth field); its target is a daemon ref, not a link.
+        View::SearchResults => search_web_target(record),
         _ => record.field(0),
     };
     (!target.is_empty() && target != "-").then(|| target.to_owned())
@@ -8989,6 +9013,45 @@ mod tests {
             refresh_args(&View::SearchResults, &search_args("bea", None, PAGE)),
             Some(search_args("bea", None, PAGE))
         );
+    }
+
+    #[test]
+    fn search_post_link_and_share_use_the_canonical_url() {
+        let row = |fields: &[&str]| Record {
+            author_ref: None,
+            reaction: None,
+            links: Vec::new(),
+            description: None,
+            fields: fields.iter().map(|f| f.to_string()).collect(),
+            raw: String::new(),
+        };
+        let url = "https://www.facebook.com/alice/posts/123";
+        // With a canonical URL in the fifth field, Copy link resolves to
+        // the URL rather than warning over the ref, and Share hands the
+        // reader the URL it can open.
+        let post = row(&["Alice", "u1abc", "Hello world", "post", url]);
+        assert_eq!(
+            item_link_target(&View::SearchResults, &post).and_then(|target| link_url(&target)),
+            Some(url.to_owned())
+        );
+        assert_eq!(
+            share_target(&View::SearchResults, &post),
+            Some(url.to_owned())
+        );
+        // Without one, there is still no link to copy, and Share keeps the
+        // ref the CLI actions use (the reader rejects it, as before).
+        let bare = row(&["Alice", "u1abc", "Hello world", "post"]);
+        assert_eq!(
+            item_link_target(&View::SearchResults, &bare).and_then(|target| link_url(&target)),
+            None
+        );
+        assert_eq!(
+            share_target(&View::SearchResults, &bare),
+            Some("u1abc".to_owned())
+        );
+        // Other views keep their post target for Share.
+        let feed = row(&["p3k9a", "A"]);
+        assert_eq!(share_target(&View::Feed, &feed), Some("p3k9a".to_owned()));
     }
 
     #[test]
