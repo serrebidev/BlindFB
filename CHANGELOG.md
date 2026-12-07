@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.159 - 2026-12-07
+
+- The post selected when a list opens, or when BlindFB returns you to where you were, is now described first too. Before, only a post you arrowed to jumped the queue.
+
 ## v0.7.158 - 2026-12-07
 
 - Automatic image descriptions keep up with your reading. The post the cursor rests on is described first, and each description appears as soon as it is ready instead of after the whole batch of newly loaded posts. Before, the background describer worked through the feed in order, a post every few seconds, so posts you had already arrowed to could still be waiting.

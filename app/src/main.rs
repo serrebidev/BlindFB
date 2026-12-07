@@ -634,6 +634,8 @@ struct State {
     descriptions: HashMap<String, String>,
     /// The post `describe_under_cursor` is describing now; one at a time.
     cursor_describing: Option<String>,
+    /// The post `describe_under_cursor` last finished, described or not.
+    cursor_done: Option<String>,
     post_links: HashMap<String, Vec<Link>>,
     reading_post_links: Option<String>,
     /// Last parsed backend output and request per section, so switching back is instant.
@@ -1019,6 +1021,7 @@ fn run() {
         reply_to: None,
         pending_details: None,
         cursor_describing: None,
+        cursor_done: None,
         pending_view: None,
         sending: None,
         account: 0,
@@ -1274,7 +1277,7 @@ fn run() {
             ui_tick.state.borrow_mut().pending_details = None;
             if ui_tick.items.get_selection() == Some(index as u32) {
                 show_details(&ui_tick, index);
-                describe_under_cursor(&ui_tick, None);
+                describe_under_cursor(&ui_tick);
             }
         }
         let rested = rested_view(ui_tick.state.borrow().pending_view.clone(), VIEW_REST);
@@ -4260,9 +4263,7 @@ fn describe_selected(ui: &Ui) {
 /// seconds, so the user reads past rows they have not reached yet. The row the
 /// cursor rests on goes first, one request at a time; when it finishes, the row
 /// the cursor is on by then is next.
-/// `finished`: the post just done, never asked for again (a post with no photo, or a
-/// failed one, would otherwise repeat while the cursor stays on it).
-fn describe_under_cursor(ui: &Ui, finished: Option<&str>) {
+fn describe_under_cursor(ui: &Ui) {
     if !blindfb_core::describe::auto_describe_lists() || blindfb_core::describe::api_key().is_none() {
         return;
     }
@@ -4277,7 +4278,9 @@ fn describe_under_cursor(ui: &Ui, finished: Option<&str>) {
             return;
         }
         let Some(target) = describe_key(&state.view, record) else { return };
-        if finished == Some(target.as_str()) {
+        // Never ask twice: a post with no photo, or a failed one, would repeat while
+        // the cursor stays on it.
+        if state.cursor_done.as_ref() == Some(&target) {
             return;
         }
         target
@@ -4602,6 +4605,8 @@ fn show_records(ui: &Ui, view: &View, mut records: Vec<Record>, body: Option<Str
     ui.status(&ntf!("{view} — {n} item", "{view} — {n} items", count, view = view.title()));
     refresh_controls(ui);
     prepare_reels(ui);
+    // A list shown or restored in place selects its row without a selection event.
+    describe_under_cursor(ui);
 }
 
 /// Enable only the controls that mean something in the current view.
@@ -5352,7 +5357,11 @@ fn apply_done(ui: &Ui, done: Done) {
             }
         }
         Tag::CursorDescribed { target, account } => {
-            ui.state.borrow_mut().cursor_describing = None;
+            {
+                let mut state = ui.state.borrow_mut();
+                state.cursor_describing = None;
+                state.cursor_done = Some(target.clone());
+            }
             if ui.state.borrow().account != account {
                 return;
             }
@@ -5361,7 +5370,7 @@ fn apply_done(ui: &Ui, done: Done) {
             if let Some(text) = done.result.as_ref().ok().filter(|text| !text.is_empty()) {
                 apply_description(ui, &target, text);
             }
-            describe_under_cursor(ui, Some(&target));
+            describe_under_cursor(ui);
         }
         Tag::DescribePost { target, reader } => {
             // The user asked, so the answer is
