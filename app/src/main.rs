@@ -1089,6 +1089,23 @@ fn run() {
     // Char hook, not the list's key-down: Windows dialog navigation eats Enter before the list sees it.
     frame.on_char_hook(move |event| {
         if let WindowEventData::Keyboard(key) = &event {
+            let (ctrl, alt, shift, meta) = (
+                key.control_down(),
+                key.alt_down(),
+                key.shift_down(),
+                key.meta_down(),
+            );
+            // A chord the user gave a menu command belongs to that command:
+            // let it reach the menu accelerator instead of swallowing it
+            // with the fixed list keys below.
+            if (ui_enter.items.has_focus() || ui_enter.links.has_focus())
+                && key.get_key_code().is_some_and(|code| {
+                    shortcuts_dialog::menu_shortcut_matches(code, ctrl, alt, shift)
+                })
+            {
+                event.skip(true);
+                return;
+            }
             if (ui_enter.items.has_focus() || ui_enter.links.has_focus())
                 && matches!(
                     key.get_key_code(),
@@ -1100,14 +1117,20 @@ fn run() {
                 return;
             }
             if ui_enter.items.has_focus()
-                && key.control_down()
+                && ctrl
+                && !alt
+                && !shift
+                && !meta
                 && key.get_key_code() == Some('D' as i32)
             {
                 event.skip(false);
                 describe_selected(&ui_enter);
                 return;
             }
+            // Plain Enter only: modified Enter is the user's to assign.
+            let plain_enter = !ctrl && !alt && !shift && !meta;
             if ui_enter.links.has_focus()
+                && plain_enter
                 && matches!(
                     key.get_key_code(),
                     Some(wxdragon::keycode::WXK_RETURN | wxdragon::keycode::WXK_NUMPAD_ENTER)
@@ -1118,6 +1141,7 @@ fn run() {
                 return;
             }
             if ui_enter.items.has_focus()
+                && plain_enter
                 && matches!(
                     key.get_key_code(),
                     Some(wxdragon::keycode::WXK_RETURN | wxdragon::keycode::WXK_NUMPAD_ENTER)
