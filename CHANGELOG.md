@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.160 - 2026-12-07
+
+- With debug logging on, the log now shows each photo description BlindFB asks for, both Ctrl+D and the automatic one for the post under the cursor, so a missing description can be traced.
+
 ## v0.7.159 - 2026-12-07
 
 - The post selected when a list opens, or when BlindFB returns you to where you were, is now described first too. Before, only a post you arrowed to jumped the queue.

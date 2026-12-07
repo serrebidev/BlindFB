@@ -1615,6 +1615,7 @@ fn spawn_worker(
                 thread::spawn(move || {
                     static MANUAL: Mutex<()> = Mutex::new(());
                     let _manual = (!cursor).then(|| MANUAL.lock().unwrap());
+                    let started = Instant::now();
                     let result = if let Some(text) = blindfb_core::describe::cached_post_description(&target) {
                         Ok(text.unwrap_or_default())
                     } else {
@@ -1628,6 +1629,8 @@ fn spawn_worker(
                             (_, None) => Err(t("To describe a photo, first add your OpenRouter API key under File, Settings.")),
                         }
                     };
+                    let kind = if cursor { "describe-cursor" } else { "describe" };
+                    blindfb_core::debug::record(&[kind, &target], started, &result);
                     let _ = done.send(Done { tag, result });
                 });
                 continue;
