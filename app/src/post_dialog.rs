@@ -355,6 +355,13 @@ impl PostReader {
     /// pasted into a note or message at once. Replies are marked with
     /// their parent when they have one; links stay attached as they are.
     fn copy_all(&self, ui: &Ui) {
+        // Before the post arrives the field holds the loading placeholder;
+        // copying it would replace the clipboard with junk. Every path into
+        // this command (Ctrl+Shift+C, both context menus) shares this guard.
+        if !self.state.borrow().loaded {
+            self.message(ui, &t("The post has not loaded yet. Try again in a moment."));
+            return;
+        }
         let text = {
             let state = self.state.borrow();
             let mut out = self.post.get_value().to_string();
@@ -1459,6 +1466,7 @@ fn open_requested(
             ItemKind::Normal,
         );
         menu.enable_item(ID_COPY_POST, loaded);
+        menu.enable_item(ID_COPY_ALL, loaded);
         menu.enable_item(ID_SHARE, ready);
         menu.enable_item(ID_TRANSLATE, ready);
         r.post.popup_menu(&mut menu, None);
