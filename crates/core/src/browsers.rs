@@ -878,11 +878,39 @@ fn cookie_error_summary(code: &str, message: &str) -> String {
     } else if message.contains("0x8004a007") || message.contains("0x8004A007") {
         t("the saved Facebook sign-in was encrypted for a different installation of this browser, so it cannot be imported")
     } else {
+        // Plain language first, for the screen reader; the raw code and
+        // message stay after it as diagnostics for a bug report.
         tf!(
-            "cookie extraction failed ({code}): {error}",
+            "BlindFB could not read the saved sign-in from this browser. \
+             Details: cookie extraction failed ({code}): {error}",
             code = code,
             error = message
         )
+    }
+}
+
+/// Total time the Windows cookie-file import may spend across ALL
+/// profiles of one browser, and the most a single profile extraction
+/// may take within that budget. Without the overall cap, a browser with
+/// many profiles could burn rookie's per-profile timeout once per
+/// profile — minutes behind a static "Signing in…" status — before the
+/// debugging-endpoint fallback even starts.
+#[cfg(any(windows, test))]
+const COOKIE_FILE_IMPORT_BUDGET: Duration = Duration::from_secs(45);
+#[cfg(any(windows, test))]
+const COOKIE_PROFILE_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Timeout for the next profile extraction, given how long the whole
+/// file import has already run: the per-profile timeout, shortened to
+/// whatever is left of the overall budget, or `None` when the budget is
+/// spent and no new profile may be started.
+#[cfg(any(windows, test))]
+fn profile_extraction_timeout(elapsed: Duration) -> Option<Duration> {
+    let remaining = COOKIE_FILE_IMPORT_BUDGET.checked_sub(elapsed)?;
+    if remaining.is_zero() {
+        None
+    } else {
+        Some(remaining.min(COOKIE_PROFILE_TIMEOUT))
     }
 }
 
@@ -893,8 +921,12 @@ fn cookie_error_summary(code: &str, message: &str) -> String {
 /// every platform.
 #[cfg(any(windows, test))]
 fn combined_import_error(browser: &str, cookie_error: &str, debugging_error: &str) -> String {
+    // Lead with a plain sentence and the next step, for the screen
+    // reader; both raw causes follow as diagnostics for a bug report.
     tf!(
-        "Could not import {browser} from its cookie file: {cookie_error} \
+        "BlindFB could not copy your {browser} sign-in either way. \
+         Sign in in a new browser window instead. \
+         Details: the cookie file import failed: {cookie_error} \
          Importing through the browser also failed: {debugging_error}",
         browser = browser,
         cookie_error = cookie_error,
@@ -1044,6 +1076,7 @@ fn read_chromium_cookies(browser: &Browser) -> Result<Vec<FfCookie>, String> {
     }
     let mut tried = Vec::new();
     let mut last_error = t("no signed-in Facebook profile found");
+    let started = Instant::now();
     for profile in profiles {
         if tried.contains(&profile) {
             continue;
@@ -1053,12 +1086,19 @@ fn read_chromium_cookies(browser: &Browser) -> Result<Vec<FfCookie>, String> {
             .into_iter()
             .find(|p| p.is_file());
         let Some(database) = database else { continue };
+        // One budget for the whole import: stop starting new profiles
+        // once it is spent, and never let one profile run past what is
+        // left of it, so the debugging fallback starts promptly.
+        let Some(timeout) = profile_extraction_timeout(started.elapsed()) else {
+            last_error = t("reading the saved sign-in took too long and was stopped");
+            break;
+        };
         let request = rookie_cookies::direct_path::PathExtractRequest::windows_local_state(
             database,
             root.join("Local State"),
         )
         .domains(Some(vec!["facebook.com".to_owned()]))
-        .timeout(Duration::from_secs(30));
+        .timeout(timeout);
         match rookie_cookies::direct_path::extract_from_path(request) {
             Ok(cookies) => {
                 let cookies: Vec<_> = cookies
@@ -2156,6 +2196,72 @@ mod tests {
         let other = cookie_error_summary("source_extraction_failed", "boom");
         assert!(other.contains("source_extraction_failed"), "{other}");
         assert!(other.contains("boom"), "{other}");
+    }
+
+    #[test]
+    fn cookie_error_summary_leads_with_plain_language_for_unknown_failures() {
+        // Auth F7: an unspecial-cased failure used to be the raw
+        // "cookie extraction failed ({code}): {message}" and nothing
+        // else. It must now lead with a plain sentence, with the raw
+        // diagnostics after it.
+        let summary = cookie_error_summary("source_extraction_failed", "boom");
+        assert!(
+            summary.starts_with("BlindFB could not read the saved sign-in"),
+            "{summary}"
+        );
+        assert!(
+            !summary.starts_with("cookie extraction failed"),
+            "{summary}"
+        );
+        let plain_end = summary.find("Details:").expect("diagnostics follow");
+        let code_at = summary.find("source_extraction_failed").unwrap();
+        assert!(plain_end < code_at, "{summary}");
+    }
+
+    #[test]
+    fn combined_import_error_leads_with_plain_sentence_and_next_step() {
+        // Auth F7: the combined failure used to be both raw errors
+        // concatenated. It must now lead with a plain sentence naming
+        // the next step, with the diagnostics after it.
+        let combined = combined_import_error(
+            "Brave",
+            "cookie extraction failed (x): boom",
+            "no debugging endpoint",
+        );
+        assert!(
+            combined.starts_with("BlindFB could not copy your Brave sign-in either way."),
+            "{combined}"
+        );
+        let next_step = combined
+            .find("Sign in in a new browser window instead.")
+            .expect("next step named");
+        let diagnostics = combined.find("cookie extraction failed").unwrap();
+        assert!(next_step < diagnostics, "{combined}");
+        assert!(combined.contains("no debugging endpoint"), "{combined}");
+    }
+
+    #[test]
+    fn profile_extraction_timeout_caps_the_whole_file_import() {
+        // Auth F7: each profile used to get its own full 30 s, so a
+        // multi-profile browser could burn minutes. The whole import
+        // is now capped at 45 s: a fresh attempt gets the per-profile
+        // timeout, a late profile only gets what is left of the
+        // budget, and past the budget no new profile may start.
+        assert_eq!(COOKIE_FILE_IMPORT_BUDGET, Duration::from_secs(45));
+        assert_eq!(
+            profile_extraction_timeout(Duration::ZERO),
+            Some(Duration::from_secs(30))
+        );
+        assert_eq!(
+            profile_extraction_timeout(Duration::from_secs(20)),
+            Some(Duration::from_secs(25))
+        );
+        assert_eq!(
+            profile_extraction_timeout(Duration::from_secs(44)),
+            Some(Duration::from_secs(1))
+        );
+        assert_eq!(profile_extraction_timeout(Duration::from_secs(45)), None);
+        assert_eq!(profile_extraction_timeout(Duration::from_secs(600)), None);
     }
 
     #[test]
