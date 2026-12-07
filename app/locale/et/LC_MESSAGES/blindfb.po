@@ -2829,6 +2829,10 @@ msgstr "Jaga"
 msgid "BlindFB cannot share this kind of item yet. Open it on Facebook to share it."
 msgstr "BlindFB ei oska seda tüüpi üksust veel jagada. Jagamiseks ava see Facebookis."
 
+#: app/src\main.rs:5789
+msgid "BlindFB cannot comment on this kind of item yet. Open it on Facebook to comment on it."
+msgstr "BlindFB ei oska seda tüüpi üksust veel kommenteerida. Kommenteerimiseks ava see Facebookis."
+
 #: app/src\main.rs:6300 app/src\post_dialog.rs:627
 msgid "Share post"
 msgstr "Jaga postitust"

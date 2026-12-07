@@ -2842,6 +2842,10 @@ msgstr "Поделиться"
 msgid "BlindFB cannot share this kind of item yet. Open it on Facebook to share it."
 msgstr "BlindFB пока не умеет делиться таким элементом. Откройте его в Facebook, чтобы поделиться."
 
+#: app/src\main.rs:5789
+msgid "BlindFB cannot comment on this kind of item yet. Open it on Facebook to comment on it."
+msgstr "BlindFB пока не умеет комментировать такой элемент. Откройте его в Facebook, чтобы прокомментировать."
+
 #: app/src\main.rs:6300 app/src\post_dialog.rs:627
 msgid "Share post"
 msgstr "Поделиться публикацией"

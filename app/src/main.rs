@@ -51,7 +51,7 @@ use std::time::{Duration, Instant};
 use blindfb_core::alerts;
 use blindfb_core::browsers::{self, Browser, BrowserKind};
 use blindfb_core::fb::{
-    active_chats_args, archive_args, archived_chats_args, chats_args, comment_args, delete_args, deletechat_args,
+    active_chats_args, archive_args, archived_chats_args, chats_args, delete_args, deletechat_args,
     events_args, facebook_share_url, feed_args,
     follow_args, friend_add_args, friends_args, group_apply_args, group_invite_args, group_join_args,
     group_leave_args,
@@ -383,11 +383,6 @@ enum Tag {
     PostLinks { target: String, account: u64 },
     ReaderPhotosReady(u64),
     Reacted { post: String, reaction: String, account: u64, reader: Option<u64> },
-    /// A comment sent from the list views: success must say so, not "Done",
-    /// and a comments view showing that post refreshes to show it (issue #22).
-    Commented {
-        post: String,
-    },
     DebugReport,
     AlertNotifications,
     AlertChats,
@@ -5129,20 +5124,6 @@ fn apply_done(ui: &Ui, done: Done) {
                 }
             }
         }
-        Tag::Commented { post } => match done.result {
-            Ok(text) => {
-                set_details(ui, text.trim(), None);
-                ui.status(&t("Comment sent."));
-                if matches!(&ui.state.borrow().view, View::CommentsOf(current) if current == &post)
-                {
-                    refresh(ui);
-                }
-            }
-            Err(e) => {
-                ui.status(&t("Error"));
-                show_error(parent, &e, "BlindFB");
-            }
-        },
         Tag::GroupJoin { group } => match done.result {
             Ok(text) => {
                 let text = text.trim().to_owned();
@@ -5775,21 +5756,39 @@ fn update_reaction(view: &View, rows: &mut [Record], post: &str, reaction: Optio
     }
 }
 
+/// The reader URL a list row's Comment action opens, if the reader can
+/// read that post. A search row's own target is a daemon ref, so its web
+/// address (the row's fifth field, as in `describe_key`) stands in.
+/// `None` means the reader cannot read the item: the caller must say so
+/// instead of falling back to the backend `comment` command, whose
+/// last-textbox focus could type into an open reply box and whose
+/// text-match confirmation reports a gated group's held comment as a
+/// timeout — "lost" — inviting a duplicate (Posts audit F-M1).
+fn list_comment_url(view: &View, post: &str, web_target: Option<&str>) -> Option<String> {
+    blindfb_core::posts::reader_url(post).or_else(|| {
+        (*view == View::SearchResults)
+            .then(|| web_target.and_then(blindfb_core::posts::reader_url))
+            .flatten()
+    })
+}
+
 fn comment_selected(ui: &Ui) {
     let Some(post) = post_or_warn(ui, &t("Comment")) else {
         return;
     };
-    if post_dialog::is_video_page(&post) {
-        post_dialog::comment(ui, &post);
-        return;
-    }
-    if let Some(text) = prompt_long_text(&ui.frame, t("Your comment:"), &t("Comment")) {
-        if !text.trim().is_empty() {
-            ui.send(Job {
-                task: Task::Fb(comment_args(&post, &text), None),
-                tag: Tag::Commented { post },
-            });
-        }
+    // Every list comment goes through the reader, as video posts already
+    // did: the reader captures the comment identity, verifies the exact
+    // editor it types into, and surfaces a gated group's participation
+    // questions instead of a misleading timeout (Posts audit F-M1).
+    let web_target = selected(ui).map(|(_, record)| search_web_target(&record).to_owned());
+    let view = ui.state.borrow().view.clone();
+    match list_comment_url(&view, &post, web_target.as_deref()) {
+        Some(url) => post_dialog::comment(ui, &url),
+        None => show_warning(
+            &ui.frame,
+            t("BlindFB cannot comment on this kind of item yet. Open it on Facebook to comment on it."),
+            &t("Comment"),
+        ),
     }
 }
 
@@ -7951,6 +7950,47 @@ mod tests {
             describe_key(&View::Notifications, &row).as_deref(),
             Some("https://www.facebook.com/photo/?fbid=42&set=gm.34")
         );
+    }
+
+    #[test]
+    fn list_comments_route_through_the_reader_not_the_backend_comment_command() {
+        // Posts audit F-M1: list commenting used the backend `comment`
+        // command (last-textbox focus, text-match confirmation, gated
+        // groups reported as a timeout). It must open the reader instead,
+        // for every post the reader can read — group posts included.
+        let group = "https://www.facebook.com/groups/123/posts/999";
+        assert_eq!(
+            list_comment_url(&View::Feed, group, None).as_deref(),
+            Some(group)
+        );
+        assert_eq!(
+            list_comment_url(&View::GroupPosts("https://www.facebook.com/groups/123".into()), "/groups/123/posts/999/", None).as_deref(),
+            Some("https://www.facebook.com/groups/123/posts/999/")
+        );
+        let reel = "https://www.facebook.com/reel/123";
+        assert_eq!(list_comment_url(&View::Reels(ReelSource::Recommended), reel, None).as_deref(), Some(reel));
+        // A search post row's target is a daemon ref; its web address stands in.
+        assert_eq!(
+            list_comment_url(&View::SearchResults, "p12345", Some("/alice/posts/123")).as_deref(),
+            Some("https://www.facebook.com/alice/posts/123")
+        );
+        // No reader URL, no comment: a daemon ref outside search, a search
+        // ref with no web address, and an item the reader cannot read all
+        // refuse instead of using the weaker backend path.
+        assert_eq!(list_comment_url(&View::Feed, "p12345", Some("/alice/posts/123")), None);
+        assert_eq!(list_comment_url(&View::SearchResults, "p12345", None), None);
+        assert_eq!(list_comment_url(&View::SearchResults, "p12345", Some("p12345")), None);
+        assert_eq!(
+            list_comment_url(&View::Feed, "https://www.facebook.com/media/set/?set=a.123", None),
+            None
+        );
+        // The routing in the source: comment_selected opens the reader's
+        // comment action and never builds the backend comment command.
+        let source = include_str!("main.rs").replace("\r\n", "\n");
+        let start = source.find("fn comment_selected").unwrap();
+        let body = &source[start..source[start..].find("\n}\n").unwrap() + start];
+        assert!(body.contains("post_dialog::comment(ui, &url)"), "{body}");
+        assert!(!source.split("#[cfg(test)]").next().unwrap().contains("comment_args"));
     }
 
     #[test]

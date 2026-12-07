@@ -1118,10 +1118,6 @@ pub fn listing_message_args(listing: &str, text: &str) -> Vec<String> {
     ]
 }
 
-pub fn comment_args(post: &str, text: &str) -> Vec<String> {
-    vec!["comment".to_owned(), post.to_owned(), text.to_owned()]
-}
-
 pub fn react_args(post: &str, reaction: &str) -> Vec<String> {
     vec!["react".to_owned(), post.to_owned(), reaction.to_owned()]
 }
