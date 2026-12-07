@@ -55,12 +55,14 @@ use blindfb_core::fb::{
     events_args, facebook_share_url, feed_args,
     follow_args, friend_add_args, friends_args, group_apply_args, group_invite_args, group_join_args,
     group_leave_args,
-    groups_args, link_url, listing_message_args, marketplace_args, msg_react_args, notifs_args,
+    groups_args, link_url, listing_message_args, marketplace_args, messenger_thread_url, msg_react_args,
+    notifs_args,
     pages_args, parse_chat_records, parse_feed, parse_notifications, parse_records, places_args, poke_args, pokes_args, post_args,
     post_done_message, post_unconfirmed_message,
     posts_args, profile_args,
-    profile_url_from_post_url, react_args, read_args, recent_feed_args, reply_args, search_args,
-    saved_args, sell_args, send_args, thread_url_from_profile_url, unsend_args, view_args,
+    profile_url_from_post_url, react_args, read_args, recent_feed_args, reply_args, resolve_args,
+    search_args,
+    saved_args, sell_args, send_args, unsend_args, view_args,
     web_url, Fb, Record,
 };
 use blindfb_core::posts::Link;
@@ -403,6 +405,9 @@ enum Tag {
     /// on screen, since the chat is gone from it now (issue #33 — the
     /// archived chat stayed listed until a manual refresh).
     ChatRemoved,
+    /// `fb resolve` for Open in Messenger finished: the output names the
+    /// selected chat's thread, which the browser then opens (issue #65).
+    OpenChatWeb,
     /// A poke finished: refresh the pokes view if it is on screen, since
     /// the row's state changed on Facebook's side (issue #39).
     PokeDone,
@@ -5208,6 +5213,13 @@ fn apply_done(ui: &Ui, done: Done) {
                 show_error(parent, error, &t("Invite friends"));
             }
         },
+        Tag::OpenChatWeb => match done.result {
+            Ok(text) => match messenger_thread_url(&text) {
+                Some(url) => open_url(&url),
+                None => open_url("https://www.facebook.com/messages/"),
+            },
+            Err(_) => open_url("https://www.facebook.com/messages/"),
+        },
         Tag::PokeDone => match done.result {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
@@ -6120,14 +6132,19 @@ fn open_person_web(ui: &Ui) {
 }
 
 /// Link out to the selected chat in Messenger on the web, which is where
-/// voice and video calls live. Deep-links the thread when the person's
-/// profile URL is known, else opens the Messenger inbox.
+/// voice and video calls live. The selected chat's own spec decides where
+/// the link goes: a spec that already names a thread opens it directly
+/// (e2ee threads keep their /messages/e2ee/t/ address), and any other
+/// spec — a daemon ref, or a name when the row has no ref — is resolved
+/// by the backend off the GUI thread, the same resolution opening the
+/// chat itself uses. Names repeat across chats, so the display name is
+/// never looked up as if it were the chat's identity (issue #65).
 fn open_chat_web(ui: &Ui) {
     let view = ui.state.borrow().view.clone();
-    let name = match &view {
-        View::ChatWith(_, name) => name.clone(),
+    let (target, name) = match &view {
+        View::ChatWith(id, name) => (id.clone(), name.clone()),
         View::Chats | View::ArchivedChats | View::ActiveChats => match selected(ui) {
-            Some((_, record)) => record.field(3).to_owned(),
+            Some((_, record)) => message_target(&view, &record),
             None => return,
         },
         _ => {
@@ -6139,16 +6156,15 @@ fn open_chat_web(ui: &Ui) {
             return;
         }
     };
-    let thread = ui
-        .state
-        .borrow()
-        .author_urls
-        .get(&name)
-        .and_then(|profile| thread_url_from_profile_url(profile));
-    match thread {
-        Some(url) => open_url(&url),
-        None => open_url("https://www.facebook.com/messages/"),
+    if let Some(url) = messenger_thread_url(&target) {
+        open_url(&url);
+        return;
     }
+    ui.status(&tf!("Opening {name} in Messenger…", name = name));
+    ui.send(Job {
+        task: Task::Fb(resolve_args(&target), None),
+        tag: Tag::OpenChatWeb,
+    });
 }
 
 /// Archive the selected inbox chat. No confirmation: archiving is
