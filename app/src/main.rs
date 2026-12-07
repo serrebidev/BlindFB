@@ -380,8 +380,8 @@ enum Tag {
     /// A post deletion finished: drop the cached My posts list so the
     /// deleted row does not linger in it (issue #75).
     PostDeleted,
-    /// A post left the saved items: reload Saved without it.
-    Unsaved,
+    /// The given post left the saved items: drop its row from Saved.
+    Unsaved(String),
     /// An image description finished for the given photo viewer.
     DescribeImage(u64),
     PreparingPostDescriptions { view: View, request: u64 },
@@ -5245,13 +5245,26 @@ fn apply_done(ui: &Ui, done: Done) {
                 show_error(parent, &e, "BlindFB");
             }
         },
-        Tag::Unsaved => match done.result {
+        Tag::Unsaved(post) => match done.result {
             Ok(_) => {
-                ui.status(&t("Removed from saved."));
-                ui.state.borrow_mut().cache.remove(&View::Saved);
-                if ui.state.borrow().view == View::Saved {
-                    load_view(ui, View::Saved);
+                // Drop the row here: Facebook's saved page keeps listing the item for a few
+                // seconds after Unsave, so reloading Saved brought it back (live 2026-12-07).
+                let gone = |rows: &mut Vec<Record>| {
+                    rows.retain(|row| post_target(&View::Saved, row) != Some(post.as_str()))
+                };
+                let current = {
+                    let mut state = ui.state.borrow_mut();
+                    if let Some((rows, _, _)) = state.cache.get_mut(&View::Saved) {
+                        gone(rows);
+                    }
+                    (state.view == View::Saved && state.records_view == View::Saved)
+                        .then(|| state.records.clone())
+                };
+                if let Some(mut rows) = current {
+                    gone(&mut rows);
+                    show_records(ui, &View::Saved, rows, None);
                 }
+                ui.status(&t("Removed from saved."));
             }
             Err(e) => {
                 ui.status(&t("Error"));
@@ -6533,7 +6546,7 @@ fn unsave_selected(ui: &Ui) {
     ui.status(&t("Removing from saved…"));
     ui.send(Job {
         task: Task::Fb(unsave_args(&post), None),
-        tag: Tag::Unsaved,
+        tag: Tag::Unsaved(post),
     });
 }
 

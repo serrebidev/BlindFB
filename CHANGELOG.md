@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.157 - 2026-12-07
+
+- Remove from saved takes the post off the Saved posts list right away. Facebook keeps listing an unsaved item for a few seconds, so the list used to reload with the post still in it.
+
 ## v0.7.156 - 2026-12-07
 
 - Saved posts can be removed from your saved items: in Saved posts, open the context menu on a post and choose Remove from saved. Facebook's own post menu only ever offers "Save post", even for a post that is already saved, so until now a saved post could not be taken back out from BlindFB.
