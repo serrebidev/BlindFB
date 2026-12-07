@@ -9,7 +9,7 @@ use super::post_dialog::Over;
 use super::{load_view, open_url, Job, Tag, Task, Ui, View, REACTIONS};
 use blindfb_core::fb::{
     friend_add_args, group_photos_args, link_url, members_args, parse_records,
-    posts_args, web_url, Record,
+    posts_args, thread_path_from_profile_url, web_url, Record,
 };
 use blindfb_core::{ntf, tf};
 use patois::t;
@@ -124,7 +124,11 @@ fn member_view_action(id: i32, name: &str, url: &str) -> Option<Pending> {
             Some(Pending::View(View::ProfileOf(url.to_owned())))
         }
         ID_MEMBER_MESSAGE if !name.is_empty() => Some(Pending::View(View::ChatWith(
-            name.to_owned(),
+            // The member's profile path resolves to their own thread (issue
+            // #76): a name search can pick the wrong person and finds nobody
+            // when the member has no existing chat. The name is only the
+            // fallback for rows whose path does not resolve.
+            thread_path_from_profile_url(url).unwrap_or_else(|| name.to_owned()),
             name.to_owned(),
         ))),
         _ => None,
@@ -700,9 +704,16 @@ impl GroupWindow {
                     }
                 })
             }
-            ID_POST_MESSAGE => {
-                (!name.is_empty()).then(|| View::ChatWith(who.unwrap_or(name.clone()), name))
-            }
+            ID_POST_MESSAGE => (!name.is_empty()).then(|| {
+                // The author ref is a profile path, which the backend
+                // rejects as a chat spec (issue #76): resolve it to the
+                // author's thread, falling back to the name.
+                let spec = who
+                    .as_deref()
+                    .and_then(thread_path_from_profile_url)
+                    .unwrap_or_else(|| name.clone());
+                View::ChatWith(spec, name)
+            }),
             ID_POST_COPY => {
                 let text = super::display_for(&View::Feed, &record);
                 if crate::copy_to_clipboard(&text) {
@@ -1024,6 +1035,21 @@ mod tests {
         assert!(matches!(
             member_view_action(ID_MEMBER_MESSAGE, "Alice", ""),
             Some(Pending::View(View::ChatWith(_, _)))
+        ));
+    }
+
+    #[test]
+    fn a_member_message_resolves_the_profile_path_to_a_thread() {
+        // A group member's profile path names the member exactly; the chat
+        // opens on their thread, not on a name search (issue #76).
+        assert!(matches!(
+            member_view_action(
+                ID_MEMBER_MESSAGE,
+                "Alice",
+                "https://www.facebook.com/groups/9/user/42/"
+            ),
+            Some(Pending::View(View::ChatWith(spec, name)))
+                if spec == "/messages/t/42" && name == "Alice"
         ));
     }
 }
