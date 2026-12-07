@@ -349,7 +349,7 @@ msgstr "Annuler l’envoi"
 
 #: app/src/chat_dialog.rs:427
 msgid "Removing your newest message…"
-msgstr ""
+msgstr "Suppression de votre message le plus récent…"
 
 #: app/src/chat_dialog.rs:437 app/src/main.rs:6662
 msgid "Reply cancelled. Your next message sends normally."
@@ -494,7 +494,7 @@ msgstr "&Annuler l’envoi de mon dernier message…"
 
 #: app/src/chat_dialog.rs:665
 msgid "Remove your newest message in this chat for everyone"
-msgstr ""
+msgstr "Supprimer votre message le plus récent dans cette discussion pour tout le monde"
 
 #: app/src/chat_dialog.rs:677 app/src/main.rs:7280
 msgid "Re&act"
@@ -620,12 +620,12 @@ msgstr "Envoi impossible : {error}"
 
 #: app/src/chat_dialog.rs:1112
 msgid "Message removed."
-msgstr ""
+msgstr "Message supprimé."
 
 #: app/src/chat_dialog.rs:1116
 #, rust-format
 msgid "Could not unsend: {error}"
-msgstr ""
+msgstr "Impossible d'annuler l'envoi : {error}"
 
 #: app/src/chat_dialog.rs:1130 app/src/main.rs:4922 app/src/main.rs:5201
 #: app/src/post_dialog.rs:1756
@@ -635,7 +635,7 @@ msgstr "Réaction enregistrée."
 #: app/src/chat_dialog.rs:1131
 #, rust-format
 msgid "Reaction could not be set: {error}"
-msgstr ""
+msgstr "Impossible de définir la réaction : {error}"
 
 #: app/src/comment_identity_dialog.rs:26 app/src/comment_identity_dialog.rs:126
 #: app/src/post_dialog.rs:1059 app/src/post_dialog.rs:1061
@@ -996,12 +996,12 @@ msgstr "Impossible de charger les publications : {error}"
 
 #: app/src/group_dialog.rs:1037 app/src/main.rs:4986
 msgid "Friend request sent."
-msgstr ""
+msgstr "Demande d'ami envoyée."
 
 #: app/src/group_dialog.rs:1039
 #, rust-format
 msgid "Friend request could not be sent: {error}"
-msgstr ""
+msgstr "Impossible d'envoyer la demande d'ami : {error}"
 
 #: app/src/group_picker.rs:22 app/src/group_picker.rs:26
 #: app/src/group_picker.rs:100 app/src/group_picker.rs:120
@@ -2114,7 +2114,7 @@ msgstr "{browser} (installé)"
 
 #: app/src/main.rs:2970
 msgid "Install which browser? On Linux BlindFB cannot download a browser itself, so pick a browser to see the package to install with your package manager. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session."
-msgstr ""
+msgstr "Quel navigateur installer ? Sous Linux, BlindFB ne peut pas télécharger un navigateur lui-même ; choisissez un navigateur pour voir le paquet à installer avec votre gestionnaire de paquets. Chrome, Chromium, Brave et Edge peuvent exécuter le profil de navigateur séparé de BlindFB. Firefox peut fournir une session Facebook."
 
 #: app/src/main.rs:2972
 msgid "Install which browser? Downloads come from the vendor. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session."
@@ -2790,7 +2790,7 @@ msgstr "Facebook n'a affiché aucun menu pour cette publication."
 #: app/src/main.rs:6240
 #, rust-format
 msgid "Facebook shows no actions to choose after {choice}."
-msgstr ""
+msgstr "Facebook n'affiche aucune action à choisir après {choice}."
 
 #: app/src/main.rs:6262
 msgid "This is the post's own menu. Interested and Not interested exist only on the post's card in the News feed."
@@ -2825,7 +2825,7 @@ msgstr "Ouvrir dans Messenger"
 #: app/src/main.rs:6410
 #, rust-format
 msgid "Opening {name} in Messenger…"
-msgstr ""
+msgstr "Ouverture de {name} dans Messenger…"
 
 #: app/src/main.rs:6424
 msgid "Archive chat"
@@ -2943,40 +2943,40 @@ msgstr "aucun raccourci"
 
 #: app/src/main.rs:6902
 msgid "Unread chats only"
-msgstr ""
+msgstr "Discussions non lues uniquement"
 
 #: app/src/main.rs:6913
 msgid "No view has a shortcut; switch views from the View menu."
-msgstr ""
+msgstr "Aucune vue n'a de raccourci ; changez de vue depuis le menu Affichage."
 
 #: app/src/main.rs:6915
 #, rust-format
 msgid "Switch views: {list}."
-msgstr ""
+msgstr "Changer de vue : {list}."
 
 #: app/src/main.rs:6919
 #, rust-format
 msgid "{label}: hide BlindFB to the system tray. Bring it back with the same shortcut, from the tray icon (double-click it, or its Show / hide menu item). Change the hotkey in File, Show/hide hotkey."
-msgstr ""
+msgstr "{label} : masque BlindFB dans la zone de notification. Restaurez-le avec le même raccourci, depuis l'icône de la zone de notification (double-cliquez dessus, ou son élément de menu Afficher / masquer). Modifiez le raccourci dans Fichier, Afficher/masquer le raccourci."
 
 #: app/src/main.rs:6922
 msgid "The show/hide hotkey is off: bring BlindFB back from the tray icon (double-click it, or its Show / hide menu item), or turn the hotkey on in File, Show/hide hotkey."
-msgstr ""
+msgstr "Le raccourci afficher/masquer est désactivé : restaurez BlindFB depuis l'icône de la zone de notification (double-cliquez dessus, ou son élément de menu Afficher / masquer), ou activez le raccourci dans Fichier, Afficher/masquer le raccourci."
 
 #: app/src/main.rs:6930
 #, rust-format
 msgid "{key}: open a Facebook post, video or reel link."
-msgstr ""
+msgstr "{key} : ouvrir un lien de publication, de vidéo ou de reel Facebook."
 
 #: app/src/main.rs:6932
 #, rust-format
 msgid "{key}: refresh."
-msgstr ""
+msgstr "{key} : actualiser."
 
 #: app/src/main.rs:6933
 #, rust-format
 msgid "{key}: load more."
-msgstr ""
+msgstr "{key} : charger plus."
 
 #: app/src/main.rs:6936
 msgid ""
@@ -3765,7 +3765,7 @@ msgstr "Envoi d’une invitation à {author}…"
 
 #: app/src/post_dialog.rs:889
 msgid "Could not verify the commenter's profile, so no friend request was sent."
-msgstr ""
+msgstr "Impossible de vérifier le profil de l'auteur du commentaire, donc aucune demande d'ami n'a été envoyée."
 
 #: app/src/post_dialog.rs:980
 msgid "Post lin&ks"
