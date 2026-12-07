@@ -692,6 +692,10 @@ pub fn saved_args(count: u32) -> Vec<String> {
         count.to_string(),
         "--full".to_owned(),
         "--reaction-state".to_owned(),
+        // Rows must carry their post URLs like feed rows do: with a short
+        // daemon ref in field 0, `describe_key` finds no web address and
+        // photo description silently skips the whole Saved view.
+        "--urls".to_owned(),
     ]
 }
 
@@ -1349,6 +1353,14 @@ pub fn places_args(count: u32) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn saved_args_carry_post_urls_for_describing() {
+        assert_eq!(
+            saved_args(50),
+            ["saved", "-n", "50", "--full", "--reaction-state", "--urls"]
+        );
+    }
 
     #[test]
     fn poke_args_match_the_backend_commands() {

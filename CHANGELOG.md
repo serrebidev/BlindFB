@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.155 - 2026-12-07
+
+- Saved posts work again. Facebook changed the saved page so it no longer shows saved items the way the feed shows posts, and the Saved view silently came up empty even when you had saved posts. The backend now reads the saved page's own item list, so Saved posts lists your saved posts again — and saved rows carry their post links, so photo descriptions work there too.
+
 ## v0.7.154 - 2026-12-07
 
 - On Windows, Full post and Details wrap text at word boundaries for arrow-key reading, including long Cyrillic posts.
