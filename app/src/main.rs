@@ -4423,6 +4423,7 @@ fn refresh_controls(ui: &Ui) {
             | View::MyPosts
             | View::PostsOf(_)
             | View::GroupPosts(_)
+            | View::Saved
             | View::SearchResults
     );
     let people = post_list || matches!(view, View::Friends | View::FriendsOf(_));
@@ -6848,7 +6849,8 @@ fn show_item_menu(ui: &Ui) {
         | View::Reels(_)
         | View::MyPosts
         | View::PostsOf(_)
-        | View::GroupPosts(_) => {
+        | View::GroupPosts(_)
+        | View::Saved => {
             add(
                 &menu,
                 &[
