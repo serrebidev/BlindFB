@@ -1237,6 +1237,31 @@ pub fn thread_url_from_profile_url(profile_url: &str) -> Option<String> {
     Some(format!("https://www.facebook.com/messages/t/{vanity}"))
 }
 
+/// `fb resolve <chat>`: ask the backend which thread a chat spec — a
+/// daemon ref, or a name when the row has no ref — actually is. It prints
+/// the thread's path. The same resolution the voice controls use.
+pub fn resolve_args(chat: &str) -> Vec<String> {
+    vec!["resolve".to_owned(), chat.to_owned()]
+}
+
+/// The Messenger web URL for a chat spec that already names a thread:
+/// a `/messages/t/<id>` or `/messages/e2ee/t/<id>` path, or a full URL
+/// with one of those paths. The e2ee form is preserved as-is — those
+/// threads only exist under it. Anything else (a ref, a name, a profile
+/// URL) is not a thread address and returns None; resolve it instead.
+pub fn messenger_thread_url(spec: &str) -> Option<String> {
+    let url = web_url(spec.trim());
+    let path = url.strip_prefix("https://www.facebook.com")?;
+    let path = path.trim_end_matches('/');
+    let id = path
+        .strip_prefix("/messages/t/")
+        .or_else(|| path.strip_prefix("/messages/e2ee/t/"))?;
+    if id.is_empty() || !id.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    Some(format!("https://www.facebook.com{path}"))
+}
+
 // --- Groups ---------------------------------------------------------------
 // The backend's `groups` command (since 0.1.5-blindfb.6) reads the
 // joined-groups list page itself, scrolling until it stops growing, so the
@@ -1630,6 +1655,30 @@ mod tests {
             thread_url_from_profile_url("https://www.facebook.com/profile.php?id=42").as_deref(),
             Some("https://www.facebook.com/messages/t/42")
         );
+    }
+
+    #[test]
+    fn messenger_thread_urls_keep_the_thread_the_spec_names() {
+        assert_eq!(
+            messenger_thread_url("/messages/t/123").as_deref(),
+            Some("https://www.facebook.com/messages/t/123")
+        );
+        assert_eq!(
+            messenger_thread_url("/messages/e2ee/t/123").as_deref(),
+            Some("https://www.facebook.com/messages/e2ee/t/123")
+        );
+        assert_eq!(
+            messenger_thread_url("https://www.facebook.com/messages/e2ee/t/123/").as_deref(),
+            Some("https://www.facebook.com/messages/e2ee/t/123")
+        );
+        // Refs, names and profile URLs are not thread addresses: they go
+        // through `fb resolve`, never through a name-based guess.
+        assert_eq!(messenger_thread_url("c123"), None);
+        assert_eq!(messenger_thread_url("Jane Doe"), None);
+        assert_eq!(messenger_thread_url("https://www.facebook.com/jane.doe"), None);
+        assert_eq!(messenger_thread_url("/messages/t/"), None);
+        assert_eq!(messenger_thread_url("/messages/t/12a3"), None);
+        assert_eq!(resolve_args("c123"), ["resolve", "c123"]);
     }
 
     #[test]
