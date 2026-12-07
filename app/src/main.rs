@@ -6983,17 +6983,21 @@ fn show_item_menu(ui: &Ui) {
                         (ID_COPY_TEXT, t("Cop&y text")),
                     ],
                 ),
-                "profile" | "page" => add(
-                    &menu,
-                    &[
+                "profile" | "page" => {
+                    // A page cannot be added as a friend; only a profile
+                    // gets the Add friend command (issue #73).
+                    let mut items = vec![
                         (ID_PROFILE, t("&Profile")),
                         (ID_AUTHOR_POSTS, t("P&osts")),
                         (ID_MESSAGE, t("&Message")),
-                        (ID_COMMENT_FRIEND, t("Add &friend")),
-                        (ID_WEB_POST, t("Open on &Facebook (web)")),
-                        (ID_COPY_TEXT, t("Cop&y text")),
-                    ],
-                ),
+                    ];
+                    if record.field(3) == "profile" {
+                        items.push((ID_COMMENT_FRIEND, t("Add &friend")));
+                    }
+                    items.push((ID_WEB_POST, t("Open on &Facebook (web)")));
+                    items.push((ID_COPY_TEXT, t("Cop&y text")));
+                    add(&menu, &items);
+                }
                 "listing" => add(
                     &menu,
                     &[
@@ -7004,17 +7008,20 @@ fn show_item_menu(ui: &Ui) {
                         (ID_COPY_TEXT, t("Cop&y text")),
                     ],
                 ),
-                _ => add(
-                    &menu,
-                    &[
-                        (ID_OPEN, t("&Open")),
-                        (ID_SHARE, t("S&hare…")),
-                        (ID_COMMENT, t("&Comment…")),
-                        (ID_COPY_TEXT, t("Cop&y text")),
-                        (ID_COPY_LINK, t("Copy &link")),
-                        (ID_WEB_POST, t("Open on &Facebook (web)")),
-                    ],
-                ),
+                _ => {
+                    // Share and Comment dispatch through post_target; rows
+                    // it rejects (events, posts with no usable link) cannot
+                    // act on them, so do not offer them (issue #73).
+                    let mut items = vec![(ID_OPEN, t("&Open"))];
+                    if post_target(&view, &record).is_some() {
+                        items.push((ID_SHARE, t("S&hare…")));
+                        items.push((ID_COMMENT, t("&Comment…")));
+                    }
+                    items.push((ID_COPY_TEXT, t("Cop&y text")));
+                    items.push((ID_COPY_LINK, t("Copy &link")));
+                    items.push((ID_WEB_POST, t("Open on &Facebook (web)")));
+                    add(&menu, &items);
+                }
             }
         }
         View::Feed
@@ -7024,19 +7031,20 @@ fn show_item_menu(ui: &Ui) {
         | View::PostsOf(_)
         | View::GroupPosts(_)
         | View::Saved => {
-            add(
-                &menu,
-                &[
-                    (ID_OPEN, t("&Open post and comments")),
-                    (ID_SHARE, t("S&hare…")),
-                    (ID_COMMENT, t("&Comment…")),
-                    (ID_POST_MENU, t("Facebook post &menu…")),
-                ],
-            );
+            let (_, record) = selected(ui).unwrap();
+            // Share and Comment dispatch through post_target; a row with
+            // no usable link (sponsored and suggested rows have none)
+            // cannot act on them, so do not offer them (issue #73).
+            let mut items = vec![(ID_OPEN, t("&Open post and comments"))];
+            if post_target(&view, &record).is_some() {
+                items.push((ID_SHARE, t("S&hare\u{2026}")));
+                items.push((ID_COMMENT, t("&Comment\u{2026}")));
+            }
+            items.push((ID_POST_MENU, t("Facebook post &menu\u{2026}")));
+            add(&menu, &items);
             // A group post's author line names the group but resolves no
             // profile; open the group itself instead (author posts only
             // works for real authors).
-            let (_, record) = selected(ui).unwrap();
             if let Some(target) = post_target(&view, &record) {
                 if blindfb_core::posts::group_url(target).is_some() {
                     add(&menu, &[(ID_GROUP_POSTS, t("Group's p&osts"))]);
@@ -7069,16 +7077,20 @@ fn show_item_menu(ui: &Ui) {
                 add(&menu, &[(0, String::new()), (ID_DELETE, t("&Delete post…"))]);
             }
         }
-        View::Notifications => add(
-            &menu,
-            &[
-                (ID_OPEN, t("&Open")),
-                (ID_SHARE, t("S&hare…")),
-                (ID_COPY_TEXT, t("Cop&y text")),
-                (ID_COPY_LINK, t("Copy &link")),
-                (ID_WEB_POST, t("Open on &Facebook (web)")),
-            ],
-        ),
+        View::Notifications => {
+            let (_, record) = selected(ui).unwrap();
+            // Share dispatches through post_target; a notification that is
+            // not about a post has no target and cannot be shared, so do
+            // not offer Share for it (issue #73).
+            let mut items = vec![(ID_OPEN, t("&Open"))];
+            if post_target(&view, &record).is_some() {
+                items.push((ID_SHARE, t("S&hare…")));
+            }
+            items.push((ID_COPY_TEXT, t("Cop&y text")));
+            items.push((ID_COPY_LINK, t("Copy &link")));
+            items.push((ID_WEB_POST, t("Open on &Facebook (web)")));
+            add(&menu, &items);
+        }
         View::Friends | View::FriendsOf(_) => add(
             &menu,
             &[
