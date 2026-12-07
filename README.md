@@ -126,3 +126,17 @@ Report bugs and request features in [Issues](https://github.com/serrebidev/Blind
 ## Credits
 
 See [CREDITS.md](CREDITS.md) for where the ideas behind this project came from, and the third-party projects it builds on.
+
+## Verifying your download
+
+BlindFB is not code-signed yet, so Windows may warn that the installer is unsigned. Every file on the Releases page is still signed, with minisign, and you can check that the file you downloaded is exactly the file that was published, unmodified:
+
+1. Download the installer and the signature file that sits beside it: for the Windows installer that is `BlindFB-Setup.exe` and `BlindFB-Setup.exe.minisig`. Keep both in the same folder. The same applies to the other downloads: each `.zip`, `.tar.gz` and `.dmg` has its own `.minisig` beside it.
+2. Get minisign itself. On Windows, download the Windows build (minisign-win64) from the [minisign releases page](https://github.com/jedisct1/minisign/releases) and extract it. On macOS, `brew install minisign`; on Linux, install the `minisign` package.
+3. Run minisign against the installer with BlindFB's public key:
+
+   `minisign -Vm BlindFB-Setup.exe -P RWTvmQTgjdgG+LmJfPE1tkot5OPZbCc7inPBSg+QYIdwbv0BlHPIqL7H`
+
+4. A genuine file reports `Signature and comment signature verified`. If the file was changed in any way after it was signed, verification fails and you should delete the file and download it again from this repository's Releases page.
+
+The public key (ID `F806D88DE00499EF`) is the same one printed here and shipped inside the app, and it does not change between releases. A `SHA256SUMS` file is published with each release as a second check. Updates installed through File, Check for updates are verified with this signature automatically before they install; a file whose signature does not match is never installed.
