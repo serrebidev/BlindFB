@@ -665,6 +665,10 @@ impl ListRequests {
         self.latest.get(view) == Some(&request)
     }
 
+    fn current_request(&self, view: &View) -> Option<u64> {
+        self.latest.get(view).copied()
+    }
+
     fn finish(&mut self, view: &View, request: u64) -> bool {
         if !self.current(view, request) {
             return false;
@@ -5281,6 +5285,13 @@ fn apply_done(ui: &Ui, done: Done) {
                     }
                 }
                 Err(e) => {
+                    // A locked thread never loaded, so nothing was sent:
+                    // offer the PIN dialog instead of showing the backend's
+                    // raw "run `fb unlock`" wording (audit Messenger M7).
+                    if needs_messenger_unlock(&e) {
+                        offer_unlock_after_failed_send(ui);
+                        return;
+                    }
                     let kept = ui.state.borrow().attachments.len();
                     ui.status(&if kept > 0 {
                         t("Message could not be sent. Your draft and attachments have been kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit.")
@@ -5476,6 +5487,42 @@ fn needs_messenger_unlock(error: &str) -> bool {
     error.contains("history prompt blocked input")
         || error.contains("e2ee chat locked")
         || error.contains("messenger is locked")
+}
+
+/// A main-window send failed because Messenger history is locked. The
+/// locked errors mean the thread never loaded or the PIN prompt blocked
+/// input, so nothing was sent and the draft (kept by the caller) is safe.
+/// Queue the same pending-unlock offer the list loads use; the retry entry
+/// carries no list args, so a successful unlock only reports "Messenger
+/// unlocked" — the send itself is never retried automatically, since a
+/// send is not idempotent the way a list read is. The user sends again.
+fn offer_unlock_after_failed_send(ui: &Ui) {
+    let mut state = ui.state.borrow_mut();
+    if state.unlocking {
+        drop(state);
+        ui.status(&t("Messenger is still locked, so your message was not sent. Your draft has been kept. Finish unlocking, then send again."));
+        return;
+    }
+    let view = state.view.clone();
+    let kept = state.attachments.len();
+    let Some(request) = ui.latest_list.lock().unwrap().current_request(&view) else {
+        drop(state);
+        ui.status(&t("Messenger is locked, so your message was not sent. Your draft has been kept. Use Chat, Unlock encrypted chats, then send again."));
+        return;
+    };
+    state.unlocking = true;
+    state.pending_unlock = Some(RetryList {
+        view,
+        request,
+        args: Vec::new(),
+        append: false,
+    });
+    drop(state);
+    ui.status(&if kept > 0 {
+        t("Messenger is locked, so your message was not sent. Your draft and attachments have been kept. Enter your PIN in the unlock dialog, then send again.")
+    } else {
+        t("Messenger is locked, so your message was not sent. Your draft has been kept. Enter your PIN in the unlock dialog, then send again.")
+    });
 }
 
 /// Ask for the Messenger PIN (stdin only, never stored). With `retry`, the
@@ -7826,6 +7873,17 @@ mod tests {
     }
 
     #[test]
+    fn current_request_tracks_the_latest_begin_per_view() {
+        let mut requests = ListRequests::default();
+        assert_eq!(requests.current_request(&View::Chats), None);
+        let first = requests.begin(&View::Chats);
+        assert_eq!(requests.current_request(&View::Chats), Some(first));
+        let second = requests.begin(&View::Chats);
+        assert_eq!(requests.current_request(&View::Chats), Some(second));
+        assert_eq!(requests.current_request(&View::Feed), None);
+    }
+
+    #[test]
     fn leaving_a_loading_view_gives_the_new_view_priority() {
         let mut requests = ListRequests::default();
         let feed = requests.begin(&View::Feed);
@@ -8802,6 +8860,7 @@ mod tests {
         assert!(needs_messenger_unlock(
             "thread did not load (e2ee chat locked? run `fb unlock`)"
         ));
+        assert!(needs_messenger_unlock("Messenger is locked"));
         assert!(!needs_messenger_unlock("network error"));
     }
 

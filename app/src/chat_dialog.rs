@@ -977,16 +977,30 @@ pub(super) fn deliver_sent(ui: &Ui, session: u64, result: Result<String, String>
         }
         Err(e) => {
             let kept = window.state.lock().unwrap().files.len();
-            if kept > 0 {
-                window.note(&tf!(
-                    "Could not send: {error} Your attachments are kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit.",
-                    error = e
-                ));
-            } else {
-                window.note(&tf!("Could not send: {error}", error = e));
-            }
+            window.note(&send_failure_note(&e, kept));
         }
     }
+}
+
+/// What the chat window says when a send fails. A locked thread gets the
+/// same locked message as the read path instead of the backend's raw error,
+/// which tells a GUI user to run `fb unlock` (audit Messenger M7). The
+/// draft and any attachments stay in the window, ready to send again after
+/// unlocking.
+fn send_failure_note(error: &str, kept_files: usize) -> String {
+    if needs_messenger_unlock(error) {
+        // TRANSLATORS: "Chat" and "Unlock encrypted chats" are the menu and its item
+        return t(
+            "Messenger is locked. Close this window and use Chat, Unlock encrypted chats, then reopen the chat.",
+        );
+    }
+    if kept_files > 0 {
+        return tf!(
+            "Could not send: {error} Your attachments are kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit.",
+            error = error
+        );
+    }
+    tf!("Could not send: {error}", error = error)
 }
 
 #[cfg(test)]
@@ -1039,6 +1053,32 @@ mod tests {
         state.message_ids.push("m_newer_duplicate".into());
         let args = state.begin_send("reply").unwrap();
         assert_eq!(args, ["reply", "--message-id=m_selected", "--", "/messages/t/42", "reply"]);
+    }
+
+    #[test]
+    fn a_locked_send_gets_the_locked_message_not_the_raw_backend_error() {
+        // The exact backend wording for a send into a locked thread: the
+        // note must be the read path's locked message, never the raw text
+        // telling a GUI user to run a CLI command.
+        let locked = send_failure_note("thread did not load (e2ee chat locked? run `fb unlock`)", 0);
+        assert_eq!(
+            locked,
+            "Messenger is locked. Close this window and use Chat, Unlock encrypted chats, then reopen the chat."
+        );
+        assert!(!locked.contains("fb unlock"));
+        // Kept attachments do not change the locked wording.
+        assert_eq!(
+            send_failure_note("Messenger history prompt blocked input", 2),
+            locked
+        );
+    }
+
+    #[test]
+    fn an_unlocked_send_failure_still_reports_the_error_and_kept_files() {
+        assert_eq!(send_failure_note("network error", 0), "Could not send: network error");
+        let kept = send_failure_note("network error", 1);
+        assert!(kept.contains("network error"));
+        assert!(kept.contains("Your attachments are kept."));
     }
 
     #[test]
