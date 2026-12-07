@@ -186,7 +186,11 @@ fn reaction_label(reaction: &str) -> String {
         "wow" => t("Wow"),
         "sad" => t("Sad"),
         "angry" => t("Angry"),
-        other => other[..1].to_uppercase() + &other[1..],
+        other => other
+            .chars()
+            .next()
+            .map(|first| first.to_uppercase().collect::<String>() + &other[first.len_utf8()..])
+            .unwrap_or_default(),
     }
 }
 
@@ -281,12 +285,11 @@ impl ChatWindow {
         let clip = self.messages.get_selection().and_then(|index| {
             let state = self.state.lock().unwrap();
             let index = index as usize;
-            state
-                .clips
-                .get(index)
-                .copied()
-                .unwrap_or(false)
-                .then(|| state.message_ids[index].clone())
+            if state.clips.get(index).copied().unwrap_or(false) {
+                state.message_ids.get(index).cloned()
+            } else {
+                None
+            }
         });
         if let Some(clip) = clip {
             self.voice_action(ui, Action::Play, clip);
@@ -1135,6 +1138,16 @@ mod tests {
         ]);
         assert_eq!(message_count(&rows), 2);
         assert_eq!(message_count(&[]), 0);
+    }
+
+    #[test]
+    fn an_unknown_reaction_label_capitalises_its_first_character() {
+        assert_eq!(reaction_label("custom"), "Custom");
+        assert_eq!(reaction_label("x"), "X");
+        // A multi-byte first character and the empty string used to panic
+        // on the byte slice this replaced.
+        assert_eq!(reaction_label("éclair"), "Éclair");
+        assert_eq!(reaction_label(""), "");
     }
 
     #[test]
