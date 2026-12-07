@@ -210,6 +210,21 @@ fn split_history_marker(lines: Vec<String>) -> (Vec<String>, Option<bool>) {
     }
 }
 
+/// Which message actions a row offers, from its metadata. A date
+/// separator is a header the backend prints in place of a message
+/// (rendered `# <date>`): it can be copied, but there is no message to
+/// reply to, and its rendered date must never be matched as message
+/// text for a reaction. A message the backend could not identify
+/// cannot be replied to (a reply quotes by id). A voice-only row can
+/// be replied to but has no text a reaction could match against.
+/// Returns (can_reply, can_react).
+fn row_actions(line: &str, has_id: bool, voice: bool) -> (bool, bool) {
+    if line.trim_start().starts_with('#') {
+        return (false, false);
+    }
+    (has_id, !voice)
+}
+
 /// The backend prints a date header (`# Sep 5, 2026`) before each day's
 /// messages; the status line counts messages, so headers are not messages.
 fn message_count(lines: &[String]) -> usize {
@@ -372,6 +387,21 @@ impl ChatWindow {
         message_match_text(&self.messages.get_string(index as u32).unwrap_or_default())
     }
 
+    /// The (can_reply, can_react) eligibility of the selected row; see
+    /// `row_actions`. None when nothing is selected.
+    fn selected_row_actions(&self) -> Option<(bool, bool)> {
+        let index = self.messages.get_selection()?;
+        let line = self.messages.get_string(index).unwrap_or_default();
+        let state = self.state.lock().unwrap();
+        let index = index as usize;
+        let has_id = state
+            .message_ids
+            .get(index)
+            .is_some_and(|id| !id.is_empty());
+        let voice = state.clips.get(index).copied().unwrap_or(false);
+        Some(row_actions(&line, has_id, voice))
+    }
+
     fn menu_action(&self, ui: &Ui, action: i32) {
         match action {
             ID_MSG_COPY => {
@@ -435,6 +465,15 @@ impl ChatWindow {
             id if (ID_MSG_REACT..ID_MSG_REACT + REACTIONS.len() as i32).contains(&id) => {
                 let reaction = REACTIONS[(id - ID_MSG_REACT) as usize];
                 if reaction == "none" {
+                    return;
+                }
+                // The same eligibility the menu used, enforced again at
+                // dispatch: a separator's date or a voice-only row must
+                // never be matched as message text. (Reply dispatch
+                // already refuses rows without a message id, which is
+                // every separator.)
+                if !self.selected_row_actions().is_some_and(|(_, react)| react) {
+                    self.note(&t("That message has no text to react to."));
                     return;
                 }
                 let Some((text, nth)) = self.selected_match() else {
@@ -601,8 +640,14 @@ pub(super) fn open(ui: &Ui, record: &Record) {
             return;
         }
         let replying = w.state.lock().unwrap().reply_to.is_some();
-        let mut menu = Menu::builder()
-            .append_item(
+        // Only offer the actions the selected row supports: a date
+        // separator gets Copy alone (the date text is still worth
+        // copying). Cancelling an in-progress reply stays available on
+        // every row.
+        let (can_reply, can_react) = w.selected_row_actions().unwrap_or((false, false));
+        let mut builder = Menu::builder();
+        if replying || can_reply {
+            builder = builder.append_item(
                 ID_MSG_REPLY,
                 &if replying {
                     t("Cancel &reply")
@@ -610,7 +655,9 @@ pub(super) fn open(ui: &Ui, record: &Record) {
                     t("&Reply")
                 },
                 &t("Quote this message in your next send"),
-            )
+            );
+        }
+        let mut menu = builder
             .append_item(ID_MSG_COPY, &t("Cop&y message"), &t("Copy the message text"))
             .append_item(
                 ID_MSG_UNSEND,
@@ -618,15 +665,17 @@ pub(super) fn open(ui: &Ui, record: &Record) {
                 &t("Remove your newest message in this chat for everyone"),
             )
             .build();
-        let react = Menu::builder().build();
-        for (i, reaction) in REACTIONS.iter().enumerate() {
-            if *reaction == "none" {
-                continue;
+        if can_react {
+            let react = Menu::builder().build();
+            for (i, reaction) in REACTIONS.iter().enumerate() {
+                if *reaction == "none" {
+                    continue;
+                }
+                let label = reaction_label(reaction);
+                react.append(ID_MSG_REACT + i as i32, &label, "", ItemKind::Normal);
             }
-            let label = reaction_label(reaction);
-            react.append(ID_MSG_REACT + i as i32, &label, "", ItemKind::Normal);
+            menu.append_submenu(react, &t("Re&act"), &t("React to this message"));
         }
-        menu.append_submenu(react, &t("Re&act"), &t("React to this message"));
         w.messages.popup_menu(&mut menu, None);
     });
     let (w, u) = (window.clone(), ui.clone());
@@ -1203,6 +1252,25 @@ mod tests {
         let new = lines(&["a", "c"]);
         assert_eq!(restored_selection(&old, &new, Some(1), false), Some(1));
         assert_eq!(restored_selection(&old, &[], Some(1), false), None);
+    }
+
+    #[test]
+    fn date_separators_offer_no_message_actions() {
+        assert_eq!(row_actions("# Sep 5, 2026", false, false), (false, false));
+        // Even with an id or a voice flag, a header is not a message.
+        assert_eq!(row_actions("# Sep 5, 2026", true, true), (false, false));
+    }
+
+    #[test]
+    fn text_and_voice_rows_offer_the_actions_they_support() {
+        assert_eq!(row_actions("9:01 AM Alice: hi", true, false), (true, true));
+        // No id: nothing to quote, but the text can still be reacted to.
+        assert_eq!(row_actions("9:01 AM Alice: hi", false, false), (false, true));
+        // Voice-only: reply by id works; there is no text to react to.
+        assert_eq!(
+            row_actions("9:01 AM Alice: [Voice message]", true, true),
+            (true, false)
+        );
     }
 
     #[test]
