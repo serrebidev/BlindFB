@@ -3620,6 +3620,67 @@ fn links_in_text(text: &str, post: Option<&str>) -> Vec<Link> {
     }
 }
 
+/// Links a record carries beyond its details text: the record's own
+/// links, the preview cache's links for the record's reader URL, and, in
+/// Notifications, its cached photos. Also returns the reader URL when one
+/// applies, so the caller can fetch an uncached preview.
+fn extra_links(state: &State, record: &Record) -> (Vec<Link>, Option<String>) {
+    let post = post_target(&state.view, record)
+        .filter(|target| target.starts_with("https://") || target.starts_with('/'))
+        .map(web_url);
+    let mut extra = record.links.clone();
+    let reader_target = post
+        .as_deref()
+        .filter(|_| state.view == state.records_view)
+        .and_then(blindfb_core::posts::reader_url);
+    if let Some(links) = reader_target.as_ref().and_then(|url| state.post_links.get(url)) {
+        extra.extend(links.iter().cloned());
+    }
+    if state.view == View::Notifications {
+        if let Some(target) = describe_key(&state.view, record) {
+            let photos = if blindfb_core::posts::is_photo_url(&target) {
+                vec![target]
+            } else {
+                blindfb_core::describe::cached_post_photos(&target).unwrap_or_default()
+            };
+            for url in photos.into_iter().filter(|url| blindfb_core::posts::is_photo_url(url)) {
+                extra.push(Link {
+                    label: photo_link_label(cached_photo_text(&url).as_deref()),
+                    url,
+                    profile: None,
+                });
+            }
+        }
+    }
+    (extra, reader_target)
+}
+
+/// The link list for a record: links found in its details text, with the
+/// record's extra links placed first.
+fn combined_links(text: &str, post: Option<&str>, extra: &[Link]) -> Vec<Link> {
+    let mut links = links_in_text(text, post);
+    for link in extra.iter().rev() {
+        if !links.iter().any(|shown| shown.url == link.url) {
+            links.insert(0, link.clone());
+        }
+    }
+    links
+}
+
+/// The links the context menu offers for `record`, resolved when the menu
+/// opens. The details pane's link list cannot be reused here: it refreshes
+/// only after a selection debounce, so a menu opened right after moving to
+/// another post would offer the previous post's links (#74).
+fn menu_links(ui: &Ui, record: &Record) -> Vec<Link> {
+    let state = ui.state.borrow();
+    let text = details_for(&state.view, record);
+    let post = post_target(&state.view, record)
+        .filter(|target| target.starts_with("https://") || target.starts_with('/'))
+        .map(web_url);
+    let (extra, _) = extra_links(&state, record);
+    combined_links(&text, post.as_deref(), &extra)
+}
+
 fn set_details(ui: &Ui, text: &str, post: Option<&str>) {
     set_details_linked(ui, text, post, &[], None);
 }
@@ -3651,12 +3712,7 @@ fn set_details_linked(
     if ui.details.get_value() != rendered.as_ref() {
         ui.details.change_value(&rendered);
     }
-    let mut links = links_in_text(text, post);
-    for link in extra.iter().rev() {
-        if !links.iter().any(|shown| shown.url == link.url) {
-            links.insert(0, link.clone());
-        }
-    }
+    let links = combined_links(text, post, extra);
     if *ui.link_targets.borrow() == links {
         return;
     }
@@ -4146,29 +4202,7 @@ fn show_details(ui: &Ui, index: usize) {
         let post = post_target(&state.view, record)
             .filter(|target| target.starts_with("https://") || target.starts_with('/'))
             .map(web_url);
-        let mut extra = record.links.clone();
-        let reader_target = post.as_deref()
-            .filter(|_| state.view == state.records_view)
-            .and_then(blindfb_core::posts::reader_url);
-        if let Some(links) = reader_target.as_ref().and_then(|url| state.post_links.get(url)) {
-            extra.extend(links.iter().cloned());
-        }
-        if state.view == View::Notifications {
-            if let Some(target) = describe_key(&state.view, record) {
-                let photos = if blindfb_core::posts::is_photo_url(&target) {
-                    vec![target]
-                } else {
-                    blindfb_core::describe::cached_post_photos(&target).unwrap_or_default()
-                };
-                for url in photos.into_iter().filter(|url| blindfb_core::posts::is_photo_url(url)) {
-                    extra.push(Link {
-                        label: photo_link_label(cached_photo_text(&url).as_deref()),
-                        url,
-                        profile: None,
-                    });
-                }
-            }
-        }
+        let (extra, reader_target) = extra_links(&state, record);
         let description = record.description.clone();
         drop(state);
         set_details_linked(ui, &text, post.as_deref(), &extra, description.as_deref());
@@ -6868,7 +6902,7 @@ fn show_item_menu(ui: &Ui) {
                 react.check_item(ID_REACT_BASE + i as i32, *reaction != "none" && current == Some(*reaction));
             }
             menu.append_submenu(react, &react_submenu_title(current), "");
-            append_links_menu(ui, &menu, &ui.link_targets.borrow());
+            append_links_menu(ui, &menu, &menu_links(ui, &record));
             add(
                 &menu,
                 &[
