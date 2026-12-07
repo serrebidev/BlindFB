@@ -289,7 +289,12 @@
     // ("Thursday, November 12, 2026 at 3:48 PM"), which led every comment's text.
     const lines = W.textLines(article, element => own(element, article) && !element.closest(EDITOR + ',script,style,[aria-hidden=true]') && F.visible(element)).map(F.clean).filter(Boolean);
     const author = lines[0] || article.getAttribute('aria-label') || '';
-    const authorRef = F.profilePath ? [...article.querySelectorAll('a[href]')].filter(a => a.closest(ARTICLE) === article).map(a => F.profilePath(a.href !== undefined ? a.href : a.getAttribute('href'))).find(Boolean) || null : null;
+    // Identity comes from the author header only: a profile link counts when
+    // its text is the author's name. A mention in the body names someone else
+    // and must never stand in for the author (issue #84).
+    const authorRef = F.profilePath ? [...article.querySelectorAll('a[href]')].filter(a => a.closest(ARTICLE) === article)
+      .map(a => ({ref: F.profilePath(a.href !== undefined ? a.href : a.getAttribute('href')), name: F.clean(a.innerText || '')}))
+      .find(candidate => candidate.ref && candidate.name && candidate.name === author)?.ref || null : null;
     const ti = lines.findIndex((text, index) => index < 7 && time.test(text));
     // A link preview repeats its title (once as text, once as the heading of its link).
     const body = lines.slice(1).filter((text, index) => index + 1 !== ti && !action.test(text) && !W.commentBadge.test(text)).filter((text, index, all) => text !== all[index - 1]);
