@@ -149,7 +149,8 @@ struct ReaderState {
     parent: Option<String>,
     busy: bool,
     loaded: bool,
-    /// Audience Facebook's share dialog reported; the reader's timer asks next.
+    /// Audience Facebook's share dialog reported (empty = could not be read);
+    /// the reader's timer asks next.
     share_audience: Option<String>,
     participation: Option<blindfb_core::posts::Participation>,
     comment_identity: Option<blindfb_core::posts::CommentIdentity>,
@@ -652,16 +653,19 @@ impl PostReader {
     }
 
     /// Ask for the share text once Facebook reported the audience; runs from the reader's timer.
+    /// An empty audience means the share dialog's privacy wording matched no
+    /// known pattern: say that plainly instead of inventing a default name
+    /// the user cannot tell apart from Public or Friends.
     fn share_prompt(&self, ui: &Ui, dialog: &Dialog, audience: &str) {
-        let entry = TextEntryDialog::builder(
-            dialog,
-            &tf!(
+        let prompt = if audience.is_empty() {
+            tf!("Share this post to your feed. BlindFB could not read the audience Facebook will use. Press Cancel to not share.\nSay something about it (optional), then press OK to share:")
+        } else {
+            tf!(
                 "Share this post to your feed. Audience: {audience}.\nSay something about it (optional), then press OK to share:",
                 audience = audience
-            ),
-            &t("Share post"),
-        )
-        .build();
+            )
+        };
+        let entry = TextEntryDialog::builder(dialog, &prompt, &t("Share post")).build();
         let text = (entry.show_modal() == ID_OK).then(|| entry.get_value().unwrap_or_default());
         entry.destroy();
         let page = self.page.clone();

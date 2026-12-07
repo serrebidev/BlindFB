@@ -3608,6 +3608,14 @@ msgid ""
 msgstr ""
 "Partager cette publication dans votre fil. Audience : {audience}.\n"
 "Écrivez quelque chose à ce sujet (facultatif), puis appuyez sur OK pour partager :"
+#, rust-format
+msgid ""
+"Share this post to your feed. BlindFB could not read the audience Facebook will use. Press Cancel to not share.\n"
+"Say something about it (optional), then press OK to share:"
+msgstr ""
+"Partager cette publication dans votre fil. BlindFB n'a pas pu lire l'audience que Facebook utilisera. Appuyez sur Annuler pour ne pas partager.\n"
+"Écrivez quelque chose à ce sujet (facultatif), puis appuyez sur OK pour partager :"
+
 
 #: app/src\post_dialog.rs:639
 msgid "Sharing…"

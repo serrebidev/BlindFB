@@ -3609,6 +3609,14 @@ msgid ""
 msgstr ""
 "Jaga seda postitust oma voos. Sihtrühm: {audience}.\n"
 "Ütle selle kohta midagi (valikuline), seejärel vajuta jagamiseks OK:"
+#, rust-format
+msgid ""
+"Share this post to your feed. BlindFB could not read the audience Facebook will use. Press Cancel to not share.\n"
+"Say something about it (optional), then press OK to share:"
+msgstr ""
+"Jaga seda postitust oma voos. BlindFB ei suutnud lugeda sihtrühma, mida Facebook kasutab. Vajuta jagamisest loobumiseks Loobu.\n"
+"Ütle selle kohta midagi (valikuline), seejärel vajuta jagamiseks OK:"
+
 
 #: app/src\post_dialog.rs:639
 msgid "Sharing…"

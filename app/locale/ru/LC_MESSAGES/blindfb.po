@@ -3623,6 +3623,14 @@ msgid ""
 msgstr ""
 "Поделиться этой публикацией в своей ленте. Аудитория: {audience}.\n"
 "Напишите что-нибудь о ней (необязательно), затем нажмите OK:"
+#, rust-format
+msgid ""
+"Share this post to your feed. BlindFB could not read the audience Facebook will use. Press Cancel to not share.\n"
+"Say something about it (optional), then press OK to share:"
+msgstr ""
+"Поделиться этой публикацией в своей ленте. BlindFB не смог прочитать аудиторию, которую будет использовать Facebook. Нажмите «Отмена», чтобы не делиться.\n"
+"Напишите что-нибудь о ней (необязательно), затем нажмите OK:"
+
 
 #: app/src\post_dialog.rs:639
 msgid "Sharing…"

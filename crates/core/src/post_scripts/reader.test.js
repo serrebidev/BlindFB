@@ -321,6 +321,79 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
     assert.equal(shareClicks, 1, 'only explicit confirmation publishes the fixture');
   }
 
+  // F-M6 fixtures: a share sheet in a language labels.js does not know, built
+  // the same way as the Estonian/Russian cases above.
+  async function shareSheetFixture({rows, firstRowOpensEditor, privacyName}) {
+    const f = fixture();
+    await f.api.initialize('https://www.facebook.com/a/posts/1');
+    const post = f.scope;
+    post.closest = () => null;
+    let firstRowClicks = 0, shareClicks = 0, layers = [post];
+    const controls = new Map();
+    const button = (owner, name, click = () => {}) => ({
+      isConnected: true, getAttribute: key => key === 'aria-label' ? name : null,
+      closest: selector => selector.includes('[role=dialog]') ? owner : null, click
+    });
+    const layer = role => ({
+      isConnected: true, getAttribute: key => key === 'role' ? role : null,
+      closest: () => null, contains: () => false, querySelectorAll: () => []
+    });
+    const menu = layer('menu');
+    const editor = layer('dialog');
+    const submit = button(editor, 'Share now', () => { shareClicks++; editor.isConnected = false; });
+    const privacy = button(editor, privacyName);
+    const showEditor = () => { controls.set(editor, [submit, privacy]); layers = [editor]; };
+    const rowButtons = rows.map((name, index) => button(menu, name,
+      index === 0 ? () => { firstRowClicks++; if (firstRowOpensEditor) showEditor(); } : () => {}));
+    const trigger = button(post, 'Share', () => { controls.set(post, []); controls.set(menu, rowButtons); layers = [post, menu]; });
+    controls.set(post, [trigger]);
+    for (const node of new Set([post, menu, editor])) {
+      const query = node.querySelectorAll;
+      node.querySelectorAll = selector => selector.includes('[role=button]')
+        ? controls.get(node) || [] : query(selector);
+    }
+    f.document.querySelectorAll = selector => selector === '[role=button],button'
+      ? layers.flatMap(node => controls.get(node) || []) : selector.includes('[role=dialog]')
+        ? layers.filter(node => node !== menu || selector.includes('[role=menu]')) : [];
+    f.F.pageSnapshot = name => `ref\tbutton\t${name}\t`;
+    f.F.waitFor = async find => find() || find();
+    assert.equal(JSON.parse(f.api.shareTarget()), 'ref');
+    trigger.click(); // The trusted browser click has already happened.
+    return {f, get firstRowClicks() {return firstRowClicks;}, get shareClicks() {return shareClicks;}};
+  }
+
+  // F-M6 (a): the shape fallback presses the first row of a look-alike sheet
+  // (here a "send as…" sheet in an unknown language) and no share editor
+  // follows. The error must name what was pressed and what the sheet's rows
+  // were, and must not claim "Nothing was shared" about a press that happened.
+  {
+    const rows = ['Als Nachricht senden', 'In Story senden', 'An Gruppe senden', 'An Freund senden'];
+    const sf = await shareSheetFixture({rows, firstRowOpensEditor: false, privacyName: 'Edit privacy'});
+    await assert.rejects(sf.f.api.shareOpen(true), error => {
+      assert.ok(error.message.includes(rows[0]), 'error names the pressed row: ' + error.message);
+      assert.ok(error.message.includes(rows[2]), 'error records the sheet rows: ' + error.message);
+      assert.ok(!error.message.includes('Nothing was shared'), 'error must not deny the press: ' + error.message);
+      return true;
+    });
+    assert.equal(sf.firstRowClicks, 1, 'the fallback pressed exactly the first row');
+    assert.equal(sf.shareClicks, 0, 'opening a share must never publish');
+  }
+
+  // F-M6 (b): the share editor opens, but its privacy button's wording matches
+  // no sharingWith pattern, so the audience is unreadable. shareOpen must
+  // report null — never the invented words "Facebook default", which the app
+  // would read out as if it were a real audience.
+  {
+    const rows = ['Im Feed teilen', 'In Story teilen', 'Per Nachricht senden', 'In Gruppe teilen'];
+    const sf = await shareSheetFixture({rows, firstRowOpensEditor: true, privacyName: 'Edit privacy. Visible to: Friends.'});
+    const opened = JSON.parse(await sf.f.api.shareOpen(true));
+    assert.equal(opened.audience, null, 'unreadable audience is null, not "Facebook default"');
+    assert.equal(sf.firstRowClicks, 1);
+    assert.equal(sf.shareClicks, 0, 'opening a share must never publish');
+    assert.equal(await sf.f.api.shareNow(), 'shared');
+    assert.equal(sf.shareClicks, 1, 'only explicit confirmation publishes the fixture');
+  }
+
   const photoLinks = fs.readFileSync(__dirname + '/photo-links.js', 'utf8');
   const link = (href, excluded = false) => ({href, closest: () => excluded ? {} : null});
   const postWithPhotos = {

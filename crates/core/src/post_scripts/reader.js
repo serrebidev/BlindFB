@@ -689,8 +689,15 @@
     }
     const fresh = element => !opening.before.has(element) && F.enabled(element);
     let wentToFeed = false;
+    // Set only by the shape fallback below: the labels of the sheet it took for
+    // the share choices and of the row it pressed, so a wrong press is honest
+    // and diagnosable instead of hidden behind "Nothing was shared."
+    let fallbackPress = null;
+    const shareOpenFailure = () => fallbackPress
+      ? Error(`Facebook did not open its share dialog. BlindFB pressed "${fallbackPress.pressed}", the first row of a window it took for the share choices in a language it does not know (its rows were: ${fallbackPress.rows.join('; ')}), but no share editor followed, so that press may have started a different action. Check what Facebook opened before trying again.`)
+      : Error('Facebook did not open its share dialog. Nothing was shared.');
     const found = await F.waitFor(() => {
-      if (location.href !== address) throw Error('Facebook did not open its share dialog. Nothing was shared.');
+      if (location.href !== address) throw shareOpenFailure();
       const layers = shareLayers();
       const dialogs = layers.filter(layer => layer.getAttribute('role') === 'dialog');
       const editors = dialogs.flatMap(dialog => {
@@ -722,14 +729,17 @@
           && shareControls(layer, EDITOR).length === 0);
       if (sheets.length === 1) {
         wentToFeed = true;
+        fallbackPress = {pressed: shareName(sheets[0].rows[0]), rows: sheets[0].rows.map(shareName)};
         activate(sheets[0].rows[0]);
       }
       return null;
     }, 10000);
-    if (!found) throw Error('Facebook did not open its share dialog. Nothing was shared.');
+    if (!found) throw shareOpenFailure();
     const privacy = shareControls(found.dialog, '[role=button],button').map(shareName).find(text => W.editPrivacy.test(text)) || '';
     sharing = {...found, before: opening.before, text: ''};
-    return JSON.stringify({audience: (privacy.match(W.sharingWith) || [])[1] || 'Facebook default'});
+    // No readable audience is null, never an invented "Facebook default": the
+    // app's share prompt says plainly that the audience could not be read.
+    return JSON.stringify({audience: (privacy.match(W.sharingWith) || [])[1] || null});
   }
 
   function shareDialog() {

@@ -897,10 +897,11 @@ pub fn share_open(fb: &Fb, page: &str) -> Result<String, String> {
     )?;
     let value: Value = serde_json::from_str(&output)
         .map_err(|_| t("Could not read Facebook's share audience. Nothing was shared."))?;
-    value["audience"]
-        .as_str()
-        .map(str::to_owned)
-        .ok_or_else(|| t("Could not read Facebook's share audience. Nothing was shared."))
+    // The script reports a null audience when the share dialog's privacy
+    // wording matches no known pattern. That is not an error and not a
+    // default to invent a name for: an empty string carries "unreadable" to
+    // the app, whose share prompt says so plainly and offers Cancel.
+    Ok(value["audience"].as_str().map(str::to_owned).unwrap_or_default())
 }
 
 /// Share the post to the feed, with optional text, from the dialog `share_open` opened.
