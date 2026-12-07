@@ -6614,16 +6614,64 @@ fn handle_menu(ui: &Ui, id: i32) {
             }
         }
         ID_KEYS => {
+            // The shortcut sentences are built from the bindings in force,
+            // so remapping or removing one changes what the help announces;
+            // only genuinely fixed gestures are written out in full.
+            let none = t("no shortcut");
+            let binding = |key: &str| {
+                shortcuts_dialog::menu_binding(key).unwrap_or_else(|| none.clone())
+            };
+            let views: Vec<String> = [
+                ("feed", t("News feed")),
+                ("notifications", t("Notifications")),
+                ("friends", t("Friends")),
+                ("my_posts", t("My posts")),
+                ("chats", t("Chats")),
+                ("groups", t("Groups")),
+                ("recent_feed", t("Feeds (most recent)")),
+                ("reels", t("Reels")),
+                ("marketplace", t("Marketplace")),
+                ("events", t("Events")),
+                ("pages", t("Pages")),
+                ("places", t("Places")),
+                ("saved_posts", t("Saved posts")),
+                ("unread_chats", t("Unread chats only")),
+                ("archived_chats", t("Archived chats")),
+                ("active_chats", t("Active contacts")),
+                ("pokes", t("Pokes")),
+            ]
+            .into_iter()
+            .filter_map(|(key, name)| {
+                shortcuts_dialog::menu_binding(key).map(|shortcut| format!("{shortcut} {name}"))
+            })
+            .collect();
+            let views = if views.is_empty() {
+                t("No view has a shortcut; switch views from the View menu.")
+            } else {
+                tf!("Switch views: {list}.", list = views.join(", "))
+            };
+            let tray = match tray_hotkey::saved().label() {
+                Some(label) => tf!(
+                    "{label}: hide BlindFB to the system tray. Bring it back with the same shortcut, from the tray icon (double-click it, or its Show / hide menu item). Change the hotkey in File, Show/hide hotkey.",
+                    label = label
+                ),
+                None => t("The show/hide hotkey is off: bring BlindFB back from the tray icon (double-click it, or its Show / hide menu item), or turn the hotkey on in File, Show/hide hotkey."),
+            };
             let dialog = MessageDialog::builder(
                 &ui.frame,
                 &format!(
-                    "{}\n{}\n{}\n{}",
-                    t("Ctrl+O: open a Facebook post, video or reel link.\n\
-                 Enter on an item: open it. Applications or Shift+F10: item actions.\n\
+                    "{}\n{}\n{}\n{}\n{}",
+                    format!(
+                        "{}\n{}\n{}\n{}\n{}",
+                        tf!("{key}: open a Facebook post, video or reel link.", key = binding("open_link")),
+                        views,
+                        tf!("{key}: refresh.", key = binding("refresh")),
+                        tf!("{key}: load more.", key = binding("load_more")),
+                        tray
+                    ),
+                    t("Enter on an item: open it. Applications or Shift+F10: item actions.\n\
                  End then Enter on Load more posts or Load more reels loads the next batch.\n\
-                 Ctrl+1 through Ctrl+9: switch views. Ctrl+8 opens Reels, Ctrl+9 opens Marketplace. The Views list also has Events, Pages and Places. F5: refresh. Ctrl+L: load more.\n\
-                 Alt+Ctrl+F (default, changeable in File, Show/hide hotkey): hide BlindFB to the system tray. Bring it back with the same shortcut, from the tray icon (double-click it, or its Show / hide menu item).\n\
-                 Reels stay cached until F5. Arrows change the selected reel; Enter opens it and starts playback automatically. Escape returns to the list.\n\
+                 Reels stay cached until you refresh. Arrows change the selected reel; Enter opens it and starts playback automatically. Escape returns to the list.\n\
                  Tab from Items to Links in selected item; Enter opens its selected link. External links come first and Full post on Facebook is last.\n\
                  The post reader starts on Post links. Applications or Shift+F10 on a post includes a Links submenu. Tab reaches post text, video controls, comments and the composer.\n\
                  Enter on a selected link or Open link opens your browser.\n\
