@@ -742,13 +742,16 @@ impl PostReader {
                     );
                     return;
                 }
-                ui.send(Job {
-                    task: Task::Fb(react_args(&target, reaction), None),
-                    tag: Tag::Reacted { post: target, reaction: reaction.to_owned(), account: ui.state.borrow().account, reader: Some(self.session) },
-                });
-                self.state.borrow_mut().busy = true;
-                self.controls();
-                self.message(ui, &t("Reacting…"));
+                // Ordinary reactions take the same guarded start as video:
+                // nothing is queued before the post loads or while another
+                // action is busy, so this completion cannot release a busy
+                // state that belongs to a different pending action.
+                self.start(
+                    ui,
+                    Task::Fb(react_args(&target, reaction), None),
+                    Tag::Reacted { post: target, reaction: reaction.to_owned(), account: ui.state.borrow().account, reader: Some(self.session) },
+                    &t("Reacting…"),
+                );
             }
             _ => {}
         }
@@ -1434,6 +1437,7 @@ fn open_requested(
             let label = reaction_label(reaction);
             react.append(ID_REACT + i as i32, &label, "", ItemKind::Check);
             react.check_item(ID_REACT + i as i32, *reaction != "none" && current.as_deref() == Some(*reaction));
+            react.enable_item(ID_REACT + i as i32, ready);
         }
         menu.append_submenu(react, &blindfb_core::fb::reaction_button_label(r.state.borrow().reaction.as_deref()), "");
         append_links_menu(&u, &menu, &r.state.borrow().post_links);
