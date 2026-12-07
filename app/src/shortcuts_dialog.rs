@@ -280,6 +280,17 @@ pub fn show(frame: &Frame) {
             show_error(dialog, &error, &t("Keyboard shortcuts"));
         }
     };
+    // A confirmed swap: clear the command losing the key and set the one
+    // gaining it in a single save, so the key is never left on both.
+    let store_swap = move |dialog: &Dialog, displaced: &Command, command: &Command, shortcut: Option<&str>| {
+        let changes = [
+            (displaced.key.as_str(), displaced.default, None),
+            (command.key.as_str(), command.default, shortcut),
+        ];
+        if let Err(error) = shortcuts::set_many(&changes) {
+            show_error(dialog, &error, &t("Keyboard shortcuts"));
+        }
+    };
     let selected = move || list.get_selection().map(|i| i as usize);
 
     let (r, f, d, l, sel) = (rows.clone(), fill.clone(), dialog, list, selected);
@@ -288,6 +299,7 @@ pub fn show(frame: &Frame) {
         let command = &r[index];
         let current = shortcuts::get(&command.key, command.default);
         let Some(choice) = pick(&d, &command.label, current.as_deref()) else { return };
+        let mut displace: Option<&Command> = None;
         if let Some(parts) = choice.as_ref().and_then(|s| Parts::parse(s)) {
             if command.scope == Scope::Menus && edits_text(&parts) {
                 show_warning(
@@ -330,10 +342,13 @@ pub fn show(frame: &Frame) {
                 if !confirm(&d, &question, &t("Keyboard shortcuts")) {
                     return;
                 }
-                store(&d, other, None);
+                displace = Some(other);
             }
         }
-        store(&d, command, choice.as_deref());
+        match displace {
+            Some(other) => store_swap(&d, other, command, choice.as_deref()),
+            None => store(&d, command, choice.as_deref()),
+        }
         f(&l, index as u32);
     });
     let e = edit.clone();
@@ -364,7 +379,34 @@ pub fn show(frame: &Frame) {
     reset.on_click(move |_| {
         if let Some(index) = sel() {
             let command = &r[index];
-            store(&d, command, Some(command.default).filter(|s| !s.is_empty()));
+            let target = Some(command.default).filter(|s| !s.is_empty());
+            let mut displace: Option<&Command> = None;
+            if let Some(parts) = target.and_then(Parts::parse) {
+                let clash = r.iter().enumerate().find(|(i, other)| {
+                    *i != index
+                        && other.scope == command.scope
+                        && shortcuts::get(&other.key, other.default)
+                            .and_then(|s| Parts::parse(&s))
+                            .as_ref()
+                            == Some(&parts)
+                });
+                if let Some((_, other)) = clash {
+                    let question = tf!(
+                        "{key} already runs \"{other}\". Move it to \"{this}\"?",
+                        key = parts.label(),
+                        other = other.label,
+                        this = command.label
+                    );
+                    if !confirm(&d, &question, &t("Keyboard shortcuts")) {
+                        return;
+                    }
+                    displace = Some(other);
+                }
+            }
+            match displace {
+                Some(other) => store_swap(&d, other, command, target),
+                None => store(&d, command, target),
+            }
             f(&l, index as u32);
         }
     });
