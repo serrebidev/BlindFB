@@ -1102,20 +1102,12 @@ pub(super) fn deliver_sent(ui: &Ui, session: u64, result: Result<String, String>
     }
 }
 
-<<<<<<< HEAD
 pub(super) fn deliver_unsend(ui: &Ui, session: u64, result: Result<String, String>) {
-=======
-/// The reaction answer for the chat window (issue #83): success or failure
-/// is reported in the window that started it, not the main window behind
-/// it. A result for a window that has since closed is discarded.
-pub(super) fn deliver_reacted(ui: &Ui, session: u64, result: Result<String, String>) {
->>>>>>> forgejo/fix/issue-83
     let window = ui.chat_window.lock().unwrap().clone();
     let Some(window) = window.filter(|w| w.session == session) else {
         return;
     };
     match result {
-<<<<<<< HEAD
         Ok(_) => {
             window.note(&t("Message removed."));
             window.load(ui);
@@ -1123,10 +1115,20 @@ pub(super) fn deliver_reacted(ui: &Ui, session: u64, result: Result<String, Stri
         Err(e) => {
             window.note(&tf!("Could not unsend: {error}", error = e));
         }
-=======
+    }
+}
+
+/// The reaction answer for the chat window (issue #83): success or failure
+/// is reported in the window that started it, not the main window behind
+/// it. A result for a window that has since closed is discarded.
+pub(super) fn deliver_reacted(ui: &Ui, session: u64, result: Result<String, String>) {
+    let window = ui.chat_window.lock().unwrap().clone();
+    let Some(window) = window.filter(|w| w.session == session) else {
+        return;
+    };
+    match result {
         Ok(_) => window.note(&t("Reaction set.")),
         Err(e) => window.note(&tf!("Reaction could not be set: {error}", error = e)),
->>>>>>> forgejo/fix/issue-83
     }
 }
 

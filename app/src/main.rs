@@ -4963,11 +4963,8 @@ fn apply_done(ui: &Ui, done: Done) {
         Tag::ChatVoice(session, action) => chat_dialog::deliver_voice(ui, session, action, done.result),
         Tag::ChatMembers(session) => chat_dialog::deliver_members(ui, session, done.result),
         Tag::ChatWindowSent(session) => chat_dialog::deliver_sent(ui, session, done.result),
-<<<<<<< HEAD
         Tag::ChatWindowUnsend(session) => chat_dialog::deliver_unsend(ui, session, done.result),
-=======
         Tag::ChatReacted(session) => chat_dialog::deliver_reacted(ui, session, done.result),
->>>>>>> forgejo/fix/issue-83
         Tag::PostLoaded(session) => {
             post_dialog::apply(ui, session, done.result, &t("Post ready."), false, true)
         }
