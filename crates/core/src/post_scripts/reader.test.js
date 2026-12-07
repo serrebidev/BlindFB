@@ -433,6 +433,40 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
     {label: 'story', url: 'https://example.org/story?comment_id=42'},
   ]);
   assert.deepEqual(linkedDetail.comments.find(c => c.id === '10').links, []);
+  // Issue #84: comment identity comes from the author header only. A profile
+  // link in the body (a mention) names someone else and must not become the
+  // commenter's reference; two authors sharing a name resolve independently.
+  const mentionFixture = fixture();
+  const mentionComment = mentionFixture.article('11');
+  mentionComment.querySelectorAll = selector => selector === 'a[href]' ? [
+    {closest: () => mentionComment, href: 'https://www.facebook.com/a/posts/1?comment_id=11', getAttribute: () => '/a/posts/1?comment_id=11', innerText: '1h'},
+    {closest: () => mentionComment, href: 'https://www.facebook.com/mentioned.person', getAttribute: () => '/mentioned.person', innerText: 'Mentioned Person'},
+  ] : [];
+  mentionComment.lines[2] = 'Thanks Mentioned Person';
+  const mentionDetail = JSON.parse(await mentionFixture.api.initialize('https://www.facebook.com/a/posts/1'));
+  assert.equal(mentionDetail.comments[0].author, 'Comment author');
+  assert.equal(mentionDetail.comments[0].author_ref, null, 'a mentioned profile must not stand in for an unlinked author');
+  const headerFixture = fixture();
+  const headerComment = headerFixture.article('12');
+  headerComment.querySelectorAll = selector => selector === 'a[href]' ? [
+    {closest: () => headerComment, href: 'https://www.facebook.com/mentioned.person', getAttribute: () => '/mentioned.person', innerText: 'Mentioned Person'},
+    {closest: () => headerComment, href: 'https://www.facebook.com/comment.author', getAttribute: () => '/comment.author', innerText: 'Comment author'},
+    {closest: () => headerComment, href: 'https://www.facebook.com/a/posts/1?comment_id=12', getAttribute: () => '/a/posts/1?comment_id=12', innerText: '1h'},
+  ] : [];
+  const headerDetail = JSON.parse(await headerFixture.api.initialize('https://www.facebook.com/a/posts/1'));
+  assert.equal(headerDetail.comments[0].author_ref, '/comment.author', 'the header link wins over a body mention');
+  const twinFixture = fixture();
+  const twinLinked = twinFixture.article('13');
+  twinLinked.lines[0] = 'Same Name';
+  twinLinked.querySelectorAll = selector => selector === 'a[href]' ? [
+    {closest: () => twinLinked, href: 'https://www.facebook.com/first.person', getAttribute: () => '/first.person', innerText: 'Same Name'},
+    {closest: () => twinLinked, href: 'https://www.facebook.com/a/posts/1?comment_id=13', getAttribute: () => '/a/posts/1?comment_id=13', innerText: '1h'},
+  ] : [];
+  const twinPlain = twinFixture.article('14');
+  twinPlain.lines[0] = 'Same Name';
+  const twinDetail = JSON.parse(await twinFixture.api.initialize('https://www.facebook.com/a/posts/1'));
+  assert.equal(twinDetail.comments.find(c => c.id === '13').author_ref, '/first.person');
+  assert.equal(twinDetail.comments.find(c => c.id === '14').author_ref, null, 'an unlinked author sharing a name keeps no reference');
   const ambiguous = fixture('ambiguous');
   await assert.rejects(ambiguous.api.initialize('https://www.facebook.com/a/posts/1'), /More than one post/);
   const reel = fixture('reel');

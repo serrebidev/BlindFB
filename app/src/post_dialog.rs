@@ -873,13 +873,21 @@ impl PostReader {
                 }
             }
             ID_COMMENT_FRIEND => {
-                let who = author_ref.unwrap_or_else(|| author.clone());
-                if !who.is_empty() {
-                    ui.send(Job {
-                        task: Task::Fb(friend_add_args(&who), None),
-                        tag: Tag::PostFriendAdded(self.session),
-                    });
-                    self.message(ui, &tf!("Sending a friend request to {author}…", author = author));
+                // A friend request names a person, so it requires the verified
+                // author reference; a bare display name can match someone else
+                // (issue #84). The answer is reported in this window
+                // (issue #83), not the main window behind it.
+                match author_ref {
+                    Some(who) if !who.is_empty() => {
+                        ui.send(Job {
+                            task: Task::Fb(friend_add_args(&who), None),
+                            tag: Tag::PostFriendAdded(self.session),
+                        });
+                        self.message(ui, &tf!("Sending a friend request to {author}…", author = author));
+                    }
+                    _ => {
+                        self.message(ui, &t("Could not verify the commenter's profile, so no friend request was sent."));
+                    }
                 }
             }
             _ => {}
@@ -1359,11 +1367,12 @@ fn open_requested(
                     !state.busy && !c.id.is_empty(),
                     c.url.is_some(),
                     !state.busy && (c.author_ref.is_some() || !c.author.is_empty()),
+                    !state.busy && c.author_ref.is_some(),
                     c.reaction.clone(),
                 )
             })
         });
-        let Some((reply, web, person, reaction)) = available else {
+        let Some((reply, web, person, friend, reaction)) = available else {
             return;
         };
         let mut menu = Menu::builder()
@@ -1406,7 +1415,7 @@ fn open_requested(
         menu.enable_item(ID_LIKE, reply);
         menu.enable_item(ID_WEB, web);
         menu.enable_item(ID_COMMENT_PROFILE, person);
-        menu.enable_item(ID_COMMENT_FRIEND, person);
+        menu.enable_item(ID_COMMENT_FRIEND, friend);
         let comment_links = r.comments.get_selection().and_then(|i| {
             r.state
                 .borrow()
