@@ -7,6 +7,7 @@ use super::{Job, REACTIONS, Tag, Task, Ui, message_match_text, needs_messenger_u
 use blindfb_core::chat_voice::{self, Action, Session};
 use blindfb_core::fb::{
     Record, chatmembers_args, msg_react_args, parse_records, reply_args, send_args,
+    sent_file_names, unconfirmed_files, without_sent_file_lines,
 };
 use blindfb_core::{ntf, tf};
 use patois::t;
@@ -102,7 +103,10 @@ impl ChatState {
         Some(args)
     }
 
-    fn finish_send(&mut self, success: bool) -> Option<bool> {
+    /// `confirmed` names the files the backend already sent before a
+    /// failure (its `sent file` lines): those leave the draft, so a plain
+    /// retry does not send them a second time.
+    fn finish_send(&mut self, success: bool, confirmed: &[String]) -> Option<bool> {
         let mut sent = self.sending.take()?;
         if success {
             if !sent.reply_edited {
@@ -110,8 +114,9 @@ impl ChatState {
             }
             self.follow_tail = true;
         } else {
-            sent.files.append(&mut self.files);
-            self.files = sent.files;
+            let mut kept = unconfirmed_files(&sent.files, confirmed);
+            kept.append(&mut self.files);
+            self.files = kept;
         }
         Some(success && !sent.text_edited)
     }
@@ -963,7 +968,15 @@ pub(super) fn deliver_sent(ui: &Ui, session: u64, result: Result<String, String>
     let Some(window) = window.filter(|w| w.session == session) else {
         return;
     };
-    let clear_text = window.state.lock().unwrap().finish_send(result.is_ok());
+    let confirmed = match &result {
+        Err(e) => sent_file_names(e),
+        Ok(_) => Vec::new(),
+    };
+    let clear_text = window
+        .state
+        .lock()
+        .unwrap()
+        .finish_send(result.is_ok(), &confirmed);
     let Some(clear_text) = clear_text else {
         return;
     };
@@ -976,14 +989,21 @@ pub(super) fn deliver_sent(ui: &Ui, session: u64, result: Result<String, String>
             window.load(ui);
         }
         Err(e) => {
+            let error = without_sent_file_lines(&e);
             let kept = window.state.lock().unwrap().files.len();
-            if kept > 0 {
+            if !confirmed.is_empty() {
+                window.note(&tf!(
+                    "Could not send: {error} {count} file(s) had already been sent and were taken out of the draft, so retrying will not send them again. Any other attachments are still attached.",
+                    error = error,
+                    count = confirmed.len()
+                ));
+            } else if kept > 0 {
                 window.note(&tf!(
                     "Could not send: {error} Your attachments are kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit.",
-                    error = e
+                    error = error
                 ));
             } else {
-                window.note(&tf!("Could not send: {error}", error = e));
+                window.note(&tf!("Could not send: {error}", error = error));
             }
         }
     }
@@ -1010,7 +1030,7 @@ mod tests {
         state.mark_text_edited();
         state.files.push("next.txt".into());
         state.set_reply(Some("next".into()));
-        assert_eq!(state.finish_send(true), Some(false));
+        assert_eq!(state.finish_send(true, &[]), Some(false));
         assert_eq!(state.files, ["next.txt"]);
         assert_eq!(state.reply_to.as_deref(), Some("next"));
     }
@@ -1022,13 +1042,33 @@ mod tests {
         state.set_reply(Some("first".into()));
         assert!(state.begin_send("draft").is_some());
         state.files.push("next.txt".into());
-        assert_eq!(state.finish_send(false), Some(false));
+        assert_eq!(state.finish_send(false, &[]), Some(false));
         assert_eq!(state.files, ["first.txt", "next.txt"]);
         assert_eq!(state.reply_to.as_deref(), Some("first"));
         assert!(state.begin_send("draft").is_some());
-        assert_eq!(state.finish_send(true), Some(true));
+        assert_eq!(state.finish_send(true, &[]), Some(true));
         assert!(state.files.is_empty());
         assert_eq!(state.reply_to, None);
+    }
+
+    #[test]
+    fn sending_failure_drops_confirmed_files_so_a_retry_cannot_duplicate_them() {
+        let mut state = chat_state();
+        state.files.push("/docs/first.txt".into());
+        state.files.push("/docs/second.txt".into());
+        assert!(state.begin_send("draft").is_some());
+        state.files.push("next.txt".into());
+        // The backend confirmed the first file, then failed: only the
+        // unconfirmed file and the newer draft attachment stay for a retry.
+        assert_eq!(state.finish_send(false, &["first.txt".into()]), Some(false));
+        assert_eq!(state.files, ["/docs/second.txt", "next.txt"]);
+        // A text failure after every file landed keeps no file at all.
+        assert!(state.begin_send("draft").is_some());
+        assert_eq!(
+            state.finish_send(false, &["second.txt".into()]),
+            Some(false)
+        );
+        assert_eq!(state.files, ["next.txt"]);
     }
 
     #[test]

@@ -52,7 +52,7 @@ use blindfb_core::alerts;
 use blindfb_core::browsers::{self, Browser, BrowserKind};
 use blindfb_core::fb::{
     active_chats_args, archive_args, archived_chats_args, chats_args, comment_args, delete_args, deletechat_args,
-    events_args, facebook_share_url, feed_args,
+    events_args, facebook_share_url, feed_args, file_name_matches,
     follow_args, friend_add_args, friends_args, group_apply_args, group_invite_args, group_join_args,
     group_leave_args,
     groups_args, link_url, listing_message_args, marketplace_args, msg_react_args, notifs_args,
@@ -60,8 +60,8 @@ use blindfb_core::fb::{
     post_done_message, post_unconfirmed_message,
     posts_args, profile_args,
     profile_url_from_post_url, react_args, read_args, recent_feed_args, reply_args, search_args,
-    saved_args, sell_args, send_args, thread_url_from_profile_url, unsend_args, view_args,
-    web_url, Fb, Record,
+    saved_args, sell_args, send_args, sent_file_names, thread_url_from_profile_url, unconfirmed_files, unsend_args, view_args,
+    web_url, without_sent_file_lines, Fb, Record,
 };
 use blindfb_core::posts::Link;
 use blindfb_core::reels::{self, ReelSource};
@@ -705,6 +705,30 @@ impl ChatSubmission {
         }
         *pending = Some(message);
         true
+    }
+
+    /// A failed send: take this submission's confirmed files (the backend's
+    /// `sent file` lines) out of the kept attachments, so a retry does not
+    /// send them again. Files attached after Send belong to the next draft
+    /// and stay, as do this submission's unconfirmed files.
+    fn drop_sent(&self, files: &mut Vec<String>, confirmed: &[String]) {
+        if confirmed.is_empty() {
+            return;
+        }
+        if files.starts_with(&self.files) {
+            let kept = unconfirmed_files(&self.files, confirmed);
+            let mut tail = files.split_off(self.files.len());
+            *files = kept;
+            files.append(&mut tail);
+        } else {
+            // The draft changed shape while sending; remove by name, in
+            // send order, one attachment per confirmed file.
+            for name in confirmed {
+                if let Some(pos) = files.iter().position(|file| file_name_matches(file, name)) {
+                    files.remove(pos);
+                }
+            }
+        }
     }
 
     fn clear_sent(&self, view: &View, text: &str, files: &mut Vec<String>) -> bool {
@@ -5281,13 +5305,20 @@ fn apply_done(ui: &Ui, done: Done) {
                     }
                 }
                 Err(e) => {
+                    let confirmed = sent_file_names(&e);
+                    if !confirmed.is_empty() {
+                        submitted.drop_sent(&mut ui.state.borrow_mut().attachments, &confirmed);
+                        refresh_attachment_count(ui);
+                    }
                     let kept = ui.state.borrow().attachments.len();
-                    ui.status(&if kept > 0 {
+                    ui.status(&if !confirmed.is_empty() {
+                        t("Message could not be sent. Files that had already been sent were taken out of the draft, so retrying will not send them again. Any other attachments are still attached.")
+                    } else if kept > 0 {
                         t("Message could not be sent. Your draft and attachments have been kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit.")
                     } else {
                         t("Message could not be sent. Your draft has been kept.")
                     });
-                    show_error(parent, &e, &t("Send message"));
+                    show_error(parent, &without_sent_file_lines(&e), &t("Send message"));
                 }
             }
         }
@@ -8501,6 +8532,32 @@ mod tests {
             &mut files
         ));
         assert_eq!(files, ["next.png"]);
+    }
+
+    #[test]
+    fn failed_send_drops_only_confirmed_files_from_the_kept_attachments() {
+        let message = ChatSubmission {
+            account: 0,
+            chat: "c2".into(),
+            name: "Alice".into(),
+            text: "First".into(),
+            files: vec!["/docs/first.png".into(), "/docs/second.png".into()],
+        };
+        // Attachments still in submission order, plus one added after Send.
+        let mut files = vec![
+            "/docs/first.png".into(),
+            "/docs/second.png".into(),
+            "next.png".into(),
+        ];
+        message.drop_sent(&mut files, &["first.png".into()]);
+        assert_eq!(files, ["/docs/second.png", "next.png"]);
+        // Every file confirmed (the text failed): only the new one stays.
+        message.drop_sent(&mut files, &["second.png".into()]);
+        assert_eq!(files, ["next.png"]);
+        // Nothing confirmed: nothing changes.
+        let mut files = vec!["/docs/first.png".into()];
+        message.drop_sent(&mut files, &[]);
+        assert_eq!(files, ["/docs/first.png"]);
     }
 
     #[test]

@@ -626,15 +626,25 @@ fn collect(output: std::process::Output) -> Result<String, String> {
         Ok(stdout)
     } else {
         let stderr = String::from_utf8_lossy(&output.stderr);
-        let message = if stderr.trim().is_empty() {
-            stdout.trim()
+        let mut message = if stderr.trim().is_empty() {
+            stdout.trim().to_owned()
         } else {
-            stderr.trim()
+            stderr.trim().to_owned()
         };
+        // A failed send's `sent file` step lines ride on stdout while the
+        // error rides on stderr, so the error would otherwise discard the
+        // record of what already went out. Carry the lines in the error so
+        // the caller can drop those files from the retry draft instead of
+        // sending them again; display code strips them back out.
+        if !message.contains("sent file\t") {
+            for name in sent_file_names(&stdout) {
+                message.push_str(&format!("\nsent file\t{name}"));
+            }
+        }
         Err(if message.is_empty() {
             tf!("fb exited with {status}", status = output.status)
         } else {
-            message.to_owned()
+            message
         })
     }
 }
@@ -832,6 +842,55 @@ pub fn read_args(chat: &str, count: u32) -> Vec<String> {
 /// start of the conversation and ends with a `# all` / `# more` marker.
 pub fn read_all_args(chat: &str) -> Vec<String> {
     vec!["read".to_owned(), chat.to_owned(), "--all".to_owned(), "--ids".to_owned()]
+}
+
+/// The files a `send`/`reply` run confirmed, in send order, parsed from
+/// its `sent file\t<name>` step lines. The backend prints one as each
+/// file's own message lands, so after a later failure these files are
+/// already in the chat and must not be kept in the draft for a retry.
+/// The name is the file's base name — the only thing the backend reports.
+pub fn sent_file_names(output: &str) -> Vec<String> {
+    output
+        .lines()
+        .filter_map(|line| line.strip_prefix("sent file\t"))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// The submitted `files` a failed send must keep for a retry: the ones the
+/// backend did not confirm. It sends one file at a time and confirms each
+/// before starting the next, so the confirmed names match a prefix of the
+/// send order and matching stops at the first unconfirmed file — a later
+/// file that happens to share a confirmed name was never reached.
+pub fn unconfirmed_files(files: &[String], confirmed: &[String]) -> Vec<String> {
+    let mut confirmed = confirmed.iter();
+    files
+        .iter()
+        .skip_while(|file| {
+            confirmed
+                .next()
+                .is_some_and(|name| file_name_matches(file, name))
+        })
+        .cloned()
+        .collect()
+}
+
+/// Whether `path`'s base name is `name`, the form the backend reports in
+/// its `sent file` lines.
+pub fn file_name_matches(path: &str, name: &str) -> bool {
+    std::path::Path::new(path)
+        .file_name()
+        .is_some_and(|base| base.to_string_lossy() == name)
+}
+
+/// `output` with the `sent file` step lines removed: they are protocol
+/// for the keep-list logic, not prose for the user reading an error.
+pub fn without_sent_file_lines(output: &str) -> String {
+    output
+        .lines()
+        .filter(|line| !line.starts_with("sent file\t"))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 pub fn send_args(chat: &str, text: &str, files: &[String]) -> Vec<String> {
@@ -1341,6 +1400,52 @@ mod tests {
         }
         assert_eq!(facebook_share_url("/marketplace/item/123/?a=1&b=2").as_deref(), Some("https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.facebook.com%2Fmarketplace%2Fitem%2F123%2F%3Fa%3D1%26b%3D2"));
         assert!(facebook_share_url("p1234").is_none());
+    }
+
+    #[test]
+    fn sent_file_names_reads_only_the_step_lines() {
+        let output = "sent file\ta.txt\nerror: boom\nsent file\tb c.png\nsent\tsomeone\n";
+        assert_eq!(sent_file_names(output), ["a.txt", "b c.png"]);
+        assert!(sent_file_names("error: boom").is_empty());
+        assert_eq!(
+            without_sent_file_lines(output),
+            "error: boom\nsent\tsomeone"
+        );
+    }
+
+    #[test]
+    fn unconfirmed_files_drops_the_confirmed_prefix_only() {
+        let files: Vec<String> = ["/docs/a.txt", "/pics/b.png", "/docs/c.txt"]
+            .into_iter()
+            .map(str::to_string)
+            .collect();
+        // Nothing confirmed: everything is kept for the retry.
+        assert_eq!(unconfirmed_files(&files, &[]), files);
+        // A text failure after every file landed: nothing is kept.
+        assert_eq!(
+            unconfirmed_files(&files, &["a.txt".into(), "b.png".into(), "c.txt".into()]),
+            Vec::<String>::new()
+        );
+        // A failure part-way: the confirmed prefix drops, the rest stays.
+        assert_eq!(
+            unconfirmed_files(&files, &["a.txt".into()]),
+            ["/pics/b.png", "/docs/c.txt"]
+        );
+        // A name that does not match the next file confirms nothing: the
+        // backend never reaches a later file before an earlier one.
+        assert_eq!(unconfirmed_files(&files, &["b.png".into()]), files);
+    }
+
+    #[test]
+    fn unconfirmed_files_handles_duplicate_names_in_order() {
+        let files: Vec<String> = ["/one/same.txt", "/two/same.txt"]
+            .into_iter()
+            .map(str::to_string)
+            .collect();
+        assert_eq!(
+            unconfirmed_files(&files, &["same.txt".into()]),
+            ["/two/same.txt"]
+        );
     }
 
     #[test]
