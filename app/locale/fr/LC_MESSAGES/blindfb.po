@@ -4000,6 +4000,10 @@ msgstr "&Enregistrer"
 msgid "Settings saved."
 msgstr "Paramètres enregistrés."
 
+#: app/src/settings_dialog.rs
+msgid "This model cannot describe images. Save anyway?"
+msgstr "Ce modèle ne peut pas décrire les images. Enregistrer quand même ?"
+
 #: app/src\shortcuts_dialog.rs:171
 msgid "Post window"
 msgstr "Fenêtre de publication"

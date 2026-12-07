@@ -4001,6 +4001,10 @@ msgstr "&Salvesta"
 msgid "Settings saved."
 msgstr "Seaded salvestatud."
 
+#: app/src/settings_dialog.rs
+msgid "This model cannot describe images. Save anyway?"
+msgstr "See mudel ei saa pilte kirjeldada. Kas salvestada ikkagi?"
+
 #: app/src\shortcuts_dialog.rs:171
 msgid "Post window"
 msgstr "Postituse aken"

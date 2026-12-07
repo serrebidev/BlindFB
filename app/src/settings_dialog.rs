@@ -4,7 +4,7 @@
 use blindfb_core::describe;
 use patois::t;
 use std::{cell::RefCell, rc::Rc, sync::mpsc};
-use wx_utils::show_error;
+use wx_utils::{confirm, show_error};
 use wxdragon::prelude::*;
 
 /// The picker label for one model: its name, marked when it cannot
@@ -16,6 +16,13 @@ fn choice_label(choice: &describe::ModelChoice) -> String {
     } else {
         blindfb_core::tf!("{name} (text only)", name = choice.name)
     }
+}
+
+/// Whether saving this pick needs the text-only confirmation: a model
+/// without image input can only fail at describe time, so Save asks
+/// once, at the moment of choice, instead of accepting it silently.
+fn needs_text_only_confirm(choice: &describe::ModelChoice) -> bool {
+    !choice.vision
 }
 
 fn load_models(
@@ -143,7 +150,20 @@ pub(super) fn show(ui: &super::Ui) {
     remove_key.on_toggled(move |_| key.enable(!remove_key.get_value()));
     let save_choices = choices.clone();
     save.on_click(move |_| {
-        let picked = save_choices.borrow()[model.get_selection().unwrap_or(0) as usize].id.clone();
+        let picked_choice =
+            save_choices.borrow()[model.get_selection().unwrap_or(0) as usize].clone();
+        // Confirm before anything is written: declining keeps the
+        // dialog open with every setting untouched.
+        if needs_text_only_confirm(&picked_choice)
+            && !confirm(
+                &dialog,
+                t("This model cannot describe images. Save anyway?"),
+                &t("Settings"),
+            )
+        {
+            return;
+        }
+        let picked = picked_choice.id;
         let input = key.get_value();
         let saved = describe::save_api_key((!remove_key.get_value()).then_some(input.as_str()))
             .and_then(|()| describe::save_model(&picked))
@@ -238,5 +258,21 @@ mod tests {
         };
         assert_eq!(super::choice_label(&vision), "Vision");
         assert_eq!(super::choice_label(&text), "Text (text only)");
+    }
+
+    #[test]
+    fn saving_a_text_only_model_needs_confirmation() {
+        let vision = ModelChoice {
+            id: "a/vision".to_owned(),
+            name: "Vision".to_owned(),
+            vision: true,
+        };
+        let text = ModelChoice {
+            id: "a/text".to_owned(),
+            name: "Text".to_owned(),
+            vision: false,
+        };
+        assert!(!super::needs_text_only_confirm(&vision));
+        assert!(super::needs_text_only_confirm(&text));
     }
 }

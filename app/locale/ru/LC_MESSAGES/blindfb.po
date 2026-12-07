@@ -4016,6 +4016,10 @@ msgstr "&Сохранить"
 msgid "Settings saved."
 msgstr "Настройки сохранены."
 
+#: app/src/settings_dialog.rs
+msgid "This model cannot describe images. Save anyway?"
+msgstr "Эта модель не может описывать изображения. Всё равно сохранить?"
+
 #: app/src\shortcuts_dialog.rs:171
 msgid "Post window"
 msgstr "Окно публикации"
