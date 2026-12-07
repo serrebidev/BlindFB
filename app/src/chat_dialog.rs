@@ -58,6 +58,9 @@ struct ChatState {
     voice_ready: bool,
     voice_jobs: usize,
     voice_action_pending: bool,
+    /// True while the one automatic Read queued by a voice transport
+    /// error (L4) is outstanding, so that error path queues at most one.
+    voice_resync_pending: bool,
     recorder: Recorder,
     message_ids: Vec<String>,
     clips: Vec<bool>,
@@ -83,6 +86,7 @@ impl ChatState {
             voice_ready: false,
             voice_jobs: 0,
             voice_action_pending: false,
+            voice_resync_pending: false,
             recorder: Recorder::Idle,
             message_ids: Vec::new(),
             clips: Vec::new(),
@@ -127,6 +131,39 @@ impl ChatState {
         if let Some(sent) = &mut self.sending {
             sent.reply_edited = true;
         }
+    }
+
+    /// A voice transport error (L4): the local recorder view can no
+    /// longer be trusted — a draft may still sit in the Messenger
+    /// composer — and Pulse is blocked while `voice_ready` is false,
+    /// so this state never heals on its own. Mark it not-ready and say
+    /// whether the caller should queue the one automatic `Read` retry:
+    /// `Read` is exempt from the pending guard, re-syncs `voice_ready`,
+    /// and its payload re-syncs `recorder` (the next Pulse then keeps
+    /// it current). At most one retry is queued: if the failing action
+    /// was the resync `Read` itself, or a resync is already
+    /// outstanding, no further retry is queued — and a failed resync
+    /// clears the flag, so a later, separate error can retry again.
+    fn on_voice_transport_error(&mut self, was_read: bool) -> bool {
+        let was_resync_attempt = was_read && self.voice_resync_pending;
+        self.voice_ready = false;
+        self.recorder = Recorder::Idle;
+        if was_resync_attempt {
+            self.voice_resync_pending = false;
+            return false;
+        }
+        if self.voice_resync_pending {
+            return false;
+        }
+        self.voice_resync_pending = true;
+        true
+    }
+
+    /// A valid voice payload arrived: transport is alive again, so any
+    /// outstanding automatic resync is done (a successful resync
+    /// `Read` also re-syncs `voice_ready`/`recorder` from its payload).
+    fn on_voice_sync(&mut self) {
+        self.voice_resync_pending = false;
     }
 }
 
@@ -718,6 +755,7 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
             let changed = {
                 let mut state = window.state.lock().unwrap();
                 let before = (state.voice_ready, state.recorder);
+                state.on_voice_sync();
                 if reading && data["rows"].is_array() {
                     state.voice_ready = true;
                 }
@@ -760,13 +798,15 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
             }
         }
         if let Err(error) = result {
-            {
-                let mut state = window.state.lock().unwrap();
-                state.voice_ready = false;
-                state.recorder = Recorder::Idle;
-            }
+            let queue_resync = window.state.lock().unwrap().on_voice_transport_error(false);
             window.voice_controls();
             window.note(&error);
+            if queue_resync {
+                // L4: one automatic Read re-syncs voice_ready/recorder
+                // instead of stranding a possible composer draft until
+                // the user happens to press Refresh.
+                window.load(ui);
+            }
         } else if let Some(error) = data.and_then(|data| data["error"].as_str()) {
             if error == "thread" {
                 {
@@ -882,11 +922,7 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
             });
         }
         Err(e) => {
-            {
-                let mut state = window.state.lock().unwrap();
-                state.voice_ready = false;
-                state.recorder = Recorder::Idle;
-            }
+            let queue_resync = window.state.lock().unwrap().on_voice_transport_error(true);
             window.voice_controls();
             if needs_messenger_unlock(&e) {
                 // TRANSLATORS: "Chat" and "Unlock encrypted chats" are the menu and its item
@@ -895,6 +931,12 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
                 ));
             } else {
                 window.note(&tf!("Messages could not load: {error}", error = e));
+            }
+            if queue_resync {
+                // L4: one automatic retry — unless this failure was
+                // itself that retry, which on_voice_transport_error
+                // has already ruled out above.
+                window.load(ui);
             }
         }
     }
@@ -1039,6 +1081,45 @@ mod tests {
         state.message_ids.push("m_newer_duplicate".into());
         let args = state.begin_send("reply").unwrap();
         assert_eq!(args, ["reply", "--message-id=m_selected", "--", "/messages/t/42", "reply"]);
+    }
+
+    #[test]
+    fn a_voice_transport_error_queues_one_automatic_read_resync() {
+        // L4: a stranded recording draft (recorder Ready) desyncs on a
+        // transport error; exactly one automatic Read is queued.
+        let mut state = chat_state();
+        state.voice_ready = true;
+        state.recorder = Recorder::Ready;
+        assert!(state.on_voice_transport_error(false));
+        assert!(!state.voice_ready);
+        assert_eq!(state.recorder, Recorder::Idle);
+        assert!(state.voice_resync_pending);
+        // A second error while that Read is outstanding queues none.
+        assert!(!state.on_voice_transport_error(false));
+        assert!(state.voice_resync_pending);
+    }
+
+    #[test]
+    fn a_failed_resync_read_does_not_requeue_but_a_later_error_can() {
+        let mut state = chat_state();
+        state.voice_ready = true;
+        assert!(state.on_voice_transport_error(false));
+        // The automatic Read itself fails in transport: no loop.
+        assert!(!state.on_voice_transport_error(true));
+        assert!(!state.voice_resync_pending);
+        // A later, separate transport error gets its own one retry.
+        assert!(state.on_voice_transport_error(true));
+        assert!(state.voice_resync_pending);
+    }
+
+    #[test]
+    fn a_successful_voice_sync_clears_the_resync_flag() {
+        let mut state = chat_state();
+        assert!(state.on_voice_transport_error(false));
+        state.on_voice_sync();
+        assert!(!state.voice_resync_pending);
+        // And the next transport error can queue a fresh resync.
+        assert!(state.on_voice_transport_error(false));
     }
 
     #[test]
