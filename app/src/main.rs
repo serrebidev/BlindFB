@@ -62,7 +62,7 @@ use blindfb_core::fb::{
     posts_args, profile_args,
     profile_url_from_post_url, react_args, read_args, recent_feed_args, reply_args, resolve_args,
     search_args, saved_args, sell_args, send_args, thread_path_from_profile_url,
-    thread_url_from_profile_url, unsend_args, view_args,
+    unsend_args, view_args,
     web_url, Fb, Record,
 };
 use blindfb_core::posts::Link;
@@ -781,6 +781,14 @@ fn main() {
     startup_log("main: exited");
 }
 
+fn post_text_style() -> TextCtrlStyle {
+    let style = TextCtrlStyle::MultiLine | TextCtrlStyle::ReadOnly | TextCtrlStyle::WordWrap;
+    // The standard Windows Edit control can wrap Cyrillic text between letters.
+    #[cfg(windows)]
+    let style = style | TextCtrlStyle::Rich2;
+    style
+}
+
 fn run() {
     // wxWidgets' own buttons and dialogs follow the chosen language too.
     let locale = i18n::saved().locale();
@@ -856,7 +864,7 @@ fn run() {
 
     let details_label = StaticText::builder(&panel).with_label(&t("Details")).build();
     let details = TextCtrl::builder(&panel)
-        .with_style(TextCtrlStyle::MultiLine | TextCtrlStyle::ReadOnly | TextCtrlStyle::WordWrap)
+        .with_style(post_text_style())
         .with_size(Size::new(-1, 170))
         .build();
 
@@ -7329,7 +7337,6 @@ fn show_item_menu(ui: &Ui) {
                 (ID_COPY_TEXT, t("Cop&y text")),
             ],
         ),
-        _ => add(&menu, &[(ID_COPY_TEXT, t("Cop&y text"))]),
     }
     ui.items.popup_menu(&mut menu, None);
 }

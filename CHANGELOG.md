@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.154 - 2026-12-07
+
+- On Windows, Full post and Details wrap text at word boundaries for arrow-key reading, including long Cyrillic posts.
+- The post reader gives text and comments more room. Video controls appear when the post has a video.
+
 ## v0.7.153 - 2026-12-07
 
 - Menus only offer actions the selected row can actually perform: sponsored and suggested rows no longer offer Share and Comment, date separators in chats no longer offer Reply and React, and Events, Pages and Places rows now have an Open command.

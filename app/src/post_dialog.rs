@@ -94,13 +94,16 @@ pub(super) struct PostReader {
     open_link: Button,
     view_photo: Button,
     media: Player,
+    media_label: StaticText,
     play: Button,
     download_video: Button,
     download_audio: Button,
     stop: Button,
     back: Button,
     forward: Button,
+    volume_label: StaticText,
     volume: Slider,
+    speed_label: StaticText,
     speed: ComboBox,
     composer_label: StaticText,
     composer: TextCtrl,
@@ -246,14 +249,36 @@ impl PostReader {
 
     fn controls(&self) {
         let state = self.state.borrow();
+        let has_video = state.video.is_some();
+        let show_player = has_video || state.media_loading.is_some() || state.media_ready;
+        // The unused player takes space from the post and comments on smaller windows.
+        if self.media_label.is_shown() != show_player {
+            for control in [
+                &self.media_label as &dyn WxWidget,
+                &self.media.surface(),
+                &self.play,
+                &self.download_video,
+                &self.download_audio,
+                &self.stop,
+                &self.back,
+                &self.forward,
+                &self.volume_label,
+                &self.volume,
+                &self.speed_label,
+                &self.speed,
+            ] {
+                control.show(show_player);
+            }
+            self.dialog.layout();
+        }
         self.play.enable(
-            state.video.is_some()
+            has_video
                 && state.playback.is_none()
                 && !state.video_requested
                 && state.media_loading.is_none(),
         );
-        self.download_video.enable(state.video.is_some());
-        self.download_audio.enable(state.video.is_some());
+        self.download_video.enable(has_video);
+        self.download_audio.enable(has_video);
         self.stop.enable(
             state.playback.is_some()
                 || state.video_requested
@@ -262,8 +287,8 @@ impl PostReader {
         );
         self.back.enable(state.media_ready);
         self.forward.enable(state.media_ready);
-        self.volume.enable(state.video.is_some());
-        self.speed.enable(state.video.is_some());
+        self.volume.enable(has_video);
+        self.speed.enable(has_video);
         self.open_link.enable(self.links.get_selection().is_some());
         self.view_photo.enable(self.selected_link().is_some_and(|link| {
             blindfb_core::posts::is_photo_url(&link.url)
@@ -992,7 +1017,7 @@ fn open_requested(
         .with_label(&t("&Full post"))
         .build();
     let post = TextCtrl::builder(&dialog)
-        .with_style(TextCtrlStyle::MultiLine | TextCtrlStyle::ReadOnly | TextCtrlStyle::WordWrap)
+        .with_style(super::post_text_style())
         .build();
     post.set_name(&t(
         "Full post. Applications or Shift+F10 for links, comment, react, share and copy"
@@ -1093,18 +1118,22 @@ fn open_requested(
     }
     root.add(&links_label, 0, SizerFlag::All, 4);
     root.add(&links, 1, SizerFlag::Expand | SizerFlag::All, 4);
-    root.add(&open_link, 0, SizerFlag::All, 4);
-    root.add(&view_photo, 0, SizerFlag::All, 4);
-    root.add(&copy_link, 0, SizerFlag::All, 4);
+    let link_buttons = BoxSizer::builder(Orientation::Horizontal).build();
+    for button in [&open_link, &view_photo, &copy_link] {
+        link_buttons.add(button, 0, SizerFlag::All, 4);
+    }
+    root.add_sizer(&link_buttons, 0, SizerFlag::Expand, 0);
     root.add(&post_label, 0, SizerFlag::All, 4);
     root.add(&post, 2, SizerFlag::Expand | SizerFlag::All, 4);
     root.add(&media_label, 0, SizerFlag::All, 4);
-    root.add(&media.surface(), 0, SizerFlag::All, 4);
+    root.add(&media.surface(), 1, SizerFlag::Expand | SizerFlag::All, 4);
     root.add_sizer(&player_buttons, 0, SizerFlag::Expand, 0);
-    root.add(&volume_label, 0, SizerFlag::All, 4);
-    root.add(&volume, 0, SizerFlag::Expand | SizerFlag::All, 4);
-    root.add(&speed_label, 0, SizerFlag::All, 4);
-    root.add(&speed, 0, SizerFlag::Expand | SizerFlag::All, 4);
+    let playback_options = BoxSizer::builder(Orientation::Horizontal).build();
+    playback_options.add(&volume_label, 0, SizerFlag::AlignCenterVertical | SizerFlag::All, 4);
+    playback_options.add(&volume, 1, SizerFlag::AlignCenterVertical | SizerFlag::All, 4);
+    playback_options.add(&speed_label, 0, SizerFlag::AlignCenterVertical | SizerFlag::All, 4);
+    playback_options.add(&speed, 0, SizerFlag::AlignCenterVertical | SizerFlag::All, 4);
+    root.add_sizer(&playback_options, 0, SizerFlag::Expand, 0);
     root.add(&comments_label, 0, SizerFlag::All, 4);
     root.add(&comments, 3, SizerFlag::Expand | SizerFlag::All, 4);
     root.add(&composer_label, 0, SizerFlag::All, 4);
@@ -1128,13 +1157,16 @@ fn open_requested(
         open_link,
         view_photo,
         media,
+        media_label,
         play,
         download_video,
         download_audio,
         stop,
         back,
         forward,
+        volume_label,
         volume,
+        speed_label,
         speed,
         composer_label,
         composer,
