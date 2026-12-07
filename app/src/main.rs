@@ -2881,7 +2881,9 @@ fn start_sign_in(ui: &Ui, tag: Tag) {
 }
 
 /// Backend → Install a browser…: pick a browser to download from its
-/// vendor (installed ones are marked; reinstalling also repairs).
+/// vendor (installed ones are marked; reinstalling also repairs). On
+/// Linux there is no vendor download to dispatch: the picker instead
+/// presents the package-manager instructions for the chosen browser.
 fn install_browser_menu(ui: &Ui) {
     let kinds = [
         BrowserKind::Chrome,
@@ -2901,10 +2903,15 @@ fn install_browser_menu(ui: &Ui) {
         })
         .collect();
     let label_refs: Vec<&str> = labels.iter().map(String::as_str).collect();
+    let prompt = if cfg!(target_os = "linux") {
+        t("Install which browser? On Linux BlindFB cannot download a browser itself, so pick a browser to see the package to install with your package manager. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session.")
+    } else {
+        t("Install which browser? Downloads come from the vendor. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session.")
+    };
     let dialog = SingleChoiceDialog::builder(
         &ui.frame,
         &t("Install a browser"),
-        &t("Install which browser? Downloads come from the vendor. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session."),
+        &prompt,
         &label_refs,
     )
     .build();
@@ -2912,11 +2919,26 @@ fn install_browser_menu(ui: &Ui) {
         let index = dialog.get_selection();
         if index >= 0 {
             let kind = kinds[index as usize];
-            ui.status(&tf!("Installing {browser}…", browser = kind.name()));
-            ui.send(Job {
-                task: Task::InstallBrowser(kind),
-                tag: Tag::BrowserInstalledMenu,
-            });
+            #[cfg(target_os = "linux")]
+            {
+                // A Linux install can only ever end with the package-manager
+                // message, so present the instructions up front instead of
+                // dispatching an install that cannot succeed.
+                let message = browsers::linux_install_instructions(kind);
+                ui.status(&message);
+                let instructions =
+                    MessageDialog::builder(&ui.frame, &message, &t("Install a browser")).build();
+                instructions.show_modal();
+                instructions.destroy();
+            }
+            #[cfg(not(target_os = "linux"))]
+            {
+                ui.status(&tf!("Installing {browser}…", browser = kind.name()));
+                ui.send(Job {
+                    task: Task::InstallBrowser(kind),
+                    tag: Tag::BrowserInstalledMenu,
+                });
+            }
         }
     }
 }

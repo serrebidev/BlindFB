@@ -1737,6 +1737,32 @@ fn install_from_dmg(kind: BrowserKind, url: &str, app_name: &str) -> Result<Stri
 /// into the per-user Applications folder (no administrator password);
 /// Linux package installs need the administrator, so the exact command is
 /// reported instead.
+/// The instructions shown on Linux, where BlindFB cannot install a
+/// browser itself: which package to install with the system package
+/// manager. The install menu presents this up front instead of
+/// dispatching an install that can only ever end with this message.
+pub fn linux_install_instructions(kind: BrowserKind) -> String {
+    let package = match kind {
+        BrowserKind::Chrome => tf!(
+            "{package} (from Google's download page)",
+            package = "google-chrome-stable"
+        ),
+        BrowserKind::Chromium => "chromium".to_owned(),
+        BrowserKind::Brave => {
+            tf!("{package} (from Brave's download page)", package = "brave-browser")
+        }
+        BrowserKind::Edge => tf!(
+            "{package} (from Microsoft's download page)",
+            package = "microsoft-edge-stable"
+        ),
+        BrowserKind::Firefox => "firefox".to_owned(),
+    };
+    tf!(
+        "installing a browser on Linux needs the administrator — run your package manager to install {package}, then try again",
+        package = package
+    )
+}
+
 pub fn install(kind: BrowserKind) -> Result<String, String> {
     #[cfg(windows)]
     {
@@ -1801,25 +1827,7 @@ pub fn install(kind: BrowserKind) -> Result<String, String> {
     }
     #[cfg(target_os = "linux")]
     {
-        let package = match kind {
-            BrowserKind::Chrome => tf!(
-                "{package} (from Google's download page)",
-                package = "google-chrome-stable"
-            ),
-            BrowserKind::Chromium => "chromium".to_owned(),
-            BrowserKind::Brave => {
-                tf!("{package} (from Brave's download page)", package = "brave-browser")
-            }
-            BrowserKind::Edge => tf!(
-                "{package} (from Microsoft's download page)",
-                package = "microsoft-edge-stable"
-            ),
-            BrowserKind::Firefox => "firefox".to_owned(),
-        };
-        return Err(tf!(
-            "installing a browser on Linux needs the administrator — run your package manager to install {package}, then try again",
-            package = package
-        ));
+        return Err(linux_install_instructions(kind));
     }
     #[allow(unreachable_code)]
     Err(t("browser installs are not supported on this system"))
@@ -1828,6 +1836,19 @@ pub fn install(kind: BrowserKind) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn linux_instructions_name_the_package_to_install() {
+        assert!(linux_install_instructions(BrowserKind::Firefox).contains("firefox"));
+        assert!(
+            linux_install_instructions(BrowserKind::Chrome).contains("google-chrome-stable")
+        );
+        assert!(linux_install_instructions(BrowserKind::Chromium).contains("chromium"));
+        assert!(linux_install_instructions(BrowserKind::Brave).contains("brave-browser"));
+        assert!(
+            linux_install_instructions(BrowserKind::Edge).contains("microsoft-edge-stable")
+        );
+    }
 
     #[test]
     fn import_rejection_is_distinct_from_a_profile_read_failure() {
