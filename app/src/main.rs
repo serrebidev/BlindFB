@@ -60,7 +60,7 @@ use blindfb_core::fb::{
     post_done_message, post_unconfirmed_message,
     posts_args, profile_args,
     profile_url_from_post_url, react_args, read_args, recent_feed_args, reply_args, search_args,
-    saved_args, sell_args, send_args, thread_url_from_profile_url, unsend_args, view_args,
+    saved_args, sell_args, send_args, thread_url_from_profile_url, unlock_still_restoring, unsend_args, view_args,
     web_url, Fb, Record,
 };
 use blindfb_core::posts::Link;
@@ -4881,7 +4881,7 @@ fn apply_done(ui: &Ui, done: Done) {
                     // The backend distinguishes a finished restore from a
                     // PIN Facebook accepted and is still verifying: report
                     // the second honestly instead of promising chats now.
-                    ui.status(&if text.contains("still restoring") {
+                    ui.status(&if unlock_still_restoring(&text) {
                         t("PIN accepted. Facebook is still restoring your chat history — loading your chats…")
                     } else {
                         t("Messenger unlocked. Loading your chats…")
@@ -4889,7 +4889,7 @@ fn apply_done(ui: &Ui, done: Done) {
                 }
                 Ok(text) => {
                     ui.latest_list.lock().unwrap().finish(&view, request);
-                    ui.status(&if text.contains("still restoring") {
+                    ui.status(&if unlock_still_restoring(&text) {
                         t("PIN accepted. Facebook is still restoring your chat history; chats unlock as it finishes.")
                     } else {
                         t("Messenger unlocked.")

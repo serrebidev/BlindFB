@@ -957,6 +957,39 @@ pub fn group_post_unconfirmed_message(error: &str, group: &str) -> Option<String
         "Facebook may have published your post, but BlindFB could not confirm it. Check {group} before posting it again.", group = group))
 }
 
+/// How a successful `unlock` ended: the restore finished, or the PIN was
+/// accepted and Facebook is still restoring (VERIFYING) in the background.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnlockOutcome {
+    Unlocked,
+    StillRestoring,
+}
+
+/// Read the outcome of a successful `unlock` from the backend's output.
+///
+/// Current backends print a machine line — exactly `unlocked` or
+/// `verifying` — as the LAST line, after the human-readable prose; match
+/// exactly on that last line, never on a substring of the prose, so a
+/// wording change on either side cannot flip the result. An old backend
+/// prints no machine line (its last line is prose, or a bare `unlocked`,
+/// which the exact match already covers): fall back to the historical
+/// "still restoring" substring check so a stale backend keeps reporting
+/// unlocks the way it always did.
+pub fn unlock_outcome(output: &str) -> UnlockOutcome {
+    match output.lines().rfind(|line| !line.trim().is_empty()).map(str::trim) {
+        Some("unlocked") => UnlockOutcome::Unlocked,
+        Some("verifying") => UnlockOutcome::StillRestoring,
+        _ if output.contains("still restoring") => UnlockOutcome::StillRestoring,
+        _ => UnlockOutcome::Unlocked,
+    }
+}
+
+/// True when `unlock` succeeded but Facebook is still restoring chat
+/// history. See [`unlock_outcome`].
+pub fn unlock_still_restoring(output: &str) -> bool {
+    unlock_outcome(output) == UnlockOutcome::StillRestoring
+}
+
 /// What to tell the user after `post` printed `output`.
 pub fn post_done_message(output: &str) -> String {
     if output.trim_start().starts_with("pending") {
@@ -1691,6 +1724,48 @@ mod tests {
             group_apply_args("u1abc", &["because chairs".to_owned(), "Yes".to_owned()]),
             ["group-apply", "u1abc", "because chairs", "Yes"]
         );
+    }
+
+    #[test]
+    fn unlock_outcome_matches_the_machine_last_line_not_the_prose() {
+        // Current backend shape: prose first, machine line last.
+        assert_eq!(
+            unlock_outcome("PIN accepted; Facebook has finished restoring your chat history\nunlocked\n"),
+            UnlockOutcome::Unlocked
+        );
+        assert_eq!(
+            unlock_outcome("PIN accepted; Facebook is still restoring your chat history — it finishes in the background while BlindFB stays open\nverifying\n"),
+            UnlockOutcome::StillRestoring
+        );
+        // Regression (Messenger L5): reworded prose with no "still
+        // restoring" substring must still read as still restoring — the
+        // old substring match flipped this to "Messenger unlocked."
+        assert_eq!(
+            unlock_outcome("PIN accepted; Facebook is putting your chat history back in the background\nverifying\n"),
+            UnlockOutcome::StillRestoring
+        );
+        // And prose that mentions restoring must not override a finished
+        // machine line.
+        assert_eq!(
+            unlock_outcome("Facebook is still restoring some older chats in the background\nunlocked\n"),
+            UnlockOutcome::Unlocked
+        );
+        // Trailing blank lines do not hide the machine line.
+        assert!(unlock_still_restoring("prose\nverifying\n\n"));
+        assert!(!unlock_still_restoring("prose\nunlocked\n\n"));
+    }
+
+    #[test]
+    fn unlock_outcome_falls_back_for_an_old_backend_without_a_machine_line() {
+        // Old backend, verifying: the whole output is the prose line.
+        assert_eq!(
+            unlock_outcome("PIN accepted; Facebook is still restoring your chat history — it finishes in the background while BlindFB stays open"),
+            UnlockOutcome::StillRestoring
+        );
+        // Old backend, finished: its only line was the bare word, which
+        // the exact last-line match covers.
+        assert_eq!(unlock_outcome("unlocked"), UnlockOutcome::Unlocked);
+        assert_eq!(unlock_outcome(""), UnlockOutcome::Unlocked);
     }
 
     #[test]
