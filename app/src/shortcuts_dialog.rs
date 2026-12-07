@@ -145,6 +145,19 @@ pub fn menu_shortcut_matches(code: i32, ctrl: bool, alt: bool, shift: bool) -> b
     menu_table().into_iter().any(|(_, _, key, default)| {
         shortcuts::matches(shortcuts::get(&key, default).as_deref(), code, ctrl, alt, shift)
     })
+})
+}
+
+/// The shortcut a menu command runs with now, found by its settings key in
+/// the same table the menus and this window use. Help > Keyboard commands
+/// reads its bindings from here, so it announces the shortcut in force —
+/// or `None`, when the command's shortcut was removed — never a stale default.
+pub fn menu_binding(key: &str) -> Option<String> {
+    menu_table()
+        .into_iter()
+        .find(|row| row.2 == key)
+        .and_then(|(_, _, key, default)| shortcuts::get(&key, default))
+>>>>>>> forgejo/fix/issue-70
 }
 
 fn section_name(section: &str) -> String {
