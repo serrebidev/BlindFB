@@ -620,6 +620,52 @@ fn page_eval_batch_result(result: Result<String, String>) -> Result<String, Stri
     }
 }
 
+/// The backend's stale-session errors, verbatim (`session.rs` in the
+/// backend: `EXPIRED` and `NOT_LOGGED_IN`). They tell the reader to run
+/// `fb login` in a terminal, which a BlindFB user does not have; inside
+/// BlindFB the same action is the Backend → Sign in menu item.
+const BACKEND_EXPIRED: &str =
+    "the Facebook session expired: run `fb login` to renew it (one Allow click)";
+const BACKEND_NOT_LOGGED_IN: &str = "not logged in to Facebook: run `fb login` (it reuses the session of your normal Chrome; one Allow click)";
+
+/// A backend error as the user should read it: the two known stale-session
+/// strings above are rewritten to the BlindFB menu path, anything else
+/// passes through unchanged. Matching is by substring, so a prefix the
+/// backend or daemon adds (`error: `, `fb: `) is kept. The replacements
+/// keep the English `…expired:` / `not logged in to Facebook:` prefixes
+/// other core code matches on (e.g. `import_session_rejected` in
+/// browsers.rs), and are not translated for the same reason the backend
+/// strings are not: they are matched, not just displayed.
+pub fn backend_error_for_display(error: &str) -> String {
+    // Full strings first, then the same wordings without the trailing
+    // parenthetical, as shortened forms of both appear in the wild.
+    const EXPIRED_SHORT: &str = "the Facebook session expired: run `fb login` to renew it";
+    const NOT_LOGGED_IN_SHORT: &str = "not logged in to Facebook: run `fb login`";
+    if error.contains(BACKEND_EXPIRED) || error.contains(EXPIRED_SHORT) {
+        error
+            .replace(
+                BACKEND_EXPIRED,
+                "the Facebook session expired: use Backend → Sign in to renew it",
+            )
+            .replace(
+                EXPIRED_SHORT,
+                "the Facebook session expired: use Backend → Sign in to renew it",
+            )
+    } else if error.contains(BACKEND_NOT_LOGGED_IN) || error.contains(NOT_LOGGED_IN_SHORT) {
+        error
+            .replace(
+                BACKEND_NOT_LOGGED_IN,
+                "not logged in to Facebook: use Backend → Sign in",
+            )
+            .replace(
+                NOT_LOGGED_IN_SHORT,
+                "not logged in to Facebook: use Backend → Sign in",
+            )
+    } else {
+        error.to_owned()
+    }
+}
+
 fn collect(output: std::process::Output) -> Result<String, String> {
     let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
     if output.status.success() {
@@ -634,7 +680,7 @@ fn collect(output: std::process::Output) -> Result<String, String> {
         Err(if message.is_empty() {
             tf!("fb exited with {status}", status = output.status)
         } else {
-            message.to_owned()
+            backend_error_for_display(message)
         })
     }
 }
@@ -1292,6 +1338,56 @@ pub fn places_args(count: u32) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stale_session_errors_point_at_the_sign_in_menu_not_a_terminal() {
+        // The backend's exact EXPIRED / NOT_LOGGED_IN strings (audit F8).
+        assert_eq!(
+            backend_error_for_display(
+                "the Facebook session expired: run `fb login` to renew it (one Allow click)"
+            ),
+            "the Facebook session expired: use Backend → Sign in to renew it"
+        );
+        assert_eq!(
+            backend_error_for_display(
+                "not logged in to Facebook: run `fb login` (it reuses the session of your normal Chrome; one Allow click)"
+            ),
+            "not logged in to Facebook: use Backend → Sign in"
+        );
+        // Prefixes the backend/daemon add are kept, and the auth prefixes
+        // other core code matches on survive the rewrite.
+        assert_eq!(
+            backend_error_for_display(
+                "error: the Facebook session expired: run `fb login` to renew it (one Allow click)"
+            ),
+            "error: the Facebook session expired: use Backend → Sign in to renew it"
+        );
+        assert_eq!(
+            backend_error_for_display("fb: not logged in to Facebook: run `fb login`"),
+            "fb: not logged in to Facebook: use Backend → Sign in"
+        );
+        for rewritten in [
+            backend_error_for_display(BACKEND_EXPIRED),
+            backend_error_for_display(BACKEND_NOT_LOGGED_IN),
+        ] {
+            assert!(!rewritten.contains("fb login"), "{rewritten}");
+            assert!(!rewritten.contains("Allow click"), "{rewritten}");
+            assert!(rewritten.contains("Backend → Sign in"), "{rewritten}");
+        }
+    }
+
+    #[test]
+    fn unrelated_backend_errors_pass_through_untouched() {
+        for error in [
+            "error: timed out after 150s",
+            "profile not found / not accessible",
+            "chrome connection closed",
+            "error: post may have been published, but no verified receipt: x; inspect `fb posts me` before retrying",
+            "",
+        ] {
+            assert_eq!(backend_error_for_display(error), error, "{error}");
+        }
+    }
 
     #[test]
     fn poke_args_match_the_backend_commands() {
