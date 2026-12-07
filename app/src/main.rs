@@ -60,7 +60,8 @@ use blindfb_core::fb::{
     post_done_message, post_unconfirmed_message,
     posts_args, profile_args,
     profile_url_from_post_url, react_args, read_args, recent_feed_args, reply_args, search_args,
-    saved_args, sell_args, send_args, thread_url_from_profile_url, unsend_args, view_args,
+    saved_args, sell_args, send_args, thread_path_from_profile_url, thread_url_from_profile_url,
+    unsend_args, view_args,
     web_url, Fb, Record,
 };
 use blindfb_core::posts::Link;
@@ -5920,13 +5921,27 @@ fn posts_selected(ui: &Ui) {
     }
 }
 
+/// The chat spec for messaging the person `spec` identifies (issue #76): a
+/// profile path or URL resolves to the person's thread path, because the
+/// backend accepts a thread path directly but rejects a bare profile path
+/// as a chat spec. Anything else — a display name, an existing chat ref —
+/// passes through unchanged.
+fn person_message_spec(spec: &str) -> String {
+    if spec.starts_with('/') || spec.starts_with("http") {
+        if let Some(thread) = thread_path_from_profile_url(spec) {
+            return thread;
+        }
+    }
+    spec.to_owned()
+}
+
 /// The Messenger target of the selected record: the backend chat spec and the
 /// label to show. The spec is a ref when the row has one, because names repeat
 /// across chats and a name is not an identity; `fb` resolves a person's ref to
 /// their thread.
 fn message_target(view: &View, record: &Record) -> (String, String) {
     match view {
-        View::ProfileOf(who) => (who.clone(), who.clone()),
+        View::ProfileOf(who) => (person_message_spec(who), who.clone()),
         View::Friends | View::FriendsOf(_) => (record.field(1).to_owned(), record.field(0).to_owned()),
         View::SearchResults => (record.field(1).to_owned(), record.field(0).to_owned()),
         View::Chats | View::ArchivedChats | View::ActiveChats => (record.field(0).to_owned(), record.field(3).to_owned()),
@@ -5936,8 +5951,17 @@ fn message_target(view: &View, record: &Record) -> (String, String) {
             (id.to_owned(), record.field(2).to_owned())
         }
         _ => {
-            let name = record.field(1).to_owned();
-            (name.clone(), name)
+            let name = poster_name(record.field(1)).to_owned();
+            // The author ref is the identity (issue #76): resolve it to the
+            // person's thread here. The name is only the fallback for rows
+            // with no usable ref, and the poster's name — not a joined
+            // "Sharer / Author" line — labels the chat.
+            let spec = record
+                .author_ref
+                .as_deref()
+                .and_then(thread_path_from_profile_url)
+                .unwrap_or_else(|| name.clone());
+            (spec, name)
         }
     }
 }
@@ -8098,6 +8122,31 @@ mod tests {
         assert_eq!(
             message_target(&View::Chats, &chat),
             ("c8x2f".to_owned(), "Bob".to_owned())
+        );
+    }
+
+    #[test]
+    fn messaging_a_post_author_uses_the_refs_thread_not_the_name() {
+        // A group post: the author line merges the group name into the
+        // author, so the name cannot resolve the author; the thread behind
+        // the author ref can (issue #76).
+        let post = Record {
+            author_ref: Some("/groups/9/user/42/".into()),
+            reaction: None,
+            links: Vec::new(),
+            description: None,
+            fields: vec![
+                "https://www.facebook.com/groups/9/posts/1".into(),
+                "Alice Smith / Odyssey Group".into(),
+                "2h".into(),
+                "1/2/3".into(),
+                "Hello group".into(),
+            ],
+            raw: String::new(),
+        };
+        assert_eq!(
+            message_target(&View::Feed, &post),
+            ("/messages/t/42".to_owned(), "Alice Smith".to_owned())
         );
     }
 

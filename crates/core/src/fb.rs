@@ -1217,24 +1217,56 @@ pub fn profile_url_from_post_url(post_url: &str) -> Option<String> {
     Some(format!("https://www.facebook.com/{vanity}"))
 }
 
-/// The Messenger web thread URL for a 1:1 chat with the person behind a
-/// profile URL. Voice and video calls live on that page.
-pub fn thread_url_from_profile_url(profile_url: &str) -> Option<String> {
+/// The Messenger thread path (/messages/t/<id or vanity>) for the person
+/// behind a profile URL or path — the one person-to-thread resolver every
+/// "message this person" action uses (issue #76). A profile spec itself is
+/// not a chat spec: the backend rejects it, and a display name can resolve
+/// to the wrong person. A numeric id hides behind /profile.php?id=, behind
+/// /people/<name>/<id>, and behind a group member's
+/// /groups/<group>/user/<id> path; a vanity profile's first segment is the
+/// person. Anything else (group and post paths, the inbox itself) is not
+/// a person and returns None.
+pub fn thread_path_from_profile_url(profile_url: &str) -> Option<String> {
     let url = web_url(profile_url);
     let rest = url.strip_prefix("https://www.facebook.com/")?;
     if let Some(query) = rest.strip_prefix("profile.php?") {
         for pair in query.split('&') {
             if let Some(id) = pair.strip_prefix("id=") {
-                return Some(format!("https://www.facebook.com/messages/t/{id}"));
+                return Some(format!("/messages/t/{id}"));
             }
         }
         return None;
     }
-    let vanity = rest.split('/').next()?;
-    if vanity.is_empty() || vanity == "messages" || vanity == "groups" {
-        return None;
+    let mut segments = rest.split('/').filter(|segment| !segment.is_empty());
+    match segments.next()? {
+        "people" => {
+            // /people/<name>/<id>: the name is decoration, the id the person.
+            let _name = segments.next()?;
+            let id = segments.next()?;
+            id.bytes()
+                .all(|b| b.is_ascii_digit())
+                .then(|| format!("/messages/t/{id}"))
+        }
+        "groups" => {
+            // /groups/<group>/user/<id>: the thread belongs to the member.
+            let _group = segments.next()?;
+            if segments.next()? != "user" {
+                return None;
+            }
+            let id = segments.next()?;
+            id.bytes()
+                .all(|b| b.is_ascii_digit())
+                .then(|| format!("/messages/t/{id}"))
+        }
+        "messages" => None,
+        vanity => Some(format!("/messages/t/{vanity}")),
     }
-    Some(format!("https://www.facebook.com/messages/t/{vanity}"))
+}
+
+/// The Messenger web thread URL for a 1:1 chat with the person behind a
+/// profile URL. Voice and video calls live on that page.
+pub fn thread_url_from_profile_url(profile_url: &str) -> Option<String> {
+    thread_path_from_profile_url(profile_url).map(|path| web_url(&path))
 }
 
 // --- Groups ---------------------------------------------------------------
@@ -1629,6 +1661,24 @@ mod tests {
         assert_eq!(
             thread_url_from_profile_url("https://www.facebook.com/profile.php?id=42").as_deref(),
             Some("https://www.facebook.com/messages/t/42")
+        );
+        assert_eq!(
+            thread_url_from_profile_url("https://www.facebook.com/people/Jane-Doe/100012345").as_deref(),
+            Some("https://www.facebook.com/messages/t/100012345")
+        );
+        assert_eq!(
+            thread_url_from_profile_url("https://www.facebook.com/groups/777/user/42/").as_deref(),
+            Some("https://www.facebook.com/messages/t/42")
+        );
+        assert_eq!(thread_url_from_profile_url("https://www.facebook.com/groups/777/posts/1"), None);
+        assert_eq!(thread_url_from_profile_url("https://www.facebook.com/people/Jane-Doe"), None);
+        assert_eq!(
+            thread_path_from_profile_url("/profile.php?id=42").as_deref(),
+            Some("/messages/t/42")
+        );
+        assert_eq!(
+            thread_path_from_profile_url("/groups/777/user/42/").as_deref(),
+            Some("/messages/t/42")
         );
     }
 
