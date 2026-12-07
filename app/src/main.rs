@@ -4564,7 +4564,7 @@ fn refresh_controls(ui: &Ui) {
     let openable = post_list
         || matches!(
             view,
-            View::Notifications | View::Friends | View::FriendsOf(_) | View::Chats | View::ArchivedChats | View::ActiveChats | View::Groups
+            View::Notifications | View::Friends | View::FriendsOf(_) | View::Chats | View::ArchivedChats | View::ActiveChats | View::Groups | View::Events | View::Pages | View::Places
         );
     ui.open_btn.enable(has && openable);
     ui.react_btn.enable(has && post_list);
@@ -7319,6 +7319,13 @@ fn show_item_menu(ui: &Ui) {
                 (ID_FOLLOW, t("Follo&w")),
                 (ID_UNFOLLOW, t("U&nfollow")),
                 (ID_WEB_PERSON, t("Open on &Facebook (web)")),
+                (ID_COPY_TEXT, t("Cop&y text")),
+            ],
+        ),
+        View::Events | View::Pages | View::Places => add(
+            &menu,
+            &[
+                (ID_OPEN, t("&Open")),
                 (ID_COPY_TEXT, t("Cop&y text")),
             ],
         ),
