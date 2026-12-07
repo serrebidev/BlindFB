@@ -84,6 +84,7 @@ fn menu_table() -> Vec<(&'static str, i32, String, &'static str)> {
         ("post", ID_WEB_POST, "web_post", ""),
         ("post", ID_WEB_PERSON, "web_person", ""),
         ("post", ID_DELETE, "delete_post", ""),
+        ("post", ID_UNSAVE, "unsave_post", ""),
         ("chat", ID_WEB_CHAT, "web_chat", ""),
         ("chat", ID_UNSEND, "unsend", ""),
         ("chat", ID_UNLOCK, "unlock", ""),

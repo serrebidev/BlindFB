@@ -1130,6 +1130,12 @@ pub fn delete_args(post: &str) -> Vec<String> {
     vec!["delete".to_owned(), post.to_owned()]
 }
 
+/// Remove a post from the user's saved posts: the backend opens the Saved
+/// page, finds the post's card there and presses its menu's Unsave item.
+pub fn unsave_args(post: &str) -> Vec<String> {
+    vec!["unsave".to_owned(), post.to_owned()]
+}
+
 // --- Web link-outs -------------------------------------------------------
 // Features the CLI cannot do (voice/video calls, adding/removing friends,
 // posting into a group) live on the web. These helpers turn the URLs and
@@ -1448,6 +1454,15 @@ mod tests {
             ["unsend", "--match=--dry", "--", chat]
         );
         assert_eq!(unsend_args("/messages/t/42", None), ["unsend", "--", "/messages/t/42"]);
+        assert_eq!(
+            unsave_args("p3k9a"),
+            ["unsave", "p3k9a"],
+            "unsave names the backend command and the saved post's ref"
+        );
+        assert_eq!(
+            unsave_args("https://www.facebook.com/ann/posts/123"),
+            ["unsave", "https://www.facebook.com/ann/posts/123"]
+        );
     }
 
     #[test]

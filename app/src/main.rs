@@ -60,7 +60,7 @@ use blindfb_core::fb::{
     post_done_message, post_unconfirmed_message,
     posts_args, profile_args,
     profile_url_from_post_url, react_args, read_args, recent_feed_args, reply_args, search_args,
-    saved_args, sell_args, send_args, thread_url_from_profile_url, unsend_args, view_args,
+    saved_args, sell_args, send_args, thread_url_from_profile_url, unsave_args, unsend_args, view_args,
     web_url, Fb, Record,
 };
 use blindfb_core::posts::Link;
@@ -178,6 +178,7 @@ const ID_LANG_RUSSIAN: i32 = 10120;
 const ID_LANG_ESTONIAN: i32 = 10121;
 const ID_SHORTCUTS: i32 = 10122;
 const ID_SETTINGS: i32 = 10138;
+const ID_UNSAVE: i32 = 10139;
 
 const REACTIONS: [&str; 8] = [
     "like", "love", "care", "haha", "wow", "sad", "angry", "none",
@@ -403,6 +404,9 @@ enum Tag {
     /// on screen, since the chat is gone from it now (issue #33 — the
     /// archived chat stayed listed until a manual refresh).
     ChatRemoved,
+    /// An unsave finished: refresh the Saved view if it is on screen,
+    /// since the post is gone from it now.
+    Unsaved,
     /// A poke finished: refresh the pokes view if it is on screen, since
     /// the row's state changed on Facebook's side (issue #39).
     PokeDone,
@@ -2119,7 +2123,8 @@ fn build_menus(frame: &Frame) {
         .append_item(ID_WEB_POST, &shortcuts_dialog::menu_label(ID_WEB_POST, t("Open post on &Facebook (web)")), &t("Open the selected post in your browser"))
         .append_item(ID_WEB_PERSON, &shortcuts_dialog::menu_label(ID_WEB_PERSON, t("Open person or group on Fa&cebook (web)")), &t("Open the selected person's profile (or the group) in your browser, where friend management lives"))
         .append_separator()
-        .append_item(ID_DELETE, &shortcuts_dialog::menu_label(ID_DELETE, t("&Delete post…")), &t("Delete the selected post (your own posts only)"));
+        .append_item(ID_DELETE, &shortcuts_dialog::menu_label(ID_DELETE, t("&Delete post…")), &t("Delete the selected post (your own posts only)"))
+        .append_item(ID_UNSAVE, &shortcuts_dialog::menu_label(ID_UNSAVE, t("&Unsave post")), &t("Remove the selected post from your saved posts (Saved view only)"));
     for (i, reaction) in REACTIONS.iter().enumerate() {
         post_menu = post_menu.append_item(
             ID_REACT_BASE + i as i32,
@@ -5236,6 +5241,19 @@ fn apply_done(ui: &Ui, done: Done) {
                 show_error(parent, &e, "BlindFB");
             }
         },
+        Tag::Unsaved => match done.result {
+            Ok(text) => {
+                set_details(ui, text.trim(), None);
+                ui.status(&t("Done"));
+                if ui.state.borrow().view == View::Saved {
+                    load_view(ui, View::Saved);
+                }
+            }
+            Err(e) => {
+                ui.status(&t("Error"));
+                show_error(parent, &e, "BlindFB");
+            }
+        },
         Tag::GroupLeave => match done.result {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
@@ -6239,6 +6257,30 @@ fn delete_selected(ui: &Ui) {
     }
 }
 
+/// Remove the selected post from the user's saved posts. Only the Saved
+/// view offers it: the backend works on the Saved page, where the post
+/// must be listed. The list reloads when the job finishes (Tag::Unsaved).
+fn unsave_selected(ui: &Ui) {
+    if ui.state.borrow().view != View::Saved {
+        return;
+    }
+    let Some(post) = selected_post_ref(ui) else {
+        show_warning(&ui.frame, t("Select a saved post first."), &t("Unsave post"));
+        return;
+    };
+    if confirm(
+        &ui.frame,
+        t("Remove this post from your saved posts?"),
+        &t("Unsave post"),
+    ) {
+        ui.status(&t("Removing from your saved posts…"));
+        ui.send(Job {
+            task: Task::Fb(unsave_args(&post), None),
+            tag: Tag::Unsaved,
+        });
+    }
+}
+
 fn attach_files(ui: &Ui) {
     let dialog = FileDialog::builder(&ui.frame).build();
     if dialog.show_modal() == ID_OK {
@@ -6524,6 +6566,7 @@ fn handle_menu(ui: &Ui, id: i32) {
         ID_AUTHOR_POSTS => posts_selected(ui),
         ID_MESSAGE => message_selected(ui),
         ID_DELETE => delete_selected(ui),
+        ID_UNSAVE => unsave_selected(ui),
         ID_COPY_TEXT => {
             if let Some((_, record)) = selected(ui) {
                 let text = display_for(&ui.state.borrow().view, &record);
@@ -6841,7 +6884,8 @@ fn show_item_menu(ui: &Ui) {
         | View::Reels(_)
         | View::MyPosts
         | View::PostsOf(_)
-        | View::GroupPosts(_) => {
+        | View::GroupPosts(_)
+        | View::Saved => {
             add(
                 &menu,
                 &[
@@ -6885,6 +6929,9 @@ fn show_item_menu(ui: &Ui) {
             );
             if view == View::MyPosts {
                 add(&menu, &[(0, String::new()), (ID_DELETE, t("&Delete post…"))]);
+            }
+            if view == View::Saved {
+                add(&menu, &[(0, String::new()), (ID_UNSAVE, t("&Unsave post"))]);
             }
         }
         View::Notifications => add(
