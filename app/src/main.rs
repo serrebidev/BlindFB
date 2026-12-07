@@ -2945,6 +2945,13 @@ fn refresh(ui: &Ui) {
 fn refresh_args(view: &View, previous: &[String]) -> Option<Vec<String>> {
     if *view == View::SearchResults {
         (!previous.is_empty()).then(|| previous.to_vec())
+    } else if *view == View::Chats {
+        // Unread-only chats share View::Chats (the menu loads them with
+        // --unread), so rebuilding from defaults dropped the filter and
+        // refresh showed read chats too (issue #61). Rebuild the first
+        // page with the filter the visible list was loaded with.
+        let unread_only = previous.iter().any(|arg| arg == "--unread");
+        Some(chats_args(PAGE, unread_only))
     } else {
         default_args(view)
     }
@@ -8432,6 +8439,21 @@ mod tests {
             let args = default_args(&view).unwrap();
             assert_eq!(refresh_args(&view, &args), Some(args));
         }
+    }
+
+    #[test]
+    fn refreshing_unread_chats_keeps_the_unread_filter() {
+        // As loaded by Load more: refresh re-asks for the first page and
+        // must keep --unread; the unfiltered list stays unfiltered.
+        let loaded_more = chats_args(PAGE * 2, true);
+        assert_eq!(
+            refresh_args(&View::Chats, &loaded_more),
+            Some(chats_args(PAGE, true))
+        );
+        assert_eq!(
+            refresh_args(&View::Chats, &chats_args(PAGE, false)),
+            Some(chats_args(PAGE, false))
+        );
     }
 
     #[test]
