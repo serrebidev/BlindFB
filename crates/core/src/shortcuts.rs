@@ -57,12 +57,21 @@ pub fn get(key: &str, default: &str) -> Option<String> {
 
 /// Remember `shortcut` (`None` = off) for `key`. Choosing the default drops the line.
 pub fn set(key: &str, default: &str, shortcut: Option<&str>) -> Result<(), String> {
-    let value = shortcut.unwrap_or("");
+    set_many(&[(key, default, shortcut)])
+}
+
+/// Remember several shortcuts at once, writing the file a single time.
+/// A swap that moves a key from one command to another is saved whole, so
+/// a partial save can never leave the key on both commands.
+pub fn set_many(changes: &[(&str, &str, Option<&str>)]) -> Result<(), String> {
     with_overrides(|map| {
-        if value == default {
-            map.remove(key);
-        } else {
-            map.insert(key.to_owned(), value.to_owned());
+        for &(key, default, shortcut) in changes {
+            let value = shortcut.unwrap_or("");
+            if value == default {
+                map.remove(key);
+            } else {
+                map.insert(key.to_owned(), value.to_owned());
+            }
         }
         let mut lines: Vec<String> = map.iter().map(|(k, v)| format!("{k}={v}\n")).collect();
         lines.sort();
