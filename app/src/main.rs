@@ -1134,6 +1134,24 @@ fn run() {
                 open_selected(&ui_enter);
                 return;
             }
+            // Popup-only commands (Archive chat, Delete chat, Categories)
+            // have no menu-bar item, so no accelerator can run them; run
+            // one here when its key is pressed on a selected row in a view
+            // whose popup menu offers it.
+            if ui_enter.items.has_focus() && selected(&ui_enter).is_some() {
+                let view = ui_enter.state.borrow().view.clone();
+                if let Some(id) = shortcuts_dialog::popup_command(
+                    &view,
+                    key.get_key_code().unwrap_or(0),
+                    key.control_down(),
+                    key.alt_down(),
+                    key.shift_down(),
+                ) {
+                    event.skip(false);
+                    handle_menu(&ui_enter, id);
+                    return;
+                }
+            }
         }
         event.skip(true);
     });

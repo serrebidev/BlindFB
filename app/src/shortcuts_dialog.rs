@@ -44,6 +44,7 @@ fn menu_table() -> Vec<(&'static str, i32, String, &'static str)> {
         ("file", ID_UPDATE, "check_updates", ""),
         ("file", ID_TRAY_HOTKEY, "tray_hotkey_settings", ""),
         ("file", ID_SHORTCUTS, "keyboard_shortcuts", ""),
+        ("file", ID_SETTINGS, "settings", ""),
         ("file", crate::ID_EXIT, "exit", "Ctrl+Q"),
         ("view", ID_FEED, "feed", "Ctrl+1"),
         ("view", ID_NOTIFS, "notifications", "Ctrl+2"),
@@ -73,6 +74,10 @@ fn menu_table() -> Vec<(&'static str, i32, String, &'static str)> {
         ("view", ID_LIST_SOUND_ALERTS, "list_sound_alerts", ""),
         ("view", ID_POST_VOICE_ALERTS, "post_voice_alerts", ""),
         ("view", ID_POST_SOUND_ALERTS, "post_sound_alerts", ""),
+        ("view", ID_CHAT_VOICE_ALERTS, "chat_voice_alerts", ""),
+        ("view", ID_CHAT_SOUND_ALERTS, "chat_sound_alerts", ""),
+        ("view", ID_NOTIF_VOICE_ALERTS, "notif_voice_alerts", ""),
+        ("view", ID_NOTIF_SOUND_ALERTS, "notif_sound_alerts", ""),
         ("post", ID_OPEN, "open", ""),
         ("post", ID_SHARE, "share", ""),
         ("post", ID_COMMENT, "comment", ""),
@@ -150,6 +155,43 @@ fn plain(label: &str) -> String {
     label.split('\t').next().unwrap_or_default().replace('&', "")
 }
 
+/// Popup-only commands have no menu-bar item to take a name from; use the
+/// name their popup menu shows.
+fn popup_label(id: i32) -> Option<String> {
+    let label = match id {
+        ID_ARCHIVE_CHAT => t("&Archive chat"),
+        ID_DELETE_CHAT => t("&Delete chat"),
+        ID_CATEGORIES => t("Cate&gories\u{2026}"),
+        _ => return None,
+    };
+    Some(plain(&label))
+}
+
+/// The command a key press runs when the press matches a popup-only
+/// command's shortcut: Archive chat and Delete chat in the chat views,
+/// Categories on a profile. Those commands have no menu-bar item, so no wx
+/// accelerator can ever run them; the frame's char hook asks here instead.
+/// `None` when the press is not one of theirs, so the key keeps its
+/// normal job.
+pub fn popup_command(view: &View, code: i32, ctrl: bool, alt: bool, shift: bool) -> Option<i32> {
+    let press = |key: &str| {
+        shortcuts::matches(shortcuts::get(key, "").as_deref(), code, ctrl, alt, shift)
+    };
+    match view {
+        View::Chats | View::ActiveChats => {
+            if press("archive_chat") {
+                Some(ID_ARCHIVE_CHAT)
+            } else if press("delete_chat") {
+                Some(ID_DELETE_CHAT)
+            } else {
+                None
+            }
+        }
+        View::ProfileOf(_) => press("categories").then_some(ID_CATEGORIES),
+        _ => None,
+    }
+}
+
 fn commands(frame: &Frame) -> Vec<Command> {
     let menu_bar = frame.get_menu_bar();
     let mut out: Vec<Command> = menu_table()
@@ -159,7 +201,7 @@ fn commands(frame: &Frame) -> Vec<Command> {
                 .as_ref()
                 .and_then(|bar| bar.find_item(id))
                 .map(|item| plain(&item.get_label()))
-                .unwrap_or_else(|| key.clone());
+                .unwrap_or_else(|| popup_label(id).unwrap_or_else(|| key.clone()));
             Command {
                 scope: Scope::Menus,
                 key,
