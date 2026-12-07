@@ -5169,6 +5169,10 @@ fn apply_done(ui: &Ui, done: Done) {
                     if ui.state.borrow().view == View::Groups {
                         load_view(ui, View::Groups);
                     }
+                    // Straight from success into the new group; open() is
+                    // modal, so it runs last in this arm.
+                    let record = blindfb_core::fb::created_group_record(&name, &url);
+                    group_dialog::open(ui, &record);
                 }
                 Err(error) => {
                     ui.status(&t("Group creation could not be confirmed."));
@@ -7033,6 +7037,7 @@ fn is_video_path(path: &str) -> bool {
 
 fn create_group(ui: &Ui) {
     let Some((name, privacy, hidden)) = create_group_dialog::show(ui) else { return };
+    ui.status(&tf!("Creating group {name}…", name = name));
     ui.send(Job {
         task: Task::Fb(blindfb_core::fb::group_create_args(&name, privacy, hidden), None),
         tag: Tag::GroupCreated(name),

@@ -1008,6 +1008,19 @@ pub fn parse_created_group(output: &str) -> Result<String, String> {
     group.ok_or_else(|| t("Facebook did not confirm that the group was created. Check your groups before trying again."))
 }
 
+/// The row `group_dialog::open` expects for a just-created group: name in
+/// field 0, home URL in field 1, like a Groups list row.
+pub fn created_group_record(name: &str, url: &str) -> Record {
+    Record {
+        fields: vec![name.to_owned(), url.to_owned()],
+        raw: format!("{name}\t{url}"),
+        author_ref: None,
+        reaction: None,
+        links: Vec::new(),
+        description: None,
+    }
+}
+
 pub fn group_photos_args(group: &str, n: u32) -> Vec<String> {
     vec!["group-photos".to_owned(), group.to_owned(), "-n".to_owned(), n.to_string()]
 }
@@ -1832,6 +1845,15 @@ mod tests {
             let error = parse_created_group(output).unwrap_err();
             assert!(error.contains("Check your groups"));
         }
+    }
+
+    #[test]
+    fn created_group_record_carries_name_and_url_for_the_group_window() {
+        // group_dialog::open reads the name from field 0 and the home URL
+        // from field 1, exactly like a Groups list row.
+        let record = created_group_record("New group", "https://www.facebook.com/groups/123");
+        assert_eq!(record.field(0), "New group");
+        assert_eq!(record.field(1), "https://www.facebook.com/groups/123");
     }
 
     #[test]
