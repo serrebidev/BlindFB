@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.156 - 2026-12-07
+
+- Saved posts can be removed from your saved items: in Saved posts, open the context menu on a post and choose Remove from saved. Facebook's own post menu only ever offers "Save post", even for a post that is already saved, so until now a saved post could not be taken back out from BlindFB.
+- A saved group post shows as one row with its author and text. It used to split into two half rows, one without the author and one without the text.
+
 ## v0.7.155 - 2026-12-07
 
 - Saved posts work again. Facebook changed the saved page so it no longer shows saved items the way the feed shows posts, and the Saved view silently came up empty even when you had saved posts. The backend now reads the saved page's own item list, so Saved posts lists your saved posts again — and saved rows carry their post links, so photo descriptions work there too.

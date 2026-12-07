@@ -1130,6 +1130,10 @@ pub fn react_args(post: &str, reaction: &str) -> Vec<String> {
     vec!["react".to_owned(), post.to_owned(), reaction.to_owned()]
 }
 
+pub fn unsave_args(post: &str) -> Vec<String> {
+    vec!["unsave".to_owned(), post.to_owned()]
+}
+
 pub fn delete_args(post: &str) -> Vec<String> {
     vec!["delete".to_owned(), post.to_owned()]
 }
@@ -1353,6 +1357,11 @@ pub fn places_args(count: u32) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unsave_args_name_the_post() {
+        assert_eq!(unsave_args("/a/posts/1"), ["unsave", "/a/posts/1"]);
+    }
 
     #[test]
     fn saved_args_carry_post_urls_for_describing() {

@@ -61,7 +61,7 @@ use blindfb_core::fb::{
     post_done_message, post_unconfirmed_message,
     posts_args, profile_args,
     profile_url_from_post_url, react_args, read_args, recent_feed_args, reply_args, resolve_args,
-    search_args, saved_args, sell_args, send_args, thread_path_from_profile_url,
+    search_args, saved_args, unsave_args, sell_args, send_args, thread_path_from_profile_url,
     unsend_args, view_args,
     web_url, Fb, Record,
 };
@@ -181,6 +181,7 @@ const ID_LANG_RUSSIAN: i32 = 10120;
 const ID_LANG_ESTONIAN: i32 = 10121;
 const ID_SHORTCUTS: i32 = 10122;
 const ID_SETTINGS: i32 = 10138;
+const ID_UNSAVE: i32 = 10139;
 
 const REACTIONS: [&str; 8] = [
     "like", "love", "care", "haha", "wow", "sad", "angry", "none",
@@ -379,6 +380,8 @@ enum Tag {
     /// A post deletion finished: drop the cached My posts list so the
     /// deleted row does not linger in it (issue #75).
     PostDeleted,
+    /// A post left the saved items: reload Saved without it.
+    Unsaved,
     /// An image description finished for the given photo viewer.
     DescribeImage(u64),
     PreparingPostDescriptions { view: View, request: u64 },
@@ -5242,6 +5245,19 @@ fn apply_done(ui: &Ui, done: Done) {
                 show_error(parent, &e, "BlindFB");
             }
         },
+        Tag::Unsaved => match done.result {
+            Ok(_) => {
+                ui.status(&t("Removed from saved."));
+                ui.state.borrow_mut().cache.remove(&View::Saved);
+                if ui.state.borrow().view == View::Saved {
+                    load_view(ui, View::Saved);
+                }
+            }
+            Err(e) => {
+                ui.status(&t("Error"));
+                show_error(parent, &e, "BlindFB");
+            }
+        },
         Tag::DescribeImage(id) => photo_viewer::show_description(ui, id, done.result),
         Tag::ReaderPhotosReady(session) => post_dialog::photos_ready(ui, session),
         Tag::PostLinks { target, account } => {
@@ -6510,6 +6526,17 @@ fn delete_selected(ui: &Ui) {
     }
 }
 
+fn unsave_selected(ui: &Ui) {
+    let Some(post) = selected_post_ref(ui) else {
+        return;
+    };
+    ui.status(&t("Removing from saved…"));
+    ui.send(Job {
+        task: Task::Fb(unsave_args(&post), None),
+        tag: Tag::Unsaved,
+    });
+}
+
 fn attach_files(ui: &Ui) {
     let dialog = FileDialog::builder(&ui.frame).build();
     if dialog.show_modal() == ID_OK {
@@ -6796,6 +6823,7 @@ fn handle_menu(ui: &Ui, id: i32) {
         ID_AUTHOR_POSTS => posts_selected(ui),
         ID_MESSAGE => message_selected(ui),
         ID_DELETE => delete_selected(ui),
+        ID_UNSAVE => unsave_selected(ui),
         ID_COPY_TEXT => {
             if let Some((_, record)) = selected(ui) {
                 let text = display_for(&ui.state.borrow().view, &record);
@@ -7217,6 +7245,10 @@ fn show_item_menu(ui: &Ui) {
             );
             if view == View::MyPosts {
                 add(&menu, &[(0, String::new()), (ID_DELETE, t("&Delete post…"))]);
+            }
+            // The post's own Facebook menu offers only "Save post", even for a saved post.
+            if view == View::Saved && post_target(&view, &record).is_some() {
+                add(&menu, &[(0, String::new()), (ID_UNSAVE, t("&Remove from saved"))]);
             }
         }
         View::Notifications => {
