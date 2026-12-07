@@ -22,8 +22,19 @@
         }
     }
 
+    // Pulse scroll step (Messenger L3): yank the page log to the bottom
+    // only when a pulse actually found new rows and nothing is playing.
+    // Yanking on every pulse unmounts the older rows the Play search and
+    // the Tail anchor rely on, and the page can never be left mid-history.
+    const yankOnNewRows = (scroller, added, playing) => {
+        if (!scroller || playing || !added.length) return false;
+        if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 10) return false;
+        scroller.scrollTop = scroller.scrollHeight;
+        return true;
+    };
+
     if (typeof module === 'object' && typeof window === 'undefined') {
-        module.exports = {Tail};
+        module.exports = {Tail, yankOnNewRows};
         return;
     }
 
@@ -114,13 +125,24 @@
         const playing = active?.isConnected && button(active, PAUSE);
         if (!playing) active = null;
         const scroller = log() && F.scroller(log());
-        if (scroller && scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 10) {
-            if (!playing) scroller.scrollTop = scroller.scrollHeight;
-            return {};
-        }
+        const scrolledUp = scroller
+            && scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 10;
+        // While playing, leave the page and the Tail alone: new rows are
+        // still detected on the first pulse after playback ends, which
+        // yanks (below) and then autoplays from the queue as before.
+        if (scrolledUp && playing) return {};
         const current = snapshot();
         const {added, play: incoming} = tail.update(current);
         queue.push(...incoming);
+        if (scrolledUp) {
+            // No new rows: leave scrollTop alone so the page can stay
+            // mid-history with its older rows mounted. New rows: yank to
+            // the bottom and report them; any incoming voice stays in the
+            // queue and autoplays on the next pulse, now at the bottom,
+            // exactly as the old two-pulse yank-then-play sequence did.
+            yankOnNewRows(scroller, added, playing);
+            return {rows: added};
+        }
         let error;
         if (!playing && recorder() === 'idle' && queue.length) {
             const next = queue.shift();
