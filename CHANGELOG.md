@@ -4,6 +4,21 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.153 - 2026-12-07
+
+- Menus only offer actions the selected row can actually perform: sponsored and suggested rows no longer offer Share and Comment, date separators in chats no longer offer Reply and React, and Events, Pages and Places rows now have an Open command.
+- Saved posts get the normal post context menu, and a post's menu no longer shows the previous post's links.
+- The Chat menu's Open chat now opens the selected chat and does nothing outside chat lists; Open in Messenger opens the selected chat's own thread.
+- Unsend is available in the standard chat window, and chat reactions and Copy message use the message's real text, not its rendered label.
+- Successful actions clear stale rows instead of leaving them on screen, and dialog results such as reactions and friend requests are announced in the window that started them, not the main window behind it.
+- The post reader no longer bypasses its loading and busy checks, and Copy all comments no longer copies the loading placeholder.
+- Post menus report success only when Facebook confirms it, and group and Featured reaction menus keep your current reaction selected.
+- Message authors and group members resolve to the right person, and a commenter's friend request is only sent with a verified profile, never a bare display name.
+- Keyboard shortcuts: changing or disabling the tray hotkey retires the old accelerator; every command is listed and remappable, Open chat included; Reset to default cannot assign one key to two commands; your shortcuts win over the main list's fixed keys; and Help announces the shortcuts actually in force.
+- In search results, a post's Copy link and Share use the post's real web address.
+- Refreshing Unread chats keeps the unread filter.
+- On Linux, Install a browser no longer offers an installer that always fails; it names the package to install with your package manager instead.
+
 ## v0.7.152 - 2026-12-06
 
 - Sharing works when Facebook's interface is in a language BlindFB has no share-menu words for — Estonian included. The "where to share" window is now recognised by its shape when none of its rows match a known label, and its first row (the feed) opens the share editor as before. BlindFB still asks for confirmation before sharing.
