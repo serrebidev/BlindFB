@@ -32,29 +32,38 @@
     }
   }
 
-  function actorSwitchers() {
-    const found = new Set();
-    let entry;
-    try { entry = require('GroupsCometUFIAnonActorSwitcherMenu.entrypoint'); } catch { return found; }
-    if (!entry) return found;
-    eachFiber(fiber => {
-      if (fiber.memoizedProps?.popoverEntryPoint !== entry) return;
-      for (const inner = [fiber.child]; inner.length;) {
-        const node = inner.pop();
-        if (!node) continue;
-        if (node.tag === 5 && node.stateNode?.matches?.(BUTTON)) { found.add(node.stateNode); break; }
-        inner.push(node.sibling, node.child);
-      }
+  // One fiber walk collects both fiber-derived facts state() needs: the actor switcher
+  // elements and why no switcher is offered. state() runs on every read, so the walk is
+  // cached and reused while the page's React roots are the same objects and every cached
+  // switcher is still connected. A new mount, a replaced root, or a disconnected switcher
+  // re-runs the walk against the live tree; the reported state is computed the same way.
+  let scanCache = null;
+  function fiberScan() {
+    const mounts = [...document.querySelectorAll('[id^="mount_"]')];
+    const roots = mounts.map(mount => {
+      const key = Object.keys(mount).find(key => key.startsWith('__reactContainer$'));
+      return key ? mount[key] : null;
     });
-    return found;
-  }
-
-  // Why no switcher is on the page, from the data Facebook's comment box draws it with
-  // (CometUFICommentRow.react). The website needs more than the group allowing anonymity.
-  function missingReason() {
+    if (scanCache && scanCache.mounts.length === mounts.length &&
+      mounts.every((mount, index) => scanCache.mounts[index] === mount && scanCache.roots[index] === roots[index]) &&
+      [...scanCache.switchers].every(element => element.isConnected)) return scanCache;
+    const switchers = new Set();
+    let entry = null;
+    try { entry = require('GroupsCometUFIAnonActorSwitcherMenu.entrypoint'); } catch { entry = null; }
     let offer = '';
     eachFiber(fiber => {
-      const props = fiber.memoizedProps, feedback = props?.isComposer === true ? props.feedback : null;
+      const props = fiber.memoizedProps;
+      if (entry && props?.popoverEntryPoint === entry) {
+        for (const inner = [fiber.child]; inner.length;) {
+          const node = inner.pop();
+          if (!node) continue;
+          if (node.tag === 5 && node.stateNode?.matches?.(BUTTON)) { switchers.add(node.stateNode); break; }
+          inner.push(node.sibling, node.child);
+        }
+      }
+      // Why no switcher is on the page, from the data Facebook's comment box draws it with
+      // (CometUFICommentRow.react). The website needs more than the group allowing anonymity.
+      const feedback = props?.isComposer === true ? props.feedback : null;
       if (!feedback || typeof feedback !== 'object' || !('if_viewer_can_comment_anonymously' in feedback)) return;
       const anonymous = feedback.if_viewer_can_comment_anonymously;
       const shown = (anonymous?.associated_group?.if_viewer_can_use_nickname_on_comet != null &&
@@ -62,9 +71,19 @@
         feedback.if_viewer_post_type_blocks_alternate_voice != null;
       if (shown) offer = 'shown'; else if (anonymous && !offer) offer = 'limited';
     });
-    return offer === 'shown' ? 'Facebook offers a comment identity choice here, but BlindFB could not find it. Please send a debug report.' :
+    const reason = offer === 'shown' ? 'Facebook offers a comment identity choice here, but BlindFB could not find it. Please send a debug report.' :
       offer === 'limited' ? 'This group allows anonymous comments, but Facebook\'s website does not offer your account a choice on this post. Facebook\'s phone app may still offer it.' :
       'Facebook does not offer identity switching on this post.';
+    scanCache = {mounts, roots, switchers, reason};
+    return scanCache;
+  }
+
+  function actorSwitchers() {
+    return fiberScan().switchers;
+  }
+
+  function missingReason() {
+    return fiberScan().reason;
   }
 
   function create({current, editorFor, target, read}) {

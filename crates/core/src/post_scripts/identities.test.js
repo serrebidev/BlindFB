@@ -199,5 +199,73 @@ function fixture(group = true, page = {}) {
   assert.equal(avatarPanel.options.length, 1, 'only Save is an action; avatar radios are answers');
   assert.deepEqual(avatarPanel.answers, [0, 0]);
   await avatar.api.act(avatarPanel.token, avatarPanel.options[0].key, [1, 2]);
+  // F-m3: the fiber walk behind state() is cached. Repeated reads reuse one walk while the
+  // React roots are unchanged; a replaced root or a disconnected switcher re-walks, and the
+  // reported state is identical either way.
+  {
+    const entry = {getPreloadProps() {}};
+    let requireCalls = 0, visits = 0;
+    const page = fixture(true, {require: name => { requireCalls++; if (name === 'GroupsCometUFIAnonActorSwitcherMenu.entrypoint') return entry; throw Error('no module'); }});
+    page.button.attributes['aria-label'] = 'Profilauswahl';
+    page.editor.attributes['aria-label'] = 'Schreib einen Kommentar';
+    const counted = props => { const fiber = {}; Object.defineProperty(fiber, 'memoizedProps', {get() { visits++; return props; }}); return fiber; };
+    let currentButton = page.button;
+    const hostNode = {tag: 5, sibling: null, child: null};
+    Object.defineProperty(hostNode, 'stateNode', {get: () => currentButton});
+    const switcherFiber = counted({popoverEntryPoint: entry}); switcherFiber.child = hostNode;
+    const noiseFiber = counted({}); noiseFiber.sibling = switcherFiber;
+    const rootFiber = counted({}); rootFiber.child = noiseFiber;
+    const mount = {__reactContainer$cache: rootFiber};
+    const roots = page.document.querySelectorAll;
+    page.document.querySelectorAll = s => s === '[id^="mount_"]' ? [mount] : roots(s);
+
+    const first = page.api.state();
+    assert.deepEqual({...first}, {label: 'Schreib einen Kommentar', can_change: true, reason: ''});
+    const walkedOnce = visits, requiredOnce = requireCalls;
+    assert.ok(walkedOnce > 0 && requiredOnce === 1, 'first read walks the fiber tree once');
+    for (let i = 0; i < 5; i++) assert.deepEqual({...page.api.state()}, {...first}, 'cached reads report identical state');
+    assert.equal(visits, walkedOnce, 'repeated reads do not re-walk the fiber tree');
+    assert.equal(requireCalls, requiredOnce, 'repeated reads do not re-resolve the switcher entrypoint');
+
+    // A replaced React root invalidates the cache; the same state is reported.
+    const root2 = counted({}); const sw2 = counted({popoverEntryPoint: entry}); sw2.child = hostNode; root2.child = sw2;
+    mount.__reactContainer$cache = root2;
+    assert.deepEqual({...page.api.state()}, {...first}, 'replaced root reports identical state');
+    assert.ok(visits > walkedOnce, 'a replaced React root re-runs the walk');
+
+    // A disconnected cached switcher invalidates the cache; the walk finds its replacement.
+    const walkedAfterRootSwap = visits;
+    const replacement = new Element('div', {role: 'button', 'aria-haspopup': 'menu', 'aria-label': 'Profilauswahl'});
+    page.shell.append(replacement); page.attach(replacement);
+    page.button.isConnected = false;
+    currentButton = replacement;
+    const afterSwap = page.api.state();
+    assert.ok(visits > walkedAfterRootSwap, 'a disconnected switcher re-runs the walk');
+    assert.equal(afterSwap.can_change, true, 'the replacement switcher is found after invalidation');
+    assert.equal(afterSwap.label, 'Schreib einen Kommentar');
+  }
+
+  // The missing-switcher reason comes from the same cached walk.
+  {
+    let visits = 0;
+    const page = fixture(true, {require: () => { throw Error('no module'); }});
+    page.button.attributes['aria-label'] = 'Profilauswahl';
+    page.editor.attributes['aria-label'] = 'Comment as Test Person';
+    const feedback = {if_viewer_can_comment_anonymously: null};
+    const fiber = {};
+    Object.defineProperty(fiber, 'memoizedProps', {get() { visits++; return {isComposer: true, feedback}; }});
+    const mount = {__reactContainer$cache: fiber};
+    const roots = page.document.querySelectorAll;
+    page.document.querySelectorAll = s => s === '[id^="mount_"]' ? [mount] : roots(s);
+    const state = page.api.state();
+    assert.equal(state.can_change, false);
+    assert.match(state.reason, /^Facebook does not offer/);
+    const walked = visits;
+    assert.ok(walked > 0, 'first read walks for the reason');
+    assert.deepEqual({...page.api.state()}, {...state}, 'cached reason reports identical state');
+    assert.equal(visits, walked, 'the missing-switcher reason is served from the cached walk');
+  }
+
   console.log('Group identity fixtures passed: choices, selection, no side effects on read, cancellation, stale tokens, locked state and pre-send identity drift.');
+  console.log('Identity fiber-walk cache fixtures passed: one walk for repeated reads, identical results, re-walk on root replacement and switcher disconnect.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
