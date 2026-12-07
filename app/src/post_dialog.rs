@@ -1704,6 +1704,13 @@ fn selected_index(comments: &[Comment], id: Option<&str>) -> Option<u32> {
         .map(|i| i as u32)
 }
 
+/// A comment was selected before a refresh and is absent from the new
+/// list: the selection is about to be dropped, so `apply` says so once
+/// instead of clearing it silently.
+fn selected_comment_gone(comments: &[Comment], selected_id: Option<&str>) -> bool {
+    selected_id.is_some() && selected_index(comments, selected_id).is_none()
+}
+
 /// The open reader, if it is still the one a completion belongs to.
 pub(super) fn active(ui: &Ui, session: u64) -> Option<PostReader> {
     ui.post_reader
@@ -1866,6 +1873,7 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
                     .position(|comment| !previous_ids.contains(&comment.id))
                     .map(|index| index as u32)
             });
+            let mut selected_gone = false;
             if let Some(Some(index)) = posted {
                 if reader.comments.get_selection() != Some(index) {
                     reader.comments.set_selection(index, true);
@@ -1875,8 +1883,13 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
                 if reader.comments.get_selection() != Some(index) {
                     reader.comments.set_selection(index, true);
                 }
-            } else if let Some(index) = reader.comments.get_selection() {
-                reader.comments.set_selection(index, false);
+            } else {
+                // Only a previously selected comment that vanished counts;
+                // having nothing selected is not a loss to announce.
+                selected_gone = selected_comment_gone(&detail.comments, selected_id.as_deref());
+                if let Some(index) = reader.comments.get_selection() {
+                    reader.comments.set_selection(index, false);
+                }
             }
             let count = detail.comments.len();
             let incomplete = detail.comments_incomplete;
@@ -1898,7 +1911,7 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
                 state.comment_identity = detail.comment_identity;
                 state.loaded = true;
             }
-            reader.render_post(false);
+            reader.render_post(true);
             reader.follow_comment_links();
             if !auto_photos.is_empty() {
                 let _ = ui.jobs.send(Job {
@@ -1913,12 +1926,17 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
             // `done` is a whole sentence from the caller; the count is a second
             // sentence of its own, so neither is assembled from pieces.
             let loaded = ntf!("{n} comment loaded.", "{n} comments loaded.", count);
+            let mut message = format!("{done} {loaded}");
+            if selected_gone {
+                message.push(' ');
+                message.push_str(&t("The selected comment is no longer there."));
+            }
             if incomplete {
                 let more = t("More comments may be available. Use Load more comments.");
-                reader.message(ui, &format!("{done} {loaded} {more}"));
-            } else {
-                reader.message(ui, &format!("{done} {loaded}"));
+                message.push(' ');
+                message.push_str(&more);
             }
+            reader.message(ui, &message);
             // A load the user asked for (open or refresh, never a reaction,
             // a send or a translation re-applying the same post): with the
             // post alerts on, say or chime that it is ready (#40).
@@ -2146,5 +2164,16 @@ mod tests {
         assert_eq!(selected_index(&comments, Some("first")), Some(1));
         assert_eq!(selected_index(&comments, Some("removed")), None);
         assert_eq!(selected_index(&comments, None), None);
+    }
+
+    #[test]
+    fn vanished_selection_is_announced_but_no_selection_is_not() {
+        let comments = parse_detail(r#"{"url":"https://www.facebook.com/a/posts/1","author":"A","time":"now","text":"Post","comments":[{"id":"first","author":"A","time":"now","text":"First","parent_id":null,"url":null}]}"#).unwrap().comments;
+        // The selected comment survived the refresh: selection is restored.
+        assert!(!selected_comment_gone(&comments, Some("first")));
+        // The selected comment vanished: apply must say so once.
+        assert!(selected_comment_gone(&comments, Some("removed")));
+        // Nothing was selected: nothing was lost, nothing to announce.
+        assert!(!selected_comment_gone(&comments, None));
     }
 }
