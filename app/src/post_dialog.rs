@@ -877,7 +877,7 @@ impl PostReader {
                 if !who.is_empty() {
                     ui.send(Job {
                         task: Task::Fb(friend_add_args(&who), None),
-                        tag: Tag::Text,
+                        tag: Tag::PostFriendAdded(self.session),
                     });
                     self.message(ui, &tf!("Sending a friend request to {author}…", author = author));
                 }

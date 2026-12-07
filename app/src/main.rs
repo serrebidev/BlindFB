@@ -361,6 +361,9 @@ enum Tag {
     GroupCreated(String),
     GroupInvited { group: String },
     GroupPhotos(u64),
+    /// A friend request sent from the group window finished: the answer
+    /// belongs in that window, not the main one (issue #83).
+    GroupFriendAdded(u64),
     /// One section of the categories dialog (issue #36).
     Category { session: u64, section: usize },
     /// The profile Categories picker's media results (issue #36).
@@ -417,6 +420,9 @@ enum Tag {
     PokeDone,
     ReloadChat(String, String, u64),
     ChatSent(u64),
+    /// A reaction sent from the chat window finished: the answer belongs
+    /// in that window, not the main one (issue #83).
+    ChatReacted(u64),
     UnlockRetry {
         view: View,
         request: u64,
@@ -444,6 +450,9 @@ enum Tag {
     PostParticipation(u64, bool),
     PostIdentity(u64, bool),
     PostLiked(u64),
+    /// A friend request sent from the reader finished: the answer belongs
+    /// in the reader, not the main window (issue #83).
+    PostFriendAdded(u64),
     PostTranslated(u64),
     PostShareReady(u64),
     PostShared(u64),
@@ -4942,6 +4951,9 @@ fn apply_done(ui: &Ui, done: Done) {
         }
         Tag::GroupMembers(session) => group_dialog::deliver_members(ui, session, done.result),
         Tag::GroupPhotos(session) => group_dialog::deliver_photos(ui, session, done.result),
+        Tag::GroupFriendAdded(session) => {
+            group_dialog::deliver_friend_added(ui, session, done.result)
+        }
         Tag::Category { session, section } => {
             categories_dialog::deliver_category(ui, session, section, done.result)
         }
@@ -4951,7 +4963,11 @@ fn apply_done(ui: &Ui, done: Done) {
         Tag::ChatVoice(session, action) => chat_dialog::deliver_voice(ui, session, action, done.result),
         Tag::ChatMembers(session) => chat_dialog::deliver_members(ui, session, done.result),
         Tag::ChatWindowSent(session) => chat_dialog::deliver_sent(ui, session, done.result),
+<<<<<<< HEAD
         Tag::ChatWindowUnsend(session) => chat_dialog::deliver_unsend(ui, session, done.result),
+=======
+        Tag::ChatReacted(session) => chat_dialog::deliver_reacted(ui, session, done.result),
+>>>>>>> forgejo/fix/issue-83
         Tag::PostLoaded(session) => {
             post_dialog::apply(ui, session, done.result, &t("Post ready."), false, true)
         }
@@ -4967,6 +4983,12 @@ fn apply_done(ui: &Ui, done: Done) {
         Tag::PostLiked(session) => {
             post_dialog::apply(ui, session, done.result, &t("Like changed."), false, false)
         }
+        Tag::PostFriendAdded(session) => post_dialog::note(
+            ui,
+            session,
+            done.result.map(|_| t("Friend request sent.")),
+            false,
+        ),
         Tag::PostTranslated(session) => post_dialog::apply(
             ui,
             session,
