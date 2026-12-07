@@ -5764,6 +5764,8 @@ fn remember_reaction(ui: &Ui, post: &str, reaction: Option<&str>) {
         update_reaction(view, rows, post, reaction);
     }
     drop(state);
+    group_dialog::reaction_changed(ui, post, reaction);
+    categories_dialog::reaction_changed(ui, post, reaction);
     refresh_controls(ui);
 }
 

@@ -269,6 +269,31 @@ impl CategoriesWindow {
     }
 }
 
+/// A reaction confirmed elsewhere (the reader over this window, or the
+/// main list): update the open category window's copy of the post to
+/// match, so reopening a React menu shows the new check state
+/// (issue #80).
+pub(super) fn reaction_changed(ui: &Ui, post: &str, reaction: Option<&str>) {
+    let window = ui.categories_window.lock().unwrap().clone();
+    let Some(window) = window else {
+        return;
+    };
+    {
+        let mut state = window.state.lock().unwrap();
+        let view = View::PostsOf(state.spec.clone());
+        for data in &mut state.data {
+            for record in &mut data.records {
+                if super::post_target(&view, record).is_some_and(|target| {
+                    target == post
+                        || blindfb_core::fb::web_url(target) == blindfb_core::fb::web_url(post)
+                }) {
+                    record.reaction = reaction.map(str::to_owned);
+                }
+            }
+        }
+    }
+}
+
 fn record_label(record: &Record) -> String {
     let info = record.field(2);
     if info.is_empty() {

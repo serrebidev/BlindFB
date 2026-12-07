@@ -741,6 +741,25 @@ impl GroupWindow {
     }
 }
 
+/// A reaction confirmed elsewhere (the reader over this window, or the
+/// main list): update this window's copy of the post to match, so
+/// reopening its React menu shows the new check state (issue #80).
+pub(super) fn reaction_changed(ui: &Ui, post: &str, reaction: Option<&str>) {
+    let window = ui.group_window.lock().unwrap().clone();
+    let Some(window) = window else {
+        return;
+    };
+    let mut state = window.state.lock().unwrap();
+    let view = View::PostsOf(state.url.clone());
+    for record in &mut state.posts {
+        if super::post_target(&view, record)
+            .is_some_and(|target| target == post || web_url(target) == web_url(post))
+        {
+            record.reaction = reaction.map(str::to_owned);
+        }
+    }
+}
+
 fn refresh_note(window: &GroupWindow) {
     let state = window.state.lock().unwrap();
     let posts = state
