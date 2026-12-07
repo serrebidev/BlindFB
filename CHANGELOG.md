@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.161 - 2026-12-07
+
+- Reels and videos in your lists get an image description too. They have no photos, so BlindFB describes the video's cover frame and labels it "Video cover". Before, every reel was skipped as having no photo. A video with no cover is still skipped.
+
 ## v0.7.160 - 2026-12-07
 
 - With debug logging on, the log now shows each photo description BlindFB asks for, both Ctrl+D and the automatic one for the post under the cursor, so a missing description can be traced.

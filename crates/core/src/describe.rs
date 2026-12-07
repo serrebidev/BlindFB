@@ -620,8 +620,14 @@ pub fn cached_post_description(target: &str) -> Option<Option<String>> {
 
 fn cached_post_description_in(dir: &Path, target: &str, language: &str) -> Option<Option<String>> {
     let url = crate::fb::web_url(target);
-    if post_cache_key(&url).starts_with("video:") {
-        return Some(None);
+    let key = post_cache_key(&url);
+    if key.starts_with("video:") {
+        // Its cover frame, once looked for: an empty list when it had none.
+        if read_post_photos(dir, &url)?.is_empty() {
+            return Some(None);
+        }
+        let text = read_description(dir, &description_cache_key(&image_key(&key), language))?;
+        return Some(Some(video_cover_text(&text)));
     }
     let photos = if crate::posts::is_photo_url(&url) {
         vec![url]
@@ -668,6 +674,9 @@ pub fn describe_post(
     if let Some(description) = cached_post_description(&target) {
         return Ok(description);
     }
+    if post_cache_key(&target).starts_with("video:") {
+        return describe_video_cover(fb, &target, key, model);
+    }
     let photos = if crate::posts::is_photo_url(&target) {
         vec![target.clone()]
     } else {
@@ -704,6 +713,42 @@ pub fn describe_post(
     Ok(combine_descriptions(&texts))
 }
 
+fn video_cover_text(text: &str) -> String {
+    tf!("Video cover: {text}", text = text)
+}
+
+/// A reel or video has no photos, but its cover frame shows what it is about.
+/// `Ok(None)` when Facebook shows no cover; that is remembered.
+fn describe_video_cover(fb: &crate::Fb, target: &str, key: &str, model: &str) -> Result<Option<String>, String> {
+    let video = post_cache_key(target);
+    let mut no_cover = false;
+    let described = describe_cached_photo(&video, key, model, || {
+        let raw = fb.run(&["eval", target, include_str!("post_scripts/video-cover.js")])?;
+        let poster = serde_json::from_str::<Option<String>>(raw.trim()).ok().flatten();
+        let Some(poster) = poster.filter(|poster| crate::posts::photo_source(poster)) else {
+            no_cover = true;
+            return Err(t("This post has no photo to describe."));
+        };
+        let mut response = crate::http::agent()
+            .get(&poster)
+            .call()
+            .map_err(|e| tf!("The photo could not be downloaded: {error}", error = e))?;
+        crate::http::download_body(response.body_mut())
+            .map_err(|e| tf!("The photo could not be downloaded: {error}", error = e))
+    });
+    match described {
+        Ok(text) => {
+            store_post_photos(target, &[video]);
+            Ok(Some(video_cover_text(&text)))
+        }
+        Err(_) if no_cover => {
+            store_post_photos(target, &[]);
+            Ok(None)
+        }
+        Err(error) => Err(error),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -736,7 +781,18 @@ mod tests {
         std::fs::write(dir.join("photo-987-fr.txt"), "Un bateau bleu.").unwrap();
         assert_eq!(cached_post_description_in(&dir, original, "fr"), Some(Some("Un bateau bleu.".to_owned())));
         assert_eq!(cached_post_description_in(&dir, "/alice/posts/999", "en"), None);
-        assert_eq!(cached_post_description_in(&dir, "/watch/?v=987", "en"), Some(None));
+        // A video: unknown until its cover is looked for, then the cover's description.
+        assert_eq!(cached_post_description_in(&dir, "/watch/?v=987", "en"), None);
+        let video = post_cache_path(&dir, "video:987");
+        std::fs::write(&video, "[]").unwrap();
+        assert_eq!(cached_post_description_in(&dir, "/reel/987/", "en"), Some(None));
+        std::fs::write(&video, r#"["video:987"]"#).unwrap();
+        assert_eq!(cached_post_description_in(&dir, "/reel/987", "en"), None);
+        let cover = dir.join(format!("{}.txt", image_key("video:987")));
+        std::fs::write(&cover, "A man on a bike.").unwrap();
+        assert_eq!(cached_post_description_in(&dir, "/watch/?v=987", "en"), Some(Some("Video cover: A man on a bike.".to_owned())));
+        std::fs::remove_file(video).unwrap();
+        std::fs::remove_file(cover).unwrap();
         std::fs::remove_file(post_cache_path(&dir, &post_cache_key(original))).unwrap();
         std::fs::remove_file(dir.join("photo-987.txt")).unwrap();
         std::fs::remove_file(dir.join("photo-987-fr.txt")).unwrap();

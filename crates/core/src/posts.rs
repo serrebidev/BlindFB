@@ -509,7 +509,7 @@ fn photo_path(page: &str, bytes: &[u8]) -> std::path::PathBuf {
 }
 
 /// Only Facebook's image servers: the page could name any address.
-fn photo_source(src: &str) -> bool {
+pub(crate) fn photo_source(src: &str) -> bool {
     src.parse::<tungstenite::http::Uri>().is_ok_and(|uri| {
         uri.scheme_str() == Some("https")
             && uri.host().is_some_and(|host| host.ends_with(".fbcdn.net"))
