@@ -50,6 +50,9 @@ pub struct PostDetail {
     /// The Facebook URL of the post's video or reel, for the player.
     pub video: Option<String>,
     pub reaction: Option<String>,
+    /// The post's totals as a "reactions/comments/shares" triple, the same
+    /// shape list rows carry; None when Facebook exposed no count markers.
+    pub counts: Option<String>,
     pub comment_identity: Option<CommentIdentity>,
 }
 
@@ -154,6 +157,21 @@ fn parse_links(value: &Value) -> Vec<Link> {
         .unwrap_or_default()
 }
 
+/// A reader `counts` triple ("128/12/1.2K"), validated with the same numeric
+/// shapes the app's counts label accepts; anything else is dropped, not fatal.
+fn parse_counts(value: &Value) -> Option<String> {
+    let raw = value["counts"].as_str()?;
+    let parts: Vec<&str> = raw.split('/').map(str::trim).collect();
+    let numeric = |p: &str| {
+        !p.is_empty()
+            && p.chars().all(|c| {
+                c.is_ascii_digit()
+                    || matches!(c, '.' | ',' | 'K' | 'M' | 'k' | 'm' | ' ' | '\u{a0}' | '\u{202f}')
+            })
+    };
+    (parts.len() == 3 && parts.iter().all(|p| numeric(p))).then(|| raw.to_owned())
+}
+
 pub fn parse_detail(output: &str) -> Result<PostDetail, String> {
     let value: Value = serde_json::from_str(output)
         .map_err(|_| t("The post reader returned invalid JSON"))?;
@@ -234,6 +252,7 @@ pub fn parse_detail(output: &str) -> Result<PostDetail, String> {
             value["reaction_label"].as_str().unwrap_or(""),
             value["reaction_pressed"].as_bool(),
         ).map(str::to_owned),
+        counts: parse_counts(&value),
     })
 }
 
@@ -1025,6 +1044,25 @@ mod tests {
         assert!(!parse_detail(&value.to_string()).unwrap().comments_incomplete);
         value["comments_incomplete"] = true.into();
         assert!(parse_detail(&value.to_string()).unwrap().comments_incomplete);
+    }
+
+    #[test]
+    fn post_detail_carries_counts_when_exposed() {
+        let mut value = serde_json::json!({"url":"https://www.facebook.com/a/posts/1","author":"A","time":"1h","text":"Body","comments":[]});
+        assert_eq!(parse_detail(&value.to_string()).unwrap().counts, None);
+        value["counts"] = "128/12/3".into();
+        assert_eq!(
+            parse_detail(&value.to_string()).unwrap().counts.as_deref(),
+            Some("128/12/3")
+        );
+        value["counts"] = "1.2K/12/3".into();
+        assert_eq!(
+            parse_detail(&value.to_string()).unwrap().counts.as_deref(),
+            Some("1.2K/12/3")
+        );
+        // A malformed triple is dropped, never fatal and never shown raw.
+        value["counts"] = "many".into();
+        assert_eq!(parse_detail(&value.to_string()).unwrap().counts, None);
     }
 
     #[test]

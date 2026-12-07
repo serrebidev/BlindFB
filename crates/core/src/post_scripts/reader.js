@@ -42,6 +42,18 @@
     return {reaction_label: button ? label(button) : '', reaction_pressed: pressed === 'true' ? true : pressed === 'false' ? false : null};
   }
 
+  // The post's totals, as the "reactions/comments/shares" triple list rows
+  // carry: F.num over the like/comment/share markers in ownReaction's scope,
+  // the same extraction feed.js uses. No markers: no field, not zeroes.
+  function postCounts(scope) {
+    const count = role => {
+      const found = [...scope.querySelectorAll(`[data-ad-rendering-role=${role}]`)].filter(element => F.visible(element) && !element.closest(ARTICLE));
+      return found.length === 1 && F.num ? F.num(found[0]) : null;
+    };
+    const r = count('like_button'), c = count('comment_button'), s = count('share_button');
+    return r === null && c === null && s === null ? {} : {counts: `${r ?? '0'}/${c ?? '0'}/${s ?? '0'}`};
+  }
+
   function current() {
     if (!root || !root.isConnected || location.href !== address || (card && !card.isConnected)) throw Error('Post changed or reader expired. Refresh or reopen the post.');
     return root;
@@ -440,7 +452,7 @@
     const rows = collect().slice(0, commentLimit);
     records = new Map(rows.map(row => [row.value.id, {...row, key: fingerprint(row.value)}]));
     if (card) {
-      return JSON.stringify({url: target, ...reel, ...ownReaction(card, true), time: '', comments: rows.map(row => row.value), ...incomplete, video: target});
+      return JSON.stringify({url: target, ...reel, ...ownReaction(card, true), ...postCounts(card), time: '', comments: rows.map(row => row.value), ...incomplete, video: target});
     }
     await reveal(root);
     const profile = root.querySelector('[data-ad-rendering-role=profile_name]');
@@ -492,7 +504,7 @@
       return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : position & Node.DOCUMENT_POSITION_PRECEDING ? 1 : 0;
     });
     const text = [...new Set([...ordered.map(([, text]) => text), ...attachments(root, messages)].filter(Boolean))].join('\n');
-    return JSON.stringify({url: target, author, ...ownReaction(root), comment_identity: commentIdentities.state(), time: head.find(text => time.test(text)) || (headRoot ? [...headRoot.querySelectorAll('a[href]')].map(scrambled).find(text => time.test(text)) : '') || '', text, comments: rows.map(row => row.value), ...incomplete, links: [...await sharedLinks(root), ...links(root, messages)], video: videoTarget(root)});
+    return JSON.stringify({url: target, author, ...ownReaction(root), ...postCounts(root), comment_identity: commentIdentities.state(), time: head.find(text => time.test(text)) || (headRoot ? [...headRoot.querySelectorAll('a[href]')].map(scrambled).find(text => time.test(text)) : '') || '', text, comments: rows.map(row => row.value), ...incomplete, links: [...await sharedLinks(root), ...links(root, messages)], video: videoTarget(root)});
   }
 
   function selected(id) {

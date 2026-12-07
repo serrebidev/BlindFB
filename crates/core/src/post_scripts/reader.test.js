@@ -368,6 +368,28 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   const ownState = JSON.parse(await fixture().api.initialize('https://www.facebook.com/a/posts/1'));
   assert.equal(ownState.reaction_label, "Remove Love from Post author's post");
   assert.equal(ownState.reaction_pressed, true);
+  // F-M4: the reader carries the post's reaction/comment/share totals, read
+  // with F.num from the like/comment/share markers in ownReaction's scope —
+  // the same extraction feed.js uses for list rows.
+  {
+    const f = fixture();
+    f.F.num = element => { const g = element && element.parentElement && element.parentElement.parentElement; const text = g ? g.innerText.trim() : ''; return /^[\d.,]+(?:[  \u202f]\d{3})*(?:[  \u202f]?[KMkmN])?$/.test(text) ? text : '0'; };
+    const marker = text => ({closest: () => null, getAttribute: () => null, parentElement: {parentElement: {innerText: text}}});
+    const markers = {like_button: marker('128'), comment_button: marker('12'), share_button: marker('3')};
+    const query = f.scope.querySelectorAll;
+    f.scope.querySelectorAll = selector => { for (const role in markers) if (selector.includes(role)) return [markers[role]]; return query(selector); };
+    const detail = JSON.parse(await f.api.initialize('https://www.facebook.com/a/posts/1'));
+    assert.equal(detail.counts, '128/12/3');
+  }
+  // No markers on the post: no counts field, rather than invented zeroes.
+  {
+    const f = fixture();
+    f.F.num = () => '0';
+    const query = f.scope.querySelectorAll;
+    f.scope.querySelectorAll = selector => selector.includes('_button]') ? [] : query(selector);
+    const detail = JSON.parse(await f.api.initialize('https://www.facebook.com/a/posts/1'));
+    assert.equal(detail.counts, undefined);
+  }
   const estonian = fixture();
   const estonianComment = estonian.article('81');
   let estonianLike = 'Meeldib', likeClicks = 0;

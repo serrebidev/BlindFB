@@ -1835,7 +1835,16 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
                     .get(index as usize)
                     .map(|c| c.id.clone())
             });
-            let text = format!("{}\n\n{}\n\n{}", detail.author, detail.text, detail.time);
+            let text = match &detail.counts {
+                Some(counts) => format!(
+                    "{}\n\n{}\n\n{}\n\n{}",
+                    detail.author,
+                    detail.text,
+                    detail.time,
+                    super::counts_label(counts)
+                ),
+                None => format!("{}\n\n{}\n\n{}", detail.author, detail.text, detail.time),
+            };
             let auto_photos = if alert && blindfb_core::describe::auto_describe_lists() {
                 reader_photo_targets(&reader.url, &detail.links)
                     .into_iter()
