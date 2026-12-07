@@ -5588,3 +5588,7 @@ msgstr "Модели OpenRouter загружены."
 #: app/src\settings_dialog.rs:174
 msgid "Could not load OpenRouter models. Built-in choices are available."
 msgstr "Не удалось загрузить модели OpenRouter. Доступны встроенные модели."
+
+#: app/src\main.rs:7489
+msgid "Enter something to search for"
+msgstr "Введите запрос для поиска"

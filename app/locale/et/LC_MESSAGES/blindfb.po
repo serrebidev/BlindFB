@@ -5566,3 +5566,7 @@ msgstr "OpenRouteri mudelid on laaditud."
 #: app/src\settings_dialog.rs:174
 msgid "Could not load OpenRouter models. Built-in choices are available."
 msgstr "OpenRouteri mudeleid ei õnnestunud laadida. Saadaval on sisseehitatud mudelid."
+
+#: app/src\main.rs:7489
+msgid "Enter something to search for"
+msgstr "Sisestage midagi, mida otsida"

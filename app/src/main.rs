@@ -7389,6 +7389,16 @@ fn search_filters() -> [String; 11] {
     ]
 }
 
+/// The query a search runs with: the field's text trimmed, or `None`
+/// when there is nothing to search for (empty or whitespace only).
+/// The dialog checks this before closing, so an empty search warns
+/// and keeps the dialog — and its text and filter — open instead of
+/// silently eating the search (audit Rest M5).
+fn search_query(text: &str) -> Option<&str> {
+    let text = text.trim();
+    (!text.is_empty()).then_some(text)
+}
+
 fn search_kind(index: u32) -> Option<&'static str> {
     match index {
         0 => None,
@@ -7463,18 +7473,41 @@ fn search_dialog(ui: &Ui) {
         query.change_value("");
         query.set_focus();
     });
+    // Validate on Search (and on Enter in the query field), before the
+    // dialog closes: an empty query warns and the dialog stays open
+    // with its text and filter intact, following the same pattern as
+    // the Invite and New group dialogs. Closing first and checking
+    // afterwards silently ate the search (audit Rest M5).
+    let submitted: Rc<RefCell<Option<(String, Option<&'static str>)>>> =
+        Rc::new(RefCell::new(None));
+    let submit = {
+        let submitted = submitted.clone();
+        Rc::new(move || {
+            let Some(text) = search_query(&query.get_value()) else {
+                show_warning(
+                    &dialog,
+                    t("Enter something to search for"),
+                    &t("Search Facebook"),
+                );
+                query.set_focus();
+                return;
+            };
+            let kind = filter.get_selection().and_then(search_kind);
+            *submitted.borrow_mut() = Some((text.to_owned(), kind));
+            dialog.end_modal(ID_OK);
+        })
+    };
+    let submit_on_click = submit.clone();
+    search.on_click(move |_| submit_on_click());
+    query.on_text_enter(move |_| submit());
+    cancel.on_click(move |_| dialog.end_modal(ID_CANCEL));
     query.set_focus();
-    if dialog.show_modal() != ID_OK {
-        dialog.destroy();
-        return;
-    }
-    let text = query.get_value();
-    let kind = filter.get_selection().and_then(search_kind);
+    dialog.show_modal();
+    let submitted = submitted.take();
     dialog.destroy();
-    if text.trim().is_empty() {
-        return;
+    if let Some((text, kind)) = submitted {
+        load_args(ui, View::SearchResults, search_args(&text, kind, PAGE));
     }
-    load_args(ui, View::SearchResults, search_args(&text, kind, PAGE));
 }
 
 /// Help > Report an issue: title and description asked here, where the screen
@@ -8813,6 +8846,17 @@ mod tests {
         assert!(!quote_follows_chat(&a, &b));
         assert!(!quote_follows_chat(&a, &View::Chats));
         assert!(!quote_follows_chat(&View::Chats, &a));
+    }
+
+    #[test]
+    fn empty_search_query_is_rejected_and_a_real_one_is_trimmed() {
+        // Audit Rest M5: an empty (or whitespace-only) query must warn
+        // and keep the search dialog open, never silently eat the search.
+        assert_eq!(search_query(""), None);
+        assert_eq!(search_query("   "), None);
+        assert_eq!(search_query(" \t\n "), None);
+        assert_eq!(search_query("cats"), Some("cats"));
+        assert_eq!(search_query("  cats and dogs  "), Some("cats and dogs"));
     }
 
     #[test]

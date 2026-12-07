@@ -5649,3 +5649,7 @@ msgstr "Les modèles OpenRouter sont chargés."
 #: app/src\settings_dialog.rs:174
 msgid "Could not load OpenRouter models. Built-in choices are available."
 msgstr "Impossible de charger les modèles OpenRouter. Les modèles intégrés sont disponibles."
+
+#: app/src\main.rs:7489
+msgid "Enter something to search for"
+msgstr "Saisissez un terme à rechercher"
