@@ -1387,6 +1387,11 @@ fn spawn_worker(
 ) {
     thread::spawn(move || {
         let mut fb = fb;
+        // Warm the browser-detection cache here, on the worker, so the
+        // sign-in picker never pays detection cost on the UI thread (F13).
+        // (The startup `Fb::discover` usually beats this to it; this also
+        // covers a custom FB_CDP, where `Fb` skips detection.)
+        let _ = browsers::detect_browsers_cached();
         let read_gate = std::sync::Arc::new(ReadGate::new(2));
         let describe_gate = std::sync::Arc::new(ReadGate::new(2));
         // Before the first backend command, so an old daemon never serves this session.
@@ -2746,7 +2751,9 @@ fn load_reels(ui: &Ui, source: ReelSource, append: bool) {
 /// installed, offer to install Google Chrome — the backend needs a
 /// Chrome-family browser to run at all.
 fn choose_sign_in(ui: &Ui) -> Option<SignIn> {
-    let detected = browsers::detect_browsers();
+    // Cached: detection is warmed on the worker at startup (F13), so
+    // opening this picker on the UI thread does not pay for it again.
+    let detected = browsers::detect_browsers_cached();
     if !detected
         .iter()
         .any(|browser| browser.kind.is_chromium() && browser.exe.is_some())
@@ -2889,7 +2896,7 @@ fn install_browser_menu(ui: &Ui) {
         BrowserKind::Edge,
         BrowserKind::Firefox,
     ];
-    let detected = browsers::detect_browsers();
+    let detected = browsers::detect_browsers_cached();
     let labels: Vec<String> = kinds
         .iter()
         .map(|kind| {

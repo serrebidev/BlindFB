@@ -31,6 +31,7 @@
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use patois::t;
@@ -503,6 +504,46 @@ fn specs() -> Vec<Spec> {
 /// Every browser installed on this machine, default browser flagged.
 pub fn detect_browsers() -> Vec<Browser> {
     installed_browsers(specs(), default_browser_kind())
+}
+
+/// Per-run cache for [`detect_browsers`]: detection builds the full spec
+/// table, probes every candidate path, and spawns `reg`/`plutil`/
+/// `xdg-settings`, so paying it on every `Fb` construction and again on
+/// the UI thread before the sign-in picker opens visibly stalls the app
+/// (F13). The installed set cannot change while the app runs except
+/// through [`install`], which invalidates the cache on success.
+static DETECTED_BROWSERS: Mutex<Option<Vec<Browser>>> = Mutex::new(None);
+
+fn cached_detect(
+    cache: &Mutex<Option<Vec<Browser>>>,
+    detect: impl FnOnce() -> Vec<Browser>,
+) -> Vec<Browser> {
+    // Detection runs under the lock: concurrent first callers wait for
+    // the one detection instead of each paying for their own.
+    let mut slot = cache.lock().unwrap();
+    if let Some(found) = slot.as_ref() {
+        return found.clone();
+    }
+    let found = detect();
+    *slot = Some(found.clone());
+    found
+}
+
+fn invalidate_cached(cache: &Mutex<Option<Vec<Browser>>>) {
+    *cache.lock().unwrap() = None;
+}
+
+/// [`detect_browsers`], detected once per app run and reused after that.
+/// Callers that need a guaranteed-fresh scan use `detect_browsers`.
+pub fn detect_browsers_cached() -> Vec<Browser> {
+    cached_detect(&DETECTED_BROWSERS, detect_browsers)
+}
+
+/// Drop the cached detection so the next [`detect_browsers_cached`]
+/// call re-detects. Called after a browser install; nothing else changes
+/// the installed set during a run.
+pub fn invalidate_detected_browsers() {
+    invalidate_cached(&DETECTED_BROWSERS);
 }
 
 fn installed_browsers(specs: Vec<Spec>, default: Option<BrowserKind>) -> Vec<Browser> {
@@ -1738,6 +1779,16 @@ fn install_from_dmg(kind: BrowserKind, url: &str, app_name: &str) -> Result<Stri
 /// Linux package installs need the administrator, so the exact command is
 /// reported instead.
 pub fn install(kind: BrowserKind) -> Result<String, String> {
+    let result = install_impl(kind);
+    if result.is_ok() {
+        // The installed set just changed: the next cached detection must
+        // re-detect instead of serving the pre-install list (F13).
+        invalidate_detected_browsers();
+    }
+    result
+}
+
+fn install_impl(kind: BrowserKind) -> Result<String, String> {
     #[cfg(windows)]
     {
         let (winget_id, url, file) = match kind {
@@ -1828,6 +1879,50 @@ pub fn install(kind: BrowserKind) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cached_detection_detects_once_then_reuses_until_invalidated() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        // A local cache + counting detect fn, so the test never touches
+        // the process-wide cache or the real machine's browsers.
+        let cache: Mutex<Option<Vec<Browser>>> = Mutex::new(None);
+        let calls = AtomicUsize::new(0);
+        let detect = || {
+            calls.fetch_add(1, Ordering::SeqCst);
+            vec![Browser {
+                kind: BrowserKind::Chrome,
+                label: "",
+                data_dir: None,
+                exe: Some(PathBuf::from("chrome")),
+                is_default: true,
+            }]
+        };
+
+        let first = cached_detect(&cache, || detect());
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        assert_eq!(first.len(), 1);
+        assert_eq!(first[0].kind, BrowserKind::Chrome);
+
+        // Second call reuses the cached list: no second detection, and
+        // the same browsers come back.
+        let second = cached_detect(&cache, || detect());
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        assert_eq!(second.len(), first.len());
+        assert_eq!(second[0].kind, first[0].kind);
+        assert_eq!(second[0].exe, first[0].exe);
+        assert_eq!(second[0].is_default, first[0].is_default);
+
+        // Invalidation (what `install` does on success) forces the next
+        // call to detect again, and that result is cached in turn.
+        invalidate_cached(&cache);
+        let third = cached_detect(&cache, || detect());
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
+        assert_eq!(third.len(), 1);
+        let fourth = cached_detect(&cache, || detect());
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
+        assert_eq!(fourth[0].kind, BrowserKind::Chrome);
+    }
 
     #[test]
     fn import_rejection_is_distinct_from_a_profile_read_failure() {

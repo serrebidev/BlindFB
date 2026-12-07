@@ -380,7 +380,7 @@ impl Fb {
         let engine = if std::env::var_os("FB_CDP").is_some() {
             None
         } else {
-            crate::browsers::fallback_engine(&crate::browsers::detect_browsers())
+            crate::browsers::fallback_engine(&crate::browsers::detect_browsers_cached())
         };
         Self { program, engine }
     }
