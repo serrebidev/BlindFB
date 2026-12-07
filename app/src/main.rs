@@ -4199,10 +4199,85 @@ fn selected_post_ref(ui: &Ui) -> Option<String> {
     post_target(&ui.state.borrow().view, &record).map(str::to_owned)
 }
 
+/// Map a backend `fb unlock` failure to what actually went wrong, instead
+/// of blaming the PIN for everything (audit Messenger M9). The strings
+/// matched here are the ones the unlock path can really produce, catalogued
+/// against the backend (messenger.rs `unlock`, js/msg.js `pinFocus` /
+/// `pinDone`, cmd.rs, client.rs, browser.rs, session.rs) and the core's
+/// own spawn/engine errors (fb.rs, engine.rs):
+///
+/// - prompt missing: `pinFocus`'s "PIN restore prompt not found. …"
+/// - Facebook restore failure: `pinDone`'s "Facebook could not restore
+///   your chat history: … — this can happen even with the correct PIN; …"
+/// - PIN rejected: `pinDone`'s "Facebook says the PIN was not accepted: …"
+///   and "PIN rejected or dialog still open"
+/// - bad PIN shape: unlock's "PIN must be digits"
+/// - no session: session.rs NOT_LOGGED_IN / EXPIRED, via page loads
+/// - daemon busy: daemon.rs "a visible login is in progress: …"
+/// - timeout: cmd.rs "timed out after {limit}s" (450 s for unlock by
+///   default), browser.rs "setting up a tab timed out"
+/// - transport: client.rs "cannot start daemon …" / "daemon write
+///   failed" / "daemon connection lost", browser.rs "chrome connection
+///   closed" / "navigate: …", the core's "could not run {program}: …"
+///   and its dedicated-browser start failures
+///
+/// Timeout and transport failures get their own message: the PIN may
+/// already have been accepted and the restore may still be running in
+/// the browser, so telling the user to check and re-enter the PIN is
+/// wrong. Backend restore-failure text passes through untouched — it
+/// already says the failure can happen with the correct PIN, and must
+/// not gain a "Check the PIN" prefix from us.
 fn messenger_restore_error(error: &str) -> String {
     let detail = error.to_ascii_lowercase();
     if detail.contains("pin restore prompt not found") || detail.contains("pin restore not found") {
         return t("BlindFB could not find the screen where Messenger asks for your PIN. Your PIN was not checked. Open Messenger in the browser you use with BlindFB. If Messenger offers to restore your chat history, follow its prompts, then try again in BlindFB.");
+    }
+    if detail.contains("could not restore")
+        || detail.contains("couldn't restore")
+        || detail.contains("cannot restore")
+        || detail.contains("unable to restore")
+    {
+        return error.to_owned();
+    }
+    if detail.contains("pin must be digits") {
+        return t("The Messenger PIN must be digits only. Enter the numeric PIN you set for Messenger chat history, with no spaces or other characters.");
+    }
+    if detail.contains("pin was not accepted")
+        || detail.contains("pin rejected")
+        || detail.contains("incorrect pin")
+        || detail.contains("wrong pin")
+        || detail.contains("invalid pin")
+    {
+        return tf!(
+            "Messenger did not accept that PIN. Check the PIN and try again.\n\n{error}",
+            error = error
+        );
+    }
+    if detail.contains("not logged in") || detail.contains("session expired") {
+        // No raw error appended: the backend's text tells the user to
+        // run `fb login` in a terminal they do not have.
+        return t("BlindFB is not signed in to Facebook, so Messenger cannot be unlocked. Use Backend → Sign in, then try again.");
+    }
+    if detail.contains("visible login is in progress") {
+        return t("A sign-in is still in progress in the browser. Finish that sign-in first, then try unlocking Messenger again.");
+    }
+    let timed_out = detail.contains("timed out") || detail.contains("timeout");
+    let transport = detail.contains("daemon")
+        || detail.contains("connection lost")
+        || detail.contains("connection closed")
+        || detail.contains("connection refused")
+        || detail.contains("connection reset")
+        || detail.contains("could not run")
+        || detail.contains("cannot start")
+        || detail.contains("did not start")
+        || detail.contains("browser is not installed")
+        || detail.contains("cancelled by client")
+        || detail.starts_with("navigate:");
+    if timed_out || transport {
+        return tf!(
+            "Messenger unlock did not complete — it timed out or the connection was lost. The restore may still be finishing in the browser — wait, then Refresh chats before re-entering your PIN.\n\n{error}",
+            error = error
+        );
     }
     tf!(
         "Messenger could not restore your history. Check the PIN, or restore history in Messenger and retry.\n\n{error}",
@@ -7624,6 +7699,78 @@ mod tests {
         assert!(message.contains("Your PIN was not checked."));
         assert!(!message.contains("fb page"));
         assert!(super::messenger_restore_error("Incorrect PIN").contains("Incorrect PIN"));
+    }
+
+    #[test]
+    fn a_messenger_unlock_timeout_does_not_blame_the_pin() {
+        // cmd.rs kills an unlock at its limit (450 s by default) with
+        // exactly this text; the PIN may already have been accepted and
+        // the restore may still be running in the browser.
+        let message = super::messenger_restore_error("timed out after 450s");
+        assert!(message.contains("may still be finishing in the browser"), "{message}");
+        assert!(message.contains("Refresh chats before re-entering your PIN"), "{message}");
+        assert!(message.contains("timed out after 450s"), "{message}");
+        assert!(!message.contains("Check the PIN"), "{message}");
+    }
+
+    #[test]
+    fn messenger_unlock_transport_failures_do_not_blame_the_pin() {
+        // Real transport strings: client.rs, browser.rs, and the core's
+        // own spawn failure for the backend program.
+        for error in [
+            "cannot start daemon (see /home/user/.local/share/fb/daemon.log)",
+            "daemon connection lost",
+            "daemon write failed",
+            "chrome connection closed",
+            "could not run /home/user/.local/bin/fb: No such file or directory (os error 2)",
+        ] {
+            let message = super::messenger_restore_error(error);
+            assert!(
+                message.contains("may still be finishing in the browser"),
+                "{error} mapped to: {message}"
+            );
+            assert!(message.contains(error), "{message}");
+            assert!(!message.contains("Check the PIN"), "{message}");
+        }
+    }
+
+    #[test]
+    fn a_facebook_restore_failure_passes_through_without_a_pin_prefix() {
+        // pinDone's failMsg: Facebook accepted the PIN and the restore
+        // itself failed. The backend text already says that can happen
+        // with the correct PIN; it must reach the user untouched.
+        let error = "Facebook could not restore your chat history: Messenger could not restore your history. Check the PIN, or restore history in Messenger and retry. — this can happen even with the correct PIN; restore your history in the Messenger app first, then retry unlock here.";
+        let message = super::messenger_restore_error(error);
+        assert_eq!(message, error);
+        assert!(message.contains("even with the correct PIN"));
+    }
+
+    #[test]
+    fn messenger_unlock_pin_shape_and_rejection_get_their_own_messages() {
+        let digits = super::messenger_restore_error("PIN must be digits");
+        assert!(digits.contains("digits only"), "{digits}");
+        assert!(!digits.contains("Check the PIN"), "{digits}");
+        for error in [
+            "Facebook says the PIN was not accepted: Incorrect PIN",
+            "PIN rejected or dialog still open",
+        ] {
+            let message = super::messenger_restore_error(error);
+            assert!(message.contains("did not accept that PIN"), "{error} mapped to: {message}");
+            assert!(message.contains(error), "{message}");
+        }
+    }
+
+    #[test]
+    fn a_messenger_unlock_without_a_session_points_at_sign_in() {
+        // session.rs NOT_LOGGED_IN, surfaced when the unlock page load
+        // finds a login form; its `fb login` wording is a terminal
+        // instruction a BlindFB user cannot follow.
+        let message = super::messenger_restore_error(
+            "not logged in to Facebook: run `fb login` (it reuses the session of your normal Chrome; one Allow click)",
+        );
+        assert!(message.contains("Backend → Sign in"), "{message}");
+        assert!(!message.contains("fb login"), "{message}");
+        assert!(!message.contains("Check the PIN"), "{message}");
     }
 
     #[test]
