@@ -61,6 +61,12 @@ struct ChatState {
     recorder: Recorder,
     message_ids: Vec<String>,
     clips: Vec<bool>,
+    /// Each row's own message text, kept from the parsed row before the
+    /// display line adds the clock, sender, attachment label, reaction
+    /// summary, and line-break markers. Reactions are matched by this
+    /// text and Copy message copies it: the backend's text match does
+    /// not recognize the rendered decorations.
+    texts: Vec<String>,
 }
 
 struct PendingSend {
@@ -86,6 +92,7 @@ impl ChatState {
             recorder: Recorder::Idle,
             message_ids: Vec::new(),
             clips: Vec::new(),
+            texts: Vec::new(),
         }
     }
 
@@ -342,6 +349,8 @@ impl ChatWindow {
         while let Some(line) = self.messages.get_string(i) {
             texts.push(if state.clips.get(i as usize) == Some(&true) {
                 String::new()
+            } else if let Some(text) = state.texts.get(i as usize) {
+                text.clone()
             } else {
                 message_match_text(&line)
             });
@@ -350,12 +359,24 @@ impl ChatWindow {
         super::match_nth(&texts, index)
     }
 
+    /// The picked row's kept message text, falling back to the match
+    /// text of its display line when no raw text was kept for it.
+    fn raw_text(&self, index: usize) -> String {
+        let state = self.state.lock().unwrap();
+        if let Some(text) = state.texts.get(index).filter(|text| !text.is_empty()) {
+            return text.clone();
+        }
+        drop(state);
+        message_match_text(&self.messages.get_string(index as u32).unwrap_or_default())
+    }
+
     fn menu_action(&self, ui: &Ui, action: i32) {
         match action {
             ID_MSG_COPY => {
                 if let Some(index) = self.messages.get_selection() {
-                    if let Some(line) = self.messages.get_string(index) {
-                        let done = crate::copy_to_clipboard(&line);
+                    let text = self.raw_text(index as usize);
+                    if !text.is_empty() {
+                        let done = crate::copy_to_clipboard(&text);
                         self.note(&if done {
                             t("Message copied.")
                         } else {
@@ -379,9 +400,16 @@ impl ChatWindow {
                     self.note(&t("Messenger did not identify this message. Refresh the chat and try again."));
                     return;
                 };
+                let text = state
+                    .texts
+                    .get(index as usize)
+                    .filter(|text| !text.is_empty())
+                    .cloned();
                 state.set_reply(Some(target));
                 drop(state);
-                let text = message_match_text(&self.messages.get_string(index).unwrap_or_default());
+                let text = text.unwrap_or_else(|| {
+                    message_match_text(&self.messages.get_string(index).unwrap_or_default())
+                });
                 self.note(&tf!(
                     "Replying to: {text}. Write your reply and send as usual.",
                     text = text
@@ -749,13 +777,18 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
             for row in rows {
                 let id = row["id"].as_str().unwrap_or_default();
                 let clip = row["voice"].as_bool() == Some(true);
+                let text = row["text"].as_str().unwrap_or_default().to_owned();
                 if let Some(index) = state.message_ids.iter().position(|existing| existing == id) {
                     window.messages.set_string(index as u32, &voice_line(row));
                     state.clips[index] = clip;
+                    if let Some(slot) = state.texts.get_mut(index) {
+                        *slot = text;
+                    }
                 } else {
                     window.messages.append(&voice_line(row));
                     state.message_ids.push(id.to_owned());
                     state.clips.push(clip);
+                    state.texts.push(text);
                 }
             }
         }
@@ -826,6 +859,10 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
                     .map(|row| row["id"].as_str().unwrap_or_default().to_owned())
                     .collect();
                 state.clips = rows.iter().map(|row| row["voice"].as_bool() == Some(true)).collect();
+                state.texts = rows
+                    .iter()
+                    .map(|row| row["text"].as_str().unwrap_or_default().to_owned())
+                    .collect();
                 (rows.iter().map(voice_line).collect(), data["complete"].as_bool())
             } else {
                 let mut state = window.state.lock().unwrap();
@@ -833,6 +870,11 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
                 let (lines, history) = split_history_marker(rows.iter().map(|row| row.raw.clone()).collect());
                 state.message_ids = rows.iter().take(lines.len()).map(|row| row.field(1).to_owned()).collect();
                 state.clips = vec![false; lines.len()];
+                state.texts = rows
+                    .iter()
+                    .take(lines.len())
+                    .map(|row| message_match_text(row.field(0)))
+                    .collect();
                 (lines, history)
             };
             let old: Vec<String> = (0..window.messages.get_count())
