@@ -37,7 +37,6 @@ fn format_speed(rate: f64) -> String {
     format!("{rate:.2}x")
 }
 
-#[cfg(test)]
 fn speed_index(rate: f64) -> Option<u32> {
     SPEEDS
         .iter()
@@ -144,6 +143,8 @@ struct ReaderState {
     video_requested: bool,
     video_request: u64,
     rate: f64,
+    /// A failed volume/speed save is announced once per reader session.
+    save_failure_reported: bool,
     media_ready: bool,
     media_loading: Option<Instant>,
     parent: Option<String>,
@@ -210,6 +211,21 @@ impl PostReader {
     pub(super) fn message(&self, ui: &Ui, text: &str) {
         self.status.change_value(text);
         ui.status(text);
+    }
+
+    /// Announce a failed volume/speed save, once per reader session: the
+    /// volume slider can fire this many times while it is dragged, and a
+    /// silent failure reads as "the setting keeps resetting".
+    fn report_save_failure(&self, ui: &Ui, text: &str) -> bool {
+        {
+            let mut state = self.state.borrow_mut();
+            if state.save_failure_reported {
+                return false;
+            }
+            state.save_failure_reported = true;
+        }
+        self.message(ui, text);
+        true
     }
 
     fn describe(&self, ui: &Ui) {
@@ -1021,7 +1037,11 @@ fn open_requested(
         .with_string_choices(&speed_choices)
         .build();
     speed.set_name(&t("Video playback speed"));
-    speed.set_selection(DEFAULT_SPEED_INDEX);
+    // The speed is remembered like the volume; a saved rate that is not one
+    // of the offered choices falls back to normal speed.
+    let initial_speed_index =
+        speed_index(blindfb_core::media::saved_speed()).unwrap_or(DEFAULT_SPEED_INDEX);
+    speed.set_selection(initial_speed_index);
     let comments_label = StaticText::builder(&dialog).with_label(&t("&Comments")).build();
     let comments = ListBox::builder(&dialog).build();
     // The keys are the user's, from File > Keyboard shortcuts.
@@ -1143,7 +1163,8 @@ fn open_requested(
             video: autoplay.then(|| target.to_owned()),
             video_requested: false,
             video_request: 0,
-            rate: SPEEDS[DEFAULT_SPEED_INDEX as usize],
+            rate: SPEEDS[initial_speed_index as usize],
+            save_failure_reported: false,
             media_ready: false,
             media_loading: None,
             parent: None,
@@ -1246,9 +1267,14 @@ fn open_requested(
     volume.on_slider(move |_| {
         // The choice is remembered for the next video and launch; the
         // live player takes it right away when it is ready.
-        let _ = blindfb_core::media::save_volume(r.volume.value() as u8);
+        let save_failed = blindfb_core::media::save_volume(r.volume.value() as u8).is_err();
         if r.state.borrow().media_ready && !r.media.set_volume(r.volume.value() as f64 / 100.0) {
             r.message(&u, &t("Could not set video volume."));
+        } else if save_failed {
+            r.report_save_failure(
+                &u,
+                &t("Could not save the video volume. It will not be remembered next time."),
+            );
         }
     });
     let (r, u) = (reader.clone(), ui.clone());
@@ -1260,9 +1286,18 @@ fn open_requested(
             return;
         };
         r.state.borrow_mut().rate = rate;
+        // The choice is remembered for the next video and launch, like the volume.
+        let save_failed = blindfb_core::media::save_speed(rate).is_err();
+        let mut announced = false;
+        if save_failed {
+            announced = r.report_save_failure(
+                &u,
+                &t("Could not save the playback speed. It will not be remembered next time."),
+            );
+        }
         if r.state.borrow().media_ready && !r.media.set_rate(rate) {
             r.message(&u, &t("Could not set video speed."));
-        } else {
+        } else if !announced {
             r.message(&u, &tf!("Playback speed: {rate}", rate = format_speed(rate)));
         }
     });
@@ -2055,6 +2090,7 @@ mod tests {
             video_requested: false,
             video_request: 0,
             rate: 1.0,
+            save_failure_reported: false,
             media_ready: false,
             media_loading: None,
             parent: None,

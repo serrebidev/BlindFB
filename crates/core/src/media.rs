@@ -54,6 +54,50 @@ fn parse_volume(text: &str) -> Option<u8> {
     text.trim().parse::<u16>().ok().map(|v| v.min(100) as u8)
 }
 
+/// Playback speed remembered between runs; normal speed until one is saved.
+pub const DEFAULT_SPEED: f64 = 1.0;
+
+pub fn saved_speed() -> f64 {
+    speed_path()
+        .map(|path| saved_speed_at(&path))
+        .unwrap_or(DEFAULT_SPEED)
+}
+
+fn saved_speed_at(path: &Path) -> f64 {
+    fs::read_to_string(path)
+        .ok()
+        .and_then(|text| parse_speed(&text))
+        .unwrap_or(DEFAULT_SPEED)
+}
+
+/// Remember the current playback speed.
+pub fn save_speed(speed: f64) -> Result<(), String> {
+    let path = speed_path().ok_or_else(|| t("could not find BlindFB's data folder"))?;
+    save_speed_at(&path, speed)
+}
+
+fn save_speed_at(path: &Path, speed: f64) -> Result<(), String> {
+    if parse_speed(&speed.to_string()).is_none() {
+        return Err(t("Invalid video playback speed"));
+    }
+    if let Some(dir) = path.parent() {
+        fs::create_dir_all(dir).map_err(|e| tf!("could not save the setting: {error}", error = e))?;
+    }
+    fs::write(path, speed.to_string())
+        .map_err(|e| tf!("could not save the setting: {error}", error = e))
+}
+
+fn speed_path() -> Option<PathBuf> {
+    data_dir().map(|dir| dir.join("video-speed"))
+}
+
+fn parse_speed(text: &str) -> Option<f64> {
+    text.trim()
+        .parse::<f64>()
+        .ok()
+        .filter(|speed| speed.is_finite() && *speed > 0.0)
+}
+
 pub struct VideoStream {
     pub url: String,
     pub title: String,
@@ -592,6 +636,58 @@ mod tests {
             Some("/some/dir/My Video [123].mp4".to_owned())
         );
         assert_eq!(downloaded_path("  \n"), None);
+    }
+
+    #[test]
+    fn saved_speed_parses_only_positive_finite_rates() {
+        assert_eq!(parse_speed("1.5"), Some(1.5));
+        assert_eq!(parse_speed(" 1.25 "), Some(1.25));
+        assert_eq!(parse_speed("1"), Some(1.0));
+        assert_eq!(parse_speed("0.5"), Some(0.5));
+        assert_eq!(parse_speed("0"), None);
+        assert_eq!(parse_speed("-1.5"), None);
+        assert_eq!(parse_speed("NaN"), None);
+        assert_eq!(parse_speed("inf"), None);
+        assert_eq!(parse_speed("garbage"), None);
+        assert_eq!(parse_speed(""), None);
+    }
+
+    #[test]
+    fn saved_speed_round_trips_through_its_file_and_defaults_when_missing() {
+        let dir = std::env::temp_dir().join(format!(
+            "blindfb-speed-round-trip-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(SystemTime::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let path = dir.join("video-speed");
+        // Nothing saved yet: normal speed, like a fresh install.
+        assert_eq!(saved_speed_at(&path), DEFAULT_SPEED);
+        save_speed_at(&path, 1.5).unwrap();
+        assert_eq!(saved_speed_at(&path), 1.5);
+        save_speed_at(&path, 0.75).unwrap();
+        assert_eq!(saved_speed_at(&path), 0.75);
+        // A corrupt file falls back to normal speed instead of failing playback.
+        fs::write(&path, "garbage").unwrap();
+        assert_eq!(saved_speed_at(&path), DEFAULT_SPEED);
+        // Invalid rates are refused, not written over the saved value.
+        fs::write(&path, "1.5").unwrap();
+        assert!(save_speed_at(&path, 0.0).is_err());
+        assert!(save_speed_at(&path, f64::NAN).is_err());
+        assert!(save_speed_at(&path, f64::INFINITY).is_err());
+        assert_eq!(saved_speed_at(&path), 1.5);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn saved_speed_lives_next_to_saved_volume() {
+        let speed = speed_path().unwrap();
+        let volume = volume_path().unwrap();
+        assert_eq!(speed.parent(), volume.parent());
+        assert_eq!(speed.file_name().unwrap(), "video-speed");
+        assert_eq!(volume.file_name().unwrap(), "video-volume");
     }
 
     #[test]
