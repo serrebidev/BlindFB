@@ -6,19 +6,21 @@
 use super::{Job, REACTIONS, Tag, Task, Ui, message_match_text, needs_messenger_unlock};
 use blindfb_core::chat_voice::{self, Action, Session};
 use blindfb_core::fb::{
-    Record, chatmembers_args, msg_react_args, parse_records, reply_args, send_args,
+    Record, chatmembers_args, msg_react_args, parse_records, reply_args, send_args, unsend_args,
 };
 use blindfb_core::{ntf, tf};
 use patois::t;
 use serde_json::Value;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use wx_utils::confirm;
 use wxdragon::prelude::*;
 use wxdragon::timer::Timer;
 
 const PAGE: u32 = 50;
 const ID_MSG_REPLY: i32 = 13101;
 const ID_MSG_COPY: i32 = 13102;
+const ID_MSG_UNSEND: i32 = 13103;
 const ID_MSG_REACT: i32 = 13120; // + index into REACTIONS
 
 static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
@@ -364,6 +366,20 @@ impl ChatWindow {
                     }
                 }
             }
+            ID_MSG_UNSEND => {
+                if confirm(
+                    &self.dialog,
+                    t("Remove your newest message in this chat for everyone?"),
+                    &t("Unsend"),
+                ) {
+                    let id = self.state.lock().unwrap().id.clone();
+                    self.note(&t("Removing your newest message…"));
+                    ui.send(Job {
+                        task: Task::Fb(unsend_args(&id, None), None),
+                        tag: Tag::ChatWindowUnsend(self.session),
+                    });
+                }
+            }
             ID_MSG_REPLY => {
                 if self.state.lock().unwrap().reply_to.is_some() {
                     self.state.lock().unwrap().set_reply(None);
@@ -568,6 +584,11 @@ pub(super) fn open(ui: &Ui, record: &Record) {
                 &t("Quote this message in your next send"),
             )
             .append_item(ID_MSG_COPY, &t("Cop&y message"), &t("Copy the message text"))
+            .append_item(
+                ID_MSG_UNSEND,
+                &t("&Unsend my last message…"),
+                &t("Remove your newest message in this chat for everyone"),
+            )
             .build();
         let react = Menu::builder().build();
         for (i, reaction) in REACTIONS.iter().enumerate() {
@@ -585,6 +606,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
         let id = event.get_id();
         if id == ID_MSG_REPLY
             || id == ID_MSG_COPY
+            || id == ID_MSG_UNSEND
             || (ID_MSG_REACT..ID_MSG_REACT + REACTIONS.len() as i32).contains(&id)
         {
             event.skip(false);
@@ -985,6 +1007,22 @@ pub(super) fn deliver_sent(ui: &Ui, session: u64, result: Result<String, String>
             } else {
                 window.note(&tf!("Could not send: {error}", error = e));
             }
+        }
+    }
+}
+
+pub(super) fn deliver_unsend(ui: &Ui, session: u64, result: Result<String, String>) {
+    let window = ui.chat_window.lock().unwrap().clone();
+    let Some(window) = window.filter(|w| w.session == session) else {
+        return;
+    };
+    match result {
+        Ok(_) => {
+            window.note(&t("Message removed."));
+            window.load(ui);
+        }
+        Err(e) => {
+            window.note(&tf!("Could not unsend: {error}", error = e));
         }
     }
 }

@@ -421,6 +421,7 @@ enum Tag {
     ChatVoice(u64, blindfb_core::chat_voice::Action),
     ChatMembers(u64),
     ChatWindowSent(u64),
+    ChatWindowUnsend(u64),
     ReelPrepared {
         account: u64,
         target: String,
@@ -4829,6 +4830,7 @@ fn apply_done(ui: &Ui, done: Done) {
         Tag::ChatVoice(session, action) => chat_dialog::deliver_voice(ui, session, action, done.result),
         Tag::ChatMembers(session) => chat_dialog::deliver_members(ui, session, done.result),
         Tag::ChatWindowSent(session) => chat_dialog::deliver_sent(ui, session, done.result),
+        Tag::ChatWindowUnsend(session) => chat_dialog::deliver_unsend(ui, session, done.result),
         Tag::PostLoaded(session) => {
             post_dialog::apply(ui, session, done.result, &t("Post ready."), false, true)
         }
