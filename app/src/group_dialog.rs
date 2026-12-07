@@ -172,7 +172,7 @@ impl GroupWindow {
                     self.note(&tf!("Sending a friend request to {name}…", name = name));
                     ui.send(Job {
                         task: Task::Fb(friend_add_args(&url), None),
-                        tag: Tag::Text,
+                        tag: Tag::GroupFriendAdded(self.session),
                     });
                 }
             }
@@ -992,6 +992,23 @@ pub(super) fn deliver_members(ui: &Ui, session: u64, result: Result<String, Stri
             window.show_more(List::Members, shown);
             window.note(&tf!("Members could not load: {error}", error = e));
         }
+    }
+}
+
+/// The friend-request answer for the group window (issue #83): success or
+/// failure is reported in the window that started it, not the main window
+/// behind it. A result for a window that has since closed is discarded.
+pub(super) fn deliver_friend_added(ui: &Ui, session: u64, result: Result<String, String>) {
+    let window = ui.group_window.lock().unwrap().clone();
+    let Some(window) = window.filter(|w| w.session == session) else {
+        return;
+    };
+    match result {
+        Ok(_) => window.note(&t("Friend request sent.")),
+        Err(e) => window.note(&tf!(
+            "Friend request could not be sent: {error}",
+            error = e
+        )),
     }
 }
 
