@@ -5979,19 +5979,37 @@ fn send_post_menu(ui: &Ui, post: String, path: Vec<String>) {
     });
 }
 
+/// The closing message for a post-menu step with nothing left to choose.
+/// Completion is claimed only when the backend set `done`: a visible layer
+/// with no options is not evidence the action finished, so what the layer
+/// says is announced with a no-actions status instead.
+fn post_menu_final_message(step: &blindfb_core::post_menu::Step, last: Option<&str>) -> String {
+    let mut lines: Vec<String> = Vec::new();
+    if step.done {
+        lines.push(match last {
+            Some(last) => tf!("Done: {choice}.", choice = last),
+            None => t("Facebook showed no menu for this post."),
+        });
+    } else {
+        if !step.title.is_empty() {
+            lines.push(step.title.clone());
+        }
+        lines.extend(step.text.iter().cloned());
+        lines.push(match last {
+            Some(last) => tf!("Facebook shows no actions to choose after {choice}.", choice = last),
+            None => t("Facebook showed no menu for this post."),
+        });
+    }
+    lines.extend(step.notes.iter().cloned());
+    lines.join("\n")
+}
+
 /// Show what Facebook's post menu shows now, and press the user's pick on the next step.
 fn post_menu_step(ui: &Ui, post: String, path: Vec<String>, output: &str) {
     let step = blindfb_core::post_menu::parse(output);
     let caption = t("Facebook post menu");
     if step.done || step.choices.is_empty() {
-        let mut message = match path.last() {
-            Some(last) => tf!("Done: {choice}.", choice = last),
-            None => t("Facebook showed no menu for this post."),
-        };
-        for note in &step.notes {
-            message.push('\n');
-            message.push_str(note);
-        }
+        let message = post_menu_final_message(&step, path.last().map(String::as_str));
         ui.status(&message);
         let dialog = MessageDialog::builder(&ui.frame, &message, &caption).build();
         dialog.show_modal();
@@ -6000,7 +6018,7 @@ fn post_menu_step(ui: &Ui, post: String, path: Vec<String>, output: &str) {
     }
     let mut message: Vec<String> = Vec::new();
     if path.is_empty() && !step.feed_card {
-        message.push(t("This is the post's own menu. Interested and Not interested exist only on the post's card in the News feed, and Facebook has already dropped this card from its feed page; reload the News feed to get them for newer posts."));
+        message.push(t("This is the post's own menu. Interested and Not interested exist only on the post's card in the News feed."));
     }
     if !step.title.is_empty() {
         message.push(step.title.clone());
@@ -7680,6 +7698,26 @@ mod tests {
         assert_eq!(modal_kind(false, false, false, false, true, true), Some(ModalKind::Group));
         assert_eq!(modal_kind(false, false, false, false, false, true), Some(ModalKind::Chat));
         assert_eq!(modal_kind(false, false, false, false, false, false), None);
+    }
+
+    #[test]
+    fn a_finished_post_menu_step_reports_done() {
+        let step = blindfb_core::post_menu::parse("from\tpost\ndone\nnote\tPost hidden\n");
+        let message = super::post_menu_final_message(&step, Some("Hide post"));
+        assert!(message.starts_with("Done: Hide post."), "{message}");
+        assert!(message.contains("Post hidden"), "{message}");
+    }
+
+    #[test]
+    fn a_visible_post_menu_layer_without_options_is_not_reported_done() {
+        let raw = "from\tpost\ntitle\tWhy am I seeing this?\ntext\tThis layer explains the post.\n";
+        let step = blindfb_core::post_menu::parse(raw);
+        assert!(!step.done && step.choices.is_empty());
+        let message = super::post_menu_final_message(&step, Some("More options"));
+        assert!(!message.contains("Done:"), "{message}");
+        assert!(message.contains("Why am I seeing this?"), "{message}");
+        assert!(message.contains("This layer explains the post."), "{message}");
+        assert!(message.contains("no actions to choose"), "{message}");
     }
 
     #[test]
