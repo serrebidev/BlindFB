@@ -357,6 +357,16 @@ msgstr "Ce message n’a pas de texte auquel réagir."
 msgid "Reacting {reaction} to: {text}"
 msgstr "Réaction {reaction} au message : {text}"
 
+#: crates/core/src\fb.rs:872
+#, rust-format
+msgid "Reacted {reaction} to: {text}"
+msgstr "Réaction {reaction} ajoutée au message : {text}"
+
+#: crates/core/src\fb.rs:874
+#, rust-format
+msgid "Could not react {reaction} to: {text}. {error}"
+msgstr "Impossible d'ajouter la réaction {reaction} au message : {text}. {error}"
+
 #: app/src\chat_dialog.rs:345
 msgid "A chat window is already open. Close it to open another chat."
 msgstr "Une fenêtre de discussion est déjà ouverte. Fermez-la pour ouvrir une autre discussion."

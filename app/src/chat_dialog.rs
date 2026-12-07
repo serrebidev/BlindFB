@@ -6,7 +6,8 @@
 use super::{Job, REACTIONS, Tag, Task, Ui, message_match_text, needs_messenger_unlock};
 use blindfb_core::chat_voice::{self, Action, Session};
 use blindfb_core::fb::{
-    Record, chatmembers_args, msg_react_args, parse_records, reply_args, send_args,
+    Record, chat_react_outcome, chatmembers_args, msg_react_args, parse_records, reply_args,
+    send_args,
 };
 use blindfb_core::{ntf, tf};
 use patois::t;
@@ -398,14 +399,19 @@ impl ChatWindow {
                     return;
                 };
                 let id = self.state.lock().unwrap().id.clone();
+                // TRANSLATORS: {reaction} is a reaction name in lower case (like, love…)
+                let reaction_name = reaction_label(reaction).to_lowercase();
                 ui.send(Job {
                     task: Task::Fb(msg_react_args(&id, reaction, Some(&text), nth), None),
-                    tag: Tag::Text,
+                    tag: Tag::ChatReacted {
+                        session: self.session,
+                        reaction: reaction_name.clone(),
+                        text: text.clone(),
+                    },
                 });
-                // TRANSLATORS: {reaction} is a reaction name in lower case (like, love…)
                 self.note(&tf!(
                     "Reacting {reaction} to: {text}",
-                    reaction = reaction_label(reaction).to_lowercase(),
+                    reaction = reaction_name,
                     text = text
                 ));
             }
@@ -956,6 +962,28 @@ pub(super) fn deliver_members(ui: &Ui, session: u64, result: Result<String, Stri
             window.note(&tf!("Members could not load: {error}", error = e));
         }
     }
+}
+
+/// A reaction sent from this window: the outcome lands in the window's
+/// own status line — success names the reaction and the message it was
+/// applied to, failure carries the backend's error — never in the main
+/// window's details pane or an error dialog behind this modal window.
+pub(super) fn deliver_reacted(
+    ui: &Ui,
+    session: u64,
+    reaction: &str,
+    text: &str,
+    result: Result<String, String>,
+) {
+    let window = ui.chat_window.lock().unwrap().clone();
+    let Some(window) = window.filter(|w| w.session == session) else {
+        return;
+    };
+    window.note(&chat_react_outcome(
+        result.as_deref().map_err(String::as_str),
+        reaction,
+        text,
+    ));
 }
 
 pub(super) fn deliver_sent(ui: &Ui, session: u64, result: Result<String, String>) {

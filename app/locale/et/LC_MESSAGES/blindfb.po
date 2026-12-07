@@ -358,6 +358,16 @@ msgstr "Selles sõnumis pole teksti, millele reageerida."
 msgid "Reacting {reaction} to: {text}"
 msgstr "Reaktsioon {reaction} sõnumile: {text}"
 
+#: crates/core/src\fb.rs:872
+#, rust-format
+msgid "Reacted {reaction} to: {text}"
+msgstr "Reaktsioon {reaction} lisatud sõnumile: {text}"
+
+#: crates/core/src\fb.rs:874
+#, rust-format
+msgid "Could not react {reaction} to: {text}. {error}"
+msgstr "Reaktsiooni {reaction} lisamine sõnumile ebaõnnestus: {text}. {error}"
+
 #: app/src\chat_dialog.rs:345
 msgid "A chat window is already open. Close it to open another chat."
 msgstr "Vestlusaken on juba avatud. Sulge see, et avada teine vestlus."

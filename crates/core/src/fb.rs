@@ -862,6 +862,23 @@ pub fn msg_react_args(
     args
 }
 
+/// The chat window's status line after a `msgreact` job ends. Success
+/// names the reaction and the message it was applied to; failure carries
+/// the backend's error. `reaction` is the display name the user picked
+/// (lower case in English, e.g. "love"). The raw backend output
+/// (`reacted\t…`) is never shown: it names neither in the user's words.
+pub fn chat_react_outcome(result: Result<&str, &str>, reaction: &str, text: &str) -> String {
+    match result {
+        Ok(_) => tf!("Reacted {reaction} to: {text}", reaction = reaction, text = text),
+        Err(error) => tf!(
+            "Could not react {reaction} to: {text}. {error}",
+            reaction = reaction,
+            text = text,
+            error = error
+        ),
+    }
+}
+
 pub fn reply_args(
     chat: &str,
     text: &str,
@@ -1375,6 +1392,24 @@ mod tests {
     #[test]
     fn chatmembers_args_name_the_chatmembers_command() {
         assert_eq!(chatmembers_args("c1234"), ["chatmembers", "c1234"]);
+    }
+
+    #[test]
+    fn chat_react_outcome_names_the_reaction_and_message_on_success() {
+        // The backend's raw confirmation line is not user wording: the
+        // outcome names the reaction and the message in the user's words.
+        assert_eq!(
+            chat_react_outcome(Ok("reacted\tlove"), "love", "see you"),
+            "Reacted love to: see you"
+        );
+    }
+
+    #[test]
+    fn chat_react_outcome_carries_the_backend_error_on_failure() {
+        assert_eq!(
+            chat_react_outcome(Err("message not found"), "love", "see you"),
+            "Could not react love to: see you. message not found"
+        );
     }
 
     #[test]
