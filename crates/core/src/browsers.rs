@@ -1245,10 +1245,39 @@ pub fn verify_import(fb: &Fb) -> Result<String, String> {
         // that won't scrape must not fail sign-in (issue #28).
         match fb.run(&["profile", "me"]) {
             Err(error) if import_session_rejected(&error) => (),
+            Ok(profile) => return Ok(signed_in_result(&current, &profile)),
             _ => return Ok(current),
         }
     }
     Err(t("Facebook did not accept the imported session. Choose a new browser window to sign in directly."))
+}
+
+/// The account name in `profile me` output: `key<TAB>value` lines, the
+/// first of which is `name`. The backend emits that key in English
+/// whatever the Facebook interface language, so matching the key (never
+/// a displayed label) is language-independent.
+fn profile_account_name(profile: &str) -> Option<String> {
+    profile.lines().find_map(|line| {
+        let (key, value) = line.split_once('\t')?;
+        (key.trim() == "name")
+            .then(|| value.trim().to_owned())
+            .filter(|name| !name.is_empty())
+    })
+}
+
+/// The import's success result, naming the account it actually imported
+/// (audit F10): on a shared machine the user must hear whose session
+/// this is, not just that some session was accepted. A profile that
+/// won't scrape keeps the bare status (issue #28 leniency).
+fn signed_in_result(status: &str, profile: &str) -> String {
+    match profile_account_name(profile) {
+        Some(name) => format!(
+            "{} — {}",
+            status.trim(),
+            tf!("Signed in as {name}", name = name)
+        ),
+        None => status.to_owned(),
+    }
 }
 
 fn import_session_rejected(error: &str) -> bool {
@@ -1585,42 +1614,73 @@ pub fn import_firefox(fb: &Fb, firefox: &Browser) -> Result<String, String> {
     import_cookies(fb, &cookies)
 }
 
+/// Which profile's session to import, from each profile's signed-in
+/// state in preference order. More than one signed-in profile is
+/// ambiguous — the preferred one included (audit F10): silently taking
+/// it can import someone else's account on a shared machine.
+#[derive(Debug, PartialEq, Eq)]
+enum FirefoxSessionPick {
+    One(usize),
+    Several,
+    None,
+}
+
+fn pick_firefox_session(signed_in: &[bool]) -> FirefoxSessionPick {
+    let mut found = signed_in.iter().enumerate().filter(|(_, yes)| **yes);
+    match (found.next(), found.next()) {
+        (Some((index, _)), None) => FirefoxSessionPick::One(index),
+        (Some(_), Some(_)) => FirefoxSessionPick::Several,
+        _ => FirefoxSessionPick::None,
+    }
+}
+
 fn firefox_session_cookies(root: &Path) -> Result<Vec<FfCookie>, String> {
-    let mut profiles = firefox_profiles(root)?.into_iter();
-    let preferred = profiles
-        .next()
-        .ok_or_else(|| t("no Firefox profile found — sign in to Facebook in Firefox first"))?;
-    let preferred = read_firefox_profile(&preferred);
-    if preferred
-        .as_ref()
-        .is_ok_and(|cookies| has_facebook_session(cookies))
-    {
-        return Ok(preferred?);
+    let profiles = firefox_profiles(root)?;
+    if profiles.is_empty() {
+        return Err(t("no Firefox profile found — sign in to Facebook in Firefox first"));
     }
 
-    let mut session = None;
+    // Read every profile, the preferred one included, before choosing:
+    // the multi-session guard must see the preferred profile too.
+    let mut results: Vec<Option<Vec<FfCookie>>> = Vec::new();
     let mut access_error = None;
-    for profile in profiles {
-        match read_firefox_profile(&profile) {
-            Ok(cookies) if has_facebook_session(&cookies) => {
-                if session.is_some() {
-                    return Err(t("Several Firefox profiles are signed in to Facebook. Choose a new browser window to sign in directly."));
+    let mut preferred_error = None;
+    for (index, profile) in profiles.iter().enumerate() {
+        match read_firefox_profile(profile) {
+            Ok(cookies) => results.push(Some(cookies)),
+            Err(error) => {
+                if matches!(error, BrowserDataError::AccessDenied { .. }) && index > 0 {
+                    access_error.get_or_insert(error);
+                } else if index == 0 {
+                    preferred_error = Some(error);
                 }
-                session = Some(cookies);
+                results.push(None);
             }
-            Err(error @ BrowserDataError::AccessDenied { .. }) => {
-                access_error.get_or_insert(error);
-            }
-            _ => {}
         }
     }
-    if let Some(cookies) = session {
-        return Ok(cookies);
+    let signed_in: Vec<bool> = results
+        .iter()
+        .map(|result| result.as_ref().is_some_and(|cookies| has_facebook_session(cookies)))
+        .collect();
+    match pick_firefox_session(&signed_in) {
+        FirefoxSessionPick::One(index) => {
+            Ok(results.into_iter().nth(index).flatten().unwrap_or_default())
+        }
+        FirefoxSessionPick::Several => Err(t(
+            "Several Firefox profiles are signed in to Facebook. Choose a new browser window to sign in directly.",
+        )),
+        FirefoxSessionPick::None => {
+            if let Some(error) = access_error {
+                return Err(error.into());
+            }
+            if let Some(error) = preferred_error {
+                return Err(error.into());
+            }
+            // The preferred profile read fine but holds no session; hand
+            // its cookies on so the caller reports "no valid session".
+            Ok(results.into_iter().next().flatten().unwrap_or_default())
+        }
     }
-    if let Some(error) = access_error {
-        return Err(error.into());
-    }
-    Ok(preferred?)
 }
 
 // ---------------------------------------------------------------- install
@@ -2428,10 +2488,13 @@ mod tests {
         assert!(has_facebook_session(&firefox_session_cookies(&root).unwrap()));
         set_session(&other);
         assert!(firefox_session_cookies(&root).unwrap_err().contains("Several Firefox profiles"));
+        // The preferred profile signing in too must not silently win
+        // over the others (audit F10): three signed-in profiles is the
+        // same ambiguity as two.
         set_session(&unused);
-        assert!(has_facebook_session(
-            &firefox_session_cookies(&root).unwrap()
-        ));
+        assert!(firefox_session_cookies(&root)
+            .unwrap_err()
+            .contains("Several Firefox profiles"));
 
         #[cfg(target_os = "macos")]
         {
@@ -2448,10 +2511,73 @@ mod tests {
             std::fs::set_permissions(&blocked, std::fs::Permissions::from_mode(0o000)).unwrap();
             let result = firefox_session_cookies(&root);
             std::fs::set_permissions(&blocked, std::fs::Permissions::from_mode(0o700)).unwrap();
-            assert!(has_facebook_session(&result.unwrap()));
+            // An unreadable extra profile does not mask the ambiguity.
+            assert!(result.unwrap_err().contains("Several Firefox profiles"));
         }
 
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn firefox_pick_counts_the_preferred_profile_too() {
+        // Regression (audit F10): a signed-in preferred profile used to
+        // short-circuit the several-profiles guard entirely.
+        assert_eq!(pick_firefox_session(&[true, true]), FirefoxSessionPick::Several);
+        assert_eq!(pick_firefox_session(&[true, false, true]), FirefoxSessionPick::Several);
+        assert_eq!(pick_firefox_session(&[true, false]), FirefoxSessionPick::One(0));
+        assert_eq!(pick_firefox_session(&[false, true]), FirefoxSessionPick::One(1));
+        assert_eq!(pick_firefox_session(&[false, false]), FirefoxSessionPick::None);
+        assert_eq!(pick_firefox_session(&[]), FirefoxSessionPick::None);
+    }
+
+    #[test]
+    fn firefox_preferred_and_other_both_signed_in_is_ambiguous() {
+        // Regression (audit F10), through the real profile scan: the
+        // preferred profile's session must not silently win.
+        let root = std::env::temp_dir().join(format!("blindfb-ff-f10-{}", std::process::id()));
+        let preferred = root.join("preferred");
+        let other = root.join("other");
+        for path in [&preferred, &other] {
+            std::fs::create_dir_all(path).unwrap();
+        }
+        std::fs::write(
+            root.join("profiles.ini"),
+            "[Profile0]\nPath=preferred\nDefault=1\n[Profile1]\nPath=other\n",
+        )
+        .unwrap();
+        let set_session = |profile: &Path, account: &str| {
+            let conn = rusqlite::Connection::open(profile.join("cookies.sqlite")).unwrap();
+            conn.execute_batch(&format!("CREATE TABLE moz_cookies (originAttributes TEXT NOT NULL DEFAULT '',
+                name TEXT, value TEXT, host TEXT, path TEXT, expiry INTEGER, isSecure INTEGER, isHttpOnly INTEGER);
+                INSERT INTO moz_cookies VALUES ('','c_user','{account}','.facebook.com','/',0,1,1),
+                    ('','xs','session','.facebook.com','/',0,1,1);")).unwrap();
+        };
+        set_session(&preferred, "preferred-account");
+        // The preferred profile alone imports fine, and it is its cookies.
+        let cookies = firefox_session_cookies(&root).unwrap();
+        assert!(cookies.iter().any(|c| c.value == "preferred-account"));
+        // A second signed-in profile makes the choice ambiguous.
+        set_session(&other, "other-account");
+        assert!(firefox_session_cookies(&root)
+            .unwrap_err()
+            .contains("Several Firefox profiles"));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn import_result_names_the_imported_account() {
+        // `profile me` output is key<TAB>value lines, name first.
+        let profile = "name\tAnn Example\nurl\thttps://www.facebook.com/ann.example\n";
+        assert_eq!(profile_account_name(profile).as_deref(), Some("Ann Example"));
+        let result = signed_in_result("logged in as 12345", profile);
+        assert!(result.contains("Signed in as Ann Example"), "{result}");
+        // The app's signed-in checks match on the status text; naming
+        // the account must not break them.
+        assert!(signed_in(&result), "{result}");
+        // No name row (a profile that won't scrape fully): bare status.
+        assert_eq!(profile_account_name("url\thttps://www.facebook.com/\n"), None);
+        assert_eq!(profile_account_name("name\t\n"), None);
+        assert_eq!(signed_in_result("logged in as 12345", "url\tx\n"), "logged in as 12345");
     }
 
     #[cfg(target_os = "macos")]

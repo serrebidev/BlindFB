@@ -5355,7 +5355,13 @@ fn apply_done(ui: &Ui, done: Done) {
         },
         Tag::SetupLogin => match done.result {
             Ok(out) if out.contains("logged in") && !out.contains("not logged in") => {
-                ui.status(&t("Signed in."));
+                // Name the account the import actually signed in as
+                // (audit F10) when the result carries it.
+                if out.contains("Signed in as") {
+                    ui.status(out.trim());
+                } else {
+                    ui.status(&t("Signed in."));
+                }
                 load_view(ui, View::Feed);
             }
             Ok(out) => {
