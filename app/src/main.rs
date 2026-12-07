@@ -373,6 +373,9 @@ enum Tag {
         append: bool,
     },
     Text,
+    /// A post deletion finished: drop the cached My posts list so the
+    /// deleted row does not linger in it (issue #75).
+    PostDeleted,
     /// An image description finished for the given photo viewer.
     DescribeImage(u64),
     PreparingPostDescriptions { view: View, request: u64 },
@@ -4436,7 +4439,7 @@ fn show_records(ui: &Ui, view: &View, mut records: Vec<Record>, body: Option<Str
         drop(state);
     }
     let old_index = ui.items.get_selection();
-    let (mut old_labels, selected_key, more_selected, remembered_key) = {
+    let (mut old_labels, selected_key, more_selected, remembered_key, same_view_index) = {
         let mut state = ui.state.borrow_mut();
         let labels: Vec<_> = state
             .records
@@ -4462,7 +4465,12 @@ fn show_records(ui: &Ui, view: &View, mut records: Vec<Record>, body: Option<Str
         } else {
             None
         };
-        (labels, key, more_selected, remembered)
+        let same_view_index = if state.records_view == *view {
+            old_index.map(|index| index as usize)
+        } else {
+            None
+        };
+        (labels, key, more_selected, remembered, same_view_index)
     };
     if let Some(label) = more_row_label(&ui.state.borrow().records_view, old_labels.len()) {
         old_labels.push(label);
@@ -4478,6 +4486,14 @@ fn show_records(ui: &Ui, view: &View, mut records: Vec<Record>, body: Option<Str
             .or_else(|| {
                 remembered_key
                     .and_then(|key| records.iter().position(|r| record_key(view, r) == key))
+            })
+            .or_else(|| {
+                // The selected row itself is gone (removed by an action
+                // that just succeeded): stay at its place, clamped to the
+                // shorter list, instead of jumping back to the top (#75).
+                same_view_index
+                    .filter(|_| !records.is_empty())
+                    .map(|index| index.min(records.len() - 1))
             })
             .or_else(|| (!records.is_empty()).then_some(0))
     });
@@ -5185,6 +5201,20 @@ fn apply_done(ui: &Ui, done: Done) {
                 show_error(parent, &e, "BlindFB");
             }
         },
+        Tag::PostDeleted => match done.result {
+            Ok(text) => {
+                set_details(ui, text.trim(), None);
+                ui.status(&t("Done"));
+                ui.state.borrow_mut().cache.remove(&View::MyPosts);
+                if ui.state.borrow().view == View::MyPosts {
+                    load_view(ui, View::MyPosts);
+                }
+            }
+            Err(e) => {
+                ui.status(&t("Error"));
+                show_error(parent, &e, "BlindFB");
+            }
+        },
         Tag::DescribeImage(id) => photo_viewer::show_description(ui, id, done.result),
         Tag::ReaderPhotosReady(session) => post_dialog::photos_ready(ui, session),
         Tag::PostLinks { target, account } => {
@@ -5335,6 +5365,7 @@ fn apply_done(ui: &Ui, done: Done) {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
                 ui.status(&t("Done"));
+                ui.state.borrow_mut().cache.remove(&View::Pokes);
                 let view = ui.state.borrow().view.clone();
                 if matches!(view, View::Pokes) {
                     load_view(ui, view);
@@ -5349,6 +5380,12 @@ fn apply_done(ui: &Ui, done: Done) {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
                 ui.status(&t("Done"));
+                {
+                    let mut state = ui.state.borrow_mut();
+                    state.cache.remove(&View::Chats);
+                    state.cache.remove(&View::ArchivedChats);
+                    state.cache.remove(&View::ActiveChats);
+                }
                 let view = ui.state.borrow().view.clone();
                 if matches!(view, View::Chats | View::ArchivedChats | View::ActiveChats) {
                     load_view(ui, view);
@@ -5363,6 +5400,7 @@ fn apply_done(ui: &Ui, done: Done) {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
                 ui.status(&t("Done"));
+                ui.state.borrow_mut().cache.remove(&View::Groups);
                 if ui.state.borrow().view == View::Groups {
                     load_view(ui, View::Groups);
                 }
@@ -6397,7 +6435,7 @@ fn delete_selected(ui: &Ui) {
     ) {
         ui.send(Job {
             task: Task::Fb(delete_args(&post), None),
-            tag: Tag::Text,
+            tag: Tag::PostDeleted,
         });
     }
 }
