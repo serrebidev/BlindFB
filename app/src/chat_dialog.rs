@@ -911,6 +911,16 @@ fn member_line(record: &Record) -> String {
     }
 }
 
+/// The status note for a members answer with no rows, or `None` when
+/// there are rows to show. An OK answer with zero rows means the panel
+/// scrape read nothing — the panel may not have opened — not that the
+/// group has no members, so it must not read as "0 members."
+fn empty_members_note(records: &[Record]) -> Option<String> {
+    records
+        .is_empty()
+        .then(|| t("No members could be read. The members panel may not have opened."))
+}
+
 /// The members answer for the chat window (issue #20, item 4): a modal
 /// list over the chat window, or the failure in the window's status.
 pub(super) fn deliver_members(ui: &Ui, session: u64, result: Result<String, String>) {
@@ -921,6 +931,10 @@ pub(super) fn deliver_members(ui: &Ui, session: u64, result: Result<String, Stri
     match result {
         Ok(raw) => {
             let records = parse_records(&raw);
+            if let Some(note) = empty_members_note(&records) {
+                window.note(&note);
+                return;
+            }
             let name = window.state.lock().unwrap().name.clone();
             let dialog = Dialog::builder(&window.dialog(), &tf!("Members of {name}", name = name))
                 .with_size(520, 560)
@@ -1039,6 +1053,16 @@ mod tests {
         state.message_ids.push("m_newer_duplicate".into());
         let args = state.begin_send("reply").unwrap();
         assert_eq!(args, ["reply", "--message-id=m_selected", "--", "/messages/t/42", "reply"]);
+    }
+
+    #[test]
+    fn an_empty_members_answer_is_unread_not_zero_members() {
+        assert_eq!(
+            empty_members_note(&[]),
+            Some("No members could be read. The members panel may not have opened.".to_string())
+        );
+        let records = parse_records("Ann Example\tu123\t\n");
+        assert_eq!(empty_members_note(&records), None);
     }
 
     #[test]
