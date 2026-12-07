@@ -458,8 +458,17 @@ impl Fb {
 
     fn command(&self, args: &[&str]) -> Result<Command, String> {
         let mut command = Command::new(&self.program);
-        // macOS sign-in imports only the profile the user picked in BlindFB.
-        #[cfg(target_os = "macos")]
+        // Sign-in imports only the profile the user picked in BlindFB, on
+        // every platform (audit F14): without this, an ordinary backend
+        // command with no stored session makes the daemon silently import
+        // from the user's Chrome, popping an Allow dialog in another window
+        // with no warning inside BlindFB. The backend reads the flag per
+        // request (client.rs) and honours it in session::ensure, which every
+        // ordinary command goes through. The explicit `fb login` flow is
+        // unaffected: cmd.rs dispatches it straight to session::login,
+        // whose guided import does not gate on the flag (it only makes an
+        // explicit `--from` connect use the Allow-hint wait), and core's own
+        // import_* paths copy cookies over CDP themselves.
         command.env("FB_NO_AUTO_IMPORT", "1");
         #[cfg(windows)]
         {
@@ -1292,6 +1301,37 @@ pub fn places_args(count: u32) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_backend_command_disables_silent_auto_import() {
+        // Audit F14: FB_NO_AUTO_IMPORT must reach every backend invocation
+        // on every platform, or an ordinary command with no stored session
+        // silently imports from the user's Chrome (Allow dialog in another
+        // window). Explicit login keeps working with the flag set: the
+        // backend's session::login does not gate its guided import on it.
+        let fb = Fb {
+            program: PathBuf::from("fb"),
+            engine: None,
+        };
+        for args in [
+            &["feed"][..],
+            &["status"][..],
+            &["profile", "me"][..],
+            &["login"][..],
+            &["login", "--from", "ws://127.0.0.1:9222/devtools/browser/x"][..],
+            &["login", "--visible"][..],
+        ] {
+            let command = fb.command(args).unwrap();
+            let envs: Vec<_> = command.get_envs().collect();
+            assert!(
+                envs.iter().any(|(key, value)| {
+                    key == &std::ffi::OsStr::new("FB_NO_AUTO_IMPORT")
+                        && value == &Some(std::ffi::OsStr::new("1"))
+                }),
+                "FB_NO_AUTO_IMPORT=1 missing for {args:?}: {envs:?}"
+            );
+        }
+    }
 
     #[test]
     fn poke_args_match_the_backend_commands() {
