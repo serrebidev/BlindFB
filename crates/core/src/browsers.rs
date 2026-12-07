@@ -1057,7 +1057,10 @@ fn read_chromium_cookies(browser: &Browser) -> Result<Vec<FfCookie>, String> {
             database,
             root.join("Local State"),
         )
-        .domains(Some(vec!["facebook.com".to_owned()]))
+        .domains(Some(vec![
+            "facebook.com".to_owned(),
+            "messenger.com".to_owned(),
+        ]))
         .timeout(Duration::from_secs(30));
         match rookie_cookies::direct_path::extract_from_path(request) {
             Ok(cookies) => {
@@ -1095,7 +1098,13 @@ fn valid_facebook_cookie(cookie: &FfCookie) -> bool {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as i64);
-    (host == "facebook.com" || host.ends_with(".facebook.com"))
+    // Same host set as the backend importer (session.rs `is_fb_cookie`):
+    // facebook.com and messenger.com, plus real subdomains of either —
+    // never a look-alike host that merely ends with one of those names.
+    (host == "facebook.com"
+        || host.ends_with(".facebook.com")
+        || host == "messenger.com"
+        || host.ends_with(".messenger.com"))
         && (cookie.expiry == 0 || cookie.expiry > now)
 }
 
@@ -1207,6 +1216,33 @@ fn cookie_snapshot(endpoint: &(u16, String)) -> Result<Vec<serde_json::Value>, S
         .collect()
 }
 
+/// The identity of a cookie for restore verification: (name, domain, path,
+/// value) only. Chromium normalises the other attributes when cookies are
+/// set (e.g. it rounds `expires`), so comparing the full cookie JSON can
+/// report a restore that actually worked as failed.
+fn cookie_identity(cookie: &serde_json::Value) -> (String, String, String, String) {
+    let field = |key: &str| cookie[key].as_str().unwrap_or_default().to_owned();
+    (
+        field("name"),
+        field("domain"),
+        field("path"),
+        field("value"),
+    )
+}
+
+/// Whether two cookie sets hold the same cookies, by [`cookie_identity`]
+/// (order-insensitive, duplicates counted).
+fn cookie_sets_match<'a>(
+    previous: impl Iterator<Item = &'a serde_json::Value>,
+    current: &[serde_json::Value],
+) -> bool {
+    let mut previous: Vec<_> = previous.map(cookie_identity).collect();
+    let mut current: Vec<_> = current.iter().map(cookie_identity).collect();
+    previous.sort();
+    current.sort();
+    previous == current
+}
+
 fn restore_cookies(endpoint: &(u16, String), previous: &[serde_json::Value]) -> Result<(), String> {
     use serde_json::json;
 
@@ -1217,9 +1253,8 @@ fn restore_cookies(endpoint: &(u16, String), previous: &[serde_json::Value]) -> 
         .iter()
         .filter(|cookie| cookie["expires"].as_f64().is_none_or(|expiry| expiry > now))
         .collect();
-    let matches_previous = |current: &[serde_json::Value]| {
-        current.len() == previous.len() && previous.iter().all(|cookie| current.contains(cookie))
-    };
+    let matches_previous =
+        |current: &[serde_json::Value]| cookie_sets_match(previous.iter().copied(), current);
     // A native login can fail before it changes any cookies.
     if cookie_snapshot(endpoint).is_ok_and(|current| matches_previous(&current)) {
         return Ok(());
@@ -1416,7 +1451,7 @@ fn read_cookie_db(db: &Path) -> Result<Vec<FfCookie>, BrowserDataError> {
     let mut stmt = conn
         .prepare(
             "SELECT name, value, host, path, expiry, isSecure, isHttpOnly, originAttributes \
-             FROM moz_cookies WHERE host LIKE '%facebook.com'",
+             FROM moz_cookies WHERE host LIKE '%facebook.com' OR host LIKE '%messenger.com'",
         )
         .map_err(|error| {
             firefox_db_error(db, "query cookies.sqlite", error, |error| {
@@ -1511,7 +1546,47 @@ pub fn fb_browser_endpoint() -> Option<(u16, String)> {
     } else {
         home().join(".cache/fb/chrome")
     };
-    devtools_endpoint(&profile)
+    // Chromium leaves DevToolsActivePort behind after a crash, so the file
+    // alone does not mean a browser is there: only an endpoint whose socket
+    // still answers counts (the same liveness rule `live_endpoint` and
+    // `engine::endpoint` apply). A stale file reads as "not running", so
+    // callers fail with that plain error instead of a snapshot attempt
+    // against a dead port.
+    devtools_endpoint(&profile).filter(|endpoint| endpoint_is_live(endpoint))
+}
+
+/// Whether anything is listening on a debugging endpoint's port.
+fn endpoint_is_live(endpoint: &(u16, String)) -> bool {
+    let addr = (std::net::Ipv4Addr::LOCALHOST, endpoint.0).into();
+    std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(300)).is_ok()
+}
+
+/// Overall deadline for one CDP call, across every message it reads: a
+/// browser can stream events forever without ever answering our request,
+/// so a per-message read timeout alone does not bound the call.
+const CDP_CALL_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Read messages via `next` (given the time left, returning `Ok(None)` for
+/// a message that is not our response) until our response arrives or the
+/// whole call's deadline passes.
+fn await_cdp_response(
+    timeout: Duration,
+    method: &str,
+    mut next: impl FnMut(Duration) -> Result<Option<serde_json::Value>, String>,
+) -> Result<serde_json::Value, String> {
+    let deadline = Instant::now() + timeout;
+    loop {
+        let Some(remaining) = deadline.checked_duration_since(Instant::now()) else {
+            return Err(tf!(
+                "the backend browser did not answer {method} within {seconds} seconds",
+                method = method,
+                seconds = timeout.as_secs()
+            ));
+        };
+        if let Some(value) = next(remaining)? {
+            return Ok(value);
+        }
+    }
 }
 
 /// Send one CDP command to a browser endpoint and return its `result`.
@@ -1531,19 +1606,23 @@ pub(crate) fn cdp_call(
     socket
         .send(tungstenite::Message::Text(request.into()))
         .map_err(|e| tf!("cannot talk to the backend browser: {error}", error = e))?;
-    loop {
+    let value = await_cdp_response(CDP_CALL_TIMEOUT, method, |wait| {
+        // Never let one read block past the time left in the whole call.
+        if let tungstenite::stream::MaybeTlsStream::Plain(stream) = socket.get_mut() {
+            let _ = stream.set_read_timeout(Some(wait.min(Duration::from_secs(20))));
+        }
         let message = socket
             .read()
             .map_err(|e| tf!("the backend browser did not answer: {error}", error = e))?;
         let tungstenite::Message::Text(text) = message else {
-            continue;
+            return Ok(None);
         };
         let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) else {
-            continue;
+            return Ok(None);
         };
-        if value["id"].as_i64() != Some(1) {
-            continue;
-        }
+        Ok((value["id"].as_i64() == Some(1)).then_some(value))
+    })?;
+    {
         if let Some(error) = value.get("error") {
             let error = if matches!(method, "Storage.getCookies" | "Storage.setCookies") {
                 // Protocol errors can include fields from the cookie command.
@@ -1878,6 +1957,104 @@ mod tests {
         xs.expiry = 0;
         xs.value.clear();
         assert!(!has_facebook_session(&[user, xs]));
+    }
+
+    #[test]
+    fn messenger_cookies_are_kept_and_lookalikes_are_not() {
+        // F12: the backend importer keeps messenger.com cookies; the core
+        // used to drop them in valid_facebook_cookie.
+        let cookie = |host: &str| FfCookie {
+            name: "datr".to_owned(),
+            value: "value".to_owned(),
+            host: host.to_owned(),
+            path: "/".to_owned(),
+            expiry: 0,
+            secure: true,
+            http_only: true,
+        };
+        for host in [
+            "messenger.com",
+            ".messenger.com",
+            "www.messenger.com",
+            ".www.messenger.com",
+            "facebook.com",
+            ".facebook.com",
+        ] {
+            assert!(valid_facebook_cookie(&cookie(host)), "{host}");
+        }
+        for host in [
+            "notmessenger.com",
+            "messenger.com.evil.example",
+            "notfacebook.com",
+            "facebook.com.evil.example",
+        ] {
+            assert!(!valid_facebook_cookie(&cookie(host)), "{host}");
+        }
+        let mut expired = cookie("messenger.com");
+        expired.expiry = 1;
+        assert!(!valid_facebook_cookie(&expired));
+    }
+
+    #[test]
+    fn restore_comparison_ignores_normalised_attributes() {
+        // F12: Chromium rounds expires (and may adjust other attributes)
+        // when cookies are set; only (name, domain, path, value) count.
+        let previous = vec![
+            serde_json::json!({"name": "c_user", "value": "42", "domain": ".facebook.com", "path": "/", "expires": 1893456000.0, "secure": true}),
+            serde_json::json!({"name": "xs", "value": "abc", "domain": ".facebook.com", "path": "/", "expires": 1893456000.0}),
+        ];
+        let normalised = vec![
+            serde_json::json!({"name": "xs", "value": "abc", "domain": ".facebook.com", "path": "/", "expires": 1893456001.0, "httpOnly": true}),
+            serde_json::json!({"name": "c_user", "value": "42", "domain": ".facebook.com", "path": "/", "expires": 1893455999.6, "sameSite": "Lax"}),
+        ];
+        assert!(cookie_sets_match(previous.iter(), &normalised));
+        // A changed value, a changed path, or a missing cookie still fails.
+        let mut changed = normalised.clone();
+        changed[0]["value"] = serde_json::json!("different");
+        assert!(!cookie_sets_match(previous.iter(), &changed));
+        let mut moved = normalised.clone();
+        moved[0]["path"] = serde_json::json!("/other");
+        assert!(!cookie_sets_match(previous.iter(), &moved));
+        assert!(!cookie_sets_match(previous.iter(), &normalised[..1]));
+        assert!(!cookie_sets_match(previous[..1].iter(), &normalised));
+    }
+
+    #[test]
+    fn cdp_response_waits_past_unrelated_messages() {
+        let mut messages = vec![
+            Ok(None),
+            Ok(None),
+            Ok(Some(serde_json::json!({"id": 1, "result": {}}))),
+        ]
+        .into_iter();
+        let value = await_cdp_response(Duration::from_secs(5), "Storage.getCookies", |_| {
+            messages.next().unwrap()
+        })
+        .unwrap();
+        assert_eq!(value["id"], 1);
+    }
+
+    #[test]
+    fn cdp_response_has_an_overall_deadline() {
+        // F12: a browser streaming events forever without answering must
+        // not keep the call looping past its deadline.
+        let started = Instant::now();
+        let error = await_cdp_response(Duration::from_millis(30), "Storage.getCookies", |_| {
+            Ok(None)
+        })
+        .unwrap_err();
+        assert!(error.contains("did not answer"), "{error}");
+        assert!(started.elapsed() < Duration::from_secs(5));
+    }
+
+    #[test]
+    fn endpoint_liveness_needs_a_listening_socket() {
+        // F12: a stale DevToolsActivePort port has nothing listening.
+        let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let live = (listener.local_addr().unwrap().port(), String::new());
+        assert!(endpoint_is_live(&live));
+        drop(listener);
+        assert!(!endpoint_is_live(&live));
     }
 
     #[test]
