@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.162 - 2026-12-07
+
+- Automatic image descriptions stay close to where you are reading: the post under the cursor and the next 5. Before, every post the feed loaded ahead was described, paying for photos you might never reach. Ctrl+D still describes any post.
+
 ## v0.7.161 - 2026-12-07
 
 - Reels and videos in your lists get an image description too. They have no photos, so BlindFB describes the video's cover frame and labels it "Video cover". Before, every reel was skipped as having no photo. A video with no cover is still skipped.

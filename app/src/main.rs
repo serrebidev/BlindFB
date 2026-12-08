@@ -387,7 +387,6 @@ enum Tag {
     PreparingPostDescriptions { view: View, request: u64 },
     PostListPrefix { view: View, request: u64, append: bool, rows: Vec<Record> },
     PreparedPosts { original: Box<Tag>, rows: Vec<Record> },
-    FeedDescriptions { view: View, account: u64, rows: Vec<Record> },
     /// A description the user asked for in a post list or the reader:
     /// the same pipeline as the automatic one, but the answer is shown
     /// (and a failure says why) instead of staying silent.
@@ -529,7 +528,6 @@ enum Task {
     /// `cursor`: the automatic description of the row under the cursor, which must not
     /// queue a Ctrl+D behind it.
     DescribePost { target: String, cursor: bool },
-    DescribeFeedAppend { generation: u64 },
     PostLinks(String),
     DescribeReaderPhotos(Vec<String>),
     PostReelReact {
@@ -634,8 +632,8 @@ struct State {
     descriptions: HashMap<String, String>,
     /// The post `describe_under_cursor` is describing now; one at a time.
     cursor_describing: Option<String>,
-    /// The post `describe_under_cursor` last finished, described or not.
-    cursor_done: Option<String>,
+    /// The posts `describe_under_cursor` finished, described or not.
+    cursor_tried: HashSet<String>,
     post_links: HashMap<String, Vec<Link>>,
     reading_post_links: Option<String>,
     /// Last parsed backend output and request per section, so switching back is instant.
@@ -1021,7 +1019,7 @@ fn run() {
         reply_to: None,
         pending_details: None,
         cursor_describing: None,
-        cursor_done: None,
+        cursor_tried: HashSet::new(),
         pending_view: None,
         sending: None,
         account: 0,
@@ -1563,51 +1561,6 @@ fn spawn_worker(
                 });
                 continue;
             }
-            if let Task::DescribeFeedAppend { generation } = job.task {
-                let Tag::FeedDescriptions { view, account, mut rows } = job.tag else {
-                    unreachable!("feed descriptions carry their rows");
-                };
-                if let (Some(fb), Some(key)) = (fb.clone(), blindfb_core::describe::api_key()) {
-                    let (done, requests, gate) =
-                        (done.clone(), latest_list.clone(), describe_gate.clone());
-                    thread::spawn(move || {
-                        let current = || requests.lock().unwrap().generation == generation;
-                        let model = blindfb_core::describe::model();
-                        prepare_post_descriptions(
-                            &view,
-                            &mut rows,
-                            blindfb_core::describe::cached_post_description,
-                            |target| {
-                                if !current() {
-                                    return None;
-                                }
-                                let _permit = gate.acquire(|| true);
-                                if !current() {
-                                    return None;
-                                }
-                                blindfb_core::describe::describe_post(&fb, target, &key, &model).ok().flatten()
-                            },
-                            // Hand over what is done now: a batch takes 20 s or more, and
-                            // the user reads past rows while it runs.
-                            |ready| {
-                                if current() {
-                                    let _ = done.send(Done {
-                                        tag: Tag::FeedDescriptions { view: view.clone(), account, rows: ready.to_vec() },
-                                        result: Ok(String::new()),
-                                    });
-                                }
-                            },
-                        );
-                        if current() {
-                            let _ = done.send(Done {
-                                tag: Tag::FeedDescriptions { view, account, rows },
-                                result: Ok(String::new()),
-                            });
-                        }
-                    });
-                }
-                continue;
-            }
             if let Task::DescribePost { target, cursor } = &job.task {
                 // Ctrl+D gets its own slot while post lists are being prepared.
                 let (fb, target, cursor, tag, done) =
@@ -1759,7 +1712,6 @@ fn spawn_worker(
                 Task::PostVideo { .. } => unreachable!("video preparation runs independently"),
                 Task::Photo { .. } => unreachable!("photo downloads run independently"),
                 Task::DescribePost { .. } => unreachable!("descriptions run independently"),
-                Task::DescribeFeedAppend { .. } => unreachable!("descriptions run independently"),
                 Task::PostLinks(_) => unreachable!("links are read independently"),
                 Task::DescribeReaderPhotos(_) => unreachable!("descriptions run independently"),
                 Task::PostReelReact { page, reaction } => match &fb {
@@ -4107,6 +4059,11 @@ fn photo_link_label(description: Option<&str>) -> String {
     })
 }
 
+/// How many rows past the cursor (or past the top of a new page) are described
+/// automatically. Further rows wait until the cursor comes near: describing a whole
+/// feed paid for photos the user never reached.
+const DESCRIBE_AHEAD: usize = 5;
+
 fn prepare_post_descriptions(
     view: &View,
     rows: &mut [Record],
@@ -4123,7 +4080,7 @@ fn prepare_post_descriptions(
         let Some(target) = describe_key(view, row) else { continue };
         if let Some(description) = cached(&target) {
             row.description = description;
-        } else {
+        } else if index <= DESCRIBE_AHEAD {
             ready[index] = false;
             jobs.push((index, target));
         }
@@ -4262,30 +4219,35 @@ fn describe_selected(ui: &Ui) {
     request_description(ui, target, None);
 }
 
-/// Automatic descriptions run in the background in list order, a post every few
-/// seconds, so the user reads past rows they have not reached yet. The row the
-/// cursor rests on goes first, one request at a time; when it finishes, the row
-/// the cursor is on by then is next.
+/// The first row from the cursor to `DESCRIBE_AHEAD` rows past it that still
+/// needs a description. Never one asked for before: a post with no photo, or a
+/// failed one, would repeat while the cursor stays near it.
+fn next_to_describe(view: &View, records: &[Record], cursor: usize, tried: &HashSet<String>) -> Option<String> {
+    records.iter().skip(cursor).take(DESCRIBE_AHEAD + 1)
+        .filter(|record| record.description.is_none())
+        .filter_map(|record| describe_key(view, record))
+        .find(|target| !tried.contains(target))
+}
+
+/// Describe the rows the user is about to read: the cursor row first, then up to
+/// `DESCRIBE_AHEAD` rows past it, one request at a time. Each finished request asks
+/// for the next, from wherever the cursor is by then.
 fn describe_under_cursor(ui: &Ui) {
     if !blindfb_core::describe::auto_describe_lists() || blindfb_core::describe::api_key().is_none() {
         return;
     }
     let target = {
         let state = ui.state.borrow();
-        if state.cursor_describing.is_some() || state.records_view != state.view {
+        if state.cursor_describing.is_some() || state.records_view != state.view
+            || !describes_post_list(&state.view)
+        {
             return;
         }
         let Some(index) = ui.items.get_selection() else { return };
-        let Some(record) = state.records.get(index as usize) else { return };
-        if !describes_post_list(&state.view) || record.description.is_some() {
+        let Some(target) = next_to_describe(&state.view, &state.records, index as usize, &state.cursor_tried)
+        else {
             return;
-        }
-        let Some(target) = describe_key(&state.view, record) else { return };
-        // Never ask twice: a post with no photo, or a failed one, would repeat while
-        // the cursor stays on it.
-        if state.cursor_done.as_ref() == Some(&target) {
-            return;
-        }
+        };
         target
     };
     let account = {
@@ -4808,15 +4770,6 @@ fn apply_done(ui: &Ui, done: Done) {
             label_more_row(ui, &view, true);
         }
         Tag::PreparedPosts { .. } => unreachable!("prepared posts wrap a list result"),
-        Tag::FeedDescriptions { view, account, rows } => {
-            if ui.state.borrow().account == account {
-                for row in rows {
-                    if let (Some(target), Some(text)) = (describe_key(&view, &row), row.description) {
-                        apply_description(ui, &target, &text);
-                    }
-                }
-            }
-        }
         Tag::List {
             view,
             request,
@@ -4869,21 +4822,6 @@ fn apply_done(ui: &Ui, done: Done) {
                         records
                     };
                     let added = records.len().saturating_sub(before);
-                    if added > 0
-                        && describe_feed_append_after_display(&view, append)
-                        && blindfb_core::describe::auto_describe_lists()
-                    {
-                        let generation = ui.latest_list.lock().unwrap().generation;
-                        let account = ui.state.borrow().account;
-                        let _ = ui.jobs.send(Job {
-                            task: Task::DescribeFeedAppend { generation },
-                            tag: Tag::FeedDescriptions {
-                                view: view.clone(),
-                                account,
-                                rows: records[before..].to_vec(),
-                            },
-                        });
-                    }
                     if cacheable(&view, &args) {
                         ui.state.borrow_mut().cache.insert(
                             view.clone(),
@@ -5363,7 +5301,7 @@ fn apply_done(ui: &Ui, done: Done) {
             {
                 let mut state = ui.state.borrow_mut();
                 state.cursor_describing = None;
-                state.cursor_done = Some(target.clone());
+                state.cursor_tried.insert(target.clone());
             }
             if ui.state.borrow().account != account {
                 return;
@@ -8355,6 +8293,29 @@ mod tests {
         assert_eq!(prefixes.first(), Some(&1));
         assert_eq!(rows[1].description.as_deref(), Some("Second photo."));
         assert_eq!(rows[2].description.as_deref(), Some("Third photo."));
+    }
+
+    #[test]
+    fn automatic_descriptions_stay_near_the_cursor() {
+        let feed: String = (0..10).map(|n| format!("/a/posts/{n}	A	Now	0/0/0	Post {n}
+")).collect();
+        // A new page: only its first rows are described, the rest are left for later.
+        let mut rows = parse_feed(&feed);
+        let asked = Mutex::new(Vec::new());
+        prepare_post_descriptions(&View::Feed, &mut rows, |_| None, |target| {
+            asked.lock().unwrap().push(target.to_owned());
+            None
+        }, |_| {});
+        assert_eq!(asked.into_inner().unwrap().len(), DESCRIBE_AHEAD + 1);
+        // The cursor window: from the cursor row, skipping described and tried rows,
+        // never past DESCRIBE_AHEAD rows ahead.
+        let mut rows = parse_feed(&feed);
+        rows[3].description = Some("A dog.".into());
+        let mut tried = HashSet::new();
+        assert_eq!(next_to_describe(&View::Feed, &rows, 3, &tried).as_deref(), Some("/a/posts/4"));
+        tried.extend((4..=8).map(|n| format!("/a/posts/{n}")));
+        assert_eq!(next_to_describe(&View::Feed, &rows, 3, &tried), None);
+        assert_eq!(next_to_describe(&View::Feed, &rows, 4, &tried).as_deref(), Some("/a/posts/9"));
     }
 
     #[test]
