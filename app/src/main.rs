@@ -4059,14 +4059,16 @@ fn photo_link_label(description: Option<&str>) -> String {
     })
 }
 
-/// How many rows past the cursor (or past the top of a new page) are described
-/// automatically. Further rows wait until the cursor comes near: describing a whole
+/// How many rows past the cursor (or past the top of a new page) of a main list are
+/// described automatically. Further rows wait until the cursor comes near: describing a whole
 /// feed paid for photos the user never reached.
 const DESCRIBE_AHEAD: usize = 5;
 
+/// `limit`: describe rows only up to this index; past it they wait for the cursor.
 fn prepare_post_descriptions(
     view: &View,
     rows: &mut [Record],
+    limit: usize,
     cached: impl Fn(&str) -> Option<Option<String>>,
     describe: impl Fn(&str) -> Option<String> + Sync,
     mut publish: impl FnMut(&[Record]),
@@ -4080,7 +4082,7 @@ fn prepare_post_descriptions(
         let Some(target) = describe_key(view, row) else { continue };
         if let Some(description) = cached(&target) {
             row.description = description;
-        } else if index <= DESCRIBE_AHEAD {
+        } else if index < limit {
             ready[index] = false;
             jobs.push((index, target));
         }
@@ -4161,9 +4163,13 @@ fn prepare_post_list(
         });
     }
     let model = blindfb_core::describe::model();
+    // The group window (no request) shows a page only once it is described, and
+    // descriptions arriving later never reach it: describe every post it loaded.
+    let limit = if request.is_some() { DESCRIBE_AHEAD + 1 } else { usize::MAX };
     prepare_post_descriptions(
         view,
         &mut rows,
+        limit,
         blindfb_core::describe::cached_post_description,
         |target| {
             let current = || request.is_none_or(|(request, _)| requests.lock().unwrap().current(view, request));
@@ -8273,6 +8279,7 @@ mod tests {
         prepare_post_descriptions(
             &View::Feed,
             &mut rows,
+            usize::MAX,
             |target| (target == "/alice/posts/1").then(|| Some("Cached photo.".to_owned())),
             |target| match target {
                 "/alice/posts/2" => {
@@ -8302,11 +8309,18 @@ mod tests {
         // A new page: only its first rows are described, the rest are left for later.
         let mut rows = parse_feed(&feed);
         let asked = Mutex::new(Vec::new());
-        prepare_post_descriptions(&View::Feed, &mut rows, |_| None, |target| {
+        prepare_post_descriptions(&View::Feed, &mut rows, DESCRIBE_AHEAD + 1, |_| None, |target| {
             asked.lock().unwrap().push(target.to_owned());
             None
         }, |_| {});
         assert_eq!(asked.into_inner().unwrap().len(), DESCRIBE_AHEAD + 1);
+        // The group window: every post it loaded.
+        let asked = Mutex::new(0);
+        prepare_post_descriptions(&View::Feed, &mut parse_feed(&feed), usize::MAX, |_| None, |_| {
+            *asked.lock().unwrap() += 1;
+            None
+        }, |_| {});
+        assert_eq!(asked.into_inner().unwrap(), 10);
         // The cursor window: from the cursor row, skipping described and tried rows,
         // never past DESCRIBE_AHEAD rows ahead.
         let mut rows = parse_feed(&feed);
@@ -8325,7 +8339,7 @@ mod tests {
             "-\tAuthor\tNow\t0/0/0\tNo link\n",
             "/author/posts/456\tAuthor\tNow\t0/0/0\tLast post\n"
         ));
-        prepare_post_descriptions(&View::Feed, &mut rows, |_| None, |target| match target {
+        prepare_post_descriptions(&View::Feed, &mut rows, usize::MAX, |_| None, |target| match target {
             "/photo/?fbid=123" => Some("A mountain.".to_owned()),
             "/author/posts/456" => None,
             _ => panic!("unexpected description target"),

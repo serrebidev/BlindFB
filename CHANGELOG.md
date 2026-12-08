@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.163 - 2026-12-07
+
+- Posts loaded with Load more in a group's window get their image descriptions again. Since 0.7.162 only the first few posts of that window were described, so the photos of newly loaded posts were left out.
+
 ## v0.7.162 - 2026-12-07
 
 - Automatic image descriptions stay close to where you are reading: the post under the cursor and the next 5. Before, every post the feed loaded ahead was described, paying for photos you might never reach. Ctrl+D still describes any post.
