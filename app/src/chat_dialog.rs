@@ -67,6 +67,9 @@ struct ChatState {
     voice_action_pending: bool,
     recorder: Recorder,
     call: Call,
+    /// A call asked for from a menu outside this window (true for video), started
+    /// once Messenger is ready.
+    start_call: Option<bool>,
     /// The call window's own words and whether someone can be heard, last announced.
     call_text: String,
     connected: bool,
@@ -102,6 +105,7 @@ impl ChatState {
             voice_action_pending: false,
             recorder: Recorder::Idle,
             call: Call::Idle,
+            start_call: None,
             call_text: String::new(),
             connected: false,
             message_ids: Vec::new(),
@@ -270,6 +274,15 @@ impl ChatWindow {
     /// while it is up.
     pub(super) fn dialog(&self) -> Dialog {
         self.dialog
+    }
+
+    fn start_call(&self, ui: &Ui, video: bool) {
+        self.note(&if video {
+            t("Starting a video call…")
+        } else {
+            t("Starting a voice call…")
+        });
+        self.voice_action(ui, Action::Call(video), String::new());
     }
 
     fn note(&self, text: &str) {
@@ -515,14 +528,23 @@ impl ChatWindow {
 }
 
 pub(super) fn open(ui: &Ui, record: &Record) {
-    if ui.chat_window.lock().unwrap().is_some() {
-        ui.status(&t("A chat window is already open. Close it to open another chat."));
-        return;
-    }
     let Some((id, name, group)) = chat_target(record) else {
         ui.status(&t("This chat row has no name or link, so its window cannot open."));
         return;
     };
+    open_chat(ui, id, name, group, None);
+}
+
+/// Open the chat window with `id` and ring it at once: a voice call, or video when true.
+pub(super) fn call(ui: &Ui, id: String, name: String, group: bool, video: bool) {
+    open_chat(ui, id, name, group, Some(video));
+}
+
+fn open_chat(ui: &Ui, id: String, name: String, group: bool, start_call: Option<bool>) {
+    if ui.chat_window.lock().unwrap().is_some() {
+        ui.status(&t("A chat window is already open. Close it to open another chat."));
+        return;
+    }
     let session = NEXT_SESSION.fetch_add(1, Ordering::Relaxed);
     let title = if group {
         tf!("Group chat: {name}", name = name)
@@ -617,6 +639,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
         decline_call,
         state: Arc::new(Mutex::new(ChatState::new(id, name, group))),
     };
+    window.state.lock().unwrap().start_call = start_call;
     *ui.chat_window.lock().unwrap() = Some(window.clone());
     window.voice_controls();
     window.load(ui);
@@ -658,15 +681,9 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     let (w, u) = (window.clone(), ui.clone());
     discard_voice.on_click(move |_| w.voice_action(&u, Action::Discard, String::new()));
     let (w, u) = (window.clone(), ui.clone());
-    voice_call.on_click(move |_| {
-        w.note(&t("Starting a voice call…"));
-        w.voice_action(&u, Action::Call(false), String::new());
-    });
+    voice_call.on_click(move |_| w.start_call(&u, false));
     let (w, u) = (window.clone(), ui.clone());
-    video_call.on_click(move |_| {
-        w.note(&t("Starting a video call…"));
-        w.voice_action(&u, Action::Call(true), String::new());
-    });
+    video_call.on_click(move |_| w.start_call(&u, true));
     let (w, u) = (window.clone(), ui.clone());
     hang_up.on_click(move |_| w.voice_action(&u, Action::HangUp, String::new()));
     let (w, u) = (window.clone(), ui.clone());
@@ -886,6 +903,15 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
         }
         _ => Err(t("Messenger returned an unreadable response. Refresh the chat to reconnect.")),
     });
+    let start = {
+        let mut state = window.state.lock().unwrap();
+        if state.voice_ready && state.call == Call::Idle { state.start_call.take() } else { None }
+    };
+    if let Some(video) = start {
+        // Focus on the call button lets the answer move it to Hang up.
+        window.voice_call.set_focus();
+        window.start_call(ui, video);
+    }
     if !reading {
         let data = payload.as_ref();
         if let Some(rows) = data.and_then(|data| data["rows"].as_array()) {

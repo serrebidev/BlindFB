@@ -28,6 +28,8 @@ const ID_COMMENT_FRIEND: i32 = 12111;
 const ID_COPY_ALL: i32 = 12112;
 const ID_TRANSLATE: i32 = 12113;
 const ID_DESCRIBE: i32 = 12114;
+const ID_COMMENT_VOICE_CALL: i32 = 12115;
+const ID_COMMENT_VIDEO_CALL: i32 = 12116;
 /// Offered playback speeds; index 2 (1x) is the default.
 const SPEEDS: [f64; 7] = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 const DEFAULT_SPEED_INDEX: u32 = 2;
@@ -163,6 +165,8 @@ struct ReaderState {
     /// Set from a comment's context menu (View profile): the reader closes
     /// and the main window opens this profile.
     pending_profile: Option<String>,
+    /// Likewise for Voice call or Video call: the chat (spec, name) and true for video.
+    pending_call: Option<(String, String, bool)>,
     profile_close_sent: bool,
 }
 
@@ -897,6 +901,14 @@ impl PostReader {
                     self.message(ui, &t("Opening the commenter's profile…"));
                 }
             }
+            ID_COMMENT_VOICE_CALL | ID_COMMENT_VIDEO_CALL if !author.is_empty() => {
+                let spec = author_ref
+                    .as_deref()
+                    .and_then(super::thread_path_from_profile_url)
+                    .unwrap_or_else(|| author.clone());
+                let video = action == ID_COMMENT_VIDEO_CALL;
+                self.state.borrow_mut().pending_call = Some((spec, author, video));
+            }
             ID_COMMENT_FRIEND => {
                 // A friend request names a person, so it requires the verified
                 // author reference; a bare display name can match someone else
@@ -1207,6 +1219,7 @@ fn open_requested(
             action_requested,
             playback,
             pending_profile: None,
+            pending_call: None,
             profile_close_sent: false,
         })),
     };
@@ -1431,6 +1444,8 @@ fn open_requested(
                 &t("View &profile"),
                 &t("Open the commenter's profile"),
             )
+            .append_item(ID_COMMENT_VOICE_CALL, &t("&Voice call commenter"), "")
+            .append_item(ID_COMMENT_VIDEO_CALL, &t("Vid&eo call commenter"), "")
             .append_item(
                 ID_COMMENT_FRIEND,
                 &t("Add &friend"),
@@ -1447,6 +1462,8 @@ fn open_requested(
         menu.enable_item(ID_LIKE, reply);
         menu.enable_item(ID_WEB, web);
         menu.enable_item(ID_COMMENT_PROFILE, person);
+        menu.enable_item(ID_COMMENT_VOICE_CALL, person);
+        menu.enable_item(ID_COMMENT_VIDEO_CALL, person);
         menu.enable_item(ID_COMMENT_FRIEND, friend);
         let comment_links = r.comments.get_selection().and_then(|i| {
             r.state
@@ -1522,7 +1539,8 @@ fn open_requested(
             event.skip(false);
             r.describe(&u);
         }
-        ID_REPLY | ID_COPY | ID_WEB | ID_LIKE | ID_COMMENT_PROFILE | ID_COMMENT_FRIEND => {
+        ID_REPLY | ID_COPY | ID_WEB | ID_LIKE | ID_COMMENT_PROFILE | ID_COMMENT_FRIEND
+        | ID_COMMENT_VOICE_CALL | ID_COMMENT_VIDEO_CALL => {
             event.skip(false);
             r.menu_action(&u, event.get_id());
         }
@@ -1566,7 +1584,8 @@ fn open_requested(
         }
         let close_for_profile = {
             let mut state = r.state.borrow_mut();
-            if state.pending_profile.is_some() && !state.profile_close_sent {
+            let leaving = state.pending_profile.is_some() || state.pending_call.is_some();
+            if leaving && !state.profile_close_sent {
                 state.profile_close_sent = true;
                 true
             } else {
@@ -1638,6 +1657,11 @@ fn open_requested(
         tag: Tag::Silent,
     });
     dialog.destroy();
+    let call = reader.state.borrow_mut().pending_call.take();
+    if let Some((id, name, video)) = call {
+        super::chat_dialog::call(ui, id, name, false, video);
+        return false;
+    }
     if let Some(who) = reader.state.borrow_mut().pending_profile.take() {
         super::load_view(ui, super::View::ProfileOf(who));
         return false;
@@ -2121,6 +2145,7 @@ mod tests {
             action_requested: Some(ID_POST_COMMENT),
             playback: None,
             pending_profile: None,
+            pending_call: None,
             profile_close_sent: false,
         };
         state.video_requested = true;

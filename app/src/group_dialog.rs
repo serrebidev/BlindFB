@@ -23,6 +23,11 @@ const ID_MEMBER_PROFILE: i32 = 12201;
 const ID_MEMBER_MESSAGE: i32 = 12202;
 const ID_MEMBER_FRIEND: i32 = 12203;
 const ID_MEMBER_WEB: i32 = 12204;
+const ID_MEMBER_VOICE_CALL: i32 = 12205;
+const ID_MEMBER_VIDEO_CALL: i32 = 12206;
+// The post menu's ids run from ID_POST_VOICE_CALL to the last reaction.
+const ID_POST_VOICE_CALL: i32 = 12208;
+const ID_POST_VIDEO_CALL: i32 = 12209;
 const ID_POST_OPEN: i32 = 12210;
 const ID_POST_COMMENT: i32 = 12211;
 const ID_POST_SHARE: i32 = 12212;
@@ -114,6 +119,8 @@ struct GroupState {
 
 enum Pending {
     View(View),
+    /// Ring this chat (spec, name) from the chat window: video when true.
+    Call(String, String, bool),
 }
 
 /// The view a member context-menu action should open, or None when the row is
@@ -131,6 +138,11 @@ fn member_view_action(id: i32, name: &str, url: &str) -> Option<Pending> {
             thread_path_from_profile_url(url).unwrap_or_else(|| name.to_owned()),
             name.to_owned(),
         ))),
+        ID_MEMBER_VOICE_CALL | ID_MEMBER_VIDEO_CALL if !name.is_empty() => Some(Pending::Call(
+            thread_path_from_profile_url(url).unwrap_or_else(|| name.to_owned()),
+            name.to_owned(),
+            id == ID_MEMBER_VIDEO_CALL,
+        )),
         _ => None,
     }
 }
@@ -158,7 +170,8 @@ impl GroupWindow {
         let name = member.field(0).to_owned();
         let url = member.field(1).to_owned();
         match id {
-            ID_MEMBER_PROFILE | ID_MEMBER_MESSAGE => match member_view_action(id, &name, &url) {
+            ID_MEMBER_PROFILE | ID_MEMBER_MESSAGE | ID_MEMBER_VOICE_CALL | ID_MEMBER_VIDEO_CALL => {
+                match member_view_action(id, &name, &url) {
                 Some(pending) => self.state.lock().unwrap().pending = Some(pending),
                 // The row lacks the field this action needs; say so instead of
                 // closing the window onto nothing.
@@ -166,7 +179,8 @@ impl GroupWindow {
                     self.note(&t("This member row has no profile link."))
                 }
                 None => self.note(&t("This member row has no name, so its chat cannot open.")),
-            },
+                }
+            }
             ID_MEMBER_FRIEND => {
                 if url.is_empty() {
                     self.note(&t(
@@ -395,6 +409,8 @@ pub(super) fn open(ui: &Ui, record: &Record) {
                 &t("&Message"),
                 &t("Chat with this member"),
             )
+            .append_item(ID_MEMBER_VOICE_CALL, &t("&Voice call"), &t("Call this member"))
+            .append_item(ID_MEMBER_VIDEO_CALL, &t("Vid&eo call"), &t("Video call this member"))
             .append_item(
                 ID_MEMBER_FRIEND,
                 &t("Add &friend"),
@@ -434,11 +450,19 @@ pub(super) fn open(ui: &Ui, record: &Record) {
         menu.append(ID_POST_PROFILE, &t("Author &profile"), "", ItemKind::Normal);
         menu.append(ID_POST_AUTHOR_POSTS, &t("Author's p&osts"), "", ItemKind::Normal);
         menu.append(ID_POST_MESSAGE, &t("&Message author"), "", ItemKind::Normal);
+        menu.append(ID_POST_VOICE_CALL, &t("&Voice call author"), "", ItemKind::Normal);
+        menu.append(ID_POST_VIDEO_CALL, &t("Vid&eo call author"), "", ItemKind::Normal);
         menu.append_separator();
         menu.append(ID_POST_COPY, &t("Cop&y text"), "", ItemKind::Normal);
         menu.append(ID_POST_COPY_LINK, &t("Copy &link"), "", ItemKind::Normal);
         menu.append(ID_POST_WEB, &t("Open post on &Facebook (web)"), "", ItemKind::Normal);
-        for id in [ID_POST_PROFILE, ID_POST_AUTHOR_POSTS, ID_POST_MESSAGE] {
+        for id in [
+            ID_POST_PROFILE,
+            ID_POST_AUTHOR_POSTS,
+            ID_POST_MESSAGE,
+            ID_POST_VOICE_CALL,
+            ID_POST_VIDEO_CALL,
+        ] {
             menu.enable_item(id, has_author);
         }
         w.posts.popup_menu(&mut menu, None);
@@ -447,13 +471,13 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     let d = dialog;
     dialog.bind_internal(EventType::MENU, move |event| {
         let id = event.get_id();
-        if (ID_MEMBER_PROFILE..=ID_MEMBER_WEB).contains(&id) {
+        if (ID_MEMBER_PROFILE..=ID_MEMBER_VIDEO_CALL).contains(&id) {
             event.skip(false);
             w.member_action(&u, id);
             if w.state.lock().unwrap().close_requested {
                 d.end_modal(ID_OK);
             }
-        } else if (ID_POST_OPEN..ID_POST_REACT + REACTIONS.len() as i32).contains(&id) {
+        } else if (ID_POST_VOICE_CALL..ID_POST_REACT + REACTIONS.len() as i32).contains(&id) {
             event.skip(false);
             w.post_action(&u, &d, id);
         } else {
@@ -508,6 +532,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     if let Some(pending) = window.state.lock().unwrap().take_pending() {
         match pending {
             Pending::View(view) => load_view(ui, view),
+            Pending::Call(id, name, video) => super::chat_dialog::call(ui, id, name, false, video),
         }
     }
     ui.items.set_focus();
@@ -714,6 +739,18 @@ impl GroupWindow {
                     .unwrap_or_else(|| name.clone());
                 View::ChatWith(spec, name)
             }),
+            ID_POST_VOICE_CALL | ID_POST_VIDEO_CALL => {
+                if !name.is_empty() {
+                    let spec = who
+                        .as_deref()
+                        .and_then(thread_path_from_profile_url)
+                        .unwrap_or_else(|| name.clone());
+                    let video = id == ID_POST_VIDEO_CALL;
+                    self.state.lock().unwrap().pending = Some(Pending::Call(spec, name, video));
+                    dialog.end_modal(ID_OK);
+                }
+                return;
+            }
             ID_POST_COPY => {
                 let text = super::display_for(&View::Feed, &record);
                 if crate::copy_to_clipboard(&text) {
@@ -1071,6 +1108,11 @@ mod tests {
         assert!(matches!(
             member_view_action(ID_MEMBER_MESSAGE, "Alice", ""),
             Some(Pending::View(View::ChatWith(_, _)))
+        ));
+        assert!(member_view_action(ID_MEMBER_VOICE_CALL, "", "https://facebook.com/x").is_none());
+        assert!(matches!(
+            member_view_action(ID_MEMBER_VIDEO_CALL, "Alice", ""),
+            Some(Pending::Call(spec, name, true)) if spec == "Alice" && name == "Alice"
         ));
     }
 

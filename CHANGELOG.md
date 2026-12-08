@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.165 - 2026-12-08
+
+- Voice call and Video call are now in the context menus wherever a person is: chats (including an open conversation), friends, profiles, search results, post authors in your feeds and in a group's window, commenters, and group members. Each opens the chat window with that person and starts the call as soon as Messenger is ready, with focus on Hang up once it rings.
+
 ## v0.7.164 - 2026-12-08
 
 - Voice and video calls in the chat window. **Voice call** and **Video call** start a Messenger call to the open conversation, and **Hang up** ends it. You no longer have to switch to Messenger in your browser. Calls use BlindFB's own hidden browser, your default microphone and speakers, and your camera for video. The status line follows the call: calling, connected, Messenger's own call words, and the end of the call.

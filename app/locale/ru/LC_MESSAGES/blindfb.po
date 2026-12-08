@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BlindFB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 10:03-0700\n"
+"POT-Creation-Date: 2026-12-08 11:20-0700\n"
 "PO-Revision-Date: 2026-11-15 00:00-0800\n"
 "Last-Translator: BlindFB\n"
 "Language-Team: Russian\n"
@@ -59,7 +59,7 @@ msgstr "Copyright (c) 2026 Brandon Bracey. Лицензия MIT."
 msgid "Close"
 msgstr "Закрыть"
 
-#: app/src\categories_dialog.rs:160 app/src\categories_dialog.rs:690 app/src\group_dialog.rs:606 app/src\main.rs:3134
+#: app/src\categories_dialog.rs:160 app/src\categories_dialog.rs:690 app/src\group_dialog.rs:631 app/src\main.rs:3136
 msgid "Items are already loading…"
 msgstr "Элементы уже загружаются…"
 
@@ -67,15 +67,15 @@ msgstr "Элементы уже загружаются…"
 msgid "This row has no link to open."
 msgstr "В этой строке нет ссылки для открытия."
 
-#: app/src\categories_dialog.rs:223 app/src\group_dialog.rs:660 app/src\group_dialog.rs:735
+#: app/src\categories_dialog.rs:223 app/src\group_dialog.rs:685 app/src\group_dialog.rs:772
 msgid "This post row has no link, so it cannot be opened."
 msgstr "У этой строки публикации нет ссылки, поэтому её не открыть."
 
-#: app/src\categories_dialog.rs:237 app/src\group_dialog.rs:675 app/src\main.rs:5907
+#: app/src\categories_dialog.rs:237 app/src\group_dialog.rs:700 app/src\main.rs:5909
 msgid "BlindFB cannot read this kind of item yet (for example a photo album). Open it in your web browser?"
 msgstr "BlindFB пока не умеет читать такой элемент (например, фотоальбом). Открыть его в браузере?"
 
-#: app/src\categories_dialog.rs:238 app/src\group_dialog.rs:676 app/src\main.rs:5875 app/src\main.rs:5908 app/src\main.rs:7569
+#: app/src\categories_dialog.rs:238 app/src\group_dialog.rs:701 app/src\main.rs:5877 app/src\main.rs:5910 app/src\main.rs:7605
 msgid "Open post"
 msgstr "Открыть публикацию"
 
@@ -106,11 +106,11 @@ msgstr "Избранное"
 msgid "Featured posts in this group. Enter opens the selected post. Applications or Shift+F10 for post actions, including react"
 msgstr "Избранные публикации этой группы. Enter открывает выбранную публикацию. Клавиша приложений или Shift+F10 — действия с публикацией, включая реакцию"
 
-#: app/src\categories_dialog.rs:328 app/src\group_dialog.rs:554 app/src\main.rs:4395
+#: app/src\categories_dialog.rs:328 app/src\group_dialog.rs:579 app/src\main.rs:4397
 msgid "Load more posts"
 msgstr "Загрузить ещё публикации"
 
-#: app/src\categories_dialog.rs:333 app/src\main.rs:7801
+#: app/src\categories_dialog.rs:333 app/src\main.rs:7837
 msgid "Videos"
 msgstr "Видео"
 
@@ -134,7 +134,7 @@ msgstr "Файлы этой группы. Enter открывает публик�
 msgid "Load more files"
 msgstr "Загрузить ещё файлы"
 
-#: app/src\categories_dialog.rs:349 app/src\main.rs:345 app/src\main.rs:849 app/src\main.rs:6976 app/src\main.rs:7805
+#: app/src\categories_dialog.rs:349 app/src\main.rs:347 app/src\main.rs:851 app/src\main.rs:6999 app/src\main.rs:7841
 msgid "Events"
 msgstr "Мероприятия"
 
@@ -175,19 +175,19 @@ msgstr "Состояние"
 msgid "Loading…"
 msgstr "Загрузка…"
 
-#: app/src\categories_dialog.rs:401 app/src\categories_dialog.rs:789 app/src\chat_dialog.rs:588 app/src\chat_dialog.rs:1203 app/src\group_dialog.rs:252 app/src\main.rs:6633 app/src\post_dialog.rs:1111 app/src\shortcuts_dialog.rs:288
+#: app/src\categories_dialog.rs:401 app/src\categories_dialog.rs:789 app/src\chat_dialog.rs:588 app/src\chat_dialog.rs:1206 app/src\group_dialog.rs:266 app/src\main.rs:6654 app/src\post_dialog.rs:1123 app/src\shortcuts_dialog.rs:288
 msgid "C&lose"
 msgstr "&Закрыть"
 
-#: app/src\categories_dialog.rs:455 app/src\group_dialog.rs:421 app/src\main.rs:7252
+#: app/src\categories_dialog.rs:455 app/src\group_dialog.rs:437 app/src\main.rs:7274
 msgid "&Open post and comments"
 msgstr "&Открыть публикацию и комментарии"
 
-#: app/src\categories_dialog.rs:456 app/src\group_dialog.rs:422 app/src\main.rs:2162 app/src\main.rs:7231 app/src\main.rs:7254 app/src\main.rs:7305 app/src\post_dialog.rs:1102 app/src\post_dialog.rs:1478
+#: app/src\categories_dialog.rs:456 app/src\group_dialog.rs:438 app/src\main.rs:2164 app/src\main.rs:7253 app/src\main.rs:7276 app/src\main.rs:7329 app/src\post_dialog.rs:1114 app/src\post_dialog.rs:1495
 msgid "S&hare…"
 msgstr "&Поделиться…"
 
-#: app/src\categories_dialog.rs:457 app/src\group_dialog.rs:423 app/src\main.rs:2163 app/src\main.rs:7232 app/src\main.rs:7255 app/src\post_dialog.rs:1473
+#: app/src\categories_dialog.rs:457 app/src\group_dialog.rs:439 app/src\main.rs:2165 app/src\main.rs:7254 app/src\main.rs:7277 app/src\post_dialog.rs:1490
 msgid "&Comment…"
 msgstr "&Комментировать…"
 
@@ -209,11 +209,11 @@ msgstr "&Категории"
 msgid "Categories for this profile. Enter on Posts, About or Friends opens that view; Enter on Photos, Albums or Reels loads the list below"
 msgstr "Категории этого профиля. Enter на «Публикации», «Информация» или «Друзья» открывает этот раздел; Enter на «Фото», «Альбомы» или «Reels» загружает список ниже"
 
-#: app/src\categories_dialog.rs:765 app/src\main.rs:889 app/src\main.rs:7797
+#: app/src\categories_dialog.rs:765 app/src\main.rs:891 app/src\main.rs:7833
 msgid "Posts"
 msgstr "Публикации"
 
-#: app/src\categories_dialog.rs:767 app/src\main.rs:337 app/src\main.rs:842 app/src\main.rs:6969 app/src\main.rs:7514 app/src\main.rs:7799
+#: app/src\categories_dialog.rs:767 app/src\main.rs:339 app/src\main.rs:844 app/src\main.rs:6992 app/src\main.rs:7550 app/src\main.rs:7835
 msgid "Friends"
 msgstr "Друзья"
 
@@ -229,7 +229,7 @@ msgstr "Ваши фото"
 msgid "Albums"
 msgstr "Альбомы"
 
-#: app/src\categories_dialog.rs:771 app/src\main.rs:847 app/src\main.rs:6974 crates/core/src\reels.rs:25
+#: app/src\categories_dialog.rs:771 app/src\main.rs:849 app/src\main.rs:6997 crates/core/src\reels.rs:25
 msgid "Reels"
 msgstr "Reels"
 
@@ -255,276 +255,276 @@ msgstr "Элементов: {n}"
 msgid "This category could not load: {error}"
 msgstr "Не удалось загрузить эту категорию: {error}"
 
-#: app/src\chat_dialog.rs:212 app/src\main.rs:241 app/src\post_dialog.rs:69
+#: app/src\chat_dialog.rs:212 app/src\main.rs:243 app/src\post_dialog.rs:71
 msgid "Like"
 msgstr "Нравится"
 
-#: app/src\chat_dialog.rs:213 app/src\main.rs:242 app/src\post_dialog.rs:70 crates/core/src\fb.rs:79
+#: app/src\chat_dialog.rs:213 app/src\main.rs:244 app/src\post_dialog.rs:72 crates/core/src\fb.rs:79
 msgid "Love"
 msgstr "Обожаю"
 
-#: app/src\chat_dialog.rs:214 app/src\main.rs:243 app/src\post_dialog.rs:71 crates/core/src\fb.rs:80
+#: app/src\chat_dialog.rs:214 app/src\main.rs:245 app/src\post_dialog.rs:73 crates/core/src\fb.rs:80
 msgid "Care"
 msgstr "Сочувствую"
 
-#: app/src\chat_dialog.rs:215 app/src\main.rs:244 app/src\post_dialog.rs:72 crates/core/src\fb.rs:81
+#: app/src\chat_dialog.rs:215 app/src\main.rs:246 app/src\post_dialog.rs:74 crates/core/src\fb.rs:81
 msgid "Haha"
 msgstr "Ха-ха"
 
-#: app/src\chat_dialog.rs:216 app/src\main.rs:245 app/src\post_dialog.rs:73 crates/core/src\fb.rs:82
+#: app/src\chat_dialog.rs:216 app/src\main.rs:247 app/src\post_dialog.rs:75 crates/core/src\fb.rs:82
 msgid "Wow"
 msgstr "Ух ты"
 
-#: app/src\chat_dialog.rs:217 app/src\main.rs:246 app/src\post_dialog.rs:74 crates/core/src\fb.rs:83
+#: app/src\chat_dialog.rs:217 app/src\main.rs:248 app/src\post_dialog.rs:76 crates/core/src\fb.rs:83
 msgid "Sad"
 msgstr "Грустно"
 
-#: app/src\chat_dialog.rs:218 app/src\main.rs:247 app/src\post_dialog.rs:75 crates/core/src\fb.rs:84
+#: app/src\chat_dialog.rs:218 app/src\main.rs:249 app/src\post_dialog.rs:77 crates/core/src\fb.rs:84
 msgid "Angry"
 msgstr "Сердито"
 
-#: app/src\chat_dialog.rs:327
+#: app/src\chat_dialog.rs:280
+msgid "Starting a video call…"
+msgstr "Начинается видеозвонок…"
+
+#: app/src\chat_dialog.rs:280
+msgid "Starting a voice call…"
+msgstr "Начинается голосовой звонок…"
+
+#: app/src\chat_dialog.rs:331
 msgid "Stop recordin&g"
 msgstr "Остановить запис&ь"
 
-#: app/src\chat_dialog.rs:329 app/src\chat_dialog.rs:573
+#: app/src\chat_dialog.rs:333 app/src\chat_dialog.rs:575
 msgid "Record voice messa&ge"
 msgstr "Записать &голосовое сообщение"
 
-#: app/src\chat_dialog.rs:347
+#: app/src\chat_dialog.rs:351
 msgid "Select a voice message in the message list first."
 msgstr "Сначала выберите голосовое сообщение в списке сообщений."
 
-#: app/src\chat_dialog.rs:361
+#: app/src\chat_dialog.rs:365
 msgid "Loading members…"
 msgstr "Загрузка участников…"
 
-#: app/src\chat_dialog.rs:379 app/src\main.rs:6794
+#: app/src\chat_dialog.rs:383 app/src\main.rs:6815
 msgid "Wait for your message to finish sending."
 msgstr "Дождитесь, пока сообщение отправится."
 
-#: app/src\chat_dialog.rs:386
+#: app/src\chat_dialog.rs:390
 msgid "Sending…"
 msgstr "Отправка…"
+
+#: app/src\chat_dialog.rs:442 app/src\post_dialog.rs:378 app/src\post_dialog.rs:416
+msgid "Could not copy."
+msgstr "Не удалось скопировать."
 
 #: app/src\chat_dialog.rs:442
 msgid "Message copied."
 msgstr "Сообщение скопировано."
 
-#: app/src\chat_dialog.rs:444 app/src\post_dialog.rs:374 app/src\post_dialog.rs:412
-msgid "Could not copy."
-msgstr "Не удалось скопировать."
-
-#: app/src\chat_dialog.rs:452 app/src\main.rs:6946
+#: app/src\chat_dialog.rs:449 app/src\main.rs:6969
 msgid "Remove your newest message in this chat for everyone?"
 msgstr "Удалить ваше последнее сообщение в этом чате у всех?"
 
-#: app/src\chat_dialog.rs:453 app/src\main.rs:6947 app/src\main.rs:6955
+#: app/src\chat_dialog.rs:450 app/src\main.rs:6970 app/src\main.rs:6978
 msgid "Unsend"
 msgstr "Отменить отправку"
 
-#: app/src\chat_dialog.rs:456
+#: app/src\chat_dialog.rs:453
 msgid "Removing your newest message…"
 msgstr "Удаление вашего последнего сообщения…"
 
-#: app/src\chat_dialog.rs:466 app/src\main.rs:6739
+#: app/src\chat_dialog.rs:463 app/src\main.rs:6760
 msgid "Reply cancelled. Your next message sends normally."
 msgstr "Ответ отменён. Следующее сообщение отправится как обычно."
 
-#: app/src\chat_dialog.rs:475 app/src\main.rs:6743
+#: app/src\chat_dialog.rs:475 app/src\main.rs:6764
 msgid "Messenger did not identify this message. Refresh the chat and try again."
 msgstr "Messenger не смог определить это сообщение. Обновите переписку и повторите попытку."
 
-#: app/src\chat_dialog.rs:489
+#: app/src\chat_dialog.rs:486
 #, rust-format
 msgid "Replying to: {text}. Write your reply and send as usual."
 msgstr "Ответ на: {text}. Напишите ответ и отправьте как обычно."
 
-#: app/src\chat_dialog.rs:505 app/src\chat_dialog.rs:509 app/src\main.rs:6760
+#: app/src\chat_dialog.rs:502 app/src\chat_dialog.rs:506 app/src\main.rs:6781
 msgid "That message has no text to react to."
 msgstr "В этом сообщении нет текста для реакции."
 
-#: app/src\chat_dialog.rs:519 app/src\main.rs:6768
+#: app/src\chat_dialog.rs:516 app/src\main.rs:6789
 #, rust-format
 msgid "Reacting {reaction} to: {text}"
 msgstr "Реакция {reaction} на: {text}"
 
-#: app/src\chat_dialog.rs:531
-msgid "A chat window is already open. Close it to open another chat."
-msgstr "Окно чата уже открыто. Закройте его, чтобы открыть другой чат."
-
-#: app/src\chat_dialog.rs:535
+#: app/src\chat_dialog.rs:528
 msgid "This chat row has no name or link, so its window cannot open."
 msgstr "У этой строки чата нет имени или ссылки, поэтому окно не откроется."
 
-#: app/src\chat_dialog.rs:540
+#: app/src\chat_dialog.rs:541
+msgid "A chat window is already open. Close it to open another chat."
+msgstr "Окно чата уже открыто. Закройте его, чтобы открыть другой чат."
+
+#: app/src\chat_dialog.rs:546
 #, rust-format
 msgid "Group chat: {name}"
 msgstr "Групповой чат: {name}"
 
-#: app/src\chat_dialog.rs:542
+#: app/src\chat_dialog.rs:548
 #, rust-format
 msgid "Chat: {name}"
 msgstr "Чат: {name}"
 
-#: app/src\chat_dialog.rs:550
+#: app/src\chat_dialog.rs:556
 msgid "&Messages"
 msgstr "&Сообщения"
 
-#: app/src\chat_dialog.rs:552
+#: app/src\chat_dialog.rs:558
 msgid "Messages in this chat, oldest first"
 msgstr "Сообщения в этом чате, сначала старые"
 
-#: app/src\chat_dialog.rs:553
+#: app/src\chat_dialog.rs:559
 msgid "Load &more"
 msgstr "Загрузить &ещё"
 
-#: app/src\chat_dialog.rs:555
+#: app/src\chat_dialog.rs:560
 msgid "Load &all messages"
 msgstr "Загрузить &все сообщения"
 
-#: app/src\chat_dialog.rs:557 app/src\main.rs:2101 app/src\post_dialog.rs:1106
+#: app/src\chat_dialog.rs:561 app/src\main.rs:2103 app/src\post_dialog.rs:1118
 msgid "&Refresh"
 msgstr "&Обновить"
 
-#: app/src\chat_dialog.rs:558
+#: app/src\chat_dialog.rs:562
 msgid "&Members…"
 msgstr "&Участники…"
 
-#: app/src\chat_dialog.rs:559
+#: app/src\chat_dialog.rs:563
 msgid "Members. Show who is in this group chat"
 msgstr "Участники. Показать, кто состоит в этом групповом чате"
 
-#: app/src\chat_dialog.rs:561
+#: app/src\chat_dialog.rs:565
 msgid "Me&ssage"
 msgstr "Соо&бщение"
 
-#: app/src\chat_dialog.rs:565
+#: app/src\chat_dialog.rs:567
 #, rust-format
 msgid "Message to {name}. Enter sends"
 msgstr "Сообщение для {name}. Enter отправляет"
 
-#: app/src\chat_dialog.rs:566
+#: app/src\chat_dialog.rs:568
 msgid "Attach &files"
 msgstr "Прикрепить &файлы"
 
-#: app/src\chat_dialog.rs:567
+#: app/src\chat_dialog.rs:569
 msgid "A&ttachments…"
 msgstr "&Вложения…"
 
-#: app/src\chat_dialog.rs:568
+#: app/src\chat_dialog.rs:570
 msgid "Attachments. Review or remove attached files"
 msgstr "Вложения. Просмотр и удаление прикреплённых файлов"
 
-#: app/src\chat_dialog.rs:569
+#: app/src\chat_dialog.rs:571
 msgid "&Send"
 msgstr "&Отправить"
 
-#: app/src\chat_dialog.rs:571
+#: app/src\chat_dialog.rs:573
 msgid "&Play selected voice message"
 msgstr "&Воспроизвести выбранное голосовое сообщение"
 
-#: app/src\chat_dialog.rs:572
+#: app/src\chat_dialog.rs:574
 msgid "Stop voice playbac&k"
 msgstr "Остановить воспроизведение голос&а"
 
-#: app/src\chat_dialog.rs:574
+#: app/src\chat_dialog.rs:576
 msgid "Send &voice message"
 msgstr "Отправить &голосовое сообщение"
 
-#: app/src\chat_dialog.rs:575
+#: app/src\chat_dialog.rs:577
 msgid "&Discard recording"
 msgstr "&Удалить запись"
 
-#: app/src\chat_dialog.rs:576
+#: app/src\chat_dialog.rs:578
 msgid "Voice &call"
 msgstr "Голосовой зво&нок"
 
-#: app/src\chat_dialog.rs:577
+#: app/src\chat_dialog.rs:579
 msgid "V&ideo call"
 msgstr "Ви&деозвонок"
 
-#: app/src\chat_dialog.rs:578
+#: app/src\chat_dialog.rs:580
 msgid "&Hang up"
 msgstr "Заверши&ть звонок"
 
-#: app/src\chat_dialog.rs:579
+#: app/src\chat_dialog.rs:581
 msgid "Ans&wer call"
 msgstr "&Принять звонок"
 
-#: app/src\chat_dialog.rs:580
+#: app/src\chat_dialog.rs:582
 msgid "Decli&ne call"
 msgstr "Отк&лонить звонок"
 
-#: app/src\chat_dialog.rs:581 app/src\chat_dialog.rs:583
+#: app/src\chat_dialog.rs:583 app/src\chat_dialog.rs:585
 msgid "Chat status"
 msgstr "Состояние чата"
 
-#: app/src\chat_dialog.rs:585
+#: app/src\chat_dialog.rs:587
 msgid "Loading messages…"
 msgstr "Загрузка сообщений…"
 
-#: app/src\chat_dialog.rs:681
-msgid "Starting a voice call…"
-msgstr "Начинается голосовой звонок…"
-
-#: app/src\chat_dialog.rs:686
-msgid "Starting a video call…"
-msgstr "Начинается видеозвонок…"
-
-#: app/src\chat_dialog.rs:713 app/src\main.rs:7353
-msgid "Cancel &reply"
-msgstr "Отменить &ответ"
-
-#: app/src\chat_dialog.rs:715 app/src\main.rs:7353 app/src\post_dialog.rs:1411
+#: app/src\chat_dialog.rs:706 app/src\main.rs:7383 app/src\post_dialog.rs:1424
 msgid "&Reply"
 msgstr "&Ответить"
 
-#: app/src\chat_dialog.rs:717
+#: app/src\chat_dialog.rs:706 app/src\main.rs:7383
+msgid "Cancel &reply"
+msgstr "Отменить &ответ"
+
+#: app/src\chat_dialog.rs:707
 msgid "Quote this message in your next send"
 msgstr "Процитировать это сообщение в следующей отправке"
 
-#: app/src\chat_dialog.rs:721 app/src\main.rs:7368
+#: app/src\chat_dialog.rs:711 app/src\main.rs:7398
 msgid "Cop&y message"
 msgstr "&Копировать сообщение"
 
-#: app/src\chat_dialog.rs:721
+#: app/src\chat_dialog.rs:711
 msgid "Copy the message text"
 msgstr "Скопировать текст сообщения"
 
-#: app/src\chat_dialog.rs:724 app/src\main.rs:2191 app/src\main.rs:7369
+#: app/src\chat_dialog.rs:714 app/src\main.rs:2193 app/src\main.rs:7401
 msgid "&Unsend my last message…"
 msgstr "&Отменить отправку последнего сообщения…"
 
-#: app/src\chat_dialog.rs:725
+#: app/src\chat_dialog.rs:715
 msgid "Remove your newest message in this chat for everyone"
 msgstr "Удалить ваше последнее сообщение в этом чате у всех"
 
-#: app/src\chat_dialog.rs:737 app/src\main.rs:7364
+#: app/src\chat_dialog.rs:727 app/src\main.rs:7394
 msgid "Re&act"
 msgstr "Ре&акция"
 
-#: app/src\chat_dialog.rs:737 app/src\main.rs:7364
+#: app/src\chat_dialog.rs:727 app/src\main.rs:7394
 msgid "React to this message"
 msgstr "Отреагировать на это сообщение"
 
-#: app/src\chat_dialog.rs:764
+#: app/src\chat_dialog.rs:754
 msgid "Refreshing…"
 msgstr "Обновление…"
 
-#: app/src\chat_dialog.rs:775
+#: app/src\chat_dialog.rs:765
 msgid "Loading more…"
 msgstr "Загрузка ещё…"
 
-#: app/src\chat_dialog.rs:781
+#: app/src\chat_dialog.rs:771
 msgid "Loading all messages…"
 msgstr "Загрузка всех сообщений…"
 
-#: app/src\chat_dialog.rs:789 app/src\main.rs:6674
+#: app/src\chat_dialog.rs:779 app/src\main.rs:6695
 msgid "No files are attached."
 msgstr "Нет прикреплённых файлов."
 
-#: app/src\chat_dialog.rs:801 app/src\chat_dialog.rs:812 app/src\main.rs:6588 app/src\main.rs:6681
+#: app/src\chat_dialog.rs:791 app/src\chat_dialog.rs:802 app/src\main.rs:6609 app/src\main.rs:6702
 #, rust-format
 msgid "{n} file attached"
 msgid_plural "{n} files attached"
@@ -532,31 +532,31 @@ msgstr[0] "Прикреплён {n} файл"
 msgstr[1] "Прикреплено {n} файла"
 msgstr[2] "Прикреплено {n} файлов"
 
-#: app/src\chat_dialog.rs:840
+#: app/src\chat_dialog.rs:830
 msgid "Voice message"
 msgstr "Голосовое сообщение"
 
-#: app/src\chat_dialog.rs:910 crates/core/src\chat_voice.rs:166
+#: app/src\chat_dialog.rs:900 crates/core/src\chat_voice.rs:173
 msgid "Messenger returned an unreadable response. Refresh the chat to reconnect."
 msgstr "Messenger вернул нечитаемый ответ. Обновите чат, чтобы переподключиться."
 
-#: app/src\chat_dialog.rs:964
+#: app/src\chat_dialog.rs:963
 msgid "Recording. Activate Stop recording when finished."
 msgstr "Идёт запись. Когда закончите, нажмите Остановить запись."
 
-#: app/src\chat_dialog.rs:968
+#: app/src\chat_dialog.rs:967
 msgid "Recording ready. Activate Send voice message or Discard recording."
 msgstr "Запись готова. Нажмите Отправить голосовое сообщение или Удалить запись."
 
-#: app/src\chat_dialog.rs:975
+#: app/src\chat_dialog.rs:974
 msgid "Recording discarded."
 msgstr "Запись удалена."
 
-#: app/src\chat_dialog.rs:981
+#: app/src\chat_dialog.rs:980
 msgid "Voice message sent."
 msgstr "Голосовое сообщение отправлено."
 
-#: app/src\chat_dialog.rs:1060
+#: app/src\chat_dialog.rs:1070
 #, rust-format
 msgid "{name}: {n} message."
 msgid_plural "{name}: {n} messages."
@@ -564,118 +564,118 @@ msgstr[0] "{name}: {n} сообщение."
 msgstr[1] "{name}: {n} сообщения."
 msgstr[2] "{name}: {n} сообщений."
 
-#: app/src\chat_dialog.rs:1066
+#: app/src\chat_dialog.rs:1076
 msgid "All messages are loaded."
 msgstr "Все сообщения загружены."
 
-#: app/src\chat_dialog.rs:1069
+#: app/src\chat_dialog.rs:1079
 msgid "Loading stopped before the start of the conversation."
 msgstr "Загрузка остановилась до начала переписки."
 
-#: app/src\chat_dialog.rs:1084 crates/core/src\chat_voice.rs:349
+#: app/src\chat_dialog.rs:1094 crates/core/src\chat_voice.rs:365
 msgid "Messenger is locked. Close this window and use Chat, Unlock encrypted chats, then reopen the chat."
 msgstr "Messenger заблокирован. Закройте это окно, выберите Чат, Разблокировать зашифрованные чаты, затем снова откройте чат."
 
-#: app/src\chat_dialog.rs:1087
+#: app/src\chat_dialog.rs:1097
 #, rust-format
 msgid "Messages could not load: {error}"
 msgstr "Не удалось загрузить сообщения: {error}"
 
-#: app/src\chat_dialog.rs:1104
+#: app/src\chat_dialog.rs:1114
 msgid "Calling. Activate Hang up to end the call."
 msgstr "Идёт звонок. Нажмите Завершить звонок, чтобы закончить."
 
-#: app/src\chat_dialog.rs:1108
+#: app/src\chat_dialog.rs:1118
 msgid "Call declined."
 msgstr "Звонок отклонён."
 
-#: app/src\chat_dialog.rs:1112 app/src\chat_dialog.rs:1120
+#: app/src\chat_dialog.rs:1122 app/src\chat_dialog.rs:1130
 msgid "Call ended."
 msgstr "Звонок завершён."
 
-#: app/src\chat_dialog.rs:1128
+#: app/src\chat_dialog.rs:1138
 msgid "Call connected."
 msgstr "Звонок соединён."
 
-#: app/src\chat_dialog.rs:1143
+#: app/src\chat_dialog.rs:1153
 #, rust-format
 msgid "Incoming video call. {text}"
 msgstr "Входящий видеозвонок. {text}"
 
-#: app/src\chat_dialog.rs:1145
+#: app/src\chat_dialog.rs:1155
 #, rust-format
 msgid "Incoming call. {text}"
 msgstr "Входящий звонок. {text}"
 
-#: app/src\chat_dialog.rs:1152
+#: app/src\chat_dialog.rs:1162
 msgid "Activate Answer call or Decline call."
 msgstr "Нажмите Принять звонок или Отклонить звонок."
 
-#: app/src\chat_dialog.rs:1156
+#: app/src\chat_dialog.rs:1166
 msgid "The call stopped ringing."
 msgstr "Звонок больше не звонит."
 
-#: app/src\chat_dialog.rs:1167
+#: app/src\chat_dialog.rs:1176
 #, rust-format
 msgid "{name} (admin)"
 msgstr "{name} (администратор)"
 
-#: app/src\chat_dialog.rs:1184
+#: app/src\chat_dialog.rs:1190
 #, rust-format
 msgid "Members of {name}"
 msgstr "Участники {name}"
 
-#: app/src\chat_dialog.rs:1191 app/src\group_dialog.rs:227
+#: app/src\chat_dialog.rs:1196 app/src\group_dialog.rs:241
 msgid "&Members"
 msgstr "&Участники"
 
-#: app/src\chat_dialog.rs:1194
+#: app/src\chat_dialog.rs:1198
 msgid "Members of this group chat"
 msgstr "Участники этого группового чата"
 
-#: app/src\chat_dialog.rs:1211
+#: app/src\chat_dialog.rs:1213
 #, rust-format
 msgid "{count} members."
 msgstr "Участников: {count}."
 
-#: app/src\chat_dialog.rs:1215 app/src\group_dialog.rs:1023
+#: app/src\chat_dialog.rs:1217 app/src\group_dialog.rs:1060
 #, rust-format
 msgid "Members could not load: {error}"
 msgstr "Не удалось загрузить участников: {error}"
 
-#: app/src\chat_dialog.rs:1234
+#: app/src\chat_dialog.rs:1236
 msgid "Message sent."
 msgstr "Сообщение отправлено."
 
-#: app/src\chat_dialog.rs:1241
+#: app/src\chat_dialog.rs:1243
 #, rust-format
 msgid "Could not send: {error} Your attachments are kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit."
 msgstr "Не удалось отправить: {error} Вложения сохранены. Кнопкой Вложения можно удалить файл, например больше 25 МБ — лимита Messenger."
 
-#: app/src\chat_dialog.rs:1245
+#: app/src\chat_dialog.rs:1247
 #, rust-format
 msgid "Could not send: {error}"
 msgstr "Не удалось отправить: {error}"
 
-#: app/src\chat_dialog.rs:1258
+#: app/src\chat_dialog.rs:1260
 msgid "Message removed."
 msgstr "Сообщение удалено."
 
-#: app/src\chat_dialog.rs:1262
+#: app/src\chat_dialog.rs:1264
 #, rust-format
 msgid "Could not unsend: {error}"
 msgstr "Не удалось отменить отправку: {error}"
 
-#: app/src\chat_dialog.rs:1276 app/src\main.rs:4946 app/src\main.rs:5225 app/src\post_dialog.rs:1788
+#: app/src\chat_dialog.rs:1278 app/src\main.rs:4948 app/src\main.rs:5227 app/src\post_dialog.rs:1812
 msgid "Reaction set."
 msgstr "Реакция поставлена."
 
-#: app/src\chat_dialog.rs:1277
+#: app/src\chat_dialog.rs:1279
 #, rust-format
 msgid "Reaction could not be set: {error}"
 msgstr "Не удалось поставить реакцию: {error}"
 
-#: app/src\comment_identity_dialog.rs:26 app/src\comment_identity_dialog.rs:126 app/src\post_dialog.rs:1084 app/src\post_dialog.rs:1086
+#: app/src\comment_identity_dialog.rs:26 app/src\comment_identity_dialog.rs:126 app/src\post_dialog.rs:1096 app/src\post_dialog.rs:1098
 msgid "Comment identity"
 msgstr "Личность для комментариев"
 
@@ -695,7 +695,7 @@ msgstr "Личность или &действие"
 msgid "Identity or action"
 msgstr "Личность или действие"
 
-#: app/src\comment_identity_dialog.rs:51 app/src\main.rs:6351
+#: app/src\comment_identity_dialog.rs:51 app/src\main.rs:6372
 msgid "Choose an action"
 msgstr "Выберите действие"
 
@@ -721,7 +721,7 @@ msgstr "Продолжение изменяет вашу личность Facebo
 msgid "&Continue"
 msgstr "&Продолжить"
 
-#: app/src\comment_identity_dialog.rs:110 app/src\create_group_dialog.rs:50 app/src\group_picker.rs:185 app/src\invite_dialog.rs:48 app/src\main.rs:7864 app/src\main.rs:7866 app/src\media_post_dialog.rs:156 app/src\participation_dialog.rs:88 app/src\settings_dialog.rs:132 app/src\shortcuts_dialog.rs:484 app/src\update.rs:50
+#: app/src\comment_identity_dialog.rs:110 app/src\create_group_dialog.rs:50 app/src\group_picker.rs:185 app/src\invite_dialog.rs:48 app/src\main.rs:7900 app/src\main.rs:7902 app/src\media_post_dialog.rs:156 app/src\participation_dialog.rs:88 app/src\settings_dialog.rs:132 app/src\shortcuts_dialog.rs:484 app/src\update.rs:50
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -729,7 +729,7 @@ msgstr "Отмена"
 msgid "Choose an action before continuing."
 msgstr "Выберите действие перед продолжением."
 
-#: app/src\create_group_dialog.rs:22 app/src\create_group_dialog.rs:76 app/src\main.rs:5406 app/src\main.rs:5414 app/src\main.rs:5416
+#: app/src\create_group_dialog.rs:22 app/src\create_group_dialog.rs:76 app/src\main.rs:5408 app/src\main.rs:5416 app/src\main.rs:5418
 msgid "New group"
 msgstr "Новая группа"
 
@@ -749,7 +749,7 @@ msgstr "Конфиденциальность &группы"
 msgid "Group privacy"
 msgstr "Конфиденциальность группы"
 
-#: app/src\create_group_dialog.rs:35 app/src\main.rs:7514
+#: app/src\create_group_dialog.rs:35 app/src\main.rs:7550
 msgid "Public"
 msgstr "Доступно всем"
 
@@ -785,169 +785,193 @@ msgstr "&Создать группу"
 msgid "Enter a group name of up to 75 characters and choose its privacy."
 msgstr "Введите название группы длиной до 75 символов и выберите конфиденциальность."
 
-#: app/src\group_dialog.rs:166 app/src\group_dialog.rs:373
+#: app/src\group_dialog.rs:179 app/src\group_dialog.rs:387
 msgid "This member row has no profile link."
 msgstr "У этой строки участника нет ссылки на профиль."
 
-#: app/src\group_dialog.rs:168
+#: app/src\group_dialog.rs:181
 msgid "This member row has no name, so its chat cannot open."
 msgstr "У этой строки участника нет имени, поэтому чат не откроется."
 
-#: app/src\group_dialog.rs:173
+#: app/src\group_dialog.rs:187
 msgid "This member row has no profile link, so a friend request cannot be sent."
 msgstr "У этой строки участника нет ссылки на профиль, поэтому запрос в друзья не отправить."
 
-#: app/src\group_dialog.rs:176 app/src\main.rs:6154
+#: app/src\group_dialog.rs:190 app/src\main.rs:6156
 #, rust-format
 msgid "Sending a friend request to {name}…"
 msgstr "Отправка запроса в друзья: {name}…"
 
-#: app/src\group_dialog.rs:185
+#: app/src\group_dialog.rs:199
 msgid "This member row has no link to open."
 msgstr "У этой строки участника нет ссылки для открытия."
 
-#: app/src\group_dialog.rs:208
+#: app/src\group_dialog.rs:222
 msgid "A group window is already open. Close it to open another group."
 msgstr "Окно группы уже открыто. Закройте его, чтобы открыть другую группу."
 
-#: app/src\group_dialog.rs:214
+#: app/src\group_dialog.rs:228
 msgid "This group row has no link, so its window cannot open."
 msgstr "У этой строки группы нет ссылки, поэтому окно не откроется."
 
-#: app/src\group_dialog.rs:218
+#: app/src\group_dialog.rs:232
 #, rust-format
 msgid "Group: {name}"
 msgstr "Группа: {name}"
 
-#: app/src\group_dialog.rs:224
+#: app/src\group_dialog.rs:238
 msgid "&Posts"
 msgstr "&Публикации"
 
-#: app/src\group_dialog.rs:226
+#: app/src\group_dialog.rs:240
 msgid "Posts in this group. Enter opens the selected post"
 msgstr "Публикации в этой группе. Enter открывает выбранную публикацию"
 
-#: app/src\group_dialog.rs:230
+#: app/src\group_dialog.rs:244
 msgid "Members of this group. Applications or Shift+F10 for profile, message and friend actions"
 msgstr "Участники этой группы. Applications или Shift+F10 — профиль, сообщение и добавление в друзья"
 
-#: app/src\group_dialog.rs:232
+#: app/src\group_dialog.rs:246
 msgid "&Photos"
 msgstr "&Фотографии"
 
-#: app/src\group_dialog.rs:234
+#: app/src\group_dialog.rs:248
 msgid "Photos in this group. Enter opens the selected photo"
 msgstr "Фотографии группы. Enter открывает выбранное фото"
 
-#: app/src\group_dialog.rs:236 app/src\group_dialog.rs:241
+#: app/src\group_dialog.rs:250 app/src\group_dialog.rs:255
 msgid "Group status"
 msgstr "Состояние группы"
 
-#: app/src\group_dialog.rs:243
+#: app/src\group_dialog.rs:257
 msgid "Loading posts and members…"
 msgstr "Загрузка публикаций и участников…"
 
-#: app/src\group_dialog.rs:244
+#: app/src\group_dialog.rs:258
 msgid "&New post"
 msgstr "&Новая публикация"
 
-#: app/src\group_dialog.rs:245
+#: app/src\group_dialog.rs:259
 msgid "Copy photo &link"
 msgstr "Копировать &ссылку на фото"
 
-#: app/src\group_dialog.rs:248 app/src\main.rs:7399 app/src\shortcuts_dialog.rs:185
+#: app/src\group_dialog.rs:262 app/src\main.rs:7433 app/src\shortcuts_dialog.rs:185
 msgid "Cate&gories…"
 msgstr "&Категории…"
 
-#: app/src\group_dialog.rs:390 app/src\post_dialog.rs:1431
+#: app/src\group_dialog.rs:404 app/src\post_dialog.rs:1444
 msgid "View &profile"
 msgstr "Открыть &профиль"
 
-#: app/src\group_dialog.rs:391
+#: app/src\group_dialog.rs:405
 msgid "Open this member's profile"
 msgstr "Открыть профиль этого участника"
 
-#: app/src\group_dialog.rs:395 app/src\main.rs:7206 app/src\main.rs:7317 app/src\main.rs:7401
+#: app/src\group_dialog.rs:409 app/src\main.rs:7226 app/src\main.rs:7341 app/src\main.rs:7435
 msgid "&Message"
 msgstr "&Сообщение"
 
-#: app/src\group_dialog.rs:396
+#: app/src\group_dialog.rs:410
 msgid "Chat with this member"
 msgstr "Написать этому участнику"
 
-#: app/src\group_dialog.rs:400 app/src\main.rs:7209 app/src\main.rs:7378 app/src\main.rs:7402 app/src\post_dialog.rs:1436
+#: app/src\group_dialog.rs:412 app/src\main.rs:7227 app/src\main.rs:7342 app/src\main.rs:7351 app/src\main.rs:7362 app/src\main.rs:7399 app/src\main.rs:7436
+msgid "&Voice call"
+msgstr "&Голосовой звонок"
+
+#: app/src\group_dialog.rs:412
+msgid "Call this member"
+msgstr "Позвонить этому участнику"
+
+#: app/src\group_dialog.rs:413 app/src\main.rs:7228 app/src\main.rs:7343 app/src\main.rs:7352 app/src\main.rs:7363 app/src\main.rs:7400 app/src\main.rs:7437
+msgid "Vid&eo call"
+msgstr "&Видеозвонок"
+
+#: app/src\group_dialog.rs:413
+msgid "Video call this member"
+msgstr "Видеозвонок этому участнику"
+
+#: app/src\group_dialog.rs:416 app/src\main.rs:7231 app/src\main.rs:7410 app/src\main.rs:7438 app/src\post_dialog.rs:1451
 msgid "Add &friend"
 msgstr "Добавить в &друзья"
 
-#: app/src\group_dialog.rs:401
+#: app/src\group_dialog.rs:417
 msgid "Send this member a friend request"
 msgstr "Отправить этому участнику запрос в друзья"
 
-#: app/src\group_dialog.rs:405
+#: app/src\group_dialog.rs:421
 msgid "Open on &Facebook"
 msgstr "Открыть на &Facebook"
 
-#: app/src\group_dialog.rs:406
+#: app/src\group_dialog.rs:422
 msgid "Open this member's profile on the web"
 msgstr "Открыть профиль этого участника в браузере"
 
-#: app/src\group_dialog.rs:434 app/src\main.rs:2165 app/src\main.rs:7280
+#: app/src\group_dialog.rs:450 app/src\main.rs:2167 app/src\main.rs:7302
 msgid "Author &profile"
 msgstr "&Профиль автора"
 
-#: app/src\group_dialog.rs:435 app/src\main.rs:2166 app/src\main.rs:7281
+#: app/src\group_dialog.rs:451 app/src\main.rs:2168 app/src\main.rs:7303
 msgid "Author's p&osts"
 msgstr "Пу&бликации автора"
 
-#: app/src\group_dialog.rs:436 app/src\main.rs:7282
+#: app/src\group_dialog.rs:452 app/src\main.rs:7304
 msgid "&Message author"
 msgstr "&Написать автору"
 
-#: app/src\group_dialog.rs:438 app/src\main.rs:7197 app/src\main.rs:7212 app/src\main.rs:7222 app/src\main.rs:7234 app/src\main.rs:7284 app/src\main.rs:7307 app/src\main.rs:7382 app/src\main.rs:7406 app/src\main.rs:7413
+#: app/src\group_dialog.rs:453 app/src\main.rs:7305
+msgid "&Voice call author"
+msgstr "Голосово&й звонок автору"
+
+#: app/src\group_dialog.rs:454 app/src\main.rs:7306
+msgid "Vid&eo call author"
+msgstr "&Видеозвонок автору"
+
+#: app/src\group_dialog.rs:456 app/src\main.rs:7217 app/src\main.rs:7234 app/src\main.rs:7244 app/src\main.rs:7256 app/src\main.rs:7308 app/src\main.rs:7331 app/src\main.rs:7416 app/src\main.rs:7442 app/src\main.rs:7449
 msgid "Cop&y text"
 msgstr "&Копировать текст"
 
-#: app/src\group_dialog.rs:439 app/src\main.rs:7220 app/src\main.rs:7235 app/src\main.rs:7285 app/src\main.rs:7308 app/src\main.rs:7390 app/src\post_dialog.rs:1502
+#: app/src\group_dialog.rs:457 app/src\main.rs:7242 app/src\main.rs:7257 app/src\main.rs:7309 app/src\main.rs:7332 app/src\main.rs:7424 app/src\post_dialog.rs:1519
 msgid "Copy &link"
 msgstr "Копировать &ссылку"
 
-#: app/src\group_dialog.rs:440 app/src\main.rs:2169 app/src\main.rs:7286
+#: app/src\group_dialog.rs:458 app/src\main.rs:2171 app/src\main.rs:7310
 msgid "Open post on &Facebook (web)"
 msgstr "Открыть публикацию на &Facebook (в браузере)"
 
-#: app/src\group_dialog.rs:469 app/src\main.rs:5209 app/src\main.rs:7506
+#: app/src\group_dialog.rs:493 app/src\main.rs:5211 app/src\main.rs:7542
 msgid "New post"
 msgstr "Новая публикация"
 
-#: app/src\group_dialog.rs:469 app/src\main.rs:7506
+#: app/src\group_dialog.rs:493 app/src\main.rs:7542
 msgid "Post text:"
 msgstr "Текст публикации:"
 
-#: app/src\group_dialog.rs:492 app/src\group_dialog.rs:726 app/src\main.rs:6876 app/src\post_dialog.rs:755 app/src\post_dialog.rs:1352
+#: app/src\group_dialog.rs:516 app/src\group_dialog.rs:763 app/src\main.rs:6899 app/src\post_dialog.rs:759 app/src\post_dialog.rs:1365
 msgid "Link copied."
 msgstr "Ссылка скопирована."
 
-#: app/src\group_dialog.rs:494 app/src\group_dialog.rs:728 app/src\main.rs:6877 app/src\post_dialog.rs:1355
+#: app/src\group_dialog.rs:518 app/src\group_dialog.rs:765 app/src\main.rs:6900 app/src\post_dialog.rs:1368
 msgid "This item has no link to copy."
 msgstr "У этого элемента нет ссылки для копирования."
 
-#: app/src\group_dialog.rs:555
+#: app/src\group_dialog.rs:580
 msgid "Load more members"
 msgstr "Загрузить ещё участников"
 
-#: app/src\group_dialog.rs:556
+#: app/src\group_dialog.rs:581
 msgid "Load more photos"
 msgstr "Загрузить больше фотографий"
 
-#: app/src\group_dialog.rs:635
+#: app/src\group_dialog.rs:660
 msgid "This photo row has no link, so it cannot be opened."
 msgstr "У этой строки фото нет ссылки, поэтому её нельзя открыть."
 
-#: app/src\group_dialog.rs:720 app/src\main.rs:6872
+#: app/src\group_dialog.rs:757 app/src\main.rs:6895
 msgid "Text copied."
 msgstr "Текст скопирован."
 
-#: app/src\group_dialog.rs:780
+#: app/src\group_dialog.rs:817
 #, rust-format
 msgid "{n} post so far"
 msgid_plural "{n} posts so far"
@@ -955,7 +979,7 @@ msgstr[0] "Пока {n} публикация"
 msgstr[1] "Пока {n} публикации"
 msgstr[2] "Пока {n} публикаций"
 
-#: app/src\group_dialog.rs:782
+#: app/src\group_dialog.rs:819
 #, rust-format
 msgid "{n} post"
 msgid_plural "{n} posts"
@@ -963,11 +987,11 @@ msgstr[0] "{n} публикация"
 msgstr[1] "{n} публикации"
 msgstr[2] "{n} публикаций"
 
-#: app/src\group_dialog.rs:785
+#: app/src\group_dialog.rs:822
 msgid "posts loading"
 msgstr "публикации загружаются"
 
-#: app/src\group_dialog.rs:790
+#: app/src\group_dialog.rs:827
 #, rust-format
 msgid "{n} member so far"
 msgid_plural "{n} members so far"
@@ -975,7 +999,7 @@ msgstr[0] "Пока {n} участник"
 msgstr[1] "Пока {n} участника"
 msgstr[2] "Пока {n} участников"
 
-#: app/src\group_dialog.rs:792
+#: app/src\group_dialog.rs:829
 #, rust-format
 msgid "{n} member"
 msgid_plural "{n} members"
@@ -983,11 +1007,11 @@ msgstr[0] "{n} участник"
 msgstr[1] "{n} участника"
 msgstr[2] "{n} участников"
 
-#: app/src\group_dialog.rs:795
+#: app/src\group_dialog.rs:832
 msgid "members loading"
 msgstr "участники загружаются"
 
-#: app/src\group_dialog.rs:800
+#: app/src\group_dialog.rs:837
 #, rust-format
 msgid "{n} photo so far"
 msgid_plural "{n} photos so far"
@@ -995,7 +1019,7 @@ msgstr[0] "Пока фото: {n}"
 msgstr[1] "Пока фотографий: {n}"
 msgstr[2] "Пока фотографий: {n}"
 
-#: app/src\group_dialog.rs:802
+#: app/src\group_dialog.rs:839
 #, rust-format
 msgid "{n} photo"
 msgid_plural "{n} photos"
@@ -1003,30 +1027,30 @@ msgstr[0] "Фото: {n}"
 msgstr[1] "Фотографий: {n}"
 msgstr[2] "Фотографий: {n}"
 
-#: app/src\group_dialog.rs:805
+#: app/src\group_dialog.rs:842
 msgid "photos loading"
 msgstr "загрузка фотографий"
 
-#: app/src\group_dialog.rs:809
+#: app/src\group_dialog.rs:846
 #, rust-format
 msgid "{group}: {posts} · {members} · {photos}."
 msgstr "{group}: {posts} · {members} · {photos}."
 
-#: app/src\group_dialog.rs:883
+#: app/src\group_dialog.rs:920
 #, rust-format
 msgid "Photos could not load: {error}"
 msgstr "Не удалось загрузить фотографии: {error}"
 
-#: app/src\group_dialog.rs:998
+#: app/src\group_dialog.rs:1035
 #, rust-format
 msgid "Posts could not load: {error}"
 msgstr "Не удалось загрузить публикации: {error}"
 
-#: app/src\group_dialog.rs:1037 app/src\main.rs:5010
+#: app/src\group_dialog.rs:1074 app/src\main.rs:5012
 msgid "Friend request sent."
 msgstr "Запрос в друзья отправлен."
 
-#: app/src\group_dialog.rs:1039
+#: app/src\group_dialog.rs:1076
 #, rust-format
 msgid "Friend request could not be sent: {error}"
 msgstr "Не удалось отправить запрос в друзья: {error}"
@@ -1088,7 +1112,7 @@ msgstr "&Повторить"
 msgid "The Facebook backend is not installed."
 msgstr "Серверная часть Facebook не установлена."
 
-#: app/src\invite_dialog.rs:22 app/src\invite_dialog.rs:68 app/src\invite_dialog.rs:77 app/src\main.rs:5434 app/src\main.rs:5439
+#: app/src\invite_dialog.rs:22 app/src\invite_dialog.rs:68 app/src\invite_dialog.rs:77 app/src\main.rs:5436 app/src\main.rs:5441
 msgid "Invite friends"
 msgstr "Пригласить друзей"
 
@@ -1116,245 +1140,245 @@ msgstr "Введите хотя бы одно имя друга, по одном
 msgid "Invite at most 50 friends at once; split the list into smaller batches."
 msgstr "Пригласите не более 50 друзей за раз; разбейте список на меньшие партии."
 
-#: app/src\main.rs:194
+#: app/src\main.rs:196
 msgid "React: like"
 msgstr "Реакция: нравится"
 
-#: app/src\main.rs:195
+#: app/src\main.rs:197
 msgid "React: love"
 msgstr "Реакция: обожаю"
 
-#: app/src\main.rs:196
+#: app/src\main.rs:198
 msgid "React: care"
 msgstr "Реакция: сочувствую"
 
-#: app/src\main.rs:197
+#: app/src\main.rs:199
 msgid "React: haha"
 msgstr "Реакция: ха-ха"
 
-#: app/src\main.rs:198
+#: app/src\main.rs:200
 msgid "React: wow"
 msgstr "Реакция: ух ты"
 
-#: app/src\main.rs:199
+#: app/src\main.rs:201
 msgid "React: sad"
 msgstr "Реакция: грустно"
 
-#: app/src\main.rs:200
+#: app/src\main.rs:202
 msgid "React: angry"
 msgstr "Реакция: сердито"
 
-#: app/src\main.rs:201
+#: app/src\main.rs:203
 msgid "React: none"
 msgstr "Реакция: нет"
 
 #. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
-#: app/src\main.rs:211
+#: app/src\main.rs:213
 msgid "like"
 msgstr "нравится"
 
 #. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
-#: app/src\main.rs:213
+#: app/src\main.rs:215
 msgid "love"
 msgstr "обожаю"
 
 #. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
-#: app/src\main.rs:215
+#: app/src\main.rs:217
 msgid "care"
 msgstr "сочувствую"
 
 #. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
-#: app/src\main.rs:217
+#: app/src\main.rs:219
 msgid "haha"
 msgstr "ха-ха"
 
 #. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
-#: app/src\main.rs:219
+#: app/src\main.rs:221
 msgid "wow"
 msgstr "ух ты"
 
 #. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
-#: app/src\main.rs:221
+#: app/src\main.rs:223
 msgid "sad"
 msgstr "грустно"
 
 #. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
-#: app/src\main.rs:223
+#: app/src\main.rs:225
 msgid "angry"
 msgstr "сердито"
 
 #. TRANSLATORS: the choice that removes your reaction, in a list of reactions.
-#: app/src\main.rs:225
+#: app/src\main.rs:227
 msgid "none"
 msgstr "нет"
 
-#: app/src\main.rs:233 app/src\main.rs:234
+#: app/src\main.rs:235 app/src\main.rs:236
 msgid "&React"
 msgstr "&Реакция"
 
-#: app/src\main.rs:248 app/src\post_dialog.rs:76
+#: app/src\main.rs:250 app/src\post_dialog.rs:78
 msgid "Remove reaction"
 msgstr "Убрать реакцию"
 
-#: app/src\main.rs:333 app/src\main.rs:840 app/src\main.rs:6967
+#: app/src\main.rs:335 app/src\main.rs:842 app/src\main.rs:6990
 msgid "News feed"
 msgstr "Лента новостей"
 
-#: app/src\main.rs:334 app/src\main.rs:846 app/src\main.rs:6973
+#: app/src\main.rs:336 app/src\main.rs:848 app/src\main.rs:6996
 msgid "Feeds (most recent)"
 msgstr "Ленты (самые новые)"
 
-#: app/src\main.rs:336 app/src\main.rs:841 app/src\main.rs:6968
+#: app/src\main.rs:338 app/src\main.rs:843 app/src\main.rs:6991
 msgid "Notifications"
 msgstr "Уведомления"
 
-#: app/src\main.rs:338 app/src\main.rs:843 app/src\main.rs:6970
+#: app/src\main.rs:340 app/src\main.rs:845 app/src\main.rs:6993
 msgid "My posts"
 msgstr "Мои публикации"
 
-#: app/src\main.rs:339 app/src\main.rs:844 app/src\main.rs:6971
+#: app/src\main.rs:341 app/src\main.rs:846 app/src\main.rs:6994
 msgid "Chats"
 msgstr "Чаты"
 
-#: app/src\main.rs:340 app/src\main.rs:6981
+#: app/src\main.rs:342 app/src\main.rs:7004
 msgid "Archived chats"
 msgstr "Архивные чаты"
 
-#: app/src\main.rs:341 app/src\main.rs:6982
+#: app/src\main.rs:343 app/src\main.rs:7005
 msgid "Active contacts"
 msgstr "Активные контакты"
 
-#: app/src\main.rs:342 app/src\main.rs:6983
+#: app/src\main.rs:344 app/src\main.rs:7006
 msgid "Pokes"
 msgstr "Тычки"
 
-#: app/src\main.rs:343
+#: app/src\main.rs:345
 msgid "My groups"
 msgstr "Мои группы"
 
-#: app/src\main.rs:344 app/src\main.rs:848 app/src\main.rs:6975 app/src\main.rs:7806
+#: app/src\main.rs:346 app/src\main.rs:850 app/src\main.rs:6998 app/src\main.rs:7842
 msgid "Marketplace"
 msgstr "Маркетплейс"
 
-#: app/src\main.rs:346 app/src\main.rs:850 app/src\main.rs:6977 app/src\main.rs:7802
+#: app/src\main.rs:348 app/src\main.rs:852 app/src\main.rs:7000 app/src\main.rs:7838
 msgid "Pages"
 msgstr "Страницы"
 
-#: app/src\main.rs:347 app/src\main.rs:851 app/src\main.rs:6978 app/src\main.rs:7803
+#: app/src\main.rs:349 app/src\main.rs:853 app/src\main.rs:7001 app/src\main.rs:7839
 msgid "Places"
 msgstr "Места"
 
-#: app/src\main.rs:348 app/src\main.rs:852 app/src\main.rs:6979
+#: app/src\main.rs:350 app/src\main.rs:854 app/src\main.rs:7002
 msgid "Saved posts"
 msgstr "Сохранённые публикации"
 
-#: app/src\main.rs:349
+#: app/src\main.rs:351
 msgid "Search results"
 msgstr "Результаты поиска"
 
-#: app/src\main.rs:350 crates/core/src\i18n.rs:166
+#: app/src\main.rs:352 crates/core/src\i18n.rs:163
 #, rust-format
 msgid "Posts by {who}"
 msgstr "Публикации автора: {who}"
 
-#: app/src\main.rs:351
+#: app/src\main.rs:353
 #, rust-format
 msgid "Friends of {who}"
 msgstr "Друзья: {who}"
 
-#: app/src\main.rs:352
+#: app/src\main.rs:354
 #, rust-format
 msgid "Posts in group {group}"
 msgstr "Публикации в группе {group}"
 
-#: app/src\main.rs:353 app/src\post_dialog.rs:998
+#: app/src\main.rs:355 app/src\post_dialog.rs:1010
 msgid "Post and comments"
 msgstr "Публикация и комментарии"
 
-#: app/src\main.rs:354 crates/core/src\posts.rs:138
+#: app/src\main.rs:356 crates/core/src\posts.rs:138
 #, rust-format
 msgid "Profile of {who}"
 msgstr "Профиль: {who}"
 
-#: app/src\main.rs:355
+#: app/src\main.rs:357
 #, rust-format
 msgid "Chat with {name}"
 msgstr "Чат с {name}"
 
-#: app/src\main.rs:827
+#: app/src\main.rs:829
 msgid "Ready. Pick a view to start."
 msgstr "Готово. Выберите раздел."
 
-#: app/src\main.rs:829
+#: app/src\main.rs:831
 msgid "Setting up the Facebook backend…"
 msgstr "Настройка модуля Facebook…"
 
-#: app/src\main.rs:837
+#: app/src\main.rs:839
 msgid "Views"
 msgstr "Разделы"
 
-#: app/src\main.rs:845 app/src\main.rs:6972 app/src\main.rs:7514 app/src\main.rs:7804
+#: app/src\main.rs:847 app/src\main.rs:6995 app/src\main.rs:7550 app/src\main.rs:7840
 msgid "Groups"
 msgstr "Группы"
 
-#: app/src\main.rs:858
+#: app/src\main.rs:860
 msgid "Items"
 msgstr "Элементы"
 
-#: app/src\main.rs:864
+#: app/src\main.rs:866
 msgid "Lin&ks in selected item"
 msgstr "Сс&ылки выбранного элемента"
 
-#: app/src\main.rs:869
+#: app/src\main.rs:871
 msgid "Links in selected item. Enter opens the selected link in your browser"
 msgstr "Ссылки выбранного элемента. Enter открывает выбранную ссылку в браузере"
 
-#: app/src\main.rs:871
+#: app/src\main.rs:873
 msgid "Open selected &link"
 msgstr "Открыть выбранную &ссылку"
 
-#: app/src\main.rs:875
+#: app/src\main.rs:877
 msgid "Details"
 msgstr "Подробности"
 
-#: app/src\main.rs:882
+#: app/src\main.rs:884
 msgid "Refresh (F5)"
 msgstr "Обновить (F5)"
 
-#: app/src\main.rs:884
+#: app/src\main.rs:886
 msgid "Open / read full post and links"
 msgstr "Открыть / читать публикацию и ссылки"
 
-#: app/src\main.rs:886 app/src\main.rs:5232 app/src\main.rs:6006 app/src\main.rs:6012 app/src\main.rs:7099 app/src\post_dialog.rs:1103 crates/core/src\fb.rs:85
+#: app/src\main.rs:888 app/src\main.rs:5234 app/src\main.rs:6008 app/src\main.rs:6014 app/src\main.rs:7119 app/src\post_dialog.rs:1115 crates/core/src\fb.rs:85
 msgid "React"
 msgstr "Реакция"
 
-#: app/src\main.rs:887 app/src\main.rs:6063 app/src\main.rs:6070
+#: app/src\main.rs:889 app/src\main.rs:6065 app/src\main.rs:6072
 msgid "Comment"
 msgstr "Комментировать"
 
-#: app/src\main.rs:888
+#: app/src\main.rs:890
 msgid "Profile"
 msgstr "Профиль"
 
-#: app/src\main.rs:890 app/src\main.rs:906
+#: app/src\main.rs:892 app/src\main.rs:908
 msgid "Message"
 msgstr "Сообщение"
 
-#: app/src\main.rs:891 app/src\main.rs:6556 app/src\main.rs:6562
+#: app/src\main.rs:893 app/src\main.rs:6577 app/src\main.rs:6583
 msgid "Delete post"
 msgstr "Удалить публикацию"
 
-#: app/src\main.rs:910
+#: app/src\main.rs:912
 msgid "Attach files"
 msgstr "Прикрепить файлы"
 
-#: app/src\main.rs:912 app/src\main.rs:6687
+#: app/src\main.rs:914 app/src\main.rs:6708
 #, rust-format
 msgid "Attachments ({count})"
 msgstr "Вложения ({count})"
 
-#: app/src\main.rs:914 app/src\main.rs:6689
+#: app/src\main.rs:916 app/src\main.rs:6710
 #, rust-format
 msgid "Attachments, {n} attached"
 msgid_plural "Attachments, {n} attached"
@@ -1362,861 +1386,861 @@ msgstr[0] "Вложения, прикреплён {n}"
 msgstr[1] "Вложения, прикреплено {n}"
 msgstr[2] "Вложения, прикреплено {n}"
 
-#: app/src\main.rs:915 app/src\main.rs:6777
+#: app/src\main.rs:917 app/src\main.rs:6798
 msgid "Send"
 msgstr "Отправить"
 
-#: app/src\main.rs:985
+#: app/src\main.rs:987
 msgid "Show / hide BlindFB"
 msgstr "Показать / скрыть BlindFB"
 
-#: app/src\main.rs:987
+#: app/src\main.rs:989
 msgid "Exit BlindFB"
 msgstr "Выйти из BlindFB"
 
-#: app/src\main.rs:1074
+#: app/src\main.rs:1076
 msgid "Checking the Facebook backend…"
 msgstr "Проверка модуля Facebook…"
 
-#: app/src\main.rs:1373
+#: app/src\main.rs:1375
 msgid "Working…"
 msgstr "Выполняется…"
 
-#: app/src\main.rs:1547 app/src\main.rs:1559 app/src\main.rs:1634 app/src\main.rs:1647 app/src\main.rs:1705 app/src\main.rs:1711 app/src\main.rs:1720 app/src\main.rs:1725 app/src\main.rs:1729 app/src\main.rs:1735 app/src\main.rs:1739 app/src\main.rs:1743 app/src\main.rs:1747 app/src\main.rs:1751 app/src\main.rs:1755 app/src\main.rs:1759 app/src\main.rs:1763 app/src\main.rs:1775 app/src\main.rs:1779
+#: app/src\main.rs:1549 app/src\main.rs:1561 app/src\main.rs:1636 app/src\main.rs:1649 app/src\main.rs:1707 app/src\main.rs:1713 app/src\main.rs:1722 app/src\main.rs:1727 app/src\main.rs:1731 app/src\main.rs:1737 app/src\main.rs:1741 app/src\main.rs:1745 app/src\main.rs:1749 app/src\main.rs:1753 app/src\main.rs:1757 app/src\main.rs:1761 app/src\main.rs:1765 app/src\main.rs:1777 app/src\main.rs:1781
 msgid "The Facebook backend is not installed"
 msgstr "Модуль Facebook не установлен"
 
-#: app/src\main.rs:1582 app/src\main.rs:1613
+#: app/src\main.rs:1584 app/src\main.rs:1615
 msgid "The Facebook backend is unavailable."
 msgstr "Служба Facebook недоступна."
 
-#: app/src\main.rs:1583 app/src\main.rs:4226 app/src\photo_viewer.rs:275
+#: app/src\main.rs:1585 app/src\main.rs:4228 app/src\photo_viewer.rs:275
 msgid "To describe a photo, first add your OpenRouter API key under File, Settings."
 msgstr "Чтобы описать фото, сначала добавьте ключ API OpenRouter в меню «Файл», «Настройки»."
 
-#: app/src\main.rs:1668
+#: app/src\main.rs:1670
 msgid "the backend is not installed yet"
 msgstr "модуль ещё не установлен"
 
-#: app/src\main.rs:1685
+#: app/src\main.rs:1687
 msgid "the fb backend is not installed — use Backend → Install or update backend"
 msgstr "модуль fb не установлен — выберите Модуль → Установить или обновить модуль"
 
-#: app/src\main.rs:1817
+#: app/src\main.rs:1819
 msgid "install the browser first"
 msgstr "сначала установите браузер"
 
-#: app/src\main.rs:1935 app/src\main.rs:1936
+#: app/src\main.rs:1937 app/src\main.rs:1938
 msgid "Hide to system &tray"
 msgstr "Свернуть в системный &трей"
 
-#: app/src\main.rs:1949 app/src\main.rs:1973
+#: app/src\main.rs:1951 app/src\main.rs:1975
 msgid "Show/hide hotkey"
 msgstr "Сочетание клавиш показать/скрыть"
 
-#: app/src\main.rs:1950 app/src\main.rs:2039
+#: app/src\main.rs:1952 app/src\main.rs:2041
 msgid "Pick the shortcut that hides and restores BlindFB, or turn it off"
 msgstr "Выберите сочетание клавиш, которое скрывает и возвращает BlindFB, или отключите его"
 
-#: app/src\main.rs:1968
+#: app/src\main.rs:1970
 #, rust-format
 msgid "Show/hide hotkey: {label}"
 msgstr "Сочетание показать/скрыть: {label}"
 
-#: app/src\main.rs:1969
+#: app/src\main.rs:1971
 msgid "Show/hide hotkey off."
 msgstr "Сочетание показать/скрыть отключено."
 
-#: app/src\main.rs:1996
+#: app/src\main.rs:1998
 msgid "Open Facebook &link…"
 msgstr "Открыть &ссылку Facebook…"
 
-#: app/src\main.rs:1997
+#: app/src\main.rs:1999
 msgid "Open a Facebook post, video or reel link"
 msgstr "Открыть ссылку на публикацию, видео или Reels в Facebook"
 
-#: app/src\main.rs:1999
+#: app/src\main.rs:2001
 msgid "&New post…"
 msgstr "&Новая публикация…"
 
-#: app/src\main.rs:1999
+#: app/src\main.rs:2001
 msgid "Write a new post"
 msgstr "Написать новую публикацию"
 
-#: app/src\main.rs:2002
+#: app/src\main.rs:2004
 msgid "New post with &media…"
 msgstr "Новая публикация с &медиа…"
 
-#: app/src\main.rs:2003
+#: app/src\main.rs:2005
 msgid "Write a post with photos and videos attached"
 msgstr "Написать публикацию с фото и видео"
 
-#: app/src\main.rs:2007
+#: app/src\main.rs:2009
 msgid "New &group…"
 msgstr "Новая &группа…"
 
-#: app/src\main.rs:2008
+#: app/src\main.rs:2010
 msgid "Create a Facebook group"
 msgstr "Создать группу Facebook"
 
-#: app/src\main.rs:2012
+#: app/src\main.rs:2014
 msgid "Sell on &Marketplace…"
 msgstr "Продать на &Маркетплейсе…"
 
-#: app/src\main.rs:2013
+#: app/src\main.rs:2015
 msgid "Create a Marketplace listing with photos or video"
 msgstr "Создать объявление на Маркетплейсе с фото или видео"
 
-#: app/src\main.rs:2017
+#: app/src\main.rs:2019
 msgid "&Search Facebook…"
 msgstr "&Поиск в Facebook…"
 
-#: app/src\main.rs:2018
+#: app/src\main.rs:2020
 msgid "Search everything: posts, people, friends, photos, videos, pages, places, groups, events and Marketplace"
 msgstr "Искать всё: публикации, людей, друзей, фото, видео, страницы, места, группы, мероприятия и Маркетплейс"
 
-#: app/src\main.rs:2022
+#: app/src\main.rs:2024
 msgid "&OCR an image…"
 msgstr "&Распознать текст на изображении…"
 
-#: app/src\main.rs:2023
+#: app/src\main.rs:2025
 msgid "Read the text in an image file with the operating system's OCR engine"
 msgstr "Прочитать текст из файла изображения средствами распознавания текста системы"
 
-#: app/src\main.rs:2027
+#: app/src\main.rs:2029
 msgid "Check for &updates…"
 msgstr "Проверить &обновления…"
 
-#: app/src\main.rs:2028
+#: app/src\main.rs:2030
 msgid "Check for a newer BlindFB"
 msgstr "Проверить, есть ли новая версия BlindFB"
 
-#: app/src\main.rs:2034
+#: app/src\main.rs:2036
 msgid "Hide BlindFB to the system tray; the tray icon or its menu brings it back"
 msgstr "Сворачивает BlindFB в системный трей; значок в трее или его меню возвращает окно"
 
-#: app/src\main.rs:2038
+#: app/src\main.rs:2040
 msgid "Show/hide &hotkey…"
 msgstr "Сочетание показать/скрыть (&горячая клавиша)…"
 
-#: app/src\main.rs:2043
+#: app/src\main.rs:2045
 msgid "&Keyboard shortcuts…"
 msgstr "&Сочетания клавиш…"
 
-#: app/src\main.rs:2044
+#: app/src\main.rs:2046
 msgid "Give any command a shortcut, or change or remove one"
 msgstr "Назначить любой команде сочетание клавиш, изменить или удалить его"
 
-#: app/src\main.rs:2048
+#: app/src\main.rs:2050
 msgid "&Settings…"
 msgstr "&Настройки…"
 
-#: app/src\main.rs:2049
+#: app/src\main.rs:2051
 msgid "Your own OpenRouter API key and the model for image descriptions"
 msgstr "Ваш ключ API OpenRouter и модель описания изображений"
 
-#: app/src\main.rs:2051
+#: app/src\main.rs:2053
 msgid "Close BlindFB"
 msgstr "Закрыть BlindFB"
 
-#: app/src\main.rs:2051
+#: app/src\main.rs:2053
 msgid "E&xit"
 msgstr "В&ыход"
 
-#: app/src\main.rs:2055
+#: app/src\main.rs:2057
 msgid "News &feed"
 msgstr "&Лента новостей"
 
-#: app/src\main.rs:2055
+#: app/src\main.rs:2057
 msgid "Your news feed"
 msgstr "Ваша лента новостей"
 
-#: app/src\main.rs:2056
+#: app/src\main.rs:2058
 msgid "&Notifications"
 msgstr "&Уведомления"
 
-#: app/src\main.rs:2056
+#: app/src\main.rs:2058
 msgid "Your notifications"
 msgstr "Ваши уведомления"
 
-#: app/src\main.rs:2057
+#: app/src\main.rs:2059
 msgid "Fr&iends"
 msgstr "&Друзья"
 
-#: app/src\main.rs:2057
+#: app/src\main.rs:2059
 msgid "Your friends list"
 msgstr "Список друзей"
 
-#: app/src\main.rs:2058
+#: app/src\main.rs:2060
 msgid "&My posts"
 msgstr "&Мои публикации"
 
-#: app/src\main.rs:2058
+#: app/src\main.rs:2060
 msgid "Posts on your own profile"
 msgstr "Публикации в вашем профиле"
 
-#: app/src\main.rs:2059
+#: app/src\main.rs:2061
 msgid "&Chats"
 msgstr "&Чаты"
 
-#: app/src\main.rs:2059
+#: app/src\main.rs:2061
 msgid "Messenger chats"
 msgstr "Чаты Messenger"
 
-#: app/src\main.rs:2060
+#: app/src\main.rs:2062
 msgid "&Groups"
 msgstr "&Группы"
 
-#: app/src\main.rs:2060
+#: app/src\main.rs:2062
 msgid "Groups you belong to"
 msgstr "Группы, в которых вы состоите"
 
-#: app/src\main.rs:2063
+#: app/src\main.rs:2065
 msgid "Feeds (most &recent)"
 msgstr "Ленты (самые &новые)"
 
-#: app/src\main.rs:2064
+#: app/src\main.rs:2066
 msgid "Newest posts from followed friends, pages and groups"
 msgstr "Новые публикации друзей, страниц и групп, на которые вы подписаны"
 
-#: app/src\main.rs:2068
+#: app/src\main.rs:2070
 msgid "Re&els"
 msgstr "&Reels"
 
-#: app/src\main.rs:2069
+#: app/src\main.rs:2071
 msgid "Browse reels with the accessible player"
 msgstr "Просмотр Reels в доступном проигрывателе"
 
-#: app/src\main.rs:2073
+#: app/src\main.rs:2075
 msgid "&Marketplace"
 msgstr "Мар&кетплейс"
 
-#: app/src\main.rs:2074
+#: app/src\main.rs:2076
 msgid "Browse Marketplace listings"
 msgstr "Просмотр объявлений Маркетплейса"
 
-#: app/src\main.rs:2076
+#: app/src\main.rs:2078
 msgid "&Events"
 msgstr "&Мероприятия"
 
-#: app/src\main.rs:2076
+#: app/src\main.rs:2078
 msgid "Events from your events page"
 msgstr "Мероприятия с вашей страницы мероприятий"
 
-#: app/src\main.rs:2077
+#: app/src\main.rs:2079
 msgid "Pa&ges"
 msgstr "&Страницы"
 
-#: app/src\main.rs:2077
+#: app/src\main.rs:2079
 msgid "Pages from your pages page"
 msgstr "Страницы с вашей страницы страниц"
 
-#: app/src\main.rs:2078
+#: app/src\main.rs:2080
 msgid "P&laces"
 msgstr "&Места"
 
-#: app/src\main.rs:2078
+#: app/src\main.rs:2080
 msgid "Places from the places page"
 msgstr "Места со страницы мест"
 
-#: app/src\main.rs:2079
+#: app/src\main.rs:2081
 msgid "Posts you saved on Facebook"
 msgstr "Публикации, сохранённые вами в Facebook"
 
-#: app/src\main.rs:2079
+#: app/src\main.rs:2081
 msgid "Sa&ved posts"
 msgstr "Со&хранённые публикации"
 
-#: app/src\main.rs:2082
+#: app/src\main.rs:2084
 msgid "&Unread chats only"
 msgstr "&Только непрочитанные чаты"
 
-#: app/src\main.rs:2083
+#: app/src\main.rs:2085
 msgid "Chats with unread messages"
 msgstr "Чаты с непрочитанными сообщениями"
 
-#: app/src\main.rs:2087
+#: app/src\main.rs:2089
 msgid "Archived c&hats"
 msgstr "Архивные &чаты"
 
-#: app/src\main.rs:2088
+#: app/src\main.rs:2090
 msgid "Chats you archived in Messenger"
 msgstr "Чаты, которые вы архивировали в Messenger"
 
-#: app/src\main.rs:2092
+#: app/src\main.rs:2094
 msgid "&Active contacts"
 msgstr "&Активные контакты"
 
-#: app/src\main.rs:2093
+#: app/src\main.rs:2095
 msgid "Contacts Facebook shows as active now or recently"
 msgstr "Контакты, которых Facebook показывает активными сейчас или недавно"
 
-#: app/src\main.rs:2097
+#: app/src\main.rs:2099
 msgid "Po&kes"
 msgstr "&Тычки"
 
-#: app/src\main.rs:2098
+#: app/src\main.rs:2100
 msgid "People who poked you, and suggested pokes"
 msgstr "Люди, которые вас ткнули, и предлагаемые тычки"
 
-#: app/src\main.rs:2101
+#: app/src\main.rs:2103
 msgid "Reload the current view"
 msgstr "Перезагрузить текущий раздел"
 
-#: app/src\main.rs:2104
+#: app/src\main.rs:2106
 msgid "&Load more"
 msgstr "&Загрузить ещё"
 
-#: app/src\main.rs:2105
+#: app/src\main.rs:2107
 msgid "Append more items and keep your reading position"
 msgstr "Добавить элементы, сохранив место чтения"
 
-#: app/src\main.rs:2110
+#: app/src\main.rs:2112
 msgid "&Voice alerts"
 msgstr "&Голосовые оповещения"
 
-#: app/src\main.rs:2111
+#: app/src\main.rs:2113
 msgid "Say new notifications, unread chats and published posts aloud"
 msgstr "Озвучивать новые уведомления, непрочитанные чаты и опубликованные публикации"
 
-#: app/src\main.rs:2115
+#: app/src\main.rs:2117
 msgid "&Sound alerts"
 msgstr "&Звуковые оповещения"
 
-#: app/src\main.rs:2116
+#: app/src\main.rs:2118
 msgid "Play a sound for new notifications, unread chats and published posts"
 msgstr "Воспроизводить звук для новых уведомлений, непрочитанных чатов и опубликованных публикаций"
 
-#: app/src\main.rs:2120
+#: app/src\main.rs:2122
 msgid "Voice alert when a &list loads"
 msgstr "Голосовое оповещение, когда &список загружен"
 
-#: app/src\main.rs:2121
+#: app/src\main.rs:2123
 msgid "Say the name and size of a list when it finishes loading"
 msgstr "Называть раздел и размер списка, когда он загрузится"
 
-#: app/src\main.rs:2125
+#: app/src\main.rs:2127
 msgid "Sound alert when a list &loads"
 msgstr "Звуковое оповещение, когда список &загружен"
 
-#: app/src\main.rs:2126
+#: app/src\main.rs:2128
 msgid "Play a sound when a list finishes loading"
 msgstr "Звук, когда список загрузится"
 
-#: app/src\main.rs:2130
+#: app/src\main.rs:2132
 msgid "Voice alert when a &post loads"
 msgstr "Голосовое оповещение при загрузке &публикации"
 
-#: app/src\main.rs:2131
+#: app/src\main.rs:2133
 msgid "Say that a post and its comments have loaded when a post opens"
 msgstr "Сообщать, что публикация и комментарии загружены, при открытии публикации"
 
-#: app/src\main.rs:2135
+#: app/src\main.rs:2137
 msgid "Sound alert when a post &loads"
 msgstr "Звуковое оповещение при загрузке пу&бликации"
 
-#: app/src\main.rs:2136
+#: app/src\main.rs:2138
 msgid "Play a sound when a post and its comments have loaded"
 msgstr "Воспроизводить звук, когда публикация и комментарии загружены"
 
-#: app/src\main.rs:2140
+#: app/src\main.rs:2142
 msgid "Voice alert when &chats load"
 msgstr "Голосовое оповещение при загрузке &чатов"
 
-#: app/src\main.rs:2141
+#: app/src\main.rs:2143
 msgid "Say that your chats have loaded when you open Chats"
 msgstr "Сообщать, что чаты загружены, при открытии Чатов"
 
-#: app/src\main.rs:2145
+#: app/src\main.rs:2147
 msgid "Sound alert when chats &load"
 msgstr "Звуковое оповещение при загрузке ча&тов"
 
-#: app/src\main.rs:2146
+#: app/src\main.rs:2148
 msgid "Play a sound when your chats have loaded"
 msgstr "Воспроизводить звук, когда чаты загружены"
 
-#: app/src\main.rs:2150
+#: app/src\main.rs:2152
 msgid "Voice alert when &notifications load"
 msgstr "Голосовое оповещение при загрузке &уведомлений"
 
-#: app/src\main.rs:2151
+#: app/src\main.rs:2153
 msgid "Say that your notifications have loaded when you open Notifications"
 msgstr "Сообщать, что уведомления загружены, когда вы открываете «Уведомления»"
 
-#: app/src\main.rs:2155
+#: app/src\main.rs:2157
 msgid "Sound alert when notifications &load"
 msgstr "Звуковое оповещение при загрузке у&ведомлений"
 
-#: app/src\main.rs:2156
+#: app/src\main.rs:2158
 msgid "Play a sound when your notifications have loaded"
 msgstr "Воспроизводить звук, когда уведомления загружены"
 
-#: app/src\main.rs:2161
+#: app/src\main.rs:2163
 msgid "&Open post / comments"
 msgstr "&Открыть публикацию / комментарии"
 
-#: app/src\main.rs:2161
+#: app/src\main.rs:2163
 msgid "Open the selected item; Enter in the items list"
 msgstr "Открыть выбранный элемент; Enter в списке элементов"
 
-#: app/src\main.rs:2162
+#: app/src\main.rs:2164
 msgid "Share the selected post"
 msgstr "Поделиться выбранной публикацией"
 
-#: app/src\main.rs:2163
+#: app/src\main.rs:2165
 msgid "Comment on the selected post"
 msgstr "Прокомментировать выбранную публикацию"
 
-#: app/src\main.rs:2164 app/src\main.rs:7257
+#: app/src\main.rs:2166 app/src\main.rs:7279
 msgid "Facebook post &menu…"
 msgstr "&Меню публикации Facebook…"
 
-#: app/src\main.rs:2164
+#: app/src\main.rs:2166
 msgid "Facebook's own menu for the selected post: Not interested, Save, Snooze, Hide, Report and more"
 msgstr "Собственное меню Facebook для выбранной публикации: «Не интересует», «Сохранить», «Отложить», «Скрыть», «Пожаловаться» и другое"
 
-#: app/src\main.rs:2165
+#: app/src\main.rs:2167
 msgid "Show the profile of the selected item's author or owner"
 msgstr "Показать профиль автора или владельца выбранного элемента"
 
-#: app/src\main.rs:2166
+#: app/src\main.rs:2168
 msgid "Posts by the selected item's author"
 msgstr "Публикации автора выбранного элемента"
 
-#: app/src\main.rs:2167 app/src\main.rs:7264
+#: app/src\main.rs:2169 app/src\main.rs:7286
 msgid "Group's p&osts"
 msgstr "Публикации &группы"
 
-#: app/src\main.rs:2167
+#: app/src\main.rs:2169
 msgid "Posts in the group the selected post belongs to"
 msgstr "Публикации группы, в которой находится выбранная публикация"
 
-#: app/src\main.rs:2168
+#: app/src\main.rs:2170
 msgid "&Message author / friend"
 msgstr "&Написать автору / другу"
 
-#: app/src\main.rs:2168
+#: app/src\main.rs:2170
 msgid "Open a Messenger chat with this person"
 msgstr "Открыть чат Messenger с этим человеком"
 
-#: app/src\main.rs:2169
+#: app/src\main.rs:2171
 msgid "Open the selected post in your browser"
 msgstr "Открыть выбранную публикацию в браузере"
 
-#: app/src\main.rs:2170
+#: app/src\main.rs:2172
 msgid "Open person or group on Fa&cebook (web)"
 msgstr "Открыть человека или группу на Fa&cebook (в браузере)"
 
-#: app/src\main.rs:2170
+#: app/src\main.rs:2172
 msgid "Open the selected person's profile (or the group) in your browser, where friend management lives"
 msgstr "Открыть профиль выбранного человека (или группу) в браузере, где управляют друзьями"
 
-#: app/src\main.rs:2172 app/src\main.rs:7291
+#: app/src\main.rs:2174 app/src\main.rs:7315
 msgid "&Delete post…"
 msgstr "&Удалить публикацию…"
 
-#: app/src\main.rs:2172
+#: app/src\main.rs:2174
 msgid "Delete the selected post (your own posts only)"
 msgstr "Удалить выбранную публикацию (только свои)"
 
-#: app/src\main.rs:2177
+#: app/src\main.rs:2179
 msgid "Set this reaction on the selected post"
 msgstr "Поставить эту реакцию на выбранную публикацию"
 
-#: app/src\main.rs:2183 app/src\main.rs:7324 app/src\main.rs:7333
+#: app/src\main.rs:2185 app/src\main.rs:7350 app/src\main.rs:7361
 msgid "&Open chat"
 msgstr "&Открыть чат"
 
-#: app/src\main.rs:2183
+#: app/src\main.rs:2185
 msgid "Open the selected chat"
 msgstr "Открыть выбранный чат"
 
-#: app/src\main.rs:2186
+#: app/src\main.rs:2188
 msgid "Open chat in &Messenger (web)"
 msgstr "Открыть чат в &Messenger (в браузере)"
 
-#: app/src\main.rs:2187
+#: app/src\main.rs:2189
 msgid "Open this chat in your browser"
 msgstr "Открыть этот чат в браузере"
 
-#: app/src\main.rs:2192
+#: app/src\main.rs:2194
 msgid "Remove your newest message in the open chat for everyone"
 msgstr "Удалить ваше последнее сообщение в открытом чате у всех"
 
-#: app/src\main.rs:2196
+#: app/src\main.rs:2198
 msgid "Unloc&k encrypted chats…"
 msgstr "&Разблокировать зашифрованные чаты…"
 
-#: app/src\main.rs:2197
+#: app/src\main.rs:2199
 msgid "Enter your Messenger PIN to read end-to-end encrypted chats"
 msgstr "Введите PIN-код Messenger, чтобы читать сквозные зашифрованные чаты"
 
-#: app/src\main.rs:2204
+#: app/src\main.rs:2206
 msgid "&Install or update backend…"
 msgstr "&Установить или обновить модуль…"
 
-#: app/src\main.rs:2205
+#: app/src\main.rs:2207
 msgid "Download BlindFB's supported facebook-cli backend from Forgejo"
 msgstr "Скачать поддерживаемый модуль facebook-cli для BlindFB с Forgejo"
 
-#: app/src\main.rs:2207
+#: app/src\main.rs:2209
 msgid "Backend &status"
 msgstr "&Состояние модуля"
 
-#: app/src\main.rs:2207
+#: app/src\main.rs:2209
 msgid "Show fb daemon status"
 msgstr "Показать состояние службы fb"
 
-#: app/src\main.rs:2208
+#: app/src\main.rs:2210
 msgid "&Sign in…"
 msgstr "&Войти…"
 
-#: app/src\main.rs:2208
+#: app/src\main.rs:2210
 msgid "Sign in through your browser"
 msgstr "Войти через браузер"
 
-#: app/src\main.rs:2211
+#: app/src\main.rs:2213
 msgid "Install a &browser…"
 msgstr "Установить &браузер…"
 
-#: app/src\main.rs:2212
+#: app/src\main.rs:2214
 msgid "Download a browser BlindFB can use (Chrome, Brave, Edge, Firefox)"
 msgstr "Скачать браузер, с которым работает BlindFB (Chrome, Brave, Edge, Firefox)"
 
-#: app/src\main.rs:2214
+#: app/src\main.rs:2216
 msgid "S&top daemon"
 msgstr "О&становить службу"
 
-#: app/src\main.rs:2214
+#: app/src\main.rs:2216
 msgid "Stop the fb daemon"
 msgstr "Остановить службу fb"
 
-#: app/src\main.rs:2217
+#: app/src\main.rs:2219
 msgid "&Quit daemon and Chrome"
 msgstr "&Завершить службу и Chrome"
 
-#: app/src\main.rs:2218
+#: app/src\main.rs:2220
 msgid "Stop the daemon and close its hidden Chrome"
 msgstr "Остановить службу и закрыть её скрытый Chrome"
 
-#: app/src\main.rs:2225
+#: app/src\main.rs:2227
 msgid "&Keyboard commands"
 msgstr "&Команды клавиатуры"
 
-#: app/src\main.rs:2226
+#: app/src\main.rs:2228
 msgid "Keyboard commands and reader controls"
 msgstr "Команды клавиатуры и управление чтением"
 
-#: app/src\main.rs:2230
+#: app/src\main.rs:2232
 msgid "BlindFB on &Forgejo"
 msgstr "BlindFB на &Forgejo"
 
-#: app/src\main.rs:2231
+#: app/src\main.rs:2233
 msgid "Open the BlindFB repository"
 msgstr "Открыть репозиторий BlindFB"
 
-#: app/src\main.rs:2235
+#: app/src\main.rs:2237
 msgid "Report an &issue on GitHub…"
 msgstr "Сообщить о проблеме на GitHub (&I)…"
 
-#: app/src\main.rs:2236
+#: app/src\main.rs:2238
 msgid "Describe a problem or an idea, then send it as a GitHub issue"
 msgstr "Описать проблему или идею и отправить её как задачу на GitHub"
 
-#: app/src\main.rs:2241
+#: app/src\main.rs:2243
 msgid "&Debug logging"
 msgstr "&Журнал отладки"
 
-#: app/src\main.rs:2242
+#: app/src\main.rs:2244
 msgid "Record what BlindFB runs and the errors it gets, for a bug report"
 msgstr "Записывать, что запускает BlindFB и какие ошибки получает, для отчёта об ошибке"
 
-#: app/src\main.rs:2246
+#: app/src\main.rs:2248
 msgid "Save debug &report…"
 msgstr "Сохранить &отчёт отладки…"
 
-#: app/src\main.rs:2247
+#: app/src\main.rs:2249
 msgid "Save a file you can send to the developer"
 msgstr "Сохранить файл, который можно отправить разработчику"
 
-#: app/src\main.rs:2253
+#: app/src\main.rs:2255
 msgid "Language: &system default"
 msgstr "Язык: &как в системе"
 
-#: app/src\main.rs:2254
+#: app/src\main.rs:2256
 msgid "Use the system language when BlindFB has it, English otherwise"
 msgstr "Использовать язык системы, если он есть в BlindFB, иначе английский"
 
-#: app/src\main.rs:2278
+#: app/src\main.rs:2280
 msgid "&About BlindFB"
 msgstr "&О программе BlindFB"
 
-#: app/src\main.rs:2278
+#: app/src\main.rs:2280
 msgid "About this program"
 msgstr "Об этой программе"
 
-#: app/src\main.rs:2282 app/src\shortcuts_dialog.rs:164
+#: app/src\main.rs:2284 app/src\shortcuts_dialog.rs:164
 msgid "&File"
 msgstr "&Файл"
 
-#: app/src\main.rs:2283 app/src\shortcuts_dialog.rs:165
+#: app/src\main.rs:2285 app/src\shortcuts_dialog.rs:165
 msgid "&View"
 msgstr "&Вид"
 
-#: app/src\main.rs:2284 app/src\shortcuts_dialog.rs:166
+#: app/src\main.rs:2286 app/src\shortcuts_dialog.rs:166
 msgid "&Post"
 msgstr "&Публикация"
 
-#: app/src\main.rs:2285 app/src\shortcuts_dialog.rs:167
+#: app/src\main.rs:2287 app/src\shortcuts_dialog.rs:167
 msgid "&Chat"
 msgstr "&Чат"
 
-#: app/src\main.rs:2286 app/src\shortcuts_dialog.rs:168
+#: app/src\main.rs:2288 app/src\shortcuts_dialog.rs:168
 msgid "&Backend"
 msgstr "&Модуль"
 
-#: app/src\main.rs:2287 app/src\shortcuts_dialog.rs:169
+#: app/src\main.rs:2289 app/src\shortcuts_dialog.rs:169
 msgid "&Help"
 msgstr "&Справка"
 
-#: app/src\main.rs:2464
+#: app/src\main.rs:2466
 msgid "Alerts"
 msgstr "Оповещения"
 
-#: app/src\main.rs:2476
+#: app/src\main.rs:2478
 msgid "Voice alerts on."
 msgstr "Голосовые оповещения включены."
 
-#: app/src\main.rs:2477
+#: app/src\main.rs:2479
 msgid "Voice alerts off."
 msgstr "Голосовые оповещения выключены."
 
-#: app/src\main.rs:2478
+#: app/src\main.rs:2480
 msgid "Sound alerts on."
 msgstr "Звуковые оповещения включены."
 
-#: app/src\main.rs:2479
+#: app/src\main.rs:2481
 msgid "Sound alerts off."
 msgstr "Звуковые оповещения выключены."
 
-#: app/src\main.rs:2480
+#: app/src\main.rs:2482
 msgid "List voice alerts on."
 msgstr "Голосовые оповещения о списках включены."
 
-#: app/src\main.rs:2481
+#: app/src\main.rs:2483
 msgid "List voice alerts off."
 msgstr "Голосовые оповещения о списках выключены."
 
-#: app/src\main.rs:2482
+#: app/src\main.rs:2484
 msgid "List sound alerts on."
 msgstr "Звуковые оповещения о списках включены."
 
-#: app/src\main.rs:2483
+#: app/src\main.rs:2485
 msgid "List sound alerts off."
 msgstr "Звуковые оповещения о списках выключены."
 
-#: app/src\main.rs:2484
+#: app/src\main.rs:2486
 msgid "Post voice alerts on."
 msgstr "Голосовые оповещения публикаций включены."
 
-#: app/src\main.rs:2485
+#: app/src\main.rs:2487
 msgid "Post voice alerts off."
 msgstr "Голосовые оповещения публикаций выключены."
 
-#: app/src\main.rs:2486
+#: app/src\main.rs:2488
 msgid "Post sound alerts on."
 msgstr "Звуковые оповещения публикаций включены."
 
-#: app/src\main.rs:2487
+#: app/src\main.rs:2489
 msgid "Post sound alerts off."
 msgstr "Звуковые оповещения публикаций выключены."
 
-#: app/src\main.rs:2488
+#: app/src\main.rs:2490
 msgid "Chats voice alerts on."
 msgstr "Голосовые оповещения чатов включены."
 
-#: app/src\main.rs:2489
+#: app/src\main.rs:2491
 msgid "Chats voice alerts off."
 msgstr "Голосовые оповещения чатов выключены."
 
-#: app/src\main.rs:2490
+#: app/src\main.rs:2492
 msgid "Chats sound alerts on."
 msgstr "Звуковые оповещения чатов включены."
 
-#: app/src\main.rs:2491
+#: app/src\main.rs:2493
 msgid "Chats sound alerts off."
 msgstr "Звуковые оповещения чатов выключены."
 
-#: app/src\main.rs:2492
+#: app/src\main.rs:2494
 msgid "Notifications voice alerts on."
 msgstr "Голосовые оповещения уведомлений включены."
 
-#: app/src\main.rs:2493
+#: app/src\main.rs:2495
 msgid "Notifications voice alerts off."
 msgstr "Голосовые оповещения уведомлений выключены."
 
-#: app/src\main.rs:2494
+#: app/src\main.rs:2496
 msgid "Notifications sound alerts on."
 msgstr "Звуковые оповещения уведомлений включены."
 
-#: app/src\main.rs:2495
+#: app/src\main.rs:2497
 msgid "Notifications sound alerts off."
 msgstr "Звуковые оповещения уведомлений выключены."
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:2587 app/src\main.rs:2613 app/src\main.rs:2796
+#: app/src\main.rs:2589 app/src\main.rs:2615 app/src\main.rs:2798
 #, rust-format
 msgid "Loading {view}…"
 msgstr "Загрузка: {view}…"
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:2684
+#: app/src\main.rs:2686
 #, rust-format
 msgid "Back to {view}"
 msgstr "Назад: {view}"
 
-#: app/src\main.rs:2687
+#: app/src\main.rs:2689
 msgid "No previous list to go back to."
 msgstr "Нет предыдущего списка для возврата."
 
-#: app/src\main.rs:2812
+#: app/src\main.rs:2814
 msgid "BlindFB needs an installed Chromium browser (Chrome, Brave or Edge) to run its separate browser profile. Firefox can supply your Facebook session but cannot run the backend. Install Google Chrome now?"
 msgstr "Для отдельного профиля браузера BlindFB нужен установленный браузер на Chromium (Chrome, Brave или Edge). Firefox может передать ваш сеанс Facebook, но не может запускать модуль. Установить Google Chrome сейчас?"
 
-#: app/src\main.rs:2813 app/src\main.rs:2833 app/src\main.rs:2869 app/src\main.rs:2881 app/src\main.rs:5613
+#: app/src\main.rs:2815 app/src\main.rs:2835 app/src\main.rs:2871 app/src\main.rs:2883 app/src\main.rs:5615
 msgid "Sign in"
 msgstr "Вход"
 
-#: app/src\main.rs:2823
+#: app/src\main.rs:2825
 #, rust-format
 msgid "{browser} (your default browser)"
 msgstr "{browser} (браузер по умолчанию)"
 
-#: app/src\main.rs:2829
+#: app/src\main.rs:2831
 msgid "Sign in in a new browser window"
 msgstr "Войти в новом окне браузера"
 
-#: app/src\main.rs:2835
+#: app/src\main.rs:2837
 msgid "Copy your Facebook session from which browser? You must be signed in to Facebook in that browser. Close the browser first if its cookie database is locked. In Chrome, Brave and Edge, tick \"Allow remote debugging\" if the browser asks. Or choose a new browser window to sign in directly."
 msgstr "Из какого браузера скопировать сеанс Facebook? В этом браузере нужно быть в Facebook. Если база файлов cookie заблокирована, сначала закройте браузер. В Chrome, Brave и Edge отметьте «Разрешить удалённую отладку», если браузер спросит. Или выберите новое окно браузера, чтобы войти напрямую."
 
-#: app/src\main.rs:2837
+#: app/src\main.rs:2839
 msgid "Copy your Facebook session from which browser? You must be signed in to Facebook in that browser. In Chrome, Brave and Edge, tick \"Allow remote debugging\" if the browser asks."
 msgstr "Из какого браузера скопировать сеанс Facebook? В этом браузере нужно быть авторизованным в Facebook. В Chrome, Brave и Edge отметьте «Разрешить удалённую отладку», если браузер спросит."
 
-#: app/src\main.rs:2870 app/src\main.rs:5614
+#: app/src\main.rs:2872 app/src\main.rs:5616
 msgid "Sign-in failed. Use Backend → Sign in to retry."
 msgstr "Вход не удался. Выберите Модуль → Войти, чтобы повторить."
 
-#: app/src\main.rs:2878
+#: app/src\main.rs:2880
 #, rust-format
 msgid "{browser} is open. To copy your Facebook sign-in, BlindFB has to restart {browser} with remote debugging turned on. Close every {browser} window now, then press OK. When {browser} opens again and asks whether to allow remote debugging, choose Allow."
 msgstr "{browser} открыт. Чтобы скопировать вход в Facebook, BlindFB должен перезапустить {browser} с включённой удалённой отладкой. Закройте сейчас все окна {browser} и нажмите OK. Когда {browser} откроется снова и спросит, разрешить ли удалённую отладку, выберите «Разрешить»."
 
-#: app/src\main.rs:2915 app/src\main.rs:2992
+#: app/src\main.rs:2917 app/src\main.rs:2994
 #, rust-format
 msgid "Installing {browser}…"
 msgstr "Установка {browser}…"
 
-#: app/src\main.rs:2927
+#: app/src\main.rs:2929
 msgid "Signing in through your browser…"
 msgstr "Вход через браузер…"
 
-#: app/src\main.rs:2955
+#: app/src\main.rs:2957
 #, rust-format
 msgid "{browser} (installed)"
 msgstr "{browser} (установлен)"
 
-#: app/src\main.rs:2963
+#: app/src\main.rs:2965
 msgid "Install which browser? On Linux BlindFB cannot download a browser itself, so pick a browser to see the package to install with your package manager. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session."
 msgstr "Какой браузер установить? В Linux BlindFB не может сам скачать браузер, поэтому выберите браузер, чтобы увидеть пакет для установки через ваш менеджер пакетов. Chrome, Chromium, Brave и Edge могут запускать отдельный профиль браузера BlindFB. Firefox может передать сеанс Facebook."
 
-#: app/src\main.rs:2965
+#: app/src\main.rs:2967
 msgid "Install which browser? Downloads come from the vendor. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session."
 msgstr "Какой браузер установить? Загрузка идёт с сайта разработчика. Chrome, Chromium, Brave и Edge могут запускать отдельный профиль браузера BlindFB. Firefox может передать сеанс Facebook."
 
-#: app/src\main.rs:2969 app/src\main.rs:2986
+#: app/src\main.rs:2971 app/src\main.rs:2988
 msgid "Install a browser"
 msgstr "Установить браузер"
 
-#: app/src\main.rs:3007
+#: app/src\main.rs:3009
 msgid "Wait for this section to finish loading before refreshing."
 msgstr "Дождитесь окончания загрузки раздела, прежде чем обновлять."
 
-#: app/src\main.rs:3098
+#: app/src\main.rs:3100
 msgid "Reels are already loading…"
 msgstr "Reels уже загружаются…"
 
-#: app/src\main.rs:3100
+#: app/src\main.rs:3102
 msgid "Load the reels list first, or refresh it to retry."
 msgstr "Сначала загрузите список Reels или обновите его, чтобы повторить."
 
-#: app/src\main.rs:3109
+#: app/src\main.rs:3111
 msgid "Wait for this section to load before requesting more items."
 msgstr "Дождитесь загрузки раздела, прежде чем запрашивать ещё элементы."
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:3123 app/src\main.rs:3155
+#: app/src\main.rs:3125 app/src\main.rs:3157
 #, rust-format
 msgid "Loading more {view}…"
 msgstr "Загрузка ещё: {view}…"
 
-#: app/src\main.rs:3136
+#: app/src\main.rs:3138
 msgid "Load more is available for feeds, posts, search results, notifications, friends and chat lists."
 msgstr "Загрузить ещё можно в лентах, публикациях, результатах поиска, уведомлениях, друзьях и списках чатов."
 
 #. TRANSLATORS: {action} is a "Load more…" row label such as "Load more posts".
-#: app/src\main.rs:3173
+#: app/src\main.rs:3175
 #, rust-format
 msgid "{action}: loading…"
 msgstr "{action}: загрузка…"
 
 #. TRANSLATORS: {item} is a list row (a post); the mark says it has no link to open.
-#: app/src\main.rs:3299
+#: app/src\main.rs:3301
 #, rust-format
 msgid "{item} (no link)"
 msgstr "{item} (без ссылки)"
 
-#: app/src\main.rs:3324
+#: app/src\main.rs:3326
 #, rust-format
 msgid "Actions: {actions}"
 msgstr "Действия: {actions}"
 
-#: app/src\main.rs:3346 app/src\main.rs:3779
+#: app/src\main.rs:3348 app/src\main.rs:3781
 #, rust-format
 msgid "Image description: {description}"
 msgstr "Описание изображения: {description}"
 
-#: app/src\main.rs:3349
+#: app/src\main.rs:3351
 #, rust-format
 msgid "{label}. Image description: {description}"
 msgstr "{label}. Описание изображения: {description}"
 
 #. TRANSLATORS: {notification} is a notification's text and time.
-#: app/src\main.rs:3406
+#: app/src\main.rs:3408
 #, rust-format
 msgid "Unread. {notification}"
 msgstr "Не прочитано. {notification}"
 
 #. TRANSLATORS: {name} is a chat's name in the Chats list.
-#: app/src\main.rs:3445
+#: app/src\main.rs:3447
 #, rust-format
 msgid "{name} (unread) (group)"
 msgstr "{name} (не прочитано) (группа)"
 
 #. TRANSLATORS: {name} is a chat's name in the Chats list.
-#: app/src\main.rs:3447
+#: app/src\main.rs:3449
 #, rust-format
 msgid "{name} (unread)"
 msgstr "{name} (не прочитано)"
 
 #. TRANSLATORS: {name} is a chat's name in the Chats list.
-#: app/src\main.rs:3449
+#: app/src\main.rs:3451
 #, rust-format
 msgid "{name} (group)"
 msgstr "{name} (группа)"
 
-#: app/src\main.rs:3505
+#: app/src\main.rs:3507
 #, rust-format
 msgid ""
 "Author: {author}\n"
@@ -2231,7 +2255,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src\main.rs:3516
+#: app/src\main.rs:3518
 #, rust-format
 msgid ""
 "Name: {name}\n"
@@ -2242,7 +2266,7 @@ msgstr ""
 "Ссылка: {reference}\n"
 "{info}"
 
-#: app/src\main.rs:3522
+#: app/src\main.rs:3524
 #, rust-format
 msgid ""
 "Name: {name}\n"
@@ -2251,7 +2275,7 @@ msgstr ""
 "Имя: {name}\n"
 "{info}"
 
-#: app/src\main.rs:3531
+#: app/src\main.rs:3533
 #, rust-format
 msgid ""
 "Chat: {name}\n"
@@ -2266,7 +2290,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src\main.rs:3539
+#: app/src\main.rs:3541
 #, rust-format
 msgid ""
 "Chat: {name}\n"
@@ -2283,7 +2307,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src\main.rs:3554
+#: app/src\main.rs:3556
 #, rust-format
 msgid ""
 "{name}\n"
@@ -2292,7 +2316,7 @@ msgstr ""
 "{name}\n"
 "{info}В браузере: {url}"
 
-#: app/src\main.rs:3568
+#: app/src\main.rs:3570
 #, rust-format
 msgid ""
 "Group: {name}\n"
@@ -2305,62 +2329,62 @@ msgstr ""
 "\n"
 "Откройте группу, чтобы увидеть её окно: публикации и полный список участников. Публикация в группе и её настройки — на веб-странице."
 
-#: app/src\main.rs:3659 app/src\post_dialog.rs:1837 crates/core/src\posts.rs:69
+#: app/src\main.rs:3661 app/src\post_dialog.rs:1861 crates/core/src\posts.rs:69
 msgid "Full post on Facebook"
 msgstr "Полная публикация на Facebook"
 
-#: app/src\main.rs:3873
+#: app/src\main.rs:3875
 msgid "&Links"
 msgstr "&Ссылки"
 
-#: app/src\main.rs:3873
+#: app/src\main.rs:3875
 msgid "Open a link in your browser"
 msgstr "Открыть ссылку в браузере"
 
-#: app/src\main.rs:3906
+#: app/src\main.rs:3908
 msgid "View photo f&ull screen"
 msgstr "Показать фото на весь &экран"
 
-#: app/src\main.rs:3907
+#: app/src\main.rs:3909
 msgid "Show a photo full screen, for Be My Eyes or other picture description"
 msgstr "Показать фото на весь экран для Be My Eyes или другого описания изображений"
 
-#: app/src\main.rs:4064 app/src\photo_viewer.rs:129 app/src\photo_viewer.rs:226 app/src\post_dialog.rs:1837 app/src\post_dialog.rs:1841 app/src\post_dialog.rs:1869
+#: app/src\main.rs:4066 app/src\photo_viewer.rs:129 app/src\photo_viewer.rs:226 app/src\post_dialog.rs:1861 app/src\post_dialog.rs:1865 app/src\post_dialog.rs:1893
 msgid "Photo"
 msgstr "Фото"
 
-#: app/src\main.rs:4065 app/src\photo_viewer.rs:129
+#: app/src\main.rs:4067 app/src\photo_viewer.rs:129
 #, rust-format
 msgid "Photo: {description}"
 msgstr "Фото: {description}"
 
-#: app/src\main.rs:4214 app/src\main.rs:5240 app/src\main.rs:5250 app/src\main.rs:5339 app/src\main.rs:5348 app/src\main.rs:5384 app/src\main.rs:5452 app/src\main.rs:5467 app/src\main.rs:5487 app/src\main.rs:7626 app/src\photo_viewer.rs:122 app/src\photo_viewer.rs:311
+#: app/src\main.rs:4216 app/src\main.rs:5242 app/src\main.rs:5252 app/src\main.rs:5341 app/src\main.rs:5350 app/src\main.rs:5386 app/src\main.rs:5454 app/src\main.rs:5469 app/src\main.rs:5489 app/src\main.rs:7662 app/src\photo_viewer.rs:122 app/src\photo_viewer.rs:311
 msgid "Done"
 msgstr "Готово"
 
-#: app/src\main.rs:4220
+#: app/src\main.rs:4222
 msgid "This item cannot be described."
 msgstr "Этот элемент нельзя описать."
 
-#: app/src\main.rs:4227 app/src\main.rs:5355 app/src\main.rs:5359 app/src\photo_viewer.rs:276 app/src\photo_viewer.rs:306 app/src\post_dialog.rs:1492
+#: app/src\main.rs:4229 app/src\main.rs:5357 app/src\main.rs:5361 app/src\photo_viewer.rs:276 app/src\photo_viewer.rs:306 app/src\post_dialog.rs:1509
 msgid "Describe photo"
 msgstr "Описать фото"
 
-#: app/src\main.rs:4231 app/src\post_dialog.rs:226
+#: app/src\main.rs:4233 app/src\post_dialog.rs:230
 msgid "Describing…"
 msgstr "Создаётся описание…"
 
 #. TRANSLATORS: {action} is a "Load more…" row label such as "Load more posts".
-#: app/src\main.rs:4333
+#: app/src\main.rs:4335
 #, rust-format
 msgid "{action}. Press Enter to load the next batch."
 msgstr "{action}. Нажмите Enter, чтобы загрузить следующую порцию."
 
-#: app/src\main.rs:4377
+#: app/src\main.rs:4379
 msgid "BlindFB could not find the screen where Messenger asks for your PIN. Your PIN was not checked. Open Messenger in the browser you use with BlindFB. If Messenger offers to restore your chat history, follow its prompts, then try again in BlindFB."
 msgstr "BlindFB не нашёл экран, на котором Messenger запрашивает ваш PIN-код. PIN-код не проверялся. Откройте Messenger в браузере, который вы используете с BlindFB. Если Messenger предложит восстановить историю переписки, следуйте его указаниям и повторите попытку в BlindFB."
 
-#: app/src\main.rs:4380
+#: app/src\main.rs:4382
 #, rust-format
 msgid ""
 "Messenger could not restore your history. Check the PIN, or restore history in Messenger and retry.\n"
@@ -2371,46 +2395,46 @@ msgstr ""
 "\n"
 "{error}"
 
-#: app/src\main.rs:4396
+#: app/src\main.rs:4398
 msgid "Load more reels"
 msgstr "Загрузить ещё Reels"
 
-#: app/src\main.rs:4397
+#: app/src\main.rs:4399
 msgid "Load more notifications"
 msgstr "Загрузить ещё уведомления"
 
-#: app/src\main.rs:4398
+#: app/src\main.rs:4400
 msgid "Load more friends"
 msgstr "Загрузить ещё друзей"
 
-#: app/src\main.rs:4399
+#: app/src\main.rs:4401
 msgid "Load more groups"
 msgstr "Загрузить ещё группы"
 
-#: app/src\main.rs:4400
+#: app/src\main.rs:4402
 msgid "Load more listings"
 msgstr "Загрузить ещё объявления"
 
-#: app/src\main.rs:4401
+#: app/src\main.rs:4403
 msgid "Load more conversations"
 msgstr "Загрузить ещё беседы"
 
-#: app/src\main.rs:4423
+#: app/src\main.rs:4425
 #, rust-format
 msgid "Reactions: {reactions}, comments: {comments}, shares: {shares}"
 msgstr "Реакции: {reactions}, комментарии: {comments}, репосты: {shares}"
 
-#: app/src\main.rs:4429
+#: app/src\main.rs:4431
 #, rust-format
 msgid "Reactions / comments / shares: {counts}"
 msgstr "Реакции / комментарии / репосты: {counts}"
 
-#: app/src\main.rs:4580
+#: app/src\main.rs:4582
 msgid "(nothing here)"
 msgstr "(здесь пусто)"
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:4583
+#: app/src\main.rs:4585
 #, rust-format
 msgid "{view} — {n} item"
 msgid_plural "{view} — {n} items"
@@ -2418,17 +2442,17 @@ msgstr[0] "{view} — {n} элемент"
 msgstr[1] "{view} — {n} элемента"
 msgstr[2] "{view} — {n} элементов"
 
-#: app/src\main.rs:4745
+#: app/src\main.rs:4747
 msgid "Preparing image descriptions…"
 msgstr "Подготовка описаний изображений…"
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:4868 crates/core/src\alerts.rs:121
+#: app/src\main.rs:4870 crates/core/src\alerts.rs:121
 #, rust-format
 msgid "{view}: no items to show."
 msgstr "{view}: нет элементов."
 
-#: app/src\main.rs:4874
+#: app/src\main.rs:4876
 #, rust-format
 msgid "{n} new item loaded."
 msgid_plural "{n} new items loaded."
@@ -2436,7 +2460,7 @@ msgstr[0] "Загружен {n} новый элемент."
 msgstr[1] "Загружено {n} новых элемента."
 msgstr[2] "Загружено {n} новых элементов."
 
-#: app/src\main.rs:4875 crates/core/src\alerts.rs:118
+#: app/src\main.rs:4877 crates/core/src\alerts.rs:118
 #, rust-format
 msgid "{n} item total."
 msgid_plural "{n} items total."
@@ -2444,84 +2468,84 @@ msgstr[0] "Всего {n} элемент."
 msgstr[1] "Всего {n} элемента."
 msgstr[2] "Всего {n} элементов."
 
-#: app/src\main.rs:4915
+#: app/src\main.rs:4917
 msgid "Messenger needs its history restored. Enter your PIN in the unlock dialog."
 msgstr "Messenger нужно восстановить историю. Введите PIN-код в окне разблокировки."
 
-#: app/src\main.rs:4918
+#: app/src\main.rs:4920
 msgid "Messenger history is still locked. Use Chat → Unlock encrypted chats to retry."
 msgstr "История Messenger всё ещё заблокирована. Выберите Чат → Разблокировать зашифрованные чаты, чтобы повторить."
 
-#: app/src\main.rs:4922
+#: app/src\main.rs:4924
 msgid "Messenger still blocks input after unlocking. Check your PIN or restore message history in Messenger, then retry."
 msgstr "Messenger всё ещё блокирует ввод после разблокировки. Проверьте PIN-код или восстановите историю сообщений в Messenger, затем повторите."
 
-#: app/src\main.rs:4923
+#: app/src\main.rs:4925
 msgid "Messenger history"
 msgstr "История Messenger"
 
-#: app/src\main.rs:4932
+#: app/src\main.rs:4934
 #, rust-format
 msgid "Could not update {view}. Showing earlier results."
 msgstr "Не удалось обновить {view}. Показаны прежние результаты."
 
-#: app/src\main.rs:4937 app/src\main.rs:5147 app/src\main.rs:5155 app/src\main.rs:5175 app/src\main.rs:5188 app/src\main.rs:5203 app/src\main.rs:5243 app/src\main.rs:5257 app/src\main.rs:5283 app/src\main.rs:5339 app/src\main.rs:5358 app/src\main.rs:5373 app/src\main.rs:5388 app/src\main.rs:5460 app/src\main.rs:5480 app/src\main.rs:5494 app/src\main.rs:5552 app/src\photo_viewer.rs:99 app/src\photo_viewer.rs:305 app/src\update.rs:55
+#: app/src\main.rs:4939 app/src\main.rs:5149 app/src\main.rs:5157 app/src\main.rs:5177 app/src\main.rs:5190 app/src\main.rs:5205 app/src\main.rs:5245 app/src\main.rs:5259 app/src\main.rs:5285 app/src\main.rs:5341 app/src\main.rs:5360 app/src\main.rs:5375 app/src\main.rs:5390 app/src\main.rs:5462 app/src\main.rs:5482 app/src\main.rs:5496 app/src\main.rs:5554 app/src\photo_viewer.rs:99 app/src\photo_viewer.rs:305 app/src\update.rs:55
 msgid "Error"
 msgstr "Ошибка"
 
-#: app/src\main.rs:4993
+#: app/src\main.rs:4995
 msgid "Post ready."
 msgstr "Публикация готова."
 
-#: app/src\main.rs:4996 app/src\main.rs:5366
+#: app/src\main.rs:4998 app/src\main.rs:5368
 msgid "Comment sent."
 msgstr "Комментарий отправлен."
 
-#: app/src\main.rs:5005
+#: app/src\main.rs:5007
 msgid "Like changed."
 msgstr "Отметка «Нравится» изменена."
 
-#: app/src\main.rs:5017
+#: app/src\main.rs:5019
 msgid "Facebook's translation switched. Press Translate again for the original."
 msgstr "Перевод Facebook переключён. Нажмите «Перевести» ещё раз, чтобы вернуть оригинал."
 
-#: app/src\main.rs:5025
+#: app/src\main.rs:5027
 msgid "Shared to your feed."
 msgstr "Опубликовано в вашей ленте."
 
-#: app/src\main.rs:5032 app/src\post_dialog.rs:713
+#: app/src\main.rs:5034 app/src\post_dialog.rs:717
 msgid "Share cancelled. Nothing was shared."
 msgstr "Репост отменён. Ничего не опубликовано."
 
-#: app/src\main.rs:5060
+#: app/src\main.rs:5062
 msgid "PIN accepted. Facebook is still restoring your chat history — loading your chats…"
 msgstr "PIN-код принят. Facebook ещё восстанавливает историю чатов — загрузка чатов…"
 
-#: app/src\main.rs:5062
+#: app/src\main.rs:5064
 msgid "Messenger unlocked. Loading your chats…"
 msgstr "Messenger разблокирован. Загрузка чатов…"
 
-#: app/src\main.rs:5068
+#: app/src\main.rs:5070
 msgid "PIN accepted. Facebook is still restoring your chat history; chats unlock as it finishes."
 msgstr "PIN-код принят. Facebook ещё восстанавливает историю чатов; чаты откроются по мере завершения."
 
-#: app/src\main.rs:5070
+#: app/src\main.rs:5072
 msgid "Messenger unlocked."
 msgstr "Messenger разблокирован."
 
-#: app/src\main.rs:5075
+#: app/src\main.rs:5077
 msgid "Messenger could not be unlocked."
 msgstr "Не удалось разблокировать Messenger."
 
-#: app/src\main.rs:5076 app/src\main.rs:5736
+#: app/src\main.rs:5078 app/src\main.rs:5738
 msgid "Unlock encrypted chats"
 msgstr "Разблокировать зашифрованные чаты"
 
-#: app/src\main.rs:5101
+#: app/src\main.rs:5103
 msgid "No login request is waiting."
 msgstr "Запросов на вход нет."
 
-#: app/src\main.rs:5103
+#: app/src\main.rs:5105
 #, rust-format
 msgid ""
 "This login request is no longer waiting for an answer. It may have expired or been answered already.\n"
@@ -2532,126 +2556,126 @@ msgstr ""
 "\n"
 "{page}"
 
-#: app/src\main.rs:5106 app/src\main.rs:5109 app/src\main.rs:5114 app/src\main.rs:5148 app/src\main.rs:5170 app/src\main.rs:5176
+#: app/src\main.rs:5108 app/src\main.rs:5111 app/src\main.rs:5116 app/src\main.rs:5150 app/src\main.rs:5172 app/src\main.rs:5178
 msgid "Login request"
 msgstr "Запрос на вход"
 
-#: app/src\main.rs:5126
+#: app/src\main.rs:5128
 #, rust-format
 msgid "Answering: {answer}…"
 msgstr "Ответ: {answer}…"
 
-#: app/src\main.rs:5142
+#: app/src\main.rs:5144
 msgid "Login request left unanswered."
 msgstr "Запрос на вход оставлен без ответа."
 
-#: app/src\main.rs:5156 app/src\main.rs:6274 app/src\main.rs:6317
+#: app/src\main.rs:5158 app/src\main.rs:6295 app/src\main.rs:6338
 msgid "Facebook post menu"
 msgstr "Меню публикации Facebook"
 
-#: app/src\main.rs:5163
+#: app/src\main.rs:5165
 msgid "Facebook took your answer."
 msgstr "Facebook принял ваш ответ."
 
-#: app/src\main.rs:5165
+#: app/src\main.rs:5167
 msgid "Your answer was pressed, but Facebook's login request is still showing. Open the notification again to check."
 msgstr "Ответ нажат, но запрос на вход Facebook всё ещё показан. Откройте уведомление снова, чтобы проверить."
 
-#: app/src\main.rs:5182
+#: app/src\main.rs:5184
 msgid "Debug report saved."
 msgstr "Отчёт отладки сохранён."
 
-#: app/src\main.rs:5183 app/src\main.rs:5189
+#: app/src\main.rs:5185 app/src\main.rs:5191
 msgid "Debug report"
 msgstr "Отчёт отладки"
 
-#: app/src\main.rs:5280
+#: app/src\main.rs:5282
 msgid "Removed from saved."
 msgstr "Удалено из сохранённого."
 
-#: app/src\main.rs:5354 crates/core/src\describe.rs:731
+#: app/src\main.rs:5356 crates/core/src\describe.rs:731
 msgid "This post has no photo to describe."
 msgstr "В этой публикации нет фотографий для описания."
 
-#: app/src\main.rs:5389
+#: app/src\main.rs:5391
 msgid "Join group"
 msgstr "Вступить в группу"
 
-#: app/src\main.rs:5396
+#: app/src\main.rs:5398
 #, rust-format
 msgid "Created group {name}."
 msgstr "Группа создана: {name}."
 
-#: app/src\main.rs:5405
+#: app/src\main.rs:5407
 msgid "Group creation could not be confirmed."
 msgstr "Не удалось подтвердить создание группы."
 
-#: app/src\main.rs:5410
+#: app/src\main.rs:5412
 msgid "Group could not be created."
 msgstr "Группу не удалось создать."
 
-#: app/src\main.rs:5413
+#: app/src\main.rs:5415
 msgid "Facebook may have created your group, but BlindFB could not confirm it. Check your groups before trying again."
 msgstr "Facebook мог создать вашу группу, но BlindFB не смог это подтвердить. Проверьте свои группы, прежде чем пробовать снова."
 
-#: app/src\main.rs:5424
+#: app/src\main.rs:5426
 #, rust-format
 msgid "Invited {count} friend(s) to {group}."
 msgstr "Приглашено друзей: {count}; группа: {group}."
 
-#: app/src\main.rs:5433
+#: app/src\main.rs:5435
 msgid "Invitations could not be confirmed."
 msgstr "Не удалось подтвердить приглашения."
 
-#: app/src\main.rs:5438
+#: app/src\main.rs:5440
 msgid "Invitations could not be sent."
 msgstr "Не удалось отправить приглашения."
 
-#: app/src\main.rs:5495 app/src\main.rs:7663
+#: app/src\main.rs:5497 app/src\main.rs:7699
 msgid "Leave group"
 msgstr "Выйти из группы"
 
-#: app/src\main.rs:5521
+#: app/src\main.rs:5523
 msgid "Sent"
 msgstr "Отправлено"
 
-#: app/src\main.rs:5532
+#: app/src\main.rs:5534
 msgid "Message could not be sent. Your draft and attachments have been kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit."
 msgstr "Сообщение не отправлено. Черновик и вложения сохранены. Кнопкой Вложения можно удалить файл, например больше 25 МБ — лимита Messenger."
 
-#: app/src\main.rs:5534
+#: app/src\main.rs:5536
 msgid "Message could not be sent. Your draft has been kept."
 msgstr "Сообщение не отправлено. Черновик сохранён."
 
-#: app/src\main.rs:5536
+#: app/src\main.rs:5538
 msgid "Send message"
 msgstr "Отправить сообщение"
 
-#: app/src\main.rs:5546
+#: app/src\main.rs:5548
 msgid "Message removed"
 msgstr "Сообщение удалено"
 
-#: app/src\main.rs:5565
+#: app/src\main.rs:5567
 msgid "The backend is installed but not signed in."
 msgstr "Модуль установлен, но вход не выполнен."
 
-#: app/src\main.rs:5567 app/src\main.rs:5588 app/src\main.rs:5621
+#: app/src\main.rs:5569 app/src\main.rs:5590 app/src\main.rs:5623
 msgid "Signed out. Use Backend → Sign in when ready."
 msgstr "Вы вышли. Когда будете готовы, выберите Модуль → Войти."
 
-#: app/src\main.rs:5572
+#: app/src\main.rs:5574
 msgid "Installing the Facebook backend…"
 msgstr "Установка модуля Facebook…"
 
-#: app/src\main.rs:5579
+#: app/src\main.rs:5581
 msgid "The Facebook backend could not start."
 msgstr "Не удалось запустить модуль Facebook."
 
-#: app/src\main.rs:5580
+#: app/src\main.rs:5582
 msgid "Backend startup"
 msgstr "Запуск модуля"
 
-#: app/src\main.rs:5595
+#: app/src\main.rs:5597
 #, rust-format
 msgid ""
 "The backend could not be installed automatically: {error}\n"
@@ -2660,336 +2684,336 @@ msgstr ""
 "Не удалось автоматически установить модуль: {error}\n"
 "Можно повторить через Модуль → Установить или обновить модуль."
 
-#: app/src\main.rs:5598
+#: app/src\main.rs:5600
 msgid "Backend install failed"
 msgstr "Модуль не установлен"
 
-#: app/src\main.rs:5604
+#: app/src\main.rs:5606
 msgid "Signed in."
 msgstr "Вход выполнен."
 
-#: app/src\main.rs:5609
+#: app/src\main.rs:5611
 msgid "Sign-in did not finish — see the details, or try Backend → Sign in."
 msgstr "Вход не завершён — см. подробности или попробуйте Модуль → Войти."
 
-#: app/src\main.rs:5610
+#: app/src\main.rs:5612
 msgid "Sign-in did not finish"
 msgstr "Вход не завершён"
 
-#: app/src\main.rs:5625 app/src\main.rs:5631
+#: app/src\main.rs:5627 app/src\main.rs:5633
 msgid "Browser install"
 msgstr "Установка браузера"
 
-#: app/src\main.rs:5626
+#: app/src\main.rs:5628
 msgid "Browser installation failed."
 msgstr "Не удалось установить браузер."
 
-#: app/src\main.rs:5736
+#: app/src\main.rs:5738
 msgid "Messenger PIN:"
 msgstr "PIN-код Messenger:"
 
-#: app/src\main.rs:5745
+#: app/src\main.rs:5747
 msgid "Unlock cancelled."
 msgstr "Разблокировка отменена."
 
-#: app/src\main.rs:5768
+#: app/src\main.rs:5770
 msgid "Unlocking Messenger…"
 msgstr "Разблокировка Messenger…"
 
-#: app/src\main.rs:5783
+#: app/src\main.rs:5785
 msgid "Facebook post, video or reel link (full https:// URL):"
 msgstr "Ссылка на публикацию, видео или Reels в Facebook (полный адрес https://):"
 
-#: app/src\main.rs:5784 app/src\main.rs:5798
+#: app/src\main.rs:5786 app/src\main.rs:5800
 msgid "Open Facebook link"
 msgstr "Открыть ссылку Facebook"
 
-#: app/src\main.rs:5797
+#: app/src\main.rs:5799
 msgid "Paste a full https:// Facebook post, video or reel link. This link is invalid or unsupported."
 msgstr "Вставьте полную ссылку https:// на публикацию, видео или Reels в Facebook. Эта ссылка неверна или не поддерживается."
 
-#: app/src\main.rs:5834
+#: app/src\main.rs:5836
 msgid "Reading the login request…"
 msgstr "Чтение запроса на вход…"
 
-#: app/src\main.rs:5874
+#: app/src\main.rs:5876
 msgid "This row has no link, so there is no post to open. Sponsored and suggested rows usually have none."
 msgstr "У этой строки нет ссылки, поэтому открыть нечего. У рекламных и рекомендуемых строк её обычно нет."
 
-#: app/src\main.rs:5901
+#: app/src\main.rs:5903
 msgid "Opened notification on Facebook."
 msgstr "Уведомление открыто в Facebook."
 
-#: app/src\main.rs:5925
+#: app/src\main.rs:5927
 msgid "This page has no link, so there is nothing to open."
 msgstr "У этой страницы нет ссылки, поэтому открыть нечего."
 
-#: app/src\main.rs:5926
+#: app/src\main.rs:5928
 msgid "Open page"
 msgstr "Открыть страницу"
 
-#: app/src\main.rs:5939
+#: app/src\main.rs:5941
 msgid "This row has no link, so there is nothing to open."
 msgstr "У этой строки нет ссылки, поэтому открыть нечего."
 
-#: app/src\main.rs:5940 app/src\main.rs:7580 app/src\main.rs:7590
+#: app/src\main.rs:5942 app/src\main.rs:7616 app/src\main.rs:7626
 msgid "Open"
 msgstr "Открыть"
 
-#: app/src\main.rs:5944 app/src\main.rs:5958
+#: app/src\main.rs:5946 app/src\main.rs:5960
 msgid "Opened on Facebook in your browser."
 msgstr "Открыто в Facebook в браузере."
 
-#: app/src\main.rs:5955
+#: app/src\main.rs:5957
 msgid "This profile row has no link to open."
 msgstr "У этой строки профиля нет ссылки для открытия."
 
-#: app/src\main.rs:5963
+#: app/src\main.rs:5965
 msgid "Information only. Applications or Shift+F10 opens this person's actions."
 msgstr "Только информация. Applications или Shift+F10 открывает действия для этого человека."
 
-#: app/src\main.rs:5975
+#: app/src\main.rs:5977
 msgid "This row has no link, so BlindFB cannot open, react to or comment on it. Sponsored and suggested rows usually have none."
 msgstr "У этой строки нет ссылки, поэтому BlindFB не может её открыть, отреагировать или прокомментировать. У рекламных и рекомендуемых строк её обычно нет."
 
-#: app/src\main.rs:5977
+#: app/src\main.rs:5979
 msgid "Select a post first."
 msgstr "Сначала выберите публикацию."
 
-#: app/src\main.rs:6000
+#: app/src\main.rs:6002
 msgid "Share"
 msgstr "Поделиться"
 
-#: app/src\main.rs:6012
+#: app/src\main.rs:6014
 msgid "Reaction"
 msgstr "Реакция"
 
-#: app/src\main.rs:6070
+#: app/src\main.rs:6072
 msgid "Your comment:"
 msgstr "Ваш комментарий:"
 
-#: app/src\main.rs:6176
+#: app/src\main.rs:6178
 #, rust-format
 msgid "Unfollowing {name}…"
 msgstr "Отписываюсь от {name}…"
 
-#: app/src\main.rs:6178
+#: app/src\main.rs:6180
 #, rust-format
 msgid "Following {name}…"
 msgstr "Подписываюсь на {name}…"
 
-#: app/src\main.rs:6273
+#: app/src\main.rs:6294
 msgid "This row has no link, so there is no post menu to open."
 msgstr "У этой строки нет ссылки, поэтому меню публикации открыть нельзя."
 
-#: app/src\main.rs:6282
+#: app/src\main.rs:6303
 msgid "Opening Facebook's post menu…"
 msgstr "Открытие меню публикации Facebook…"
 
-#: app/src\main.rs:6297
+#: app/src\main.rs:6318
 #, rust-format
 msgid "Done: {choice}."
 msgstr "Готово: {choice}."
 
-#: app/src\main.rs:6298 app/src\main.rs:6307
+#: app/src\main.rs:6319 app/src\main.rs:6328
 msgid "Facebook showed no menu for this post."
 msgstr "Facebook не показал меню для этой публикации."
 
-#: app/src\main.rs:6306
+#: app/src\main.rs:6327
 #, rust-format
 msgid "Facebook shows no actions to choose after {choice}."
 msgstr "После «{choice}» Facebook не предлагает действий для выбора."
 
-#: app/src\main.rs:6328
+#: app/src\main.rs:6349
 msgid "This is the post's own menu. Interested and Not interested exist only on the post's card in the News feed."
 msgstr "Это собственное меню публикации. «Интересно» и «Не интересует» есть только на карточке публикации в ленте новостей."
 
 #. TRANSLATORS: {choice} is a menu item Facebook shows as switched on.
-#: app/src\main.rs:6342
+#: app/src\main.rs:6363
 #, rust-format
 msgid "{choice} (on)"
 msgstr "{choice} (включено)"
 
-#: app/src\main.rs:6361
+#: app/src\main.rs:6382
 msgid "Facebook post menu closed."
 msgstr "Меню публикации Facebook закрыто."
 
-#: app/src\main.rs:6379
+#: app/src\main.rs:6400
 msgid "This row has no web link (it is a suggestion or ad row)."
 msgstr "У этой строки нет веб-ссылки (это рекомендация или реклама)."
 
-#: app/src\main.rs:6380
+#: app/src\main.rs:6401
 msgid "Open on Facebook"
 msgstr "Открыть в Facebook"
 
-#: app/src\main.rs:6466
+#: app/src\main.rs:6487
 msgid "Select or open a chat first."
 msgstr "Сначала выберите или откройте чат."
 
-#: app/src\main.rs:6467
+#: app/src\main.rs:6488
 msgid "Open in Messenger"
 msgstr "Открыть в Messenger"
 
-#: app/src\main.rs:6476
+#: app/src\main.rs:6497
 #, rust-format
 msgid "Opening {name} in Messenger…"
 msgstr "Открывается {name} в Messenger…"
 
-#: app/src\main.rs:6490
+#: app/src\main.rs:6511
 msgid "Archive chat"
 msgstr "Архивировать чат"
 
-#: app/src\main.rs:6490 app/src\main.rs:6508
+#: app/src\main.rs:6511 app/src\main.rs:6529
 msgid "Select a chat first."
 msgstr "Сначала выберите чат."
 
-#: app/src\main.rs:6494
+#: app/src\main.rs:6515
 #, rust-format
 msgid "Archiving {name}…"
 msgstr "Архивирование {name}…"
 
-#: app/src\main.rs:6508 app/src\main.rs:6517
+#: app/src\main.rs:6529 app/src\main.rs:6538
 msgid "Delete chat"
 msgstr "Удалить чат"
 
-#: app/src\main.rs:6514
+#: app/src\main.rs:6535
 #, rust-format
 msgid "Delete the chat with {name} permanently? This cannot be undone."
 msgstr "Удалить чат с {name} навсегда? Это действие нельзя отменить."
 
-#: app/src\main.rs:6522
+#: app/src\main.rs:6543
 #, rust-format
 msgid "Deleting {name}…"
 msgstr "Удаление {name}…"
 
-#: app/src\main.rs:6538
+#: app/src\main.rs:6559
 msgid "Poke"
 msgstr "Ткнуть"
 
-#: app/src\main.rs:6538
+#: app/src\main.rs:6559
 msgid "Select a person first."
 msgstr "Сначала выберите человека."
 
-#: app/src\main.rs:6547
+#: app/src\main.rs:6568
 #, rust-format
 msgid "Poking {name}…"
 msgstr "Тычок: {name}…"
 
-#: app/src\main.rs:6556
+#: app/src\main.rs:6577
 msgid "Select one of your posts first."
 msgstr "Сначала выберите одну из своих публикаций."
 
-#: app/src\main.rs:6561
+#: app/src\main.rs:6582
 msgid "Delete this post? Facebook moves it to the trash (permanent removal after 30 days)."
 msgstr "Удалить эту публикацию? Facebook переместит её в корзину (окончательное удаление через 30 дней)."
 
-#: app/src\main.rs:6575
+#: app/src\main.rs:6596
 msgid "Removing from saved…"
 msgstr "Удаление из сохранённого…"
 
-#: app/src\main.rs:6602 app/src\main.rs:6612
+#: app/src\main.rs:6623 app/src\main.rs:6633
 msgid "Attached files"
 msgstr "Прикреплённые файлы"
 
-#: app/src\main.rs:6609
+#: app/src\main.rs:6630
 msgid "Attached &files"
 msgstr "Прикреплённые &файлы"
 
-#: app/src\main.rs:6628
+#: app/src\main.rs:6649
 msgid "&Remove selected"
 msgstr "&Удалить выбранный"
 
-#: app/src\main.rs:6630
+#: app/src\main.rs:6651
 msgid "Remove &all"
 msgstr "Удалить &все"
 
-#: app/src\main.rs:6749
+#: app/src\main.rs:6770
 #, rust-format
 msgid "Replying to: {text}. Write your reply in the message box and send as usual."
 msgstr "Ответ на: {text}. Напишите ответ в поле сообщения и отправьте как обычно."
 
-#: app/src\main.rs:6777
+#: app/src\main.rs:6798
 msgid "Open a chat first, then write and send."
 msgstr "Сначала откройте чат, затем пишите и отправляйте."
 
-#: app/src\main.rs:6854
+#: app/src\main.rs:6875
 msgid "BlindFB cannot share this kind of item yet. Open it on Facebook to share it."
 msgstr "BlindFB пока не умеет делиться таким элементом. Откройте его в Facebook, чтобы поделиться."
 
-#: app/src\main.rs:6855 app/src\post_dialog.rs:694
+#: app/src\main.rs:6876 app/src\post_dialog.rs:698
 msgid "Share post"
 msgstr "Поделиться публикацией"
 
-#: app/src\main.rs:6877
+#: app/src\main.rs:6900
 msgid "Copy link"
 msgstr "Скопировать ссылку"
 
-#: app/src\main.rs:6882
+#: app/src\main.rs:6905
 msgid "Opened Facebook's share page in your browser."
 msgstr "В браузере открыта страница Facebook «Поделиться»."
 
-#: app/src\main.rs:6886
+#: app/src\main.rs:6909
 msgid "This item has no link to share."
 msgstr "У этого элемента нет ссылки, чтобы поделиться."
 
-#: app/src\main.rs:6887
+#: app/src\main.rs:6910
 msgid "Share on Facebook"
 msgstr "Поделиться в Facebook"
 
-#: app/src\main.rs:6903 app/src\main.rs:7559
+#: app/src\main.rs:6926 app/src\main.rs:7595
 msgid "Opened the listing in your browser."
 msgstr "Объявление открыто в браузере."
 
-#: app/src\main.rs:6928
+#: app/src\main.rs:6951
 msgid "Downloading the Facebook backend…"
 msgstr "Загрузка модуля Facebook…"
 
-#: app/src\main.rs:6955
+#: app/src\main.rs:6978
 msgid "Open a chat first."
 msgstr "Сначала откройте чат."
 
-#: app/src\main.rs:6962 app/src\post_dialog.rs:1071 app/src\shortcuts_dialog.rs:252 app/src\shortcuts_dialog.rs:469
+#: app/src\main.rs:6985 app/src\post_dialog.rs:1083 app/src\shortcuts_dialog.rs:252 app/src\shortcuts_dialog.rs:469
 msgid "no shortcut"
 msgstr "нет сочетания"
 
-#: app/src\main.rs:6980
+#: app/src\main.rs:7003
 msgid "Unread chats only"
 msgstr "Только непрочитанные чаты"
 
-#: app/src\main.rs:6991
+#: app/src\main.rs:7014
 msgid "No view has a shortcut; switch views from the View menu."
 msgstr "Ни у одного вида нет сочетания клавиш; переключайте виды из меню Вид."
 
-#: app/src\main.rs:6993
+#: app/src\main.rs:7016
 #, rust-format
 msgid "Switch views: {list}."
 msgstr "Переключение видов: {list}."
 
-#: app/src\main.rs:6997
+#: app/src\main.rs:7020
 #, rust-format
 msgid "{label}: hide BlindFB to the system tray. Bring it back with the same shortcut, from the tray icon (double-click it, or its Show / hide menu item). Change the hotkey in File, Show/hide hotkey."
 msgstr "{label}: скрыть BlindFB в область уведомлений. Верните его тем же сочетанием или через значок в области уведомлений (двойной щелчок или пункт его меню Показать / скрыть). Сочетание меняется в меню Файл, Сочетание клавиш показать/скрыть."
 
-#: app/src\main.rs:7000
+#: app/src\main.rs:7023
 msgid "The show/hide hotkey is off: bring BlindFB back from the tray icon (double-click it, or its Show / hide menu item), or turn the hotkey on in File, Show/hide hotkey."
 msgstr "Сочетание показать/скрыть отключено: верните BlindFB через значок в области уведомлений (двойной щелчок или пункт его меню Показать / скрыть) или включите сочетание в меню Файл, Сочетание клавиш показать/скрыть."
 
-#: app/src\main.rs:7008
+#: app/src\main.rs:7029
 #, rust-format
 msgid "{key}: open a Facebook post, video or reel link."
 msgstr "{key}: открыть ссылку на публикацию, видео или Reel Facebook."
 
-#: app/src\main.rs:7010
+#: app/src\main.rs:7031
 #, rust-format
 msgid "{key}: refresh."
 msgstr "{key}: обновить."
 
-#: app/src\main.rs:7011
+#: app/src\main.rs:7032
 #, rust-format
 msgid "{key}: load more."
 msgstr "{key}: загрузить ещё."
 
-#: app/src\main.rs:7014
+#: app/src\main.rs:7034
 msgid ""
 "Enter on an item: open it. Applications or Shift+F10: item actions.\n"
 "End then Enter on Load more posts or Load more reels loads the next batch.\n"
@@ -3017,377 +3041,385 @@ msgstr ""
 "Tab до Личность для комментариев покажет вашу текущую личность в группе и ограничения. Изменить личность для комментариев открывает варианты Facebook и настройку псевдонима. Продолжить применяет выбор; Отмена сохраняет черновик и адресата ответа.\n"
 "Ctrl+Enter в поле комментария отправляет. Escape закрывает окно чтения и останавливает воспроизведение."
 
-#: app/src\main.rs:7026
+#: app/src\main.rs:7046
 msgid "File, New group: choose a group name, privacy and visibility, then Create group. Tab moves between fields; Escape cancels."
 msgstr "Файл, Новая группа: выберите название, конфиденциальность и видимость, затем Создать. Tab перемещается между полями; Escape отменяет."
 
-#: app/src\main.rs:7027
+#: app/src\main.rs:7047
 msgid "Groups list, Invite friends: enter each friend's full name on its own line; names must match exactly or no invitations are sent."
 msgstr "Список групп, Пригласить друзей: введите полное имя каждого друга по отдельности; имена должны совпадать точно, иначе приглашения не отправляются."
 
-#: app/src\main.rs:7028
+#: app/src\main.rs:7048
 msgid "File, Keyboard shortcuts: change any of these shortcuts, or give any menu command one."
 msgstr "Файл, Сочетания клавиш: изменить любое из этих сочетаний или назначить сочетание любой команде меню."
 
-#: app/src\main.rs:7030
+#: app/src\main.rs:7050
 msgid "Keyboard commands"
 msgstr "Команды клавиатуры"
 
-#: app/src\main.rs:7061
+#: app/src\main.rs:7081
 msgid "Language saved. Restart BlindFB to use it."
 msgstr "Язык сохранён. Перезапустите BlindFB."
 
-#: app/src\main.rs:7062
+#: app/src\main.rs:7082
 msgid "Language"
 msgstr "Язык"
 
-#: app/src\main.rs:7069
+#: app/src\main.rs:7089
 msgid "Debug logging on. Repeat what failed, then use Help, Save debug report."
 msgstr "Журнал отладки включён. Повторите то, что не сработало, затем выберите Справка, Сохранить отчёт отладки."
 
-#: app/src\main.rs:7071
+#: app/src\main.rs:7091
 msgid "Debug logging off."
 msgstr "Журнал отладки выключен."
 
-#: app/src\main.rs:7072
+#: app/src\main.rs:7092
 msgid "Debug logging"
 msgstr "Журнал отладки"
 
-#: app/src\main.rs:7077
+#: app/src\main.rs:7097
 msgid "Save debug report"
 msgstr "Сохранить отчёт отладки"
 
 #. TRANSLATORS: a file-type filter; translate "Text files" only, keep "(*.txt)|*.txt".
-#: app/src\main.rs:7080
+#: app/src\main.rs:7100
 msgid "Text files (*.txt)|*.txt"
 msgstr "Текстовые файлы (*.txt)|*.txt"
 
-#: app/src\main.rs:7085
+#: app/src\main.rs:7105
 msgid "Saving the debug report…"
 msgstr "Сохранение отчёта отладки…"
 
-#: app/src\main.rs:7130
+#: app/src\main.rs:7150
 msgid "Copy"
 msgstr "Копировать"
 
-#: app/src\main.rs:7130 app/src\photo_viewer.rs:179
+#: app/src\main.rs:7150 app/src\photo_viewer.rs:179
 msgid "Could not copy to the clipboard."
 msgstr "Не удалось скопировать в буфер обмена."
 
-#: app/src\main.rs:7193 app/src\main.rs:7388
+#: app/src\main.rs:7213 app/src\main.rs:7422
 msgid "&Open group"
 msgstr "&Открыть группу"
 
-#: app/src\main.rs:7194
+#: app/src\main.rs:7214
 msgid "&Join group"
 msgstr "&Вступить в группу"
 
-#: app/src\main.rs:7195 app/src\main.rs:7389
+#: app/src\main.rs:7215 app/src\main.rs:7423
 msgid "&Invite friends…"
 msgstr "Пр&игласить друзей…"
 
-#: app/src\main.rs:7196 app/src\main.rs:7391
+#: app/src\main.rs:7216 app/src\main.rs:7425
 msgid "Open group on &Facebook (web)"
 msgstr "Открыть группу на &Facebook (в браузере)"
 
-#: app/src\main.rs:7204 app/src\main.rs:7315
+#: app/src\main.rs:7224 app/src\main.rs:7339
 msgid "&Profile"
 msgstr "&Профиль"
 
-#: app/src\main.rs:7205 app/src\main.rs:7316 app/src\main.rs:7400
+#: app/src\main.rs:7225 app/src\main.rs:7340 app/src\main.rs:7434
 msgid "P&osts"
 msgstr "Пу&бликации"
 
-#: app/src\main.rs:7211 app/src\main.rs:7236 app/src\main.rs:7309 app/src\main.rs:7318 app/src\main.rs:7405 app/src\post_dialog.rs:1505
+#: app/src\main.rs:7233 app/src\main.rs:7258 app/src\main.rs:7333 app/src\main.rs:7344 app/src\main.rs:7441 app/src\post_dialog.rs:1522
 msgid "Open on &Facebook (web)"
 msgstr "Открыть на &Facebook (в браузере)"
 
-#: app/src\main.rs:7218
+#: app/src\main.rs:7240
 msgid "&Open listing in browser"
 msgstr "&Открыть объявление в браузере"
 
-#: app/src\main.rs:7219
+#: app/src\main.rs:7241
 msgid "&Message seller…"
 msgstr "&Написать продавцу…"
 
-#: app/src\main.rs:7221
+#: app/src\main.rs:7243
 msgid "Share on &Facebook…"
 msgstr "Поделиться в &Facebook…"
 
-#: app/src\main.rs:7229 app/src\main.rs:7303 app/src\main.rs:7412
+#: app/src\main.rs:7251 app/src\main.rs:7327 app/src\main.rs:7448
 msgid "&Open"
 msgstr "&Открыть"
 
-#: app/src\main.rs:7287
+#: app/src\main.rs:7311
 msgid "Open author on Fa&cebook (web)"
 msgstr "Открыть автора на Fa&cebook (в браузере)"
 
-#: app/src\main.rs:7295
+#: app/src\main.rs:7319
 msgid "&Remove from saved"
 msgstr "&Удалить из сохранённого"
 
-#: app/src\main.rs:7325 app/src\shortcuts_dialog.rs:183
+#: app/src\main.rs:7353 app/src\shortcuts_dialog.rs:183
 msgid "&Archive chat"
 msgstr "&Архивировать чат"
 
-#: app/src\main.rs:7326 app/src\shortcuts_dialog.rs:184
+#: app/src\main.rs:7354 app/src\shortcuts_dialog.rs:184
 msgid "&Delete chat"
 msgstr "&Удалить чат"
 
-#: app/src\main.rs:7327 app/src\main.rs:7334 app/src\main.rs:7370
+#: app/src\main.rs:7355 app/src\main.rs:7364 app/src\main.rs:7402
 msgid "Open in &Messenger (web)"
 msgstr "Открыть в &Messenger (в браузере)"
 
-#: app/src\main.rs:7343
+#: app/src\main.rs:7373
 msgid "&Poke"
 msgstr "&Ткнуть"
 
-#: app/src\main.rs:7343
+#: app/src\main.rs:7373
 msgid "Poke &back"
 msgstr "Ткнуть в &ответ"
 
-#: app/src\main.rs:7377
+#: app/src\main.rs:7409
 msgid "Commenter &profile"
 msgstr "&Профиль комментатора"
 
-#: app/src\main.rs:7379 app/src\main.rs:7403
+#: app/src\main.rs:7411 app/src\main.rs:7439
 msgid "Follo&w"
 msgstr "Подп&исаться"
 
-#: app/src\main.rs:7380 app/src\main.rs:7404
+#: app/src\main.rs:7412 app/src\main.rs:7440
 msgid "U&nfollow"
 msgstr "Отпи&саться"
 
-#: app/src\main.rs:7381
+#: app/src\main.rs:7413
 msgid "&Message commenter"
 msgstr "&Написать комментатору"
 
-#: app/src\main.rs:7393
+#: app/src\main.rs:7414 app/src\post_dialog.rs:1447
+msgid "&Voice call commenter"
+msgstr "&Голосовой звонок комментатору"
+
+#: app/src\main.rs:7415 app/src\post_dialog.rs:1448
+msgid "Vid&eo call commenter"
+msgstr "Видео&звонок комментатору"
+
+#: app/src\main.rs:7427
 msgid "&Leave group…"
 msgstr "&Выйти из группы…"
 
-#: app/src\main.rs:7466
+#: app/src\main.rs:7502
 msgid "This group row has no link, so nobody can be invited."
 msgstr "У этой строки группы нет ссылки, поэтому никого нельзя пригласить."
 
-#: app/src\main.rs:7472
+#: app/src\main.rs:7508
 #, rust-format
 msgid "Inviting {n} friend(s) to {name}…"
 msgstr "Приглашение {n} друзей в {name}…"
 
-#: app/src\main.rs:7484
+#: app/src\main.rs:7520
 msgid "Anonymously"
 msgstr "Анонимно"
 
-#: app/src\main.rs:7484
+#: app/src\main.rs:7520
 msgid "With my name"
 msgstr "От моего имени"
 
-#: app/src\main.rs:7487
+#: app/src\main.rs:7523
 #, rust-format
 msgid "How do you want to post in {group}? Anonymous posts hide your name from group members, but group admins, moderators and Facebook can still see who you are."
 msgstr "Как вы хотите опубликовать в группе {group}? Анонимные публикации скрывают ваше имя от участников группы, но администраторы, модераторы группы и Facebook всё равно видят, кто вы."
 
-#: app/src\main.rs:7490
+#: app/src\main.rs:7526
 msgid "Post as"
 msgstr "Опубликовать как"
 
-#: app/src\main.rs:7514
+#: app/src\main.rs:7550
 msgid "Only me"
 msgstr "Только я"
 
-#: app/src\main.rs:7517
+#: app/src\main.rs:7553
 msgid "Audience"
 msgstr "Аудитория"
 
-#: app/src\main.rs:7517
+#: app/src\main.rs:7553
 msgid "Who can see this?"
 msgstr "Кто это увидит?"
 
-#: app/src\main.rs:7561
+#: app/src\main.rs:7597
 msgid "This listing row has no link to open."
 msgstr "У этой строки объявления нет ссылки для открытия."
 
-#: app/src\main.rs:7568
+#: app/src\main.rs:7604
 msgid "This row has no link, so there is no post to open."
 msgstr "У этой строки нет ссылки, поэтому открыть публикацию нельзя."
 
-#: app/src\main.rs:7579
+#: app/src\main.rs:7615
 msgid "This row has no link, so it cannot be opened."
 msgstr "У этой строки нет ссылки, поэтому её не открыть."
 
-#: app/src\main.rs:7589
+#: app/src\main.rs:7625
 msgid "BlindFB cannot read this kind of item yet. Open it in your web browser?"
 msgstr "BlindFB пока не умеет читать такой элемент. Открыть его в браузере?"
 
-#: app/src\main.rs:7606
+#: app/src\main.rs:7642
 msgid "This group row has no link, so it cannot be joined."
 msgstr "У этой строки группы нет ссылки, поэтому вступить нельзя."
 
-#: app/src\main.rs:7609
+#: app/src\main.rs:7645
 #, rust-format
 msgid "Joining {group}…"
 msgstr "Вступление в {group}…"
 
-#: app/src\main.rs:7633
+#: app/src\main.rs:7669
 msgid "Membership questions"
 msgstr "Вопросы для вступления"
 
 #. TRANSLATORS: {question} is a group's membership question, asked in a text box.
-#: app/src\main.rs:7633
+#: app/src\main.rs:7669
 #, rust-format
 msgid "{question}:"
 msgstr "{question}:"
 
-#: app/src\main.rs:7635
+#: app/src\main.rs:7671
 msgid "Join cancelled: the membership questions were not answered."
 msgstr "Вступление отменено: на вопросы для вступления не ответили."
 
-#: app/src\main.rs:7640
+#: app/src\main.rs:7676
 msgid "Submitting your answers…"
 msgstr "Отправка ответов…"
 
-#: app/src\main.rs:7653
+#: app/src\main.rs:7689
 msgid "This group row has no link, so it cannot be left."
 msgstr "У этой строки группы нет ссылки, поэтому выйти нельзя."
 
-#: app/src\main.rs:7660
+#: app/src\main.rs:7696
 #, rust-format
 msgid "Leave the group {name}? You can rejoin later, but private groups will need approval again."
 msgstr "Выйти из группы {name}? Вступить снова можно позже, но в закрытые группы снова понадобится одобрение."
 
-#: app/src\main.rs:7667
+#: app/src\main.rs:7703
 #, rust-format
 msgid "Leaving {name}…"
 msgstr "Выход из {name}…"
 
-#: app/src\main.rs:7680
+#: app/src\main.rs:7716
 msgid "This listing row has no link, so its seller cannot be messaged."
 msgstr "У этой строки объявления нет ссылки, поэтому продавцу не написать."
 
-#: app/src\main.rs:7685
+#: app/src\main.rs:7721
 #, rust-format
 msgid "Message to the seller of {listing}:"
 msgstr "Сообщение продавцу {listing}:"
 
-#: app/src\main.rs:7686
+#: app/src\main.rs:7722
 msgid "Message seller"
 msgstr "Написать продавцу"
 
-#: app/src\main.rs:7693
+#: app/src\main.rs:7729
 msgid "Messaging the seller…"
 msgstr "Отправка сообщения продавцу…"
 
-#: app/src\main.rs:7703
+#: app/src\main.rs:7739
 msgid "Listing title:"
 msgstr "Название объявления:"
 
-#: app/src\main.rs:7703 app/src\main.rs:7712 app/src\main.rs:7722 app/src\main.rs:7736 app/src\main.rs:7753 app/src\main.rs:7759 app/src\main.rs:7769
+#: app/src\main.rs:7739 app/src\main.rs:7748 app/src\main.rs:7758 app/src\main.rs:7772 app/src\main.rs:7789 app/src\main.rs:7795 app/src\main.rs:7805
 msgid "Sell on Marketplace"
 msgstr "Продать на Маркетплейсе"
 
-#: app/src\main.rs:7711
+#: app/src\main.rs:7747
 msgid "Price (0 lists it as free):"
 msgstr "Цена (0 — бесплатно):"
 
-#: app/src\main.rs:7721
+#: app/src\main.rs:7757
 msgid "Enter the price as a number, for example 40 or 12.50. Use 0 for a free listing."
 msgstr "Введите цену числом, например 40 или 12.50. Для бесплатного объявления — 0."
 
-#: app/src\main.rs:7727
+#: app/src\main.rs:7763
 msgid "New"
 msgstr "Новое"
 
-#: app/src\main.rs:7728
+#: app/src\main.rs:7764
 msgid "Used - like new"
 msgstr "Б/у — как новое"
 
-#: app/src\main.rs:7729
+#: app/src\main.rs:7765
 msgid "Used - good"
 msgstr "Б/у — хорошее"
 
-#: app/src\main.rs:7730
+#: app/src\main.rs:7766
 msgid "Used - fair"
 msgstr "Б/у — удовлетворительное"
 
-#: app/src\main.rs:7735
+#: app/src\main.rs:7771
 msgid "Condition:"
 msgstr "Состояние:"
 
-#: app/src\main.rs:7752
+#: app/src\main.rs:7788
 msgid "Category (leave empty to skip):"
 msgstr "Категория (оставьте пустым, чтобы пропустить):"
 
-#: app/src\main.rs:7758
+#: app/src\main.rs:7794
 msgid "Description (leave empty to skip):"
 msgstr "Описание (оставьте пустым, чтобы пропустить):"
 
-#: app/src\main.rs:7768
+#: app/src\main.rs:7804
 msgid "Marketplace allows at most 10 photos and videos per listing."
 msgstr "Маркетплейс разрешает не больше 10 фото и видео в объявлении."
 
-#: app/src\main.rs:7773
+#: app/src\main.rs:7809
 #, rust-format
 msgid "Listing {title} on Marketplace…"
 msgstr "Размещение {title} на Маркетплейсе…"
 
-#: app/src\main.rs:7796
+#: app/src\main.rs:7832
 msgid "Everything"
 msgstr "Всё"
 
-#: app/src\main.rs:7798
+#: app/src\main.rs:7834
 msgid "People"
 msgstr "Люди"
 
-#: app/src\main.rs:7800
+#: app/src\main.rs:7836
 msgid "Photos"
 msgstr "Фото"
 
-#: app/src\main.rs:7831
+#: app/src\main.rs:7867
 msgid "Search Facebook"
 msgstr "Поиск в Facebook"
 
-#: app/src\main.rs:7838
+#: app/src\main.rs:7874
 msgid "Search &for:"
 msgstr "&Искать:"
 
-#: app/src\main.rs:7843
+#: app/src\main.rs:7879
 msgid "Search for"
 msgstr "Искать"
 
-#: app/src\main.rs:7845
+#: app/src\main.rs:7881
 msgid "Search &in:"
 msgstr "Искать &в:"
 
-#: app/src\main.rs:7853
+#: app/src\main.rs:7889
 msgid "Search in"
 msgstr "Искать в"
 
-#: app/src\main.rs:7858
+#: app/src\main.rs:7894
 msgid "&Search"
 msgstr "&Найти"
 
-#: app/src\main.rs:7860
+#: app/src\main.rs:7896
 msgid "Search"
 msgstr "Поиск"
 
-#: app/src\main.rs:7868
+#: app/src\main.rs:7904
 msgid "C&lear field"
 msgstr "&Очистить поле"
 
-#: app/src\main.rs:7870
+#: app/src\main.rs:7906
 msgid "Clear field"
 msgstr "Очистить поле"
 
-#: app/src\main.rs:7903
+#: app/src\main.rs:7939
 msgid "Report an issue"
 msgstr "Сообщить о проблеме"
 
-#: app/src\main.rs:7906
+#: app/src\main.rs:7942
 msgid "Issue title: one line saying what went wrong or what you would like"
 msgstr "Заголовок задачи: одна строка о том, что пошло не так или чего вы хотите"
 
-#: app/src\main.rs:7915
+#: app/src\main.rs:7951
 msgid ""
 "Describe what you did, what happened, and what you expected.\n"
 "Your browser then opens GitHub with this filled in. Sign in, attach a debug report if you have one, and press Create."
@@ -3395,40 +3427,40 @@ msgstr ""
 "Опишите, что вы сделали, что произошло и что вы ожидали.\n"
 "Затем браузер откроет GitHub с заполненной задачей. Войдите, приложите отчёт отладки, если он есть, и нажмите Create."
 
-#: app/src\main.rs:7958
+#: app/src\main.rs:7994
 msgid "Enter starts a new line. Tab to OK when done."
 msgstr "Enter начинает новую строку. Когда закончите, перейдите клавишей Tab к кнопке OK."
 
-#: app/src\main.rs:7973
+#: app/src\main.rs:8009
 msgid "No OCR engine is available on this system. On Linux, install tesseract-ocr."
 msgstr "В системе нет средства распознавания текста. В Linux установите tesseract-ocr."
 
-#: app/src\main.rs:7974
+#: app/src\main.rs:8010
 msgid "OCR an image"
 msgstr "Распознать текст на изображении"
 
-#: app/src\main.rs:7980
+#: app/src\main.rs:8016
 msgid "Choose a picture file (a screenshot or a saved photo) to read the text written in it"
 msgstr "Выберите файл изображения (снимок экрана или сохранённое фото), чтобы прочитать написанный на нём текст"
 
-#: app/src\main.rs:7984
+#: app/src\main.rs:8020
 msgid "Pictures"
 msgstr "Изображения"
 
-#: app/src\main.rs:7985
+#: app/src\main.rs:8021
 msgid "All files"
 msgstr "Все файлы"
 
-#: app/src\main.rs:7995
+#: app/src\main.rs:8031
 msgid "Reading image text…"
 msgstr "Распознавание текста на изображении…"
 
-#: app/src\main.rs:8007
+#: app/src\main.rs:8043
 #, rust-format
 msgid "could not open image: {error}"
 msgstr "не удалось открыть изображение: {error}"
 
-#: app/src\main.rs:8011
+#: app/src\main.rs:8047
 #, rust-format
 msgid "OCR failed: {error}"
 msgstr "Распознавание не удалось: {error}"
@@ -3587,109 +3619,109 @@ msgstr "Не удалось запустить проигрыватель вид
 msgid "The video player disconnected. Close this post and try again."
 msgstr "Проигрыватель видео отключился. Закройте эту публикацию и попробуйте снова."
 
-#: app/src\post_dialog.rs:48
+#: app/src\post_dialog.rs:50
 msgid "&Write a comment (Ctrl+Enter to send)"
 msgstr "&Написать комментарий (Ctrl+Enter — отправить)"
 
-#: app/src\post_dialog.rs:59
+#: app/src\post_dialog.rs:61
 msgid "&Like / unlike"
 msgstr "&Нравится / не нравится"
 
-#: app/src\post_dialog.rs:60
+#: app/src\post_dialog.rs:62
 msgid "&Like"
 msgstr "&Нравится"
 
-#: app/src\post_dialog.rs:61
+#: app/src\post_dialog.rs:63
 msgid "&Unlike"
 msgstr "&Убрать «Нравится»"
 
-#: app/src\post_dialog.rs:62
+#: app/src\post_dialog.rs:64
 #, rust-format
 msgid "&Remove your reaction ({reaction})"
 msgstr "&Удалить свою реакцию ({reaction})"
 
-#: app/src\post_dialog.rs:368 app/src\post_dialog.rs:406
+#: app/src\post_dialog.rs:372 app/src\post_dialog.rs:410
 msgid "Nothing to copy yet."
 msgstr "Пока нечего копировать."
 
-#: app/src\post_dialog.rs:372
+#: app/src\post_dialog.rs:376
 msgid "Copied."
 msgstr "Скопировано."
 
-#: app/src\post_dialog.rs:387 app/src\post_dialog.rs:737
+#: app/src\post_dialog.rs:391 app/src\post_dialog.rs:741
 msgid "The post has not loaded yet. Try again in a moment."
 msgstr "Публикация ещё не загружена. Повторите через мгновение."
 
-#: app/src\post_dialog.rs:410
+#: app/src\post_dialog.rs:414
 msgid "Post and comments copied."
 msgstr "Публикация и комментарии скопированы."
 
-#: app/src\post_dialog.rs:431
+#: app/src\post_dialog.rs:435
 msgid "This comment has no link to open."
 msgstr "У этого комментария нет ссылки для открытия."
 
-#: app/src\post_dialog.rs:449
+#: app/src\post_dialog.rs:453
 #, rust-format
 msgid "Links in {author}'s comment. Enter opens the selected link in your browser"
 msgstr "Ссылки в комментарии {author}. Enter открывает выбранную ссылку в браузере"
 
-#: app/src\post_dialog.rs:456 app/src\post_dialog.rs:1008
+#: app/src\post_dialog.rs:460 app/src\post_dialog.rs:1020
 msgid "Post links. Enter opens the selected link in your browser"
 msgstr "Ссылки публикации. Enter открывает выбранную ссылку в браузере"
 
-#: app/src\post_dialog.rs:474
+#: app/src\post_dialog.rs:478
 msgid "&Pause video"
 msgstr "&Пауза"
 
-#: app/src\post_dialog.rs:476 app/src\post_dialog.rs:1032
+#: app/src\post_dialog.rs:480 app/src\post_dialog.rs:1044
 msgid "&Play video"
 msgstr "&Воспроизвести видео"
 
-#: app/src\post_dialog.rs:493
+#: app/src\post_dialog.rs:497
 msgid "Video paused."
 msgstr "Видео на паузе."
 
-#: app/src\post_dialog.rs:495 app/src\post_dialog.rs:624
+#: app/src\post_dialog.rs:499 app/src\post_dialog.rs:628
 msgid "Playing video."
 msgstr "Воспроизведение видео."
 
-#: app/src\post_dialog.rs:505 app/src\post_dialog.rs:626
+#: app/src\post_dialog.rs:509 app/src\post_dialog.rs:630
 msgid "Playback failed. Press Play to retry."
 msgstr "Воспроизведение не удалось. Нажмите Воспроизвести, чтобы повторить."
 
-#: app/src\post_dialog.rs:527
+#: app/src\post_dialog.rs:531
 msgid "Preparing video…"
 msgstr "Подготовка видео…"
 
-#: app/src\post_dialog.rs:547
+#: app/src\post_dialog.rs:551
 msgid "Downloading audio…"
 msgstr "Загрузка аудио…"
 
-#: app/src\post_dialog.rs:549
+#: app/src\post_dialog.rs:553
 msgid "Downloading video…"
 msgstr "Загрузка видео…"
 
-#: app/src\post_dialog.rs:563
+#: app/src\post_dialog.rs:567
 msgid "Loading video…"
 msgstr "Загрузка видео…"
 
-#: app/src\post_dialog.rs:566
+#: app/src\post_dialog.rs:570
 msgid "Could not load video. Press Play to retry."
 msgstr "Не удалось загрузить видео. Нажмите Воспроизвести, чтобы повторить."
 
-#: app/src\post_dialog.rs:585
+#: app/src\post_dialog.rs:589
 msgid "Could not stop video. Try Pause or close the reader."
 msgstr "Не удалось остановить видео. Попробуйте Пауза или закройте чтение."
 
-#: app/src\post_dialog.rs:587
+#: app/src\post_dialog.rs:591
 msgid "Video stopped."
 msgstr "Видео остановлено."
 
-#: app/src\post_dialog.rs:595
+#: app/src\post_dialog.rs:599
 msgid "This video could not seek."
 msgstr "Это видео нельзя перемотать."
 
-#: app/src\post_dialog.rs:600
+#: app/src\post_dialog.rs:604
 #, rust-format
 msgid "Video position: {n} second."
 msgid_plural "Video position: {n} seconds."
@@ -3697,20 +3729,20 @@ msgstr[0] "Позиция видео: {n} секунда."
 msgstr[1] "Позиция видео: {n} секунды."
 msgstr[2] "Позиция видео: {n} секунд."
 
-#: app/src\post_dialog.rs:635
+#: app/src\post_dialog.rs:639
 msgid "Video finished."
 msgstr "Видео закончилось."
 
-#: app/src\post_dialog.rs:644 app/src\post_dialog.rs:1686
+#: app/src\post_dialog.rs:648 app/src\post_dialog.rs:1710
 #, rust-format
 msgid "{error} Press Play to retry."
 msgstr "{error} Нажмите Воспроизвести, чтобы повторить."
 
-#: app/src\post_dialog.rs:682
+#: app/src\post_dialog.rs:686
 msgid "Opening Facebook's share dialog…"
 msgstr "Открытие окна Facebook «Поделиться»…"
 
-#: app/src\post_dialog.rs:691
+#: app/src\post_dialog.rs:695
 #, rust-format
 msgid ""
 "Share this post to your feed. Audience: {audience}.\n"
@@ -3719,310 +3751,310 @@ msgstr ""
 "Поделиться этой публикацией в своей ленте. Аудитория: {audience}.\n"
 "Напишите что-нибудь о ней (необязательно), затем нажмите OK:"
 
-#: app/src\post_dialog.rs:706
+#: app/src\post_dialog.rs:710
 msgid "Sharing…"
 msgstr "Публикация репоста…"
 
-#: app/src\post_dialog.rs:731
+#: app/src\post_dialog.rs:735
 msgid "Asking Facebook to translate…"
 msgstr "Запрашиваю перевод у Facebook…"
 
-#: app/src\post_dialog.rs:744
+#: app/src\post_dialog.rs:748
 msgid "Post copied."
 msgstr "Публикация скопирована."
 
-#: app/src\post_dialog.rs:746
+#: app/src\post_dialog.rs:750
 msgid "Could not copy the post."
 msgstr "Не удалось скопировать публикацию."
 
-#: app/src\post_dialog.rs:757
+#: app/src\post_dialog.rs:761
 msgid "Could not copy the link."
 msgstr "Не удалось скопировать ссылку."
 
-#: app/src\post_dialog.rs:773 app/src\post_dialog.rs:785
+#: app/src\post_dialog.rs:777 app/src\post_dialog.rs:789
 msgid "Reacting…"
 msgstr "Реакция…"
 
-#: app/src\post_dialog.rs:795
+#: app/src\post_dialog.rs:799
 msgid "Write a comment or reply first."
 msgstr "Сначала напишите комментарий или ответ."
 
-#: app/src\post_dialog.rs:817
+#: app/src\post_dialog.rs:821
 msgid "Sending comment…"
 msgstr "Отправка комментария…"
 
-#: app/src\post_dialog.rs:833
+#: app/src\post_dialog.rs:837
 msgid "Loading comment identities…"
 msgstr "Загрузка личностей для комментариев…"
 
-#: app/src\post_dialog.rs:864
+#: app/src\post_dialog.rs:868
 #, rust-format
 msgid "Reply to {author} (Ctrl+Enter to send)"
 msgstr "Ответ {author} (Ctrl+Enter — отправить)"
 
-#: app/src\post_dialog.rs:869
+#: app/src\post_dialog.rs:873
 #, rust-format
 msgid "Replying to {author}."
 msgstr "Ответ {author}."
 
-#: app/src\post_dialog.rs:873
+#: app/src\post_dialog.rs:877
 msgid "Comment copied."
 msgstr "Комментарий скопирован."
 
-#: app/src\post_dialog.rs:875
+#: app/src\post_dialog.rs:879
 msgid "Could not copy the comment."
 msgstr "Не удалось скопировать комментарий."
 
-#: app/src\post_dialog.rs:890
+#: app/src\post_dialog.rs:894
 #, rust-format
 msgid "Changing your Like on {author}'s comment…"
 msgstr "Изменение отметки «Нравится» на комментарии {author}…"
 
-#: app/src\post_dialog.rs:897
+#: app/src\post_dialog.rs:901
 msgid "Opening the commenter's profile…"
 msgstr "Открытие профиля комментатора…"
 
-#: app/src\post_dialog.rs:911
+#: app/src\post_dialog.rs:923
 #, rust-format
 msgid "Sending a friend request to {author}…"
 msgstr "Отправка запроса в друзья: {author}…"
 
-#: app/src\post_dialog.rs:914
+#: app/src\post_dialog.rs:926
 msgid "Could not verify the commenter's profile, so no friend request was sent."
 msgstr "Не удалось проверить профиль автора комментария, поэтому запрос в друзья не отправлен."
 
-#: app/src\post_dialog.rs:1005
+#: app/src\post_dialog.rs:1017
 msgid "Post lin&ks"
 msgstr "Сс&ылки публикации"
 
-#: app/src\post_dialog.rs:1013
+#: app/src\post_dialog.rs:1025
 msgid "&Open link"
 msgstr "&Открыть ссылку"
 
-#: app/src\post_dialog.rs:1014
+#: app/src\post_dialog.rs:1026
 msgid "Vie&w photo full screen"
 msgstr "Показать фото на весь экран (&W)"
 
-#: app/src\post_dialog.rs:1015
+#: app/src\post_dialog.rs:1027
 msgid "View photo full screen"
 msgstr "Показать фото на весь экран"
 
-#: app/src\post_dialog.rs:1017
+#: app/src\post_dialog.rs:1029
 msgid "&Full post"
 msgstr "&Полная публикация"
 
-#: app/src\post_dialog.rs:1023
+#: app/src\post_dialog.rs:1035
 msgid "Full post. Applications or Shift+F10 for links, comment, react, share and copy"
 msgstr "Полная публикация. Applications или Shift+F10 — ссылки, комментарий, реакция, поделиться и копирование"
 
-#: app/src\post_dialog.rs:1025
+#: app/src\post_dialog.rs:1037
 msgid "Loading post and comments…"
 msgstr "Загрузка публикации и комментариев…"
 
-#: app/src\post_dialog.rs:1028
+#: app/src\post_dialog.rs:1040
 msgid "Video player"
 msgstr "Проигрыватель видео"
 
-#: app/src\post_dialog.rs:1033
+#: app/src\post_dialog.rs:1045
 msgid "Download &video"
 msgstr "Скачать &видео"
 
-#: app/src\post_dialog.rs:1034
+#: app/src\post_dialog.rs:1046
 msgid "Download &audio only"
 msgstr "Скачать только &аудио"
 
-#: app/src\post_dialog.rs:1035
+#: app/src\post_dialog.rs:1047
 msgid "S&top video"
 msgstr "&Остановить видео"
 
-#: app/src\post_dialog.rs:1037
+#: app/src\post_dialog.rs:1049
 msgid "Back 10 seconds"
 msgstr "Назад на 10 секунд"
 
-#: app/src\post_dialog.rs:1040
+#: app/src\post_dialog.rs:1052
 msgid "Forward 10 seconds"
 msgstr "Вперёд на 10 секунд"
 
-#: app/src\post_dialog.rs:1049
+#: app/src\post_dialog.rs:1061
 msgid "Video &volume (percent)"
 msgstr "&Громкость видео (проценты)"
 
-#: app/src\post_dialog.rs:1056
+#: app/src\post_dialog.rs:1068
 msgid "Video volume, percent"
 msgstr "Громкость видео, процент"
 
-#: app/src\post_dialog.rs:1058
+#: app/src\post_dialog.rs:1070
 msgid "Video playback &speed"
 msgstr "&Скорость воспроизведения видео"
 
-#: app/src\post_dialog.rs:1066
+#: app/src\post_dialog.rs:1078
 msgid "Video playback speed"
 msgstr "Скорость воспроизведения видео"
 
-#: app/src\post_dialog.rs:1068
+#: app/src\post_dialog.rs:1080
 msgid "&Comments"
 msgstr "&Комментарии"
 
-#: app/src\post_dialog.rs:1073
+#: app/src\post_dialog.rs:1085
 #, rust-format
 msgid "Comments. {copy} copies the comment. {copy_all} copies the post and all comments. {open} opens the comment's first link. Applications or Shift+F10 for reply, like, profile, friend, copy and Facebook actions"
 msgstr "Комментарии. {copy} копирует комментарий. {copy_all} копирует публикацию и все комментарии. {open} открывает первую ссылку комментария. Applications или Shift+F10 — ответ, «Нравится», профиль, друзья, копирование и действия Facebook"
 
-#: app/src\post_dialog.rs:1088
+#: app/src\post_dialog.rs:1100
 msgid "Change comment &identity…"
 msgstr "Изменить &личность для комментариев…"
 
-#: app/src\post_dialog.rs:1089
+#: app/src\post_dialog.rs:1101
 msgid "Change comment identity"
 msgstr "Изменить личность для комментариев"
 
-#: app/src\post_dialog.rs:1091 app/src\post_dialog.rs:1096
+#: app/src\post_dialog.rs:1103 app/src\post_dialog.rs:1108
 msgid "Reader status"
 msgstr "Состояние чтения"
 
-#: app/src\post_dialog.rs:1100
+#: app/src\post_dialog.rs:1112
 msgid "&Send (Ctrl+Enter)"
 msgstr "&Отправить (Ctrl+Enter)"
 
-#: app/src\post_dialog.rs:1104
+#: app/src\post_dialog.rs:1116
 msgid "Load &more comments"
 msgstr "Загрузить ещё &комментарии"
 
-#: app/src\post_dialog.rs:1105
+#: app/src\post_dialog.rs:1117
 msgid "Copy lin&k"
 msgstr "Копировать сс&ылку"
 
-#: app/src\post_dialog.rs:1107
+#: app/src\post_dialog.rs:1119
 msgid "Tr&anslate"
 msgstr "Пере&вести"
 
-#: app/src\post_dialog.rs:1108
+#: app/src\post_dialog.rs:1120
 msgid "Ca&ncel reply"
 msgstr "&Отменить ответ"
 
-#: app/src\post_dialog.rs:1301
+#: app/src\post_dialog.rs:1314
 msgid "Could not set video volume."
 msgstr "Не удалось изменить громкость видео."
 
-#: app/src\post_dialog.rs:1314
+#: app/src\post_dialog.rs:1327
 msgid "Could not set video speed."
 msgstr "Не удалось изменить скорость видео."
 
-#: app/src\post_dialog.rs:1316
+#: app/src\post_dialog.rs:1329
 #, rust-format
 msgid "Playback speed: {rate}"
 msgstr "Скорость воспроизведения: {rate}"
 
-#: app/src\post_dialog.rs:1384
+#: app/src\post_dialog.rs:1397
 msgid "Loading more comments…"
 msgstr "Загрузка комментариев…"
 
-#: app/src\post_dialog.rs:1384
+#: app/src\post_dialog.rs:1397
 msgid "Refreshing comments…"
 msgstr "Обновление комментариев…"
 
-#: app/src\post_dialog.rs:1411
+#: app/src\post_dialog.rs:1424
 msgid "Reply to this exact comment"
 msgstr "Ответить именно на этот комментарий"
 
-#: app/src\post_dialog.rs:1415
+#: app/src\post_dialog.rs:1428
 msgid "Like this comment, or remove your Like"
 msgstr "Отметить комментарий «Нравится» или снять отметку"
 
-#: app/src\post_dialog.rs:1417
+#: app/src\post_dialog.rs:1430
 msgid "&Copy comment"
 msgstr "&Копировать комментарий"
 
-#: app/src\post_dialog.rs:1417
+#: app/src\post_dialog.rs:1430
 msgid "Copy the full comment"
 msgstr "Скопировать комментарий полностью"
 
-#: app/src\post_dialog.rs:1420 app/src\post_dialog.rs:1501
+#: app/src\post_dialog.rs:1433 app/src\post_dialog.rs:1518
 msgid "Copy &all comments"
 msgstr "Копировать &все комментарии"
 
-#: app/src\post_dialog.rs:1421
+#: app/src\post_dialog.rs:1434
 msgid "Copy the post and every comment"
 msgstr "Скопировать публикацию и все комментарии"
 
-#: app/src\post_dialog.rs:1425
+#: app/src\post_dialog.rs:1438
 msgid "Open comment on &Facebook"
 msgstr "Открыть комментарий на &Facebook"
 
-#: app/src\post_dialog.rs:1426
+#: app/src\post_dialog.rs:1439
 msgid "Open the comment permalink"
 msgstr "Открыть постоянную ссылку на комментарий"
 
-#: app/src\post_dialog.rs:1432
+#: app/src\post_dialog.rs:1445
 msgid "Open the commenter's profile"
 msgstr "Открыть профиль комментатора"
 
-#: app/src\post_dialog.rs:1437
+#: app/src\post_dialog.rs:1452
 msgid "Send the commenter a friend request"
 msgstr "Отправить комментатору запрос в друзья"
 
-#: app/src\post_dialog.rs:1442
+#: app/src\post_dialog.rs:1457
 msgid "Comment on the &post"
 msgstr "Комментировать &публикацию"
 
-#: app/src\post_dialog.rs:1443
+#: app/src\post_dialog.rs:1458
 msgid "Write a new top-level comment"
 msgstr "Написать новый комментарий верхнего уровня"
 
-#: app/src\post_dialog.rs:1474
+#: app/src\post_dialog.rs:1491
 msgid "Write a comment on this post"
 msgstr "Написать комментарий к этой публикации"
 
-#: app/src\post_dialog.rs:1479
+#: app/src\post_dialog.rs:1496
 msgid "Share with Facebook's own share dialog"
 msgstr "Поделиться через окно Facebook «Поделиться»"
 
-#: app/src\post_dialog.rs:1496
+#: app/src\post_dialog.rs:1513
 msgid "&Translate post and comments (Facebook)"
 msgstr "&Перевести публикацию и комментарии (Facebook)"
 
-#: app/src\post_dialog.rs:1500
+#: app/src\post_dialog.rs:1517
 msgid "Cop&y post text"
 msgstr "&Копировать текст публикации"
 
-#: app/src\post_dialog.rs:1565
+#: app/src\post_dialog.rs:1583
 msgid "Video loading timed out. Press Play to retry."
 msgstr "Время загрузки видео истекло. Нажмите Воспроизвести, чтобы повторить."
 
-#: app/src\post_dialog.rs:1613
+#: app/src\post_dialog.rs:1632
 msgid "Cancelling identity selection…"
 msgstr "Отмена выбора личности…"
 
-#: app/src\post_dialog.rs:1614
+#: app/src\post_dialog.rs:1633
 msgid "Updating comment identity…"
 msgstr "Обновление личности для комментариев…"
 
-#: app/src\post_dialog.rs:1696
+#: app/src\post_dialog.rs:1720
 #, rust-format
 msgid "Saved to {path}"
 msgstr "Сохранено: {path}"
 
 #. TRANSLATORS: a reply in the comments list: who wrote it, then
 #. whose comment it answers ("Bob to Ann: text — 2h")
-#: app/src\post_dialog.rs:1739
+#: app/src\post_dialog.rs:1763
 #, rust-format
 msgid "{author} to {parent}"
 msgstr "{author} отвечает пользователю {parent}"
 
-#: app/src\post_dialog.rs:1854
+#: app/src\post_dialog.rs:1878
 msgid "This group requires participation answers. Your comment draft has been kept."
 msgstr "Для участия в этой группе нужно ответить на вопросы. Черновик комментария сохранён."
 
-#: app/src\post_dialog.rs:1862 app/src\post_dialog.rs:2025
+#: app/src\post_dialog.rs:1886 app/src\post_dialog.rs:2049
 #, rust-format
 msgid "{error} Your draft has been kept."
 msgstr "{error} Черновик сохранён."
 
-#: app/src\post_dialog.rs:1947
+#: app/src\post_dialog.rs:1971
 msgid "Facebook did not expose a comment identity for this post."
 msgstr "Facebook не предоставил личность для комментариев к этой публикации."
 
-#: app/src\post_dialog.rs:1968 crates/core/src\alerts.rs:94
+#: app/src\post_dialog.rs:1992 crates/core/src\alerts.rs:94
 #, rust-format
 msgid "{n} comment loaded."
 msgid_plural "{n} comments loaded."
@@ -4030,27 +4062,27 @@ msgstr[0] "Загружен {n} комментарий."
 msgstr[1] "Загружено {n} комментария."
 msgstr[2] "Загружено {n} комментариев."
 
-#: app/src\post_dialog.rs:1970
+#: app/src\post_dialog.rs:1994
 msgid "More comments may be available. Use Load more comments."
 msgstr "Возможно, есть ещё комментарии. Нажмите Загрузить ещё комментарии."
 
-#: app/src\post_dialog.rs:1996
+#: app/src\post_dialog.rs:2020
 msgid "Answers submitted. Refresh to check whether your comment posted. Your draft has been kept."
 msgstr "Ответы отправлены. Обновите, чтобы проверить, опубликован ли комментарий. Черновик сохранён."
 
-#: app/src\post_dialog.rs:1998
+#: app/src\post_dialog.rs:2022
 msgid "Participation review cancelled. Your comment draft has been kept."
 msgstr "Ответы на вопросы для участия отменены. Черновик комментария сохранён."
 
-#: app/src\post_dialog.rs:2006
+#: app/src\post_dialog.rs:2030
 msgid "Choose your comment identity. Your draft has been kept."
 msgstr "Выберите личность для комментариев. Черновик сохранён."
 
-#: app/src\post_dialog.rs:2018
+#: app/src\post_dialog.rs:2042
 msgid "Identity selection cancelled. Your draft has been kept."
 msgstr "Выбор личности отменён. Черновик сохранён."
 
-#: app/src\post_dialog.rs:2019
+#: app/src\post_dialog.rs:2043
 msgid "Comment identity refreshed. Your draft has been kept."
 msgstr "Личность для комментариев обновлена. Черновик сохранён."
 
@@ -4712,67 +4744,67 @@ msgstr "У Chromium нет официального установщика дл�
 msgid "browser installs are not supported on this system"
 msgstr "установка браузеров в этой системе не поддерживается"
 
-#: crates/core/src\chat_voice.rs:125
+#: crates/core/src\chat_voice.rs:132
 msgid "Messenger voice controls require a specific conversation."
 msgstr "Голосовому управлению Messenger нужна конкретная переписка."
 
-#: crates/core/src\chat_voice.rs:159
+#: crates/core/src\chat_voice.rs:166
 msgid "Messenger voice controls disconnected. Refresh the chat to reconnect."
 msgstr "Голосовое управление Messenger отключилось. Обновите чат, чтобы переподключиться."
 
-#: crates/core/src\chat_voice.rs:347
+#: crates/core/src\chat_voice.rs:363
 msgid "Messenger opened a different conversation. Refresh the chat to reconnect."
 msgstr "Messenger открыл другую переписку. Обновите чат, чтобы переподключиться."
 
-#: crates/core/src\chat_voice.rs:351
+#: crates/core/src\chat_voice.rs:367
 msgid "Messenger could not play that voice message."
 msgstr "Messenger не смог воспроизвести это голосовое сообщение."
 
-#: crates/core/src\chat_voice.rs:352
+#: crates/core/src\chat_voice.rs:368
 msgid "Messenger's voice recorder is unavailable in this conversation."
 msgstr "Диктофон Messenger недоступен в этой переписке."
 
-#: crates/core/src\chat_voice.rs:353
+#: crates/core/src\chat_voice.rs:369
 msgid "Stop or discard the recording before using this control."
 msgstr "Остановите или удалите запись, прежде чем использовать эту кнопку."
 
-#: crates/core/src\chat_voice.rs:355
+#: crates/core/src\chat_voice.rs:371
 msgid "Messenger could not start recording. Check microphone access for your browser in system settings."
 msgstr "Messenger не смог начать запись. Проверьте доступ браузера к микрофону в настройках системы."
 
-#: crates/core/src\chat_voice.rs:358
+#: crates/core/src\chat_voice.rs:374
 msgid "Messenger did not confirm the voice message. Check the conversation before retrying."
 msgstr "Messenger не подтвердил голосовое сообщение. Проверьте переписку, прежде чем повторить."
 
-#: crates/core/src\chat_voice.rs:360
+#: crates/core/src\chat_voice.rs:376
 msgid "Messenger shows no call button in this conversation."
 msgstr "В этой беседе Messenger не показывает кнопку звонка."
 
-#: crates/core/src\chat_voice.rs:362
+#: crates/core/src\chat_voice.rs:378
 msgid "Messenger did not open its call window. Try again, or use Open chat in Messenger (web)."
 msgstr "Messenger не открыл окно звонка. Попробуйте ещё раз или используйте Открыть чат в Messenger (в браузере)."
 
-#: crates/core/src\chat_voice.rs:365
+#: crates/core/src\chat_voice.rs:381
 msgid "The call needs your microphone. Check microphone access for your browser in system settings."
 msgstr "Для звонка нужен микрофон. Проверьте доступ браузера к микрофону в настройках системы."
 
-#: crates/core/src\chat_voice.rs:368
+#: crates/core/src\chat_voice.rs:384
 msgid "A video call needs your camera. Check camera access for your browser in system settings."
 msgstr "Для видеозвонка нужна камера. Проверьте доступ браузера к камере в настройках системы."
 
-#: crates/core/src\chat_voice.rs:370
+#: crates/core/src\chat_voice.rs:386
 msgid "A call is already in progress. Hang up first."
 msgstr "Звонок уже идёт. Сначала завершите его."
 
-#: crates/core/src\chat_voice.rs:371
+#: crates/core/src\chat_voice.rs:387
 msgid "No call is ringing."
 msgstr "Входящего звонка нет."
 
-#: crates/core/src\chat_voice.rs:373
+#: crates/core/src\chat_voice.rs:389
 msgid "Messenger's Answer button was not found. Use Open chat in Messenger (web) to answer."
 msgstr "Кнопка ответа Messenger не найдена. Чтобы ответить, используйте Открыть чат в Messenger (в браузере)."
 
-#: crates/core/src\chat_voice.rs:375
+#: crates/core/src\chat_voice.rs:391
 #, rust-format
 msgid "Messenger voice controls reported an error: {error}"
 msgstr "Голосовое управление Messenger сообщило об ошибке: {error}"
@@ -4998,7 +5030,7 @@ msgstr "Facebook не подтвердил создание группы. Про
 msgid "Facebook did not confirm that the invitations were sent."
 msgstr "Facebook не подтвердил отправку приглашений."
 
-#: crates/core/src\i18n.rs:176 crates/core/src\i18n.rs:177
+#: crates/core/src\i18n.rs:173 crates/core/src\i18n.rs:174
 #, rust-format
 msgid "{n} item"
 msgid_plural "{n} items"

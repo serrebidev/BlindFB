@@ -180,6 +180,8 @@ const ID_LANG_FRENCH: i32 = 10096;
 const ID_LANG_RUSSIAN: i32 = 10120;
 const ID_LANG_ESTONIAN: i32 = 10121;
 const ID_LANG_DUTCH: i32 = 10140;
+const ID_VOICE_CALL: i32 = 10141;
+const ID_VIDEO_CALL: i32 = 10142;
 const ID_SHORTCUTS: i32 = 10122;
 const ID_SETTINGS: i32 = 10138;
 const ID_UNSAVE: i32 = 10139;
@@ -6249,6 +6251,25 @@ fn message_target(view: &View, record: &Record) -> (String, String) {
     }
 }
 
+/// Ring the selected person, or the open chat, from the chat window: video when true.
+fn call_selected(ui: &Ui, video: bool) {
+    let view = ui.state.borrow().view.clone();
+    let (id, name, group) = match &view {
+        View::ChatWith(id, name) => (id.clone(), name.clone(), false),
+        _ => {
+            let Some((_, record)) = selected(ui) else {
+                return;
+            };
+            let (id, name) = message_target(&view, &record);
+            let chats = matches!(view, View::Chats | View::ArchivedChats | View::ActiveChats);
+            (id, name, chats && record.field(1).contains('g'))
+        }
+    };
+    if !name.is_empty() {
+        chat_dialog::call(ui, id, name, group, video);
+    }
+}
+
 fn message_selected(ui: &Ui) {
     let Some((_, record)) = selected(ui) else {
         return;
@@ -6864,6 +6885,8 @@ fn handle_menu(ui: &Ui, id: i32) {
         ID_UNFOLLOW => follow_selected(ui, true),
         ID_AUTHOR_POSTS => posts_selected(ui),
         ID_MESSAGE => message_selected(ui),
+        ID_VOICE_CALL => call_selected(ui, false),
+        ID_VIDEO_CALL => call_selected(ui, true),
         ID_DELETE => delete_selected(ui),
         ID_UNSAVE => unsave_selected(ui),
         ID_COPY_TEXT => {
@@ -7201,6 +7224,8 @@ fn show_item_menu(ui: &Ui) {
                         (ID_PROFILE, t("&Profile")),
                         (ID_AUTHOR_POSTS, t("P&osts")),
                         (ID_MESSAGE, t("&Message")),
+                        (ID_VOICE_CALL, t("&Voice call")),
+                        (ID_VIDEO_CALL, t("Vid&eo call")),
                     ];
                     if record.field(3) == "profile" {
                         items.push((ID_COMMENT_FRIEND, t("Add &friend")));
@@ -7277,6 +7302,8 @@ fn show_item_menu(ui: &Ui) {
                     (ID_PROFILE, t("Author &profile")),
                     (ID_AUTHOR_POSTS, t("Author's p&osts")),
                     (ID_MESSAGE, t("&Message author")),
+                    (ID_VOICE_CALL, t("&Voice call author")),
+                    (ID_VIDEO_CALL, t("Vid&eo call author")),
                     (0, String::new()),
                     (ID_COPY_TEXT, t("Cop&y text")),
                     (ID_COPY_LINK, t("Copy &link")),
@@ -7312,6 +7339,8 @@ fn show_item_menu(ui: &Ui) {
                 (ID_PROFILE, t("&Profile")),
                 (ID_AUTHOR_POSTS, t("P&osts")),
                 (ID_MESSAGE, t("&Message")),
+                (ID_VOICE_CALL, t("&Voice call")),
+                (ID_VIDEO_CALL, t("Vid&eo call")),
                 (ID_WEB_PERSON, t("Open on &Facebook (web)")),
             ],
         ),
@@ -7319,6 +7348,8 @@ fn show_item_menu(ui: &Ui) {
             &menu,
             &[
                 (ID_OPEN_CHAT, t("&Open chat")),
+                (ID_VOICE_CALL, t("&Voice call")),
+                (ID_VIDEO_CALL, t("Vid&eo call")),
                 (ID_ARCHIVE_CHAT, t("&Archive chat")),
                 (ID_DELETE_CHAT, t("&Delete chat")),
                 (ID_WEB_CHAT, t("Open in &Messenger (web)")),
@@ -7328,6 +7359,8 @@ fn show_item_menu(ui: &Ui) {
             &menu,
             &[
                 (ID_OPEN_CHAT, t("&Open chat")),
+                (ID_VOICE_CALL, t("&Voice call")),
+                (ID_VIDEO_CALL, t("Vid&eo call")),
                 (ID_WEB_CHAT, t("Open in &Messenger (web)")),
             ],
         ),
@@ -7363,6 +7396,8 @@ fn show_item_menu(ui: &Ui) {
                 &menu,
                 &[
                     (ID_COPY_TEXT, t("Cop&y message")),
+                    (ID_VOICE_CALL, t("&Voice call")),
+                    (ID_VIDEO_CALL, t("Vid&eo call")),
                     (ID_UNSEND, t("&Unsend my last message…")),
                     (ID_WEB_CHAT, t("Open in &Messenger (web)")),
                 ],
@@ -7376,6 +7411,8 @@ fn show_item_menu(ui: &Ui) {
                 (ID_FOLLOW, t("Follo&w")),
                 (ID_UNFOLLOW, t("U&nfollow")),
                 (ID_MESSAGE, t("&Message commenter")),
+                (ID_VOICE_CALL, t("&Voice call commenter")),
+                (ID_VIDEO_CALL, t("Vid&eo call commenter")),
                 (ID_COPY_TEXT, t("Cop&y text")),
             ],
         ),
@@ -7396,6 +7433,8 @@ fn show_item_menu(ui: &Ui) {
                 (ID_CATEGORIES, t("Cate&gories…")),
                 (ID_AUTHOR_POSTS, t("P&osts")),
                 (ID_MESSAGE, t("&Message")),
+                (ID_VOICE_CALL, t("&Voice call")),
+                (ID_VIDEO_CALL, t("Vid&eo call")),
                 (ID_COMMENT_FRIEND, t("Add &friend")),
                 (ID_FOLLOW, t("Follo&w")),
                 (ID_UNFOLLOW, t("U&nfollow")),
