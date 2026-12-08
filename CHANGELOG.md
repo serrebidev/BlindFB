@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.167 - 2026-12-08
+
+- A long chat message no longer reports "not confirmed: the message did not show up as sent" after it was sent. A long message fills the whole width of its bubble, so the backend did not recognise it as yours and gave up waiting, and trying again sent it twice. Backend 0.1.5-blindfb.122.
+
 ## v0.7.166 - 2026-12-08
 
 - Chat with this person joins the context menus of friends, profiles, search results, post authors (Chat with author), commenters (Chat with commenter) and group members. It opens the chat window with that person, the one with voice messages and calls, where Message shows the conversation in the main list.
