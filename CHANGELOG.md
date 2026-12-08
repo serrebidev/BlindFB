@@ -4,6 +4,13 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.164 - 2026-12-08
+
+- Voice and video calls in the chat window. **Voice call** and **Video call** start a Messenger call to the open conversation, and **Hang up** ends it. You no longer have to switch to Messenger in your browser. Calls use BlindFB's own hidden browser, your default microphone and speakers, and your camera for video. The status line follows the call: calling, connected, Messenger's own call words, and the end of the call.
+- Incoming calls ring in an open chat window. BlindFB announces the caller, and **Answer call** or **Decline call** handles the call. With voice or sound alerts on, the call is also spoken or chimed. Incoming calls are only noticed while a chat window is open.
+- Dutch (Nederlands) is now an interface language: Help > Language: Nederlands. Image descriptions are written in Dutch when Dutch is chosen.
+- The French, Russian and Estonian translations are complete again, including the keyboard help text.
+
 ## v0.7.163 - 2026-12-07
 
 - Posts loaded with Load more in a group's window get their image descriptions again. Since 0.7.162 only the first few posts of that window were described, so the photos of newly loaded posts were left out.

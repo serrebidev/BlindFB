@@ -6,6 +6,23 @@ use serde_json::{Value, json};
 
 const SCRIPT: &str = include_str!("chat_voice.js");
 const ORIGIN: &str = "https://www.facebook.com";
+/// Run in Messenger's call window: its first lines of text (timers left out) and whether
+/// someone else can be heard, from a playing media element with a live audio track.
+const CALL_STATE: &str = r#"(() => {
+    const text = (document.body?.innerText || '').split('\n').map(s => s.trim())
+        .filter(s => s && !/^\d{1,2}(?::\d{2}){1,2}$/.test(s)).slice(0, 3).join('. ');
+    const connected = [...document.querySelectorAll('audio,video')].some(m => !m.muted
+        && m.srcObject?.getAudioTracks?.().some(t => t.readyState === 'live'));
+    return {connected, text};
+})()"#;
+/// Press the call window's own End call button; the window is closed afterwards anyway.
+const HANG_UP: &str = r#"(() => {
+    const END = /^(end call|leave call|hang up|raccrocher|terminer l['’]appel|quitter l['’]appel|завершить (?:звонок|вызов)|lõpeta kõne|ukončit hovor|ukončiť hovor|kết thúc cuộc gọi|(?:gesprek|oproep) beëindigen|ophangen)$/i;
+    const end = [...document.querySelectorAll('button,[role=button]')]
+        .find(e => END.test((e.getAttribute('aria-label') || e.innerText || '').trim()));
+    end?.click();
+    return {clicked: !!end};
+})()"#;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {
@@ -17,6 +34,11 @@ pub enum Action {
     Stop,
     Discard,
     Send,
+    /// Start a call from the thread header; true for video.
+    Call(bool),
+    Answer,
+    Decline,
+    HangUp,
     Close,
 }
 
@@ -25,11 +47,22 @@ pub struct Session {
     chat: String,
     open: bool,
     microphone: bool,
+    /// The target id of Messenger's call window while a call is up.
+    call: Option<String>,
+    /// Permissions granted for the call, put back to "prompt" when it ends.
+    call_permissions: Vec<&'static str>,
 }
 
 impl Session {
     pub fn new(id: u64, chat: String) -> Self {
-        Self { page: format!("chat-{id}"), chat, open: false, microphone: false }
+        Self {
+            page: format!("chat-{id}"),
+            chat,
+            open: false,
+            microphone: false,
+            call: None,
+            call_permissions: Vec::new(),
+        }
     }
 
     pub fn run(&mut self, fb: &Fb, action: Action, clip: &str) -> Result<String, String> {
@@ -46,7 +79,10 @@ impl Session {
                 }
                 self.eval(fb, "read", json!(count), false)
             }
-            Action::Pulse => self.eval(fb, "pulse", Value::Null, true),
+            Action::Pulse => self.eval(fb, "pulse", Value::Null, true).map(|mut value| {
+                self.watch_call(fb, &mut value);
+                value
+            }),
             Action::Play => self.eval(fb, "play", json!(clip), true),
             Action::StopPlayback => self.eval(fb, "stop-playback", Value::Null, false),
             Action::Start => self.start(fb),
@@ -61,7 +97,19 @@ impl Session {
                 response
             }
             Action::Send => self.eval(fb, "send", Value::Null, true),
+            Action::Call(video) => self.start_call(fb, "call", video),
+            Action::Answer => match self.eval(fb, "invite", Value::Null, false) {
+                Ok(invite) if invite["error"].is_string() => Ok(invite),
+                Ok(invite) => self.start_call(fb, "answer", invite["ringing"]["video"] == true),
+                Err(error) => Err(error),
+            },
+            Action::Decline => self.eval(fb, "decline", Value::Null, true),
+            Action::HangUp => {
+                self.hang_up(fb);
+                return Ok(json!({"call": "ended"}).to_string());
+            }
             Action::Close => {
+                self.hang_up(fb);
                 self.close(fb);
                 return Ok(String::new());
             }
@@ -146,9 +194,136 @@ impl Session {
         response
     }
 
+    /// Start a call ("call") or answer the ringing one ("answer"), then find the call
+    /// window Messenger opens from this tab. Microphone, and camera for video, are
+    /// granted for the call when the browser would otherwise ask.
+    fn start_call(&mut self, fb: &Fb, action: &str, video: bool) -> Result<Value, String> {
+        if self.call.is_some() {
+            return Ok(json!({"error": "in-call"}));
+        }
+        let result = (|| {
+            let before = self.call_windows(fb)?;
+            let names: &[&'static str] =
+                if video { &["microphone", "camera"] } else { &["microphone"] };
+            for &name in names {
+                let permission = self.eval(fb, "permission", json!(name), false)?;
+                if permission["error"].is_string() {
+                    return Ok(permission);
+                }
+                match permission["permission"].as_str() {
+                    Some("granted") => {}
+                    Some("prompt") => {
+                        self.set_permission(fb, name, "granted")?;
+                        self.call_permissions.push(name);
+                    }
+                    _ => return Ok(json!({"error": format!("call-{name}")})),
+                }
+            }
+            let response = self.eval(fb, action, json!(video), true)?;
+            if response["error"].is_string() {
+                return Ok(response);
+            }
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+            while std::time::Instant::now() < deadline {
+                std::thread::sleep(std::time::Duration::from_millis(300));
+                if let Some(id) = self.call_windows(fb)?.into_iter().find(|id| !before.contains(id))
+                {
+                    self.call = Some(id);
+                    return Ok(json!({"call": "calling"}));
+                }
+            }
+            Ok(json!({"error": "call-window"}))
+        })();
+        if self.call.is_none() {
+            self.restore_call_permissions(fb);
+        }
+        result
+    }
+
+    /// Windows this tab opened: Messenger's call window is a popup of the chat tab.
+    fn call_windows(&self, fb: &Fb) -> Result<Vec<String>, String> {
+        let info = self.cdp(fb, "Target.getTargetInfo", json!({}))?;
+        let me = info["targetInfo"]["targetId"].as_str().unwrap_or_default().to_owned();
+        let endpoint = fb.browser_endpoint()?;
+        let targets = crate::browsers::cdp_call(&endpoint, "Target.getTargets", &json!({}))?;
+        Ok(targets["targetInfos"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|t| t["type"] == "page" && !me.is_empty() && t["openerId"] == me.as_str())
+            .filter_map(|t| t["targetId"].as_str().map(str::to_owned))
+            .collect())
+    }
+
+    fn call_eval(&self, fb: &Fb, id: &str, script: &str) -> Result<Value, String> {
+        let (port, _) = fb.browser_endpoint()?;
+        let params = json!({"expression": script, "returnByValue": true, "userGesture": true});
+        let page = (port, format!("/devtools/page/{id}"));
+        let response = crate::browsers::cdp_call(&page, "Runtime.evaluate", &params)?;
+        Ok(response["result"]["value"].clone())
+    }
+
+    /// Add the call's state to a pulse: "calling" or "connected" with the call window's
+    /// own words, or "ended" once the window is gone.
+    fn watch_call(&mut self, fb: &Fb, value: &mut Value) {
+        let Some(id) = self.call.clone() else { return };
+        match self.call_eval(fb, &id, CALL_STATE) {
+            Ok(state) => {
+                value["call"] =
+                    json!(if state["connected"] == true { "connected" } else { "calling" });
+                value["call_text"] = state["text"].clone();
+            }
+            Err(_) => {
+                let gone = fb
+                    .browser_endpoint()
+                    .and_then(|endpoint| {
+                        crate::browsers::cdp_call(&endpoint, "Target.getTargets", &json!({}))
+                    })
+                    .is_ok_and(|targets| {
+                        !targets["targetInfos"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .any(|t| t["targetId"] == id.as_str())
+                    });
+                if gone {
+                    self.call = None;
+                    self.restore_call_permissions(fb);
+                    value["call"] = json!("ended");
+                }
+            }
+        }
+    }
+
+    fn hang_up(&mut self, fb: &Fb) {
+        if let Some(id) = self.call.take() {
+            if self.call_eval(fb, &id, HANG_UP).is_ok_and(|done| done["clicked"] == true) {
+                std::thread::sleep(std::time::Duration::from_millis(800));
+            }
+            // Closing the call window ends the call even when no End call button was found.
+            if let Ok(endpoint) = fb.browser_endpoint() {
+                let _ = crate::browsers::cdp_call(
+                    &endpoint,
+                    "Target.closeTarget",
+                    &json!({"targetId": id}),
+                );
+            }
+        }
+        self.restore_call_permissions(fb);
+    }
+
+    fn restore_call_permissions(&mut self, fb: &Fb) {
+        for name in std::mem::take(&mut self.call_permissions) {
+            let _ = self.set_permission(fb, name, "prompt");
+        }
+    }
+
     fn set_mic(&self, fb: &Fb, setting: &str) -> Result<(), String> {
-        let params =
-            json!({"permission": {"name": "microphone"}, "setting": setting, "origin": ORIGIN});
+        self.set_permission(fb, "microphone", setting)
+    }
+
+    fn set_permission(&self, fb: &Fb, name: &str, setting: &str) -> Result<(), String> {
+        let params = json!({"permission": {"name": name}, "setting": setting, "origin": ORIGIN});
         match self.cdp(fb, "Browser.setPermission", params.clone()) {
             Ok(_) => Ok(()),
             // The tab can expire during a reconnect while our permission override is active.
@@ -197,6 +372,21 @@ pub fn message(code: &str) -> String {
         ),
         "send" => t(
             "Messenger did not confirm the voice message. Check the conversation before retrying.",
+        ),
+        "no-call" => t("Messenger shows no call button in this conversation."),
+        "call-window" => t(
+            "Messenger did not open its call window. Try again, or use Open chat in Messenger (web).",
+        ),
+        "call-microphone" => t(
+            "The call needs your microphone. Check microphone access for your browser in system settings.",
+        ),
+        "call-camera" => t(
+            "A video call needs your camera. Check camera access for your browser in system settings.",
+        ),
+        "in-call" => t("A call is already in progress. Hang up first."),
+        "no-invite" => t("No call is ringing."),
+        "no-answer" => t(
+            "Messenger's Answer button was not found. Use Open chat in Messenger (web) to answer.",
         ),
         _ => tf!("Messenger voice controls reported an error: {error}", error = code),
     }

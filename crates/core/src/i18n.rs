@@ -1,5 +1,5 @@
-//! Interface language: BlindFB's own words in English, French, Russian or
-//! Estonian, through patois.
+//! Interface language: BlindFB's own words in English, French, Russian,
+//! Estonian or Dutch, through patois.
 //!
 //! Text the user sees is written in English in the code and looked up in the
 //! catalog `app/locale/<lang>/LC_MESSAGES/blindfb.po`:
@@ -31,6 +31,7 @@ pub enum Language {
     French,
     Russian,
     Estonian,
+    Dutch,
 }
 
 impl Language {
@@ -41,6 +42,7 @@ impl Language {
             Self::French => "fr",
             Self::Russian => "ru",
             Self::Estonian => "et",
+            Self::Dutch => "nl",
         }
     }
 
@@ -50,6 +52,7 @@ impl Language {
             "fr" => Self::French,
             "ru" => Self::Russian,
             "et" => Self::Estonian,
+            "nl" => Self::Dutch,
             _ => Self::System,
         }
     }
@@ -62,6 +65,7 @@ impl Language {
             Self::French => "fr".to_owned(),
             Self::Russian => "ru".to_owned(),
             Self::Estonian => "et".to_owned(),
+            Self::Dutch => "nl".to_owned(),
         }
     }
 }
@@ -106,10 +110,7 @@ pub fn __fill(text: String, values: &[(&str, String)]) -> String {
         let after = &rest[open + 1..];
         let filled = after.find('}').and_then(|close| {
             let name = &after[..close];
-            values
-                .iter()
-                .find(|(key, _)| *key == name)
-                .map(|(_, value)| (value, close))
+            values.iter().find(|(key, _)| *key == name).map(|(_, value)| (value, close))
         });
         match filled {
             Some((value, close)) => {
@@ -181,6 +182,7 @@ mod tests {
             Language::French,
             Language::Russian,
             Language::Estonian,
+            Language::Dutch,
         ] {
             assert_eq!(Language::from_code(language.code()), language);
         }

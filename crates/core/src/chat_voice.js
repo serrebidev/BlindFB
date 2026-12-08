@@ -22,8 +22,15 @@
         }
     }
 
+    // Messenger's call controls. English verified live 2026-12-08 (thread header, and
+    // the RTWebIncomingCallDialogContainer bundle); other languages are best effort.
+    const VOICE_CALL = /^(start a voice call|audio call|démarrer un appel (?:vocal|audio)|appel audio|начать (?:голосовой |аудио)?звонок|аудиозвонок|alusta häälkõnet|häälkõne|zahájit hlasový hovor|začať hlasový hovor|bắt đầu gọi thoại|(?:een )?spraakoproep starten|(?:een )?audiogesprek starten|bellen)$/i;
+    const VIDEO_CALL = /^(start a video call|video call|démarrer un appel vidéo|appel vidéo|начать видеозвонок|видеозвонок|alusta videokõnet|videokõne|zahájit videohovor|začať videohovor|bắt đầu gọi video|(?:een )?videogesprek starten|(?:een )?video-oproep starten|videobellen)$/i;
+    const ACCEPT = /^(accept|answer|accepter|répondre|принять|ответить|nõustu|võta vastu|přijmout|prijať|chấp nhận|trả lời|accepteren|aannemen|opnemen)$/i;
+    const DECLINE = /^(decline|refuser|ignorer|отклонить|keeldu|lükka tagasi|odmítnout|odmietnuť|từ chối|weigeren|afwijzen)$/i;
+
     if (typeof module === 'object' && typeof window === 'undefined') {
-        module.exports = {Tail};
+        module.exports = {Tail, VOICE_CALL, VIDEO_CALL, ACCEPT, DECLINE};
         return;
     }
 
@@ -62,6 +69,28 @@
     const recording = () => button(composer, STOP);
     const draft = () => button(composer, SEND) && button(composer, CANCEL);
     const recorder = () => recording() ? 'recording' : draft() ? 'ready' : 'idle';
+    // Facebook's own call-invite model knows a ring in any language; its dialog has the buttons.
+    const callModel = () => {
+        try {
+            return window.require('RTWebPreCallContextSingleton').get()?.callInviteModel || null;
+        } catch {
+            return null;
+        }
+    };
+    const invite = () => {
+        const current = callModel()?.getCurrentInvite?.();
+        return current?.type === 'ringing' ? current : null;
+    };
+    const inviteDialog = () => [...document.querySelectorAll('[role=dialog]')]
+        .find(d => F.visible(d) && button(d, ACCEPT));
+    const ringing = () => {
+        const current = invite();
+        if (!current) return null;
+        const dialog = inviteDialog();
+        const text = (dialog?.innerText || '').split('\n').map(s => s.trim())
+            .filter(s => s && !ACCEPT.test(s) && !DECLINE.test(s)).slice(0, 3).join('. ');
+        return {video: !!current.requestingVideo, text};
+    };
     const stopPlayback = () => {
         if (active?.isConnected) button(active, PAUSE)?.click();
         active = null;
@@ -144,7 +173,33 @@
         if (location.origin !== origin || pathname() !== thread) return {error: 'thread'};
         switch (action) {
         case 'read': return read(value);
-        case 'pulse': return {...await pulse(), recorder: recorder()};
+        case 'pulse': return {...await pulse(), recorder: recorder(), ringing: ringing()};
+        case 'call': {
+            if (recorder() !== 'idle') return {error: 'recording'};
+            const start = button(document.querySelector('[role=main]') || document, value ? VIDEO_CALL : VOICE_CALL);
+            if (!start) return {error: 'no-call'};
+            stopPlayback();
+            start.click();
+            return {};
+        }
+        case 'invite': {
+            const current = ringing();
+            return current ? {ringing: current} : {error: 'no-invite'};
+        }
+        case 'answer': {
+            const accept = button(inviteDialog(), ACCEPT);
+            if (!accept) return {error: invite() ? 'no-answer' : 'no-invite'};
+            stopPlayback();
+            accept.click();
+            return {};
+        }
+        case 'decline': {
+            const decline = button(inviteDialog(), DECLINE);
+            if (decline) decline.click();
+            else if (invite() && callModel().decline) callModel().decline('IgnoreCall');
+            else return {error: 'no-invite'};
+            return {};
+        }
         case 'play': {
             if (recorder() !== 'idle') return {error: 'recording'};
             const wasPlaying = active && voiceId(active) === value && button(active, PAUSE);
@@ -166,7 +221,7 @@
             stopPlayback();
             return {};
         case 'permission':
-            return {permission: (await navigator.permissions.query({name: 'microphone'})).state};
+            return {permission: (await navigator.permissions.query({name: value || 'microphone'})).state};
         case 'start': {
             if (recorder() !== 'idle') return {error: 'recording', recorder: recorder()};
             stopPlayback();

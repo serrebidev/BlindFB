@@ -45,6 +45,7 @@ fn description_language(locale: &str) -> (&'static str, &'static str) {
         Some("fr") => ("fr", "French"),
         Some("ru") => ("ru", "Russian"),
         Some("et") => ("et", "Estonian"),
+        Some("nl") => ("nl", "Dutch"),
         _ => ("en", "English"),
     }
 }

@@ -40,6 +40,11 @@ pub(super) struct ChatWindow {
     record_voice: Button,
     send_voice: Button,
     discard_voice: Button,
+    voice_call: Button,
+    video_call: Button,
+    hang_up: Button,
+    answer_call: Button,
+    decline_call: Button,
     state: Arc<Mutex<ChatState>>,
 }
 
@@ -61,6 +66,10 @@ struct ChatState {
     voice_jobs: usize,
     voice_action_pending: bool,
     recorder: Recorder,
+    call: Call,
+    /// The call window's own words and whether someone can be heard, last announced.
+    call_text: String,
+    connected: bool,
     message_ids: Vec<String>,
     clips: Vec<bool>,
     /// Each row's own message text, kept from the parsed row before the
@@ -92,6 +101,9 @@ impl ChatState {
             voice_jobs: 0,
             voice_action_pending: false,
             recorder: Recorder::Idle,
+            call: Call::Idle,
+            call_text: String::new(),
+            connected: false,
             message_ids: Vec::new(),
             clips: Vec::new(),
             texts: Vec::new(),
@@ -140,6 +152,15 @@ impl ChatState {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
+enum Call {
+    Idle,
+    /// Someone is calling; Answer and Decline are offered.
+    Ringing,
+    /// Messenger's call window is open.
+    Active,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
 enum Recorder {
     Idle,
     Recording,
@@ -168,12 +189,8 @@ fn restored_selection(
     let Some(line) = old.get(old_sel) else {
         return Some(last);
     };
-    let expected = if new.len() >= old.len() {
-        old_sel + (new.len() - old.len())
-    } else {
-        old_sel
-    }
-    .min(last);
+    let expected =
+        if new.len() >= old.len() { old_sel + (new.len() - old.len()) } else { old_sel }.min(last);
     if new[expected] == *line {
         return Some(expected);
     }
@@ -228,10 +245,7 @@ fn row_actions(line: &str, has_id: bool, voice: bool) -> (bool, bool) {
 /// The backend prints a date header (`# Sep 5, 2026`) before each day's
 /// messages; the status line counts messages, so headers are not messages.
 fn message_count(lines: &[String]) -> usize {
-    lines
-        .iter()
-        .filter(|line| !line.trim_start().starts_with('#'))
-        .count()
+    lines.iter().filter(|line| !line.trim_start().starts_with('#')).count()
 }
 
 /// The conversation a chat row opens: its backend ref (field 0) is the
@@ -274,6 +288,10 @@ impl ChatWindow {
                 match action {
                     Action::Pulse if !state.voice_ready || state.voice_jobs != 0 => return,
                     Action::Read(_) | Action::Pulse => {}
+                    // A call can outlive the chat tab's connection: hanging up still works.
+                    Action::HangUp if !state.voice_action_pending => {
+                        state.voice_action_pending = true
+                    }
                     _ if !state.voice_ready || state.voice_action_pending => return,
                     _ => state.voice_action_pending = true,
                 }
@@ -294,6 +312,12 @@ impl ChatWindow {
         self.record_voice.enable(state.voice_ready && state.recorder != Recorder::Ready);
         self.send_voice.enable(state.voice_ready && state.recorder == Recorder::Ready);
         self.discard_voice.enable(state.voice_ready && !idle);
+        let can_call = state.voice_ready && state.call == Call::Idle && idle;
+        self.voice_call.enable(can_call);
+        self.video_call.enable(can_call);
+        self.hang_up.enable(state.call == Call::Active);
+        self.answer_call.enable(state.voice_ready && state.call == Call::Ringing);
+        self.decline_call.enable(state.voice_ready && state.call == Call::Ringing);
         self.record_voice.set_label(&if state.recorder == Recorder::Recording {
             t("Stop recordin&g")
         } else {
@@ -394,10 +418,7 @@ impl ChatWindow {
         let line = self.messages.get_string(index).unwrap_or_default();
         let state = self.state.lock().unwrap();
         let index = index as usize;
-        let has_id = state
-            .message_ids
-            .get(index)
-            .is_some_and(|id| !id.is_empty());
+        let has_id = state.message_ids.get(index).is_some_and(|id| !id.is_empty());
         let voice = state.clips.get(index).copied().unwrap_or(false);
         Some(row_actions(&line, has_id, voice))
     }
@@ -409,11 +430,7 @@ impl ChatWindow {
                     let text = self.raw_text(index as usize);
                     if !text.is_empty() {
                         let done = crate::copy_to_clipboard(&text);
-                        self.note(&if done {
-                            t("Message copied.")
-                        } else {
-                            t("Could not copy.")
-                        });
+                        self.note(&if done { t("Message copied.") } else { t("Could not copy.") });
                     }
                 }
             }
@@ -441,16 +458,16 @@ impl ChatWindow {
                     return;
                 };
                 let mut state = self.state.lock().unwrap();
-                let Some(target) = state.message_ids.get(index as usize).filter(|id| !id.is_empty()).cloned() else {
+                let Some(target) =
+                    state.message_ids.get(index as usize).filter(|id| !id.is_empty()).cloned()
+                else {
                     drop(state);
-                    self.note(&t("Messenger did not identify this message. Refresh the chat and try again."));
+                    self.note(&t(
+                        "Messenger did not identify this message. Refresh the chat and try again.",
+                    ));
                     return;
                 };
-                let text = state
-                    .texts
-                    .get(index as usize)
-                    .filter(|text| !text.is_empty())
-                    .cloned();
+                let text = state.texts.get(index as usize).filter(|text| !text.is_empty()).cloned();
                 state.set_reply(Some(target));
                 drop(state);
                 let text = text.unwrap_or_else(|| {
@@ -522,17 +539,13 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     let messages = ListBox::builder(&dialog).build();
     messages.set_name(&t("Messages in this chat, oldest first"));
     let more = Button::builder(&dialog).with_label(&t("Load &more")).build();
-    let load_all = Button::builder(&dialog)
-        .with_label(&t("Load &all messages"))
-        .build();
+    let load_all = Button::builder(&dialog).with_label(&t("Load &all messages")).build();
     let refresh = Button::builder(&dialog).with_label(&t("&Refresh")).build();
     let members = Button::builder(&dialog).with_label(&t("&Members…")).build();
     members.set_name(&t("Members. Show who is in this group chat"));
     members.enable(group);
     let compose_label = StaticText::builder(&dialog).with_label(&t("Me&ssage")).build();
-    let compose = TextCtrl::builder(&dialog)
-        .with_style(TextCtrlStyle::ProcessEnter)
-        .build();
+    let compose = TextCtrl::builder(&dialog).with_style(TextCtrlStyle::ProcessEnter).build();
     compose.set_name(&tf!("Message to {name}. Enter sends", name = name));
     let attach = Button::builder(&dialog).with_label(&t("Attach &files")).build();
     let manage = Button::builder(&dialog).with_label(&t("A&ttachments…")).build();
@@ -544,15 +557,17 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     let record_voice = Button::builder(&dialog).with_label(&t("Record voice messa&ge")).build();
     let send_voice = Button::builder(&dialog).with_label(&t("Send &voice message")).build();
     let discard_voice = Button::builder(&dialog).with_label(&t("&Discard recording")).build();
+    let voice_call = Button::builder(&dialog).with_label(&t("Voice &call")).build();
+    let video_call = Button::builder(&dialog).with_label(&t("V&ideo call")).build();
+    let hang_up = Button::builder(&dialog).with_label(&t("&Hang up")).build();
+    let answer_call = Button::builder(&dialog).with_label(&t("Ans&wer call")).build();
+    let decline_call = Button::builder(&dialog).with_label(&t("Decli&ne call")).build();
     let status_label = StaticText::builder(&dialog).with_label(&t("Chat status")).build();
     let status = TextCtrl::builder(&dialog).with_style(TextCtrlStyle::ReadOnly).build();
     status.set_name(&t("Chat status"));
     status.enable_focus_from_keyboard();
     status.change_value(&t("Loading messages…"));
-    let close = Button::builder(&dialog)
-        .with_id(ID_CANCEL)
-        .with_label(&t("C&lose"))
-        .build();
+    let close = Button::builder(&dialog).with_id(ID_CANCEL).with_label(&t("C&lose")).build();
     let actions = BoxSizer::builder(Orientation::Horizontal).build();
     actions.add(&more, 0, SizerFlag::All, 4);
     actions.add(&load_all, 0, SizerFlag::All, 4);
@@ -568,12 +583,17 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     voice_actions.add(&record_voice, 0, SizerFlag::All, 4);
     voice_actions.add(&send_voice, 0, SizerFlag::All, 4);
     voice_actions.add(&discard_voice, 0, SizerFlag::All, 4);
+    let call_actions = BoxSizer::builder(Orientation::Horizontal).build();
+    for button in [&voice_call, &video_call, &hang_up, &answer_call, &decline_call] {
+        call_actions.add(button, 0, SizerFlag::All, 4);
+    }
     root.add(&messages_label, 0, SizerFlag::All, 4);
     root.add(&messages, 2, SizerFlag::Expand | SizerFlag::All, 4);
     root.add(&compose_label, 0, SizerFlag::All, 4);
     root.add(&compose, 0, SizerFlag::Expand | SizerFlag::All, 4);
     root.add_sizer(&actions, 0, SizerFlag::Expand, 4);
     root.add_sizer(&voice_actions, 0, SizerFlag::Expand, 4);
+    root.add_sizer(&call_actions, 0, SizerFlag::Expand, 4);
     root.add(&status_label, 0, SizerFlag::All, 4);
     root.add(&status, 0, SizerFlag::Expand | SizerFlag::All, 4);
     dialog.set_sizer(root, true);
@@ -590,6 +610,11 @@ pub(super) fn open(ui: &Ui, record: &Record) {
         record_voice,
         send_voice,
         discard_voice,
+        voice_call,
+        video_call,
+        hang_up,
+        answer_call,
+        decline_call,
         state: Arc::new(Mutex::new(ChatState::new(id, name, group))),
     };
     *ui.chat_window.lock().unwrap() = Some(window.clone());
@@ -632,6 +657,22 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     send_voice.on_click(move |_| w.voice_action(&u, Action::Send, String::new()));
     let (w, u) = (window.clone(), ui.clone());
     discard_voice.on_click(move |_| w.voice_action(&u, Action::Discard, String::new()));
+    let (w, u) = (window.clone(), ui.clone());
+    voice_call.on_click(move |_| {
+        w.note(&t("Starting a voice call…"));
+        w.voice_action(&u, Action::Call(false), String::new());
+    });
+    let (w, u) = (window.clone(), ui.clone());
+    video_call.on_click(move |_| {
+        w.note(&t("Starting a video call…"));
+        w.voice_action(&u, Action::Call(true), String::new());
+    });
+    let (w, u) = (window.clone(), ui.clone());
+    hang_up.on_click(move |_| w.voice_action(&u, Action::HangUp, String::new()));
+    let (w, u) = (window.clone(), ui.clone());
+    answer_call.on_click(move |_| w.voice_action(&u, Action::Answer, String::new()));
+    let (w, u) = (window.clone(), ui.clone());
+    decline_call.on_click(move |_| w.voice_action(&u, Action::Decline, String::new()));
 
     let w = window.clone();
     messages.bind_internal(EventType::CONTEXT_MENU, move |event| {
@@ -649,11 +690,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
         if replying || can_reply {
             builder = builder.append_item(
                 ID_MSG_REPLY,
-                &if replying {
-                    t("Cancel &reply")
-                } else {
-                    t("&Reply")
-                },
+                &if replying { t("Cancel &reply") } else { t("&Reply") },
                 &t("Quote this message in your next send"),
             );
         }
@@ -810,8 +847,14 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
         Action::Stop => window.record_voice.has_focus(),
         Action::Send => window.send_voice.has_focus(),
         Action::Discard => window.discard_voice.has_focus(),
+        Action::Call(_) => window.voice_call.has_focus() || window.video_call.has_focus(),
+        Action::Answer | Action::Decline => {
+            window.answer_call.has_focus() || window.decline_call.has_focus()
+        }
+        Action::HangUp => window.hang_up.has_focus(),
         _ => false,
     };
+    let mut call_note = None;
     let result = result.and_then(|raw| match serde_json::from_str::<Value>(&raw) {
         Ok(data) if data.is_object() => {
             let changed = {
@@ -826,7 +869,9 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
                     Some("idle") => Recorder::Idle,
                     _ => state.recorder,
                 };
-                before != (state.voice_ready, state.recorder)
+                let call_before = state.call;
+                call_note = call_update(&mut state, action, &data);
+                before != (state.voice_ready, state.recorder) || call_before != state.call
             };
             if changed {
                 window.voice_controls();
@@ -881,6 +926,15 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
                 window.voice_controls();
             }
             window.note(&chat_voice::message(error));
+        } else if let Some(note) = call_note {
+            window.note(&note);
+            if return_focus {
+                if window.state.lock().unwrap().call == Call::Active {
+                    window.hang_up.set_focus();
+                } else {
+                    window.voice_call.set_focus();
+                }
+            }
         } else {
             match action {
                 Action::Start => {
@@ -919,7 +973,14 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
             }
             let old_sel = window.messages.get_selection().map(|i| i as usize);
             let selected_id = old_sel.and_then(|index| {
-                window.state.lock().unwrap().message_ids.get(index).filter(|id| !id.is_empty()).cloned()
+                window
+                    .state
+                    .lock()
+                    .unwrap()
+                    .message_ids
+                    .get(index)
+                    .filter(|id| !id.is_empty())
+                    .cloned()
             });
             let (lines, history) = if let Some((data, rows)) =
                 payload.as_ref().and_then(|data| data["rows"].as_array().map(|rows| (data, rows)))
@@ -938,8 +999,10 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
             } else {
                 let mut state = window.state.lock().unwrap();
                 let rows = blindfb_core::fb::parse_chat_records(&raw);
-                let (lines, history) = split_history_marker(rows.iter().map(|row| row.raw.clone()).collect());
-                state.message_ids = rows.iter().take(lines.len()).map(|row| row.field(1).to_owned()).collect();
+                let (lines, history) =
+                    split_history_marker(rows.iter().map(|row| row.raw.clone()).collect());
+                state.message_ids =
+                    rows.iter().take(lines.len()).map(|row| row.field(1).to_owned()).collect();
                 state.clips = vec![false; lines.len()];
                 state.texts = rows
                     .iter()
@@ -973,7 +1036,9 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
                 }
             }
             let selected = selected_by_id.or_else(|| {
-                (old != lines).then(|| restored_selection(&old, &lines, old_sel, follow_tail)).flatten()
+                (old != lines)
+                    .then(|| restored_selection(&old, &lines, old_sel, follow_tail))
+                    .flatten()
             });
             if let Some(selected) = selected.filter(|index| Some(*index) != old_sel) {
                 window.messages.set_selection(selected as u32, true);
@@ -1013,15 +1078,80 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
     }
 }
 
+/// Follow the call in a voice-control answer and return what to announce, if anything.
+/// A pulse reports a ringing invite and, during a call, the call window's state.
+fn call_update(state: &mut ChatState, action: Action, data: &Value) -> Option<String> {
+    if data["error"].is_string() {
+        return None;
+    }
+    match action {
+        Action::Call(_) | Action::Answer => {
+            state.call = Call::Active;
+            state.connected = false;
+            state.call_text.clear();
+            return Some(t("Calling. Activate Hang up to end the call."));
+        }
+        Action::Decline => {
+            state.call = Call::Idle;
+            return Some(t("Call declined."));
+        }
+        Action::HangUp => {
+            state.call = Call::Idle;
+            return Some(t("Call ended."));
+        }
+        Action::Pulse => {}
+        _ => return None,
+    }
+    match data["call"].as_str() {
+        Some("ended") => {
+            state.call = Call::Idle;
+            return Some(t("Call ended."));
+        }
+        Some(_) => {
+            let connected = data["call"] == "connected";
+            let text = data["call_text"].as_str().unwrap_or_default().to_owned();
+            let joined = connected && !state.connected;
+            state.connected = connected;
+            if joined {
+                return Some(t("Call connected."));
+            }
+            if !text.is_empty() && text != state.call_text {
+                state.call_text = text.clone();
+                return Some(text);
+            }
+            return None;
+        }
+        None => {}
+    }
+    match (state.call, data["ringing"].is_object()) {
+        (Call::Idle, true) => {
+            state.call = Call::Ringing;
+            let text = data["ringing"]["text"].as_str().filter(|text| !text.is_empty());
+            let words = if data["ringing"]["video"] == true {
+                tf!("Incoming video call. {text}", text = text.unwrap_or_default())
+            } else {
+                tf!("Incoming call. {text}", text = text.unwrap_or_default())
+            };
+            let (voice, sound) = (
+                blindfb_core::alerts::enabled(blindfb_core::alerts::Kind::Voice),
+                blindfb_core::alerts::enabled(blindfb_core::alerts::Kind::Sound),
+            );
+            blindfb_core::alerts::play(sound, voice.then(|| words.clone()));
+            Some(format!("{words} {}", t("Activate Answer call or Decline call.")))
+        }
+        (Call::Ringing, false) => {
+            state.call = Call::Idle;
+            Some(t("The call stopped ringing."))
+        }
+        _ => None,
+    }
+}
+
 /// One member's line in the members list: the name, with the admin
 /// marker the backend reports in the role field.
 fn member_line(record: &Record) -> String {
     let name = record.field(0);
-    if record.field(2) == "admin" {
-        tf!("{name} (admin)", name = name)
-    } else {
-        name.to_owned()
-    }
+    if record.field(2) == "admin" { tf!("{name} (admin)", name = name) } else { name.to_owned() }
 }
 
 /// The members answer for the chat window (issue #20, item 4): a modal
@@ -1041,9 +1171,7 @@ pub(super) fn deliver_members(ui: &Ui, session: u64, result: Result<String, Stri
                 .build();
             dialog.set_escape_id(ID_CANCEL);
             let root = BoxSizer::builder(Orientation::Vertical).build();
-            let label = StaticText::builder(&dialog)
-                .with_label(&t("&Members"))
-                .build();
+            let label = StaticText::builder(&dialog).with_label(&t("&Members")).build();
             let list = ListBox::builder(&dialog).build();
             list.set_name(&t("Members of this group chat"));
             for record in &records {
@@ -1052,10 +1180,8 @@ pub(super) fn deliver_members(ui: &Ui, session: u64, result: Result<String, Stri
             if !records.is_empty() {
                 list.set_selection(0, true);
             }
-            let close = Button::builder(&dialog)
-                .with_id(ID_CANCEL)
-                .with_label(&t("C&lose"))
-                .build();
+            let close =
+                Button::builder(&dialog).with_id(ID_CANCEL).with_label(&t("C&lose")).build();
             root.add(&label, 0, SizerFlag::All, 6);
             root.add(&list, 1, SizerFlag::Expand | SizerFlag::All, 6);
             root.add(&close, 0, SizerFlag::All, 6);
@@ -1138,6 +1264,47 @@ mod tests {
 
     fn chat_state() -> ChatState {
         ChatState::new("/messages/t/42".into(), "Alice".into(), false)
+    }
+
+    #[test]
+    fn a_call_is_followed_from_start_to_end() {
+        let mut state = chat_state();
+        assert!(
+            call_update(&mut state, Action::Call(false), &serde_json::json!({"error": "no-call"}))
+                .is_none()
+        );
+        assert!(state.call == Call::Idle);
+        assert!(
+            call_update(&mut state, Action::Call(false), &serde_json::json!({"call": "calling"}))
+                .is_some()
+        );
+        assert!(state.call == Call::Active);
+        let calling = serde_json::json!({"call": "calling", "call_text": "Calling Alice"});
+        assert_eq!(
+            call_update(&mut state, Action::Pulse, &calling).as_deref(),
+            Some("Calling Alice")
+        );
+        assert_eq!(call_update(&mut state, Action::Pulse, &calling), None);
+        let connected = serde_json::json!({"call": "connected", "call_text": "Calling Alice"});
+        assert_eq!(
+            call_update(&mut state, Action::Pulse, &connected).as_deref(),
+            Some("Call connected.")
+        );
+        assert_eq!(call_update(&mut state, Action::Pulse, &connected), None);
+        assert!(
+            call_update(&mut state, Action::Pulse, &serde_json::json!({"call": "ended"})).is_some()
+        );
+        assert!(state.call == Call::Idle);
+    }
+
+    #[test]
+    fn a_ringing_call_that_stops_returns_to_idle() {
+        let mut state = chat_state();
+        state.call = Call::Ringing;
+        let quiet = serde_json::json!({"rows": [], "ringing": null});
+        assert!(call_update(&mut state, Action::Pulse, &quiet).is_some());
+        assert!(state.call == Call::Idle);
+        assert_eq!(call_update(&mut state, Action::Pulse, &quiet), None);
     }
 
     #[test]
@@ -1281,10 +1448,7 @@ mod tests {
         // No id: nothing to quote, but the text can still be reacted to.
         assert_eq!(row_actions("9:01 AM Alice: hi", false, false), (false, true));
         // Voice-only: reply by id works; there is no text to react to.
-        assert_eq!(
-            row_actions("9:01 AM Alice: [Voice message]", true, true),
-            (true, false)
-        );
+        assert_eq!(row_actions("9:01 AM Alice: [Voice message]", true, true), (true, false));
     }
 
     #[test]

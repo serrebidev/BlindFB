@@ -40,15 +40,16 @@ BlindFB is a front end for the [`fb` command-line tool](https://github.com/hieu-
 - Search people, pages, groups, posts and events from one dialog with a filter combo box.
 - Marketplace: browse the listings feed (Enter opens a listing in your browser, Message seller from the context menu) and sell with photos or video.
 - Messenger: browse chats (including unread only), read conversations, send text and file attachments, unsend your last message, and unlock end-to-end encrypted chats with your Messenger PIN, which is never stored. Select a voice message and press Enter to play it. Incoming voice messages play in the open chat. Use **Record voice message**, **Stop recording**, and **Send voice message** to send your own clip, or **Discard recording** to cancel.
+- Voice and video calls from the chat window: **Voice call** or **Video call** rings the conversation, and **Hang up** ends it. While a chat window is open, an incoming call is announced and **Answer call** or **Decline call** handles it. The call runs in BlindFB's own hidden browser, using your default microphone, speakers and (for video) camera. The status line reads Messenger's own call words, such as who is being called. Closing the chat window hangs up.
 - OCR an image file with the OCR engine built into your operating system.
 - F1 lists the keyboard commands; Ctrl+1 to Ctrl+9 switch views, F5 refreshes, Ctrl+N writes a post, Ctrl+/ searches everything (posts, people, friends, photos, videos, pages, places, groups, events, Marketplace).
 - Alt+Ctrl+F hides BlindFB to the system tray and brings it back. File > Show/hide hotkey changes the shortcut (or turns it off); the new one applies right away.
 - In the post reader, Ctrl+C copies the selected comment, Ctrl+Shift+C copies the post and all comments, and Ctrl+Enter opens the first link in the comment. The feed also offers Group's posts on group posts.
 - File > Keyboard shortcuts changes, removes or adds a shortcut for any menu command and for the post reader's comment keys. Pick Ctrl, Alt and Shift and a key from a list; BlindFB warns before taking a shortcut another command uses. Changes apply right away and are saved in `shortcuts.txt` in BlindFB's data folder.
-- The video volume is remembered between videos and launches, and Help > Language offers French, Russian and Estonian, all fully translated.
+- The video volume is remembered between videos and launches, and Help > Language offers French, Russian, Estonian and Dutch, all fully translated.
 - File, Check for updates downloads the new release, verifies its minisign signature, installs it and restarts. Releases come from Forgejo; when Forgejo cannot be reached, the update and the backend download come from the GitHub mirror instead.
 
-Some things the `fb` backend cannot do are linked out instead of faked: voice and video calls open the conversation in Messenger on the web, and adding or removing friends opens the person's real profile. Photo albums open in your browser. A few feed rows (often ads and suggestions) never expose a link to Facebook's own scripts; BlindFB marks those "(no link)" and cannot open them.
+Some things the `fb` backend cannot do are linked out instead of faked: adding or removing friends opens the person's real profile. Photo albums open in your browser. A few feed rows (often ads and suggestions) never expose a link to Facebook's own scripts; BlindFB marks those "(no link)" and cannot open them.
 
 ## Download and install
 

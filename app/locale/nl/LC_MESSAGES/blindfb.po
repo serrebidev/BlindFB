@@ -1,0 +1,5519 @@
+# Dutch translation of BlindFB.
+# Regenerate the msgids with `cargo xtask i18n`; fill in msgstr by hand.
+# Untranslated strings fall back to English.
+msgid ""
+msgstr ""
+"Project-Id-Version: BlindFB\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 10:03-0700\n"
+"PO-Revision-Date: 2026-12-08 00:00-0700\n"
+"Last-Translator: BlindFB\n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: app/src\about_dialog.rs:11
+msgid "GitHub: serrebidev/BlindFB"
+msgstr "GitHub: serrebidev/BlindFB"
+
+#: app/src\about_dialog.rs:12
+msgid "Forgejo: serrebi/BlindFB"
+msgstr "Forgejo: serrebi/BlindFB"
+
+#: app/src\about_dialog.rs:13
+msgid "Projects: projects.serrebiradio.com"
+msgstr "Projecten: projects.serrebiradio.com"
+
+#: app/src\about_dialog.rs:14
+msgid "Telegram: SerrebiProjects"
+msgstr "Telegram: SerrebiProjects"
+
+#: app/src\about_dialog.rs:16
+msgid "Full credits"
+msgstr "Volledige vermeldingen"
+
+#: app/src\about_dialog.rs:23
+msgid "About BlindFB"
+msgstr "Over BlindFB"
+
+#: app/src\about_dialog.rs:30
+msgid ""
+"An accessible Facebook and Messenger client for screen reader users.\n"
+"Built with wxDragon on the facebook-cli (fb) backend."
+msgstr ""
+"Een toegankelijke Facebook- en Messenger-client voor gebruikers van schermlezers.\n"
+"Gebouwd met wxDragon op de facebook-cli (fb) backend."
+
+#: app/src\about_dialog.rs:31
+msgid "Author: serrebidev."
+msgstr "Auteur: serrebidev."
+
+#: app/src\about_dialog.rs:32
+msgid "Copyright (c) 2026 Brandon Bracey. MIT licence."
+msgstr "Copyright (c) 2026 Brandon Bracey. MIT-licentie."
+
+#: app/src\about_dialog.rs:42 app/src\photo_viewer.rs:330
+msgid "Close"
+msgstr "Sluiten"
+
+#: app/src\categories_dialog.rs:160 app/src\categories_dialog.rs:690 app/src\group_dialog.rs:606 app/src\main.rs:3134
+msgid "Items are already loading…"
+msgstr "Items worden al geladen…"
+
+#: app/src\categories_dialog.rs:189 app/src\categories_dialog.rs:211 app/src\categories_dialog.rs:735
+msgid "This row has no link to open."
+msgstr "Deze rij heeft geen link om te openen."
+
+#: app/src\categories_dialog.rs:223 app/src\group_dialog.rs:660 app/src\group_dialog.rs:735
+msgid "This post row has no link, so it cannot be opened."
+msgstr "Deze berichtrij heeft geen link en kan dus niet worden geopend."
+
+#: app/src\categories_dialog.rs:237 app/src\group_dialog.rs:675 app/src\main.rs:5907
+msgid "BlindFB cannot read this kind of item yet (for example a photo album). Open it in your web browser?"
+msgstr "BlindFB kan dit soort item nog niet lezen (bijvoorbeeld een fotoalbum). Openen in je webbrowser?"
+
+#: app/src\categories_dialog.rs:238 app/src\group_dialog.rs:676 app/src\main.rs:5875 app/src\main.rs:5908 app/src\main.rs:7569
+msgid "Open post"
+msgstr "Bericht openen"
+
+#: app/src\categories_dialog.rs:245
+msgid "BlindFB cannot open this kind of item in the reader, so it cannot be reacted to, commented on or shared here."
+msgstr "BlindFB kan dit soort item niet in de lezer openen, dus je kunt er hier niet op reageren, een opmerking bij plaatsen of het delen."
+
+#: app/src\categories_dialog.rs:313
+#, rust-format
+msgid "{label}: {n} so far"
+msgstr "{label}: {n} tot nu toe"
+
+#: app/src\categories_dialog.rs:314
+#, rust-format
+msgid "{label}: {n}"
+msgstr "{label}: {n}"
+
+#: app/src\categories_dialog.rs:315
+#, rust-format
+msgid "{label}: loading"
+msgstr "{label}: laden"
+
+#: app/src\categories_dialog.rs:326
+msgid "Featured"
+msgstr "Uitgelicht"
+
+#: app/src\categories_dialog.rs:327
+msgid "Featured posts in this group. Enter opens the selected post. Applications or Shift+F10 for post actions, including react"
+msgstr "Uitgelichte berichten in deze groep. Enter opent het geselecteerde bericht. Toepassingen of Shift+F10 voor berichtacties, waaronder reageren"
+
+#: app/src\categories_dialog.rs:328 app/src\group_dialog.rs:554 app/src\main.rs:4395
+msgid "Load more posts"
+msgstr "Meer berichten laden"
+
+#: app/src\categories_dialog.rs:333 app/src\main.rs:7801
+msgid "Videos"
+msgstr "Video's"
+
+#: app/src\categories_dialog.rs:334
+msgid "Videos in this group. Enter opens the selected video. Applications or Shift+F10 for post actions, including react"
+msgstr "Video's in deze groep. Enter opent de geselecteerde video. Toepassingen of Shift+F10 voor berichtacties, waaronder reageren"
+
+#: app/src\categories_dialog.rs:335
+msgid "Load more videos"
+msgstr "Meer video's laden"
+
+#: app/src\categories_dialog.rs:340
+msgid "Files"
+msgstr "Bestanden"
+
+#: app/src\categories_dialog.rs:342
+msgid "Files in this group. Enter opens the post that shared the selected file. Applications or Shift+F10 for post actions, including react"
+msgstr "Bestanden in deze groep. Enter opent het bericht waarin het geselecteerde bestand is gedeeld. Toepassingen of Shift+F10 voor berichtacties, waaronder reageren"
+
+#: app/src\categories_dialog.rs:344
+msgid "Load more files"
+msgstr "Meer bestanden laden"
+
+#: app/src\categories_dialog.rs:349 app/src\main.rs:345 app/src\main.rs:849 app/src\main.rs:6976 app/src\main.rs:7805
+msgid "Events"
+msgstr "Evenementen"
+
+#: app/src\categories_dialog.rs:350
+msgid "Events in this group. Enter opens the selected event in your web browser"
+msgstr "Evenementen in deze groep. Enter opent het geselecteerde evenement in je webbrowser"
+
+#: app/src\categories_dialog.rs:351
+msgid "Load more events"
+msgstr "Meer evenementen laden"
+
+#: app/src\categories_dialog.rs:356 app/src\categories_dialog.rs:766
+msgid "About"
+msgstr "Info"
+
+#: app/src\categories_dialog.rs:357
+msgid "About this group, one row per section"
+msgstr "Info over deze groep, één rij per onderdeel"
+
+#: app/src\categories_dialog.rs:358 app/src\categories_dialog.rs:645
+msgid "Load more"
+msgstr "Meer laden"
+
+#: app/src\categories_dialog.rs:365
+#, rust-format
+msgid "Categories for {name}"
+msgstr "Categorieën voor {name}"
+
+#: app/src\categories_dialog.rs:373 app/src\categories_dialog.rs:749
+msgid "A categories window is already open. Close it to open another."
+msgstr "Er is al een categorieënvenster open. Sluit het om een ander te openen."
+
+#: app/src\categories_dialog.rs:392 app/src\categories_dialog.rs:396 app/src\categories_dialog.rs:780 app/src\categories_dialog.rs:784
+msgid "Status"
+msgstr "Status"
+
+#: app/src\categories_dialog.rs:398 app/src\categories_dialog.rs:697
+msgid "Loading…"
+msgstr "Laden…"
+
+#: app/src\categories_dialog.rs:401 app/src\categories_dialog.rs:789 app/src\chat_dialog.rs:588 app/src\chat_dialog.rs:1203 app/src\group_dialog.rs:252 app/src\main.rs:6633 app/src\post_dialog.rs:1111 app/src\shortcuts_dialog.rs:288
+msgid "C&lose"
+msgstr "Sl&uiten"
+
+#: app/src\categories_dialog.rs:455 app/src\group_dialog.rs:421 app/src\main.rs:7252
+msgid "&Open post and comments"
+msgstr "Bericht en &opmerkingen openen"
+
+#: app/src\categories_dialog.rs:456 app/src\group_dialog.rs:422 app/src\main.rs:2162 app/src\main.rs:7231 app/src\main.rs:7254 app/src\main.rs:7305 app/src\post_dialog.rs:1102 app/src\post_dialog.rs:1478
+msgid "S&hare…"
+msgstr "&Delen…"
+
+#: app/src\categories_dialog.rs:457 app/src\group_dialog.rs:423 app/src\main.rs:2163 app/src\main.rs:7232 app/src\main.rs:7255 app/src\post_dialog.rs:1473
+msgid "&Comment…"
+msgstr "Opmer&king…"
+
+#: app/src\categories_dialog.rs:594
+#, rust-format
+msgid "{label} could not load: {error}"
+msgstr "{label} kon niet worden geladen: {error}"
+
+#: app/src\categories_dialog.rs:753
+#, rust-format
+msgid "Categories for {who}"
+msgstr "Categorieën voor {who}"
+
+#: app/src\categories_dialog.rs:759
+msgid "Cate&gories"
+msgstr "Cate&gorieën"
+
+#: app/src\categories_dialog.rs:762
+msgid "Categories for this profile. Enter on Posts, About or Friends opens that view; Enter on Photos, Albums or Reels loads the list below"
+msgstr "Categorieën voor dit profiel. Enter op Berichten, Info of Vrienden opent die weergave; Enter op Foto's, Albums of Reels laadt de lijst hieronder"
+
+#: app/src\categories_dialog.rs:765 app/src\main.rs:889 app/src\main.rs:7797
+msgid "Posts"
+msgstr "Berichten"
+
+#: app/src\categories_dialog.rs:767 app/src\main.rs:337 app/src\main.rs:842 app/src\main.rs:6969 app/src\main.rs:7514 app/src\main.rs:7799
+msgid "Friends"
+msgstr "Vrienden"
+
+#: app/src\categories_dialog.rs:768
+msgid "Photos of you"
+msgstr "Foto's van jou"
+
+#: app/src\categories_dialog.rs:769
+msgid "Your photos"
+msgstr "Jouw foto's"
+
+#: app/src\categories_dialog.rs:770
+msgid "Albums"
+msgstr "Albums"
+
+#: app/src\categories_dialog.rs:771 app/src\main.rs:847 app/src\main.rs:6974 crates/core/src\reels.rs:25
+msgid "Reels"
+msgstr "Reels"
+
+#: app/src\categories_dialog.rs:777
+msgid "&Results"
+msgstr "&Resultaten"
+
+#: app/src\categories_dialog.rs:779
+msgid "Results for the chosen category. Enter opens the selected item"
+msgstr "Resultaten voor de gekozen categorie. Enter opent het geselecteerde item"
+
+#: app/src\categories_dialog.rs:786
+msgid "Choose a category."
+msgstr "Kies een categorie."
+
+#: app/src\categories_dialog.rs:918
+#, rust-format
+msgid "{n} items"
+msgstr "{n} items"
+
+#: app/src\categories_dialog.rs:924
+#, rust-format
+msgid "This category could not load: {error}"
+msgstr "Deze categorie kon niet worden geladen: {error}"
+
+#: app/src\chat_dialog.rs:212 app/src\main.rs:241 app/src\post_dialog.rs:69
+msgid "Like"
+msgstr "Vind ik leuk"
+
+#: app/src\chat_dialog.rs:213 app/src\main.rs:242 app/src\post_dialog.rs:70 crates/core/src\fb.rs:79
+msgid "Love"
+msgstr "Geweldig"
+
+#: app/src\chat_dialog.rs:214 app/src\main.rs:243 app/src\post_dialog.rs:71 crates/core/src\fb.rs:80
+msgid "Care"
+msgstr "Ik leef mee"
+
+#: app/src\chat_dialog.rs:215 app/src\main.rs:244 app/src\post_dialog.rs:72 crates/core/src\fb.rs:81
+msgid "Haha"
+msgstr "Haha"
+
+#: app/src\chat_dialog.rs:216 app/src\main.rs:245 app/src\post_dialog.rs:73 crates/core/src\fb.rs:82
+msgid "Wow"
+msgstr "Wauw"
+
+#: app/src\chat_dialog.rs:217 app/src\main.rs:246 app/src\post_dialog.rs:74 crates/core/src\fb.rs:83
+msgid "Sad"
+msgstr "Verdrietig"
+
+#: app/src\chat_dialog.rs:218 app/src\main.rs:247 app/src\post_dialog.rs:75 crates/core/src\fb.rs:84
+msgid "Angry"
+msgstr "Boos"
+
+#: app/src\chat_dialog.rs:327
+msgid "Stop recordin&g"
+msgstr "Op&name stoppen"
+
+#: app/src\chat_dialog.rs:329 app/src\chat_dialog.rs:573
+msgid "Record voice messa&ge"
+msgstr "Spraakbericht op&nemen"
+
+#: app/src\chat_dialog.rs:347
+msgid "Select a voice message in the message list first."
+msgstr "Selecteer eerst een spraakbericht in de berichtenlijst."
+
+#: app/src\chat_dialog.rs:361
+msgid "Loading members…"
+msgstr "Leden laden…"
+
+#: app/src\chat_dialog.rs:379 app/src\main.rs:6794
+msgid "Wait for your message to finish sending."
+msgstr "Wacht tot je bericht is verzonden."
+
+#: app/src\chat_dialog.rs:386
+msgid "Sending…"
+msgstr "Verzenden…"
+
+#: app/src\chat_dialog.rs:442
+msgid "Message copied."
+msgstr "Bericht gekopieerd."
+
+#: app/src\chat_dialog.rs:444 app/src\post_dialog.rs:374 app/src\post_dialog.rs:412
+msgid "Could not copy."
+msgstr "Kopiëren mislukt."
+
+#: app/src\chat_dialog.rs:452 app/src\main.rs:6946
+msgid "Remove your newest message in this chat for everyone?"
+msgstr "Je nieuwste bericht in deze chat voor iedereen verwijderen?"
+
+#: app/src\chat_dialog.rs:453 app/src\main.rs:6947 app/src\main.rs:6955
+msgid "Unsend"
+msgstr "Verzenden ongedaan maken"
+
+#: app/src\chat_dialog.rs:456
+msgid "Removing your newest message…"
+msgstr "Je nieuwste bericht wordt verwijderd…"
+
+#: app/src\chat_dialog.rs:466 app/src\main.rs:6739
+msgid "Reply cancelled. Your next message sends normally."
+msgstr "Antwoord geannuleerd. Je volgende bericht wordt normaal verzonden."
+
+#: app/src\chat_dialog.rs:475 app/src\main.rs:6743
+msgid "Messenger did not identify this message. Refresh the chat and try again."
+msgstr "Messenger heeft dit bericht niet herkend. Vernieuw de chat en probeer het opnieuw."
+
+#: app/src\chat_dialog.rs:489
+#, rust-format
+msgid "Replying to: {text}. Write your reply and send as usual."
+msgstr "Antwoord op: {text}. Schrijf je antwoord en verzend zoals gewoonlijk."
+
+#: app/src\chat_dialog.rs:505 app/src\chat_dialog.rs:509 app/src\main.rs:6760
+msgid "That message has no text to react to."
+msgstr "Dat bericht heeft geen tekst om op te reageren."
+
+#: app/src\chat_dialog.rs:519 app/src\main.rs:6768
+#, rust-format
+msgid "Reacting {reaction} to: {text}"
+msgstr "Reageren met {reaction} op: {text}"
+
+#: app/src\chat_dialog.rs:531
+msgid "A chat window is already open. Close it to open another chat."
+msgstr "Er is al een chatvenster open. Sluit het om een andere chat te openen."
+
+#: app/src\chat_dialog.rs:535
+msgid "This chat row has no name or link, so its window cannot open."
+msgstr "Deze chatrij heeft geen naam of link, dus het venster kan niet openen."
+
+#: app/src\chat_dialog.rs:540
+#, rust-format
+msgid "Group chat: {name}"
+msgstr "Groepschat: {name}"
+
+#: app/src\chat_dialog.rs:542
+#, rust-format
+msgid "Chat: {name}"
+msgstr "Chat: {name}"
+
+#: app/src\chat_dialog.rs:550
+msgid "&Messages"
+msgstr "&Berichten"
+
+#: app/src\chat_dialog.rs:552
+msgid "Messages in this chat, oldest first"
+msgstr "Berichten in deze chat, oudste eerst"
+
+#: app/src\chat_dialog.rs:553
+msgid "Load &more"
+msgstr "&Meer laden"
+
+#: app/src\chat_dialog.rs:555
+msgid "Load &all messages"
+msgstr "&Alle berichten laden"
+
+#: app/src\chat_dialog.rs:557 app/src\main.rs:2101 app/src\post_dialog.rs:1106
+msgid "&Refresh"
+msgstr "&Vernieuwen"
+
+#: app/src\chat_dialog.rs:558
+msgid "&Members…"
+msgstr "&Leden…"
+
+#: app/src\chat_dialog.rs:559
+msgid "Members. Show who is in this group chat"
+msgstr "Leden. Toon wie er in deze groepschat zit"
+
+#: app/src\chat_dialog.rs:561
+msgid "Me&ssage"
+msgstr "Beri&cht"
+
+#: app/src\chat_dialog.rs:565
+#, rust-format
+msgid "Message to {name}. Enter sends"
+msgstr "Bericht aan {name}. Enter verzendt"
+
+#: app/src\chat_dialog.rs:566
+msgid "Attach &files"
+msgstr "Bestanden &toevoegen"
+
+#: app/src\chat_dialog.rs:567
+msgid "A&ttachments…"
+msgstr "Bijla&gen…"
+
+#: app/src\chat_dialog.rs:568
+msgid "Attachments. Review or remove attached files"
+msgstr "Bijlagen. Toegevoegde bestanden bekijken of verwijderen"
+
+#: app/src\chat_dialog.rs:569
+msgid "&Send"
+msgstr "Ver&zenden"
+
+#: app/src\chat_dialog.rs:571
+msgid "&Play selected voice message"
+msgstr "Geselecteerd spraakbericht afs&pelen"
+
+#: app/src\chat_dialog.rs:572
+msgid "Stop voice playbac&k"
+msgstr "Afspelen st&oppen"
+
+#: app/src\chat_dialog.rs:574
+msgid "Send &voice message"
+msgstr "Spraakbericht ve&rzenden"
+
+#: app/src\chat_dialog.rs:575
+msgid "&Discard recording"
+msgstr "Opname &weggooien"
+
+#: app/src\chat_dialog.rs:576
+msgid "Voice &call"
+msgstr "Spraakgespre&k"
+
+#: app/src\chat_dialog.rs:577
+msgid "V&ideo call"
+msgstr "V&ideogesprek"
+
+#: app/src\chat_dialog.rs:578
+msgid "&Hang up"
+msgstr "Op&hangen"
+
+#: app/src\chat_dialog.rs:579
+msgid "Ans&wer call"
+msgstr "Oproep beantwoor&den"
+
+#: app/src\chat_dialog.rs:580
+msgid "Decli&ne call"
+msgstr "Oproep weig&eren"
+
+#: app/src\chat_dialog.rs:581 app/src\chat_dialog.rs:583
+msgid "Chat status"
+msgstr "Chatstatus"
+
+#: app/src\chat_dialog.rs:585
+msgid "Loading messages…"
+msgstr "Berichten laden…"
+
+#: app/src\chat_dialog.rs:681
+msgid "Starting a voice call…"
+msgstr "Spraakgesprek starten…"
+
+#: app/src\chat_dialog.rs:686
+msgid "Starting a video call…"
+msgstr "Videogesprek starten…"
+
+#: app/src\chat_dialog.rs:713 app/src\main.rs:7353
+msgid "Cancel &reply"
+msgstr "Antwoord &annuleren"
+
+#: app/src\chat_dialog.rs:715 app/src\main.rs:7353 app/src\post_dialog.rs:1411
+msgid "&Reply"
+msgstr "&Beantwoorden"
+
+#: app/src\chat_dialog.rs:717
+msgid "Quote this message in your next send"
+msgstr "Dit bericht citeren in je volgende bericht"
+
+#: app/src\chat_dialog.rs:721 app/src\main.rs:7368
+msgid "Cop&y message"
+msgstr "Bericht &kopiëren"
+
+#: app/src\chat_dialog.rs:721
+msgid "Copy the message text"
+msgstr "De berichttekst kopiëren"
+
+#: app/src\chat_dialog.rs:724 app/src\main.rs:2191 app/src\main.rs:7369
+msgid "&Unsend my last message…"
+msgstr "Verzenden van mijn laatste bericht &ongedaan maken…"
+
+#: app/src\chat_dialog.rs:725
+msgid "Remove your newest message in this chat for everyone"
+msgstr "Je nieuwste bericht in deze chat voor iedereen verwijderen"
+
+#: app/src\chat_dialog.rs:737 app/src\main.rs:7364
+msgid "Re&act"
+msgstr "Re&ageren"
+
+#: app/src\chat_dialog.rs:737 app/src\main.rs:7364
+msgid "React to this message"
+msgstr "Op dit bericht reageren"
+
+#: app/src\chat_dialog.rs:764
+msgid "Refreshing…"
+msgstr "Vernieuwen…"
+
+#: app/src\chat_dialog.rs:775
+msgid "Loading more…"
+msgstr "Meer laden…"
+
+#: app/src\chat_dialog.rs:781
+msgid "Loading all messages…"
+msgstr "Alle berichten laden…"
+
+#: app/src\chat_dialog.rs:789 app/src\main.rs:6674
+msgid "No files are attached."
+msgstr "Er zijn geen bestanden toegevoegd."
+
+#: app/src\chat_dialog.rs:801 app/src\chat_dialog.rs:812 app/src\main.rs:6588 app/src\main.rs:6681
+#, rust-format
+msgid "{n} file attached"
+msgid_plural "{n} files attached"
+msgstr[0] "{n} bestand toegevoegd"
+msgstr[1] "{n} bestanden toegevoegd"
+
+#: app/src\chat_dialog.rs:840
+msgid "Voice message"
+msgstr "Spraakbericht"
+
+#: app/src\chat_dialog.rs:910 crates/core/src\chat_voice.rs:166
+msgid "Messenger returned an unreadable response. Refresh the chat to reconnect."
+msgstr "Messenger gaf een onleesbaar antwoord. Vernieuw de chat om opnieuw te verbinden."
+
+#: app/src\chat_dialog.rs:964
+msgid "Recording. Activate Stop recording when finished."
+msgstr "Opname bezig. Activeer Opname stoppen als je klaar bent."
+
+#: app/src\chat_dialog.rs:968
+msgid "Recording ready. Activate Send voice message or Discard recording."
+msgstr "Opname klaar. Activeer Spraakbericht verzenden of Opname weggooien."
+
+#: app/src\chat_dialog.rs:975
+msgid "Recording discarded."
+msgstr "Opname weggegooid."
+
+#: app/src\chat_dialog.rs:981
+msgid "Voice message sent."
+msgstr "Spraakbericht verzonden."
+
+#: app/src\chat_dialog.rs:1060
+#, rust-format
+msgid "{name}: {n} message."
+msgid_plural "{name}: {n} messages."
+msgstr[0] "{name}: {n} bericht."
+msgstr[1] "{name}: {n} berichten."
+
+#: app/src\chat_dialog.rs:1066
+msgid "All messages are loaded."
+msgstr "Alle berichten zijn geladen."
+
+#: app/src\chat_dialog.rs:1069
+msgid "Loading stopped before the start of the conversation."
+msgstr "Het laden is gestopt voor het begin van het gesprek."
+
+#: app/src\chat_dialog.rs:1084 crates/core/src\chat_voice.rs:349
+msgid "Messenger is locked. Close this window and use Chat, Unlock encrypted chats, then reopen the chat."
+msgstr "Messenger is vergrendeld. Sluit dit venster, kies Chat, Versleutelde chats ontgrendelen en open de chat opnieuw."
+
+#: app/src\chat_dialog.rs:1087
+#, rust-format
+msgid "Messages could not load: {error}"
+msgstr "Berichten konden niet worden geladen: {error}"
+
+#: app/src\chat_dialog.rs:1104
+msgid "Calling. Activate Hang up to end the call."
+msgstr "Bellen. Activeer Ophangen om het gesprek te beëindigen."
+
+#: app/src\chat_dialog.rs:1108
+msgid "Call declined."
+msgstr "Oproep geweigerd."
+
+#: app/src\chat_dialog.rs:1112 app/src\chat_dialog.rs:1120
+msgid "Call ended."
+msgstr "Gesprek beëindigd."
+
+#: app/src\chat_dialog.rs:1128
+msgid "Call connected."
+msgstr "Gesprek verbonden."
+
+#: app/src\chat_dialog.rs:1143
+#, rust-format
+msgid "Incoming video call. {text}"
+msgstr "Inkomend videogesprek. {text}"
+
+#: app/src\chat_dialog.rs:1145
+#, rust-format
+msgid "Incoming call. {text}"
+msgstr "Inkomende oproep. {text}"
+
+#: app/src\chat_dialog.rs:1152
+msgid "Activate Answer call or Decline call."
+msgstr "Activeer Oproep beantwoorden of Oproep weigeren."
+
+#: app/src\chat_dialog.rs:1156
+msgid "The call stopped ringing."
+msgstr "De oproep gaat niet meer over."
+
+#: app/src\chat_dialog.rs:1167
+#, rust-format
+msgid "{name} (admin)"
+msgstr "{name} (beheerder)"
+
+#: app/src\chat_dialog.rs:1184
+#, rust-format
+msgid "Members of {name}"
+msgstr "Leden van {name}"
+
+#: app/src\chat_dialog.rs:1191 app/src\group_dialog.rs:227
+msgid "&Members"
+msgstr "&Leden"
+
+#: app/src\chat_dialog.rs:1194
+msgid "Members of this group chat"
+msgstr "Leden van deze groepschat"
+
+#: app/src\chat_dialog.rs:1211
+#, rust-format
+msgid "{count} members."
+msgstr "{count} leden."
+
+#: app/src\chat_dialog.rs:1215 app/src\group_dialog.rs:1023
+#, rust-format
+msgid "Members could not load: {error}"
+msgstr "Leden konden niet worden geladen: {error}"
+
+#: app/src\chat_dialog.rs:1234
+msgid "Message sent."
+msgstr "Bericht verzonden."
+
+#: app/src\chat_dialog.rs:1241
+#, rust-format
+msgid "Could not send: {error} Your attachments are kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit."
+msgstr "Verzenden mislukt: {error} Je bijlagen blijven bewaard. Gebruik de knop Bijlagen om een bestand te verwijderen, bijvoorbeeld een bestand boven de limiet van 25 MB van Messenger."
+
+#: app/src\chat_dialog.rs:1245
+#, rust-format
+msgid "Could not send: {error}"
+msgstr "Verzenden mislukt: {error}"
+
+#: app/src\chat_dialog.rs:1258
+msgid "Message removed."
+msgstr "Bericht verwijderd."
+
+#: app/src\chat_dialog.rs:1262
+#, rust-format
+msgid "Could not unsend: {error}"
+msgstr "Verzenden ongedaan maken mislukt: {error}"
+
+#: app/src\chat_dialog.rs:1276 app/src\main.rs:4946 app/src\main.rs:5225 app/src\post_dialog.rs:1788
+msgid "Reaction set."
+msgstr "Reactie geplaatst."
+
+#: app/src\chat_dialog.rs:1277
+#, rust-format
+msgid "Reaction could not be set: {error}"
+msgstr "Reactie kon niet worden geplaatst: {error}"
+
+#: app/src\comment_identity_dialog.rs:26 app/src\comment_identity_dialog.rs:126 app/src\post_dialog.rs:1084 app/src\post_dialog.rs:1086
+msgid "Comment identity"
+msgstr "Identiteit voor opmerkingen"
+
+#: app/src\comment_identity_dialog.rs:32
+msgid "Identity &details"
+msgstr "Identiteits&gegevens"
+
+#: app/src\comment_identity_dialog.rs:35
+msgid "Identity details"
+msgstr "Identiteitsgegevens"
+
+#: app/src\comment_identity_dialog.rs:47
+msgid "Identity or &action"
+msgstr "Identiteit of &actie"
+
+#: app/src\comment_identity_dialog.rs:50
+msgid "Identity or action"
+msgstr "Identiteit of actie"
+
+#: app/src\comment_identity_dialog.rs:51 app/src\main.rs:6351
+msgid "Choose an action"
+msgstr "Kies een actie"
+
+#: app/src\comment_identity_dialog.rs:60
+#, rust-format
+msgid "{identity} (current, unavailable)"
+msgstr "{identity} (huidig, niet beschikbaar)"
+
+#: app/src\comment_identity_dialog.rs:61
+#, rust-format
+msgid "{identity} (unavailable)"
+msgstr "{identity} (niet beschikbaar)"
+
+#: app/src\comment_identity_dialog.rs:76 app/src\participation_dialog.rs:49
+msgid "Choose an answer"
+msgstr "Kies een antwoord"
+
+#: app/src\comment_identity_dialog.rs:105
+msgid "Continue changes your Facebook identity or completes its setup. Your comment draft is kept."
+msgstr "Doorgaan wijzigt je Facebook-identiteit of rondt de instelling ervan af. Het concept van je opmerking blijft bewaard."
+
+#: app/src\comment_identity_dialog.rs:108 app/src\media_post_dialog.rs:155
+msgid "&Continue"
+msgstr "&Doorgaan"
+
+#: app/src\comment_identity_dialog.rs:110 app/src\create_group_dialog.rs:50 app/src\group_picker.rs:185 app/src\invite_dialog.rs:48 app/src\main.rs:7864 app/src\main.rs:7866 app/src\media_post_dialog.rs:156 app/src\participation_dialog.rs:88 app/src\settings_dialog.rs:132 app/src\shortcuts_dialog.rs:484 app/src\update.rs:50
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: app/src\comment_identity_dialog.rs:126
+msgid "Choose an action before continuing."
+msgstr "Kies een actie voordat je doorgaat."
+
+#: app/src\create_group_dialog.rs:22 app/src\create_group_dialog.rs:76 app/src\main.rs:5406 app/src\main.rs:5414 app/src\main.rs:5416
+msgid "New group"
+msgstr "Nieuwe groep"
+
+#: app/src\create_group_dialog.rs:28
+msgid "Group &name"
+msgstr "Groeps&naam"
+
+#: app/src\create_group_dialog.rs:30
+msgid "Group name"
+msgstr "Groepsnaam"
+
+#: app/src\create_group_dialog.rs:32
+msgid "Group &privacy"
+msgstr "&Privacy van groep"
+
+#: app/src\create_group_dialog.rs:34
+msgid "Group privacy"
+msgstr "Privacy van groep"
+
+#: app/src\create_group_dialog.rs:35 app/src\main.rs:7514
+msgid "Public"
+msgstr "Openbaar"
+
+#: app/src\create_group_dialog.rs:36
+msgid "Private"
+msgstr "Privé"
+
+#: app/src\create_group_dialog.rs:39
+msgid "Private group &visibility"
+msgstr "&Zichtbaarheid van privégroep"
+
+#: app/src\create_group_dialog.rs:41
+msgid "Private group visibility"
+msgstr "Zichtbaarheid van privégroep"
+
+#: app/src\create_group_dialog.rs:42
+msgid "Visible"
+msgstr "Zichtbaar"
+
+#: app/src\create_group_dialog.rs:43
+msgid "Hidden"
+msgstr "Verborgen"
+
+#: app/src\create_group_dialog.rs:46
+msgid "Visible groups can be found in search. Hidden groups can only be found by members and invited people."
+msgstr "Zichtbare groepen zijn te vinden via zoeken. Verborgen groepen zijn alleen te vinden voor leden en uitgenodigde personen."
+
+#: app/src\create_group_dialog.rs:49
+msgid "&Create group"
+msgstr "Groep &maken"
+
+#: app/src\create_group_dialog.rs:75
+msgid "Enter a group name of up to 75 characters and choose its privacy."
+msgstr "Voer een groepsnaam van maximaal 75 tekens in en kies de privacy."
+
+#: app/src\group_dialog.rs:166 app/src\group_dialog.rs:373
+msgid "This member row has no profile link."
+msgstr "Deze ledenrij heeft geen profiellink."
+
+#: app/src\group_dialog.rs:168
+msgid "This member row has no name, so its chat cannot open."
+msgstr "Deze ledenrij heeft geen naam, dus de chat kan niet openen."
+
+#: app/src\group_dialog.rs:173
+msgid "This member row has no profile link, so a friend request cannot be sent."
+msgstr "Deze ledenrij heeft geen profiellink, dus er kan geen vriendschapsverzoek worden verzonden."
+
+#: app/src\group_dialog.rs:176 app/src\main.rs:6154
+#, rust-format
+msgid "Sending a friend request to {name}…"
+msgstr "Vriendschapsverzoek verzenden naar {name}…"
+
+#: app/src\group_dialog.rs:185
+msgid "This member row has no link to open."
+msgstr "Deze ledenrij heeft geen link om te openen."
+
+#: app/src\group_dialog.rs:208
+msgid "A group window is already open. Close it to open another group."
+msgstr "Er is al een groepsvenster open. Sluit het om een andere groep te openen."
+
+#: app/src\group_dialog.rs:214
+msgid "This group row has no link, so its window cannot open."
+msgstr "Deze groepsrij heeft geen link, dus het venster kan niet openen."
+
+#: app/src\group_dialog.rs:218
+#, rust-format
+msgid "Group: {name}"
+msgstr "Groep: {name}"
+
+#: app/src\group_dialog.rs:224
+msgid "&Posts"
+msgstr "&Berichten"
+
+#: app/src\group_dialog.rs:226
+msgid "Posts in this group. Enter opens the selected post"
+msgstr "Berichten in deze groep. Enter opent het geselecteerde bericht"
+
+#: app/src\group_dialog.rs:230
+msgid "Members of this group. Applications or Shift+F10 for profile, message and friend actions"
+msgstr "Leden van deze groep. Toepassingen of Shift+F10 voor profiel-, bericht- en vriendacties"
+
+#: app/src\group_dialog.rs:232
+msgid "&Photos"
+msgstr "&Foto's"
+
+#: app/src\group_dialog.rs:234
+msgid "Photos in this group. Enter opens the selected photo"
+msgstr "Foto's in deze groep. Enter opent de geselecteerde foto"
+
+#: app/src\group_dialog.rs:236 app/src\group_dialog.rs:241
+msgid "Group status"
+msgstr "Groepsstatus"
+
+#: app/src\group_dialog.rs:243
+msgid "Loading posts and members…"
+msgstr "Berichten en leden laden…"
+
+#: app/src\group_dialog.rs:244
+msgid "&New post"
+msgstr "&Nieuw bericht"
+
+#: app/src\group_dialog.rs:245
+msgid "Copy photo &link"
+msgstr "Foto&link kopiëren"
+
+#: app/src\group_dialog.rs:248 app/src\main.rs:7399 app/src\shortcuts_dialog.rs:185
+msgid "Cate&gories…"
+msgstr "Cate&gorieën…"
+
+#: app/src\group_dialog.rs:390 app/src\post_dialog.rs:1431
+msgid "View &profile"
+msgstr "&Profiel bekijken"
+
+#: app/src\group_dialog.rs:391
+msgid "Open this member's profile"
+msgstr "Het profiel van dit lid openen"
+
+#: app/src\group_dialog.rs:395 app/src\main.rs:7206 app/src\main.rs:7317 app/src\main.rs:7401
+msgid "&Message"
+msgstr "&Bericht sturen"
+
+#: app/src\group_dialog.rs:396
+msgid "Chat with this member"
+msgstr "Chatten met dit lid"
+
+#: app/src\group_dialog.rs:400 app/src\main.rs:7209 app/src\main.rs:7378 app/src\main.rs:7402 app/src\post_dialog.rs:1436
+msgid "Add &friend"
+msgstr "Als &vriend toevoegen"
+
+#: app/src\group_dialog.rs:401
+msgid "Send this member a friend request"
+msgstr "Dit lid een vriendschapsverzoek sturen"
+
+#: app/src\group_dialog.rs:405
+msgid "Open on &Facebook"
+msgstr "Openen op &Facebook"
+
+#: app/src\group_dialog.rs:406
+msgid "Open this member's profile on the web"
+msgstr "Het profiel van dit lid op het web openen"
+
+#: app/src\group_dialog.rs:434 app/src\main.rs:2165 app/src\main.rs:7280
+msgid "Author &profile"
+msgstr "&Profiel van auteur"
+
+#: app/src\group_dialog.rs:435 app/src\main.rs:2166 app/src\main.rs:7281
+msgid "Author's p&osts"
+msgstr "Berichten van au&teur"
+
+#: app/src\group_dialog.rs:436 app/src\main.rs:7282
+msgid "&Message author"
+msgstr "&Bericht aan auteur"
+
+#: app/src\group_dialog.rs:438 app/src\main.rs:7197 app/src\main.rs:7212 app/src\main.rs:7222 app/src\main.rs:7234 app/src\main.rs:7284 app/src\main.rs:7307 app/src\main.rs:7382 app/src\main.rs:7406 app/src\main.rs:7413
+msgid "Cop&y text"
+msgstr "Tekst &kopiëren"
+
+#: app/src\group_dialog.rs:439 app/src\main.rs:7220 app/src\main.rs:7235 app/src\main.rs:7285 app/src\main.rs:7308 app/src\main.rs:7390 app/src\post_dialog.rs:1502
+msgid "Copy &link"
+msgstr "&Link kopiëren"
+
+#: app/src\group_dialog.rs:440 app/src\main.rs:2169 app/src\main.rs:7286
+msgid "Open post on &Facebook (web)"
+msgstr "Bericht openen op &Facebook (web)"
+
+#: app/src\group_dialog.rs:469 app/src\main.rs:5209 app/src\main.rs:7506
+msgid "New post"
+msgstr "Nieuw bericht"
+
+#: app/src\group_dialog.rs:469 app/src\main.rs:7506
+msgid "Post text:"
+msgstr "Berichttekst:"
+
+#: app/src\group_dialog.rs:492 app/src\group_dialog.rs:726 app/src\main.rs:6876 app/src\post_dialog.rs:755 app/src\post_dialog.rs:1352
+msgid "Link copied."
+msgstr "Link gekopieerd."
+
+#: app/src\group_dialog.rs:494 app/src\group_dialog.rs:728 app/src\main.rs:6877 app/src\post_dialog.rs:1355
+msgid "This item has no link to copy."
+msgstr "Dit item heeft geen link om te kopiëren."
+
+#: app/src\group_dialog.rs:555
+msgid "Load more members"
+msgstr "Meer leden laden"
+
+#: app/src\group_dialog.rs:556
+msgid "Load more photos"
+msgstr "Meer foto's laden"
+
+#: app/src\group_dialog.rs:635
+msgid "This photo row has no link, so it cannot be opened."
+msgstr "Deze fotorij heeft geen link en kan dus niet worden geopend."
+
+#: app/src\group_dialog.rs:720 app/src\main.rs:6872
+msgid "Text copied."
+msgstr "Tekst gekopieerd."
+
+#: app/src\group_dialog.rs:780
+#, rust-format
+msgid "{n} post so far"
+msgid_plural "{n} posts so far"
+msgstr[0] "{n} bericht tot nu toe"
+msgstr[1] "{n} berichten tot nu toe"
+
+#: app/src\group_dialog.rs:782
+#, rust-format
+msgid "{n} post"
+msgid_plural "{n} posts"
+msgstr[0] "{n} bericht"
+msgstr[1] "{n} berichten"
+
+#: app/src\group_dialog.rs:785
+msgid "posts loading"
+msgstr "berichten laden"
+
+#: app/src\group_dialog.rs:790
+#, rust-format
+msgid "{n} member so far"
+msgid_plural "{n} members so far"
+msgstr[0] "{n} lid tot nu toe"
+msgstr[1] "{n} leden tot nu toe"
+
+#: app/src\group_dialog.rs:792
+#, rust-format
+msgid "{n} member"
+msgid_plural "{n} members"
+msgstr[0] "{n} lid"
+msgstr[1] "{n} leden"
+
+#: app/src\group_dialog.rs:795
+msgid "members loading"
+msgstr "leden laden"
+
+#: app/src\group_dialog.rs:800
+#, rust-format
+msgid "{n} photo so far"
+msgid_plural "{n} photos so far"
+msgstr[0] "{n} foto tot nu toe"
+msgstr[1] "{n} foto's tot nu toe"
+
+#: app/src\group_dialog.rs:802
+#, rust-format
+msgid "{n} photo"
+msgid_plural "{n} photos"
+msgstr[0] "{n} foto"
+msgstr[1] "{n} foto's"
+
+#: app/src\group_dialog.rs:805
+msgid "photos loading"
+msgstr "foto's laden"
+
+#: app/src\group_dialog.rs:809
+#, rust-format
+msgid "{group}: {posts} · {members} · {photos}."
+msgstr "{group}: {posts} · {members} · {photos}."
+
+#: app/src\group_dialog.rs:883
+#, rust-format
+msgid "Photos could not load: {error}"
+msgstr "Foto's konden niet worden geladen: {error}"
+
+#: app/src\group_dialog.rs:998
+#, rust-format
+msgid "Posts could not load: {error}"
+msgstr "Berichten konden niet worden geladen: {error}"
+
+#: app/src\group_dialog.rs:1037 app/src\main.rs:5010
+msgid "Friend request sent."
+msgstr "Vriendschapsverzoek verzonden."
+
+#: app/src\group_dialog.rs:1039
+#, rust-format
+msgid "Friend request could not be sent: {error}"
+msgstr "Vriendschapsverzoek kon niet worden verzonden: {error}"
+
+#: app/src\group_picker.rs:22 app/src\group_picker.rs:26 app/src\group_picker.rs:100 app/src\group_picker.rs:120
+msgid "Could not load groups. Try again."
+msgstr "Groepen konden niet worden geladen. Probeer het opnieuw."
+
+#: app/src\group_picker.rs:106
+msgid "Loading your groups…"
+msgstr "Je groepen laden…"
+
+#: app/src\group_picker.rs:145
+msgid "No joined groups were found. Retry to check again."
+msgstr "Er zijn geen groepen gevonden waar je lid van bent. Probeer opnieuw om het nog eens te controleren."
+
+#: app/src\group_picker.rs:148
+#, rust-format
+msgid "{n} group loaded. Load more checks for other groups."
+msgid_plural "{n} groups loaded. Load more checks for other groups."
+msgstr[0] "{n} groep geladen. Meer laden zoekt naar andere groepen."
+msgstr[1] "{n} groepen geladen. Meer laden zoekt naar andere groepen."
+
+#: app/src\group_picker.rs:159
+#, rust-format
+msgid "Could not load groups: {error}"
+msgstr "Groepen konden niet worden geladen: {error}"
+
+#: app/src\group_picker.rs:168
+msgid "Choose a group"
+msgstr "Kies een groep"
+
+#: app/src\group_picker.rs:174
+msgid "Your &groups"
+msgstr "Je &groepen"
+
+#: app/src\group_picker.rs:176
+msgid "Your groups. Type a name to find it; Enter chooses the selected group"
+msgstr "Je groepen. Typ een naam om die te vinden; Enter kiest de geselecteerde groep"
+
+#: app/src\group_picker.rs:177 app/src\group_picker.rs:179
+msgid "Group loading status"
+msgstr "Laadstatus van groepen"
+
+#: app/src\group_picker.rs:181
+msgid "&Choose group"
+msgstr "Groep &kiezen"
+
+#: app/src\group_picker.rs:183
+msgid "&Load more groups"
+msgstr "&Meer groepen laden"
+
+#: app/src\group_picker.rs:184
+msgid "&Retry"
+msgstr "&Opnieuw proberen"
+
+#: app/src\group_picker.rs:205
+msgid "The Facebook backend is not installed."
+msgstr "De Facebook-backend is niet geïnstalleerd."
+
+#: app/src\invite_dialog.rs:22 app/src\invite_dialog.rs:68 app/src\invite_dialog.rs:77 app/src\main.rs:5434 app/src\main.rs:5439
+msgid "Invite friends"
+msgstr "Vrienden uitnodigen"
+
+#: app/src\invite_dialog.rs:30
+msgid "Enter the full name of each friend to invite, one per line."
+msgstr "Voer de volledige naam in van elke vriend die je wilt uitnodigen, één per regel."
+
+#: app/src\invite_dialog.rs:37
+msgid "Friends to invite, one per line"
+msgstr "Uit te nodigen vrienden, één per regel"
+
+#: app/src\invite_dialog.rs:39
+msgid "Names are matched exactly. If a name does not match exactly one friend, no invitations are sent."
+msgstr "Namen moeten exact overeenkomen. Als een naam niet met precies één vriend overeenkomt, worden er geen uitnodigingen verzonden."
+
+#: app/src\invite_dialog.rs:44
+msgid "&Send invitations"
+msgstr "Uitnodigingen &verzenden"
+
+#: app/src\invite_dialog.rs:67
+msgid "Enter at least one friend name, one per line."
+msgstr "Voer minstens één naam van een vriend in, één per regel."
+
+#: app/src\invite_dialog.rs:76
+msgid "Invite at most 50 friends at once; split the list into smaller batches."
+msgstr "Nodig maximaal 50 vrienden tegelijk uit; splits de lijst op in kleinere groepen."
+
+#: app/src\main.rs:194
+msgid "React: like"
+msgstr "Reageren: vind ik leuk"
+
+#: app/src\main.rs:195
+msgid "React: love"
+msgstr "Reageren: geweldig"
+
+#: app/src\main.rs:196
+msgid "React: care"
+msgstr "Reageren: ik leef mee"
+
+#: app/src\main.rs:197
+msgid "React: haha"
+msgstr "Reageren: haha"
+
+#: app/src\main.rs:198
+msgid "React: wow"
+msgstr "Reageren: wauw"
+
+#: app/src\main.rs:199
+msgid "React: sad"
+msgstr "Reageren: verdrietig"
+
+#: app/src\main.rs:200
+msgid "React: angry"
+msgstr "Reageren: boos"
+
+#: app/src\main.rs:201
+msgid "React: none"
+msgstr "Reageren: geen"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src\main.rs:211
+msgid "like"
+msgstr "vind ik leuk"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src\main.rs:213
+msgid "love"
+msgstr "geweldig"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src\main.rs:215
+msgid "care"
+msgstr "ik leef mee"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src\main.rs:217
+msgid "haha"
+msgstr "haha"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src\main.rs:219
+msgid "wow"
+msgstr "wauw"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src\main.rs:221
+msgid "sad"
+msgstr "verdrietig"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src\main.rs:223
+msgid "angry"
+msgstr "boos"
+
+#. TRANSLATORS: the choice that removes your reaction, in a list of reactions.
+#: app/src\main.rs:225
+msgid "none"
+msgstr "geen"
+
+#: app/src\main.rs:233 app/src\main.rs:234
+msgid "&React"
+msgstr "&Reageren"
+
+#: app/src\main.rs:248 app/src\post_dialog.rs:76
+msgid "Remove reaction"
+msgstr "Reactie verwijderen"
+
+#: app/src\main.rs:333 app/src\main.rs:840 app/src\main.rs:6967
+msgid "News feed"
+msgstr "Nieuwsoverzicht"
+
+#: app/src\main.rs:334 app/src\main.rs:846 app/src\main.rs:6973
+msgid "Feeds (most recent)"
+msgstr "Feeds (meest recent)"
+
+#: app/src\main.rs:336 app/src\main.rs:841 app/src\main.rs:6968
+msgid "Notifications"
+msgstr "Meldingen"
+
+#: app/src\main.rs:338 app/src\main.rs:843 app/src\main.rs:6970
+msgid "My posts"
+msgstr "Mijn berichten"
+
+#: app/src\main.rs:339 app/src\main.rs:844 app/src\main.rs:6971
+msgid "Chats"
+msgstr "Chats"
+
+#: app/src\main.rs:340 app/src\main.rs:6981
+msgid "Archived chats"
+msgstr "Gearchiveerde chats"
+
+#: app/src\main.rs:341 app/src\main.rs:6982
+msgid "Active contacts"
+msgstr "Actieve contacten"
+
+#: app/src\main.rs:342 app/src\main.rs:6983
+msgid "Pokes"
+msgstr "Porren"
+
+#: app/src\main.rs:343
+msgid "My groups"
+msgstr "Mijn groepen"
+
+#: app/src\main.rs:344 app/src\main.rs:848 app/src\main.rs:6975 app/src\main.rs:7806
+msgid "Marketplace"
+msgstr "Marketplace"
+
+#: app/src\main.rs:346 app/src\main.rs:850 app/src\main.rs:6977 app/src\main.rs:7802
+msgid "Pages"
+msgstr "Pagina's"
+
+#: app/src\main.rs:347 app/src\main.rs:851 app/src\main.rs:6978 app/src\main.rs:7803
+msgid "Places"
+msgstr "Plaatsen"
+
+#: app/src\main.rs:348 app/src\main.rs:852 app/src\main.rs:6979
+msgid "Saved posts"
+msgstr "Opgeslagen berichten"
+
+#: app/src\main.rs:349
+msgid "Search results"
+msgstr "Zoekresultaten"
+
+#: app/src\main.rs:350 crates/core/src\i18n.rs:166
+#, rust-format
+msgid "Posts by {who}"
+msgstr "Berichten van {who}"
+
+#: app/src\main.rs:351
+#, rust-format
+msgid "Friends of {who}"
+msgstr "Vrienden van {who}"
+
+#: app/src\main.rs:352
+#, rust-format
+msgid "Posts in group {group}"
+msgstr "Berichten in groep {group}"
+
+#: app/src\main.rs:353 app/src\post_dialog.rs:998
+msgid "Post and comments"
+msgstr "Bericht en opmerkingen"
+
+#: app/src\main.rs:354 crates/core/src\posts.rs:138
+#, rust-format
+msgid "Profile of {who}"
+msgstr "Profiel van {who}"
+
+#: app/src\main.rs:355
+#, rust-format
+msgid "Chat with {name}"
+msgstr "Chat met {name}"
+
+#: app/src\main.rs:827
+msgid "Ready. Pick a view to start."
+msgstr "Klaar. Kies een weergave om te beginnen."
+
+#: app/src\main.rs:829
+msgid "Setting up the Facebook backend…"
+msgstr "De Facebook-backend wordt ingesteld…"
+
+#: app/src\main.rs:837
+msgid "Views"
+msgstr "Weergaven"
+
+#: app/src\main.rs:845 app/src\main.rs:6972 app/src\main.rs:7514 app/src\main.rs:7804
+msgid "Groups"
+msgstr "Groepen"
+
+#: app/src\main.rs:858
+msgid "Items"
+msgstr "Items"
+
+#: app/src\main.rs:864
+msgid "Lin&ks in selected item"
+msgstr "Lin&ks in geselecteerd item"
+
+#: app/src\main.rs:869
+msgid "Links in selected item. Enter opens the selected link in your browser"
+msgstr "Links in het geselecteerde item. Enter opent de geselecteerde link in je browser"
+
+#: app/src\main.rs:871
+msgid "Open selected &link"
+msgstr "Geselecteerde &link openen"
+
+#: app/src\main.rs:875
+msgid "Details"
+msgstr "Details"
+
+#: app/src\main.rs:882
+msgid "Refresh (F5)"
+msgstr "Vernieuwen (F5)"
+
+#: app/src\main.rs:884
+msgid "Open / read full post and links"
+msgstr "Volledig bericht en links openen / lezen"
+
+#: app/src\main.rs:886 app/src\main.rs:5232 app/src\main.rs:6006 app/src\main.rs:6012 app/src\main.rs:7099 app/src\post_dialog.rs:1103 crates/core/src\fb.rs:85
+msgid "React"
+msgstr "Reageren"
+
+#: app/src\main.rs:887 app/src\main.rs:6063 app/src\main.rs:6070
+msgid "Comment"
+msgstr "Opmerking"
+
+#: app/src\main.rs:888
+msgid "Profile"
+msgstr "Profiel"
+
+#: app/src\main.rs:890 app/src\main.rs:906
+msgid "Message"
+msgstr "Bericht"
+
+#: app/src\main.rs:891 app/src\main.rs:6556 app/src\main.rs:6562
+msgid "Delete post"
+msgstr "Bericht verwijderen"
+
+#: app/src\main.rs:910
+msgid "Attach files"
+msgstr "Bestanden toevoegen"
+
+#: app/src\main.rs:912 app/src\main.rs:6687
+#, rust-format
+msgid "Attachments ({count})"
+msgstr "Bijlagen ({count})"
+
+#: app/src\main.rs:914 app/src\main.rs:6689
+#, rust-format
+msgid "Attachments, {n} attached"
+msgid_plural "Attachments, {n} attached"
+msgstr[0] "Bijlagen, {n} toegevoegd"
+msgstr[1] "Bijlagen, {n} toegevoegd"
+
+#: app/src\main.rs:915 app/src\main.rs:6777
+msgid "Send"
+msgstr "Verzenden"
+
+#: app/src\main.rs:985
+msgid "Show / hide BlindFB"
+msgstr "BlindFB tonen / verbergen"
+
+#: app/src\main.rs:987
+msgid "Exit BlindFB"
+msgstr "BlindFB afsluiten"
+
+#: app/src\main.rs:1074
+msgid "Checking the Facebook backend…"
+msgstr "De Facebook-backend wordt gecontroleerd…"
+
+#: app/src\main.rs:1373
+msgid "Working…"
+msgstr "Bezig…"
+
+#: app/src\main.rs:1547 app/src\main.rs:1559 app/src\main.rs:1634 app/src\main.rs:1647 app/src\main.rs:1705 app/src\main.rs:1711 app/src\main.rs:1720 app/src\main.rs:1725 app/src\main.rs:1729 app/src\main.rs:1735 app/src\main.rs:1739 app/src\main.rs:1743 app/src\main.rs:1747 app/src\main.rs:1751 app/src\main.rs:1755 app/src\main.rs:1759 app/src\main.rs:1763 app/src\main.rs:1775 app/src\main.rs:1779
+msgid "The Facebook backend is not installed"
+msgstr "De Facebook-backend is niet geïnstalleerd"
+
+#: app/src\main.rs:1582 app/src\main.rs:1613
+msgid "The Facebook backend is unavailable."
+msgstr "De Facebook-backend is niet beschikbaar."
+
+#: app/src\main.rs:1583 app/src\main.rs:4226 app/src\photo_viewer.rs:275
+msgid "To describe a photo, first add your OpenRouter API key under File, Settings."
+msgstr "Voeg eerst je OpenRouter-API-sleutel toe onder Bestand, Instellingen om een foto te laten beschrijven."
+
+#: app/src\main.rs:1668
+msgid "the backend is not installed yet"
+msgstr "de backend is nog niet geïnstalleerd"
+
+#: app/src\main.rs:1685
+msgid "the fb backend is not installed — use Backend → Install or update backend"
+msgstr "de fb-backend is niet geïnstalleerd — gebruik Backend → Backend installeren of bijwerken"
+
+#: app/src\main.rs:1817
+msgid "install the browser first"
+msgstr "installeer eerst de browser"
+
+#: app/src\main.rs:1935 app/src\main.rs:1936
+msgid "Hide to system &tray"
+msgstr "Verbergen in het systeem&vak"
+
+#: app/src\main.rs:1949 app/src\main.rs:1973
+msgid "Show/hide hotkey"
+msgstr "Sneltoets tonen/verbergen"
+
+#: app/src\main.rs:1950 app/src\main.rs:2039
+msgid "Pick the shortcut that hides and restores BlindFB, or turn it off"
+msgstr "Kies de sneltoets die BlindFB verbergt en terugzet, of schakel hem uit"
+
+#: app/src\main.rs:1968
+#, rust-format
+msgid "Show/hide hotkey: {label}"
+msgstr "Sneltoets tonen/verbergen: {label}"
+
+#: app/src\main.rs:1969
+msgid "Show/hide hotkey off."
+msgstr "Sneltoets tonen/verbergen uit."
+
+#: app/src\main.rs:1996
+msgid "Open Facebook &link…"
+msgstr "Facebook-&link openen…"
+
+#: app/src\main.rs:1997
+msgid "Open a Facebook post, video or reel link"
+msgstr "Een link naar een Facebook-bericht, -video of -reel openen"
+
+#: app/src\main.rs:1999
+msgid "&New post…"
+msgstr "&Nieuw bericht…"
+
+#: app/src\main.rs:1999
+msgid "Write a new post"
+msgstr "Een nieuw bericht schrijven"
+
+#: app/src\main.rs:2002
+msgid "New post with &media…"
+msgstr "Nieuw bericht met &media…"
+
+#: app/src\main.rs:2003
+msgid "Write a post with photos and videos attached"
+msgstr "Een bericht schrijven met foto's en video's als bijlage"
+
+#: app/src\main.rs:2007
+msgid "New &group…"
+msgstr "Nieuwe &groep…"
+
+#: app/src\main.rs:2008
+msgid "Create a Facebook group"
+msgstr "Een Facebook-groep maken"
+
+#: app/src\main.rs:2012
+msgid "Sell on &Marketplace…"
+msgstr "Verkopen op &Marketplace…"
+
+#: app/src\main.rs:2013
+msgid "Create a Marketplace listing with photos or video"
+msgstr "Een Marketplace-advertentie maken met foto's of video"
+
+#: app/src\main.rs:2017
+msgid "&Search Facebook…"
+msgstr "Facebook door&zoeken…"
+
+#: app/src\main.rs:2018
+msgid "Search everything: posts, people, friends, photos, videos, pages, places, groups, events and Marketplace"
+msgstr "Alles doorzoeken: berichten, personen, vrienden, foto's, video's, pagina's, plaatsen, groepen, evenementen en Marketplace"
+
+#: app/src\main.rs:2022
+msgid "&OCR an image…"
+msgstr "&OCR op een afbeelding…"
+
+#: app/src\main.rs:2023
+msgid "Read the text in an image file with the operating system's OCR engine"
+msgstr "De tekst in een afbeeldingsbestand lezen met de OCR-engine van het besturingssysteem"
+
+#: app/src\main.rs:2027
+msgid "Check for &updates…"
+msgstr "Controleren op &updates…"
+
+#: app/src\main.rs:2028
+msgid "Check for a newer BlindFB"
+msgstr "Controleren op een nieuwere BlindFB"
+
+#: app/src\main.rs:2034
+msgid "Hide BlindFB to the system tray; the tray icon or its menu brings it back"
+msgstr "BlindFB verbergen in het systeemvak; het pictogram in het systeemvak of het menu ervan brengt het terug"
+
+#: app/src\main.rs:2038
+msgid "Show/hide &hotkey…"
+msgstr "Sneltoets &tonen/verbergen…"
+
+#: app/src\main.rs:2043
+msgid "&Keyboard shortcuts…"
+msgstr "Snel&toetsen…"
+
+#: app/src\main.rs:2044
+msgid "Give any command a shortcut, or change or remove one"
+msgstr "Geef elke opdracht een sneltoets, of wijzig of verwijder er een"
+
+#: app/src\main.rs:2048
+msgid "&Settings…"
+msgstr "&Instellingen…"
+
+#: app/src\main.rs:2049
+msgid "Your own OpenRouter API key and the model for image descriptions"
+msgstr "Je eigen OpenRouter-API-sleutel en het model voor afbeeldingsbeschrijvingen"
+
+#: app/src\main.rs:2051
+msgid "Close BlindFB"
+msgstr "BlindFB sluiten"
+
+#: app/src\main.rs:2051
+msgid "E&xit"
+msgstr "&Afsluiten"
+
+#: app/src\main.rs:2055
+msgid "News &feed"
+msgstr "Nieuws&overzicht"
+
+#: app/src\main.rs:2055
+msgid "Your news feed"
+msgstr "Je nieuwsoverzicht"
+
+#: app/src\main.rs:2056
+msgid "&Notifications"
+msgstr "&Meldingen"
+
+#: app/src\main.rs:2056
+msgid "Your notifications"
+msgstr "Je meldingen"
+
+#: app/src\main.rs:2057
+msgid "Fr&iends"
+msgstr "Vr&ienden"
+
+#: app/src\main.rs:2057
+msgid "Your friends list"
+msgstr "Je vriendenlijst"
+
+#: app/src\main.rs:2058
+msgid "&My posts"
+msgstr "Mijn &berichten"
+
+#: app/src\main.rs:2058
+msgid "Posts on your own profile"
+msgstr "Berichten op je eigen profiel"
+
+#: app/src\main.rs:2059
+msgid "&Chats"
+msgstr "&Chats"
+
+#: app/src\main.rs:2059
+msgid "Messenger chats"
+msgstr "Messenger-chats"
+
+#: app/src\main.rs:2060
+msgid "&Groups"
+msgstr "&Groepen"
+
+#: app/src\main.rs:2060
+msgid "Groups you belong to"
+msgstr "Groepen waar je lid van bent"
+
+#: app/src\main.rs:2063
+msgid "Feeds (most &recent)"
+msgstr "Feeds (meest &recent)"
+
+#: app/src\main.rs:2064
+msgid "Newest posts from followed friends, pages and groups"
+msgstr "Nieuwste berichten van gevolgde vrienden, pagina's en groepen"
+
+#: app/src\main.rs:2068
+msgid "Re&els"
+msgstr "R&eels"
+
+#: app/src\main.rs:2069
+msgid "Browse reels with the accessible player"
+msgstr "Reels bekijken met de toegankelijke speler"
+
+#: app/src\main.rs:2073
+msgid "&Marketplace"
+msgstr "Mar&ketplace"
+
+#: app/src\main.rs:2074
+msgid "Browse Marketplace listings"
+msgstr "Marketplace-advertenties bekijken"
+
+#: app/src\main.rs:2076
+msgid "&Events"
+msgstr "E&venementen"
+
+#: app/src\main.rs:2076
+msgid "Events from your events page"
+msgstr "Evenementen van je evenementenpagina"
+
+#: app/src\main.rs:2077
+msgid "Pa&ges"
+msgstr "Pa&gina's"
+
+#: app/src\main.rs:2077
+msgid "Pages from your pages page"
+msgstr "Pagina's van je pagina-overzicht"
+
+#: app/src\main.rs:2078
+msgid "P&laces"
+msgstr "P&laatsen"
+
+#: app/src\main.rs:2078
+msgid "Places from the places page"
+msgstr "Plaatsen van de plaatsenpagina"
+
+#: app/src\main.rs:2079
+msgid "Posts you saved on Facebook"
+msgstr "Berichten die je op Facebook hebt opgeslagen"
+
+#: app/src\main.rs:2079
+msgid "Sa&ved posts"
+msgstr "&Opgeslagen berichten"
+
+#: app/src\main.rs:2082
+msgid "&Unread chats only"
+msgstr "Alleen &ongelezen chats"
+
+#: app/src\main.rs:2083
+msgid "Chats with unread messages"
+msgstr "Chats met ongelezen berichten"
+
+#: app/src\main.rs:2087
+msgid "Archived c&hats"
+msgstr "Gearc&hiveerde chats"
+
+#: app/src\main.rs:2088
+msgid "Chats you archived in Messenger"
+msgstr "Chats die je in Messenger hebt gearchiveerd"
+
+#: app/src\main.rs:2092
+msgid "&Active contacts"
+msgstr "&Actieve contacten"
+
+#: app/src\main.rs:2093
+msgid "Contacts Facebook shows as active now or recently"
+msgstr "Contacten die Facebook nu of recent als actief toont"
+
+#: app/src\main.rs:2097
+msgid "Po&kes"
+msgstr "&Porren"
+
+#: app/src\main.rs:2098
+msgid "People who poked you, and suggested pokes"
+msgstr "Mensen die je hebben gepord, en voorgestelde porren"
+
+#: app/src\main.rs:2101
+msgid "Reload the current view"
+msgstr "De huidige weergave opnieuw laden"
+
+#: app/src\main.rs:2104
+msgid "&Load more"
+msgstr "Meer &laden"
+
+#: app/src\main.rs:2105
+msgid "Append more items and keep your reading position"
+msgstr "Meer items toevoegen en je leespositie behouden"
+
+#: app/src\main.rs:2110
+msgid "&Voice alerts"
+msgstr "&Spraakmeldingen"
+
+#: app/src\main.rs:2111
+msgid "Say new notifications, unread chats and published posts aloud"
+msgstr "Nieuwe meldingen, ongelezen chats en gepubliceerde berichten hardop uitspreken"
+
+#: app/src\main.rs:2115
+msgid "&Sound alerts"
+msgstr "&Geluidsmeldingen"
+
+#: app/src\main.rs:2116
+msgid "Play a sound for new notifications, unread chats and published posts"
+msgstr "Een geluid afspelen bij nieuwe meldingen, ongelezen chats en gepubliceerde berichten"
+
+#: app/src\main.rs:2120
+msgid "Voice alert when a &list loads"
+msgstr "Spraakmelding als een &lijst geladen is"
+
+#: app/src\main.rs:2121
+msgid "Say the name and size of a list when it finishes loading"
+msgstr "De naam en grootte van een lijst uitspreken als die klaar is met laden"
+
+#: app/src\main.rs:2125
+msgid "Sound alert when a list &loads"
+msgstr "Geluidsmelding als een lijst ge&laden is"
+
+#: app/src\main.rs:2126
+msgid "Play a sound when a list finishes loading"
+msgstr "Een geluid afspelen als een lijst klaar is met laden"
+
+#: app/src\main.rs:2130
+msgid "Voice alert when a &post loads"
+msgstr "Spraakmelding als een &bericht geladen is"
+
+#: app/src\main.rs:2131
+msgid "Say that a post and its comments have loaded when a post opens"
+msgstr "Uitspreken dat een bericht en de opmerkingen zijn geladen als een bericht opent"
+
+#: app/src\main.rs:2135
+msgid "Sound alert when a post &loads"
+msgstr "Geluidsmelding als een bericht ge&laden is"
+
+#: app/src\main.rs:2136
+msgid "Play a sound when a post and its comments have loaded"
+msgstr "Een geluid afspelen als een bericht en de opmerkingen zijn geladen"
+
+#: app/src\main.rs:2140
+msgid "Voice alert when &chats load"
+msgstr "Spraakmelding als &chats geladen zijn"
+
+#: app/src\main.rs:2141
+msgid "Say that your chats have loaded when you open Chats"
+msgstr "Uitspreken dat je chats zijn geladen als je Chats opent"
+
+#: app/src\main.rs:2145
+msgid "Sound alert when chats &load"
+msgstr "Geluidsmelding als chats ge&laden zijn"
+
+#: app/src\main.rs:2146
+msgid "Play a sound when your chats have loaded"
+msgstr "Een geluid afspelen als je chats zijn geladen"
+
+#: app/src\main.rs:2150
+msgid "Voice alert when &notifications load"
+msgstr "Spraakmelding als &meldingen geladen zijn"
+
+#: app/src\main.rs:2151
+msgid "Say that your notifications have loaded when you open Notifications"
+msgstr "Uitspreken dat je meldingen zijn geladen als je Meldingen opent"
+
+#: app/src\main.rs:2155
+msgid "Sound alert when notifications &load"
+msgstr "Geluidsmelding als meldingen ge&laden zijn"
+
+#: app/src\main.rs:2156
+msgid "Play a sound when your notifications have loaded"
+msgstr "Een geluid afspelen als je meldingen zijn geladen"
+
+#: app/src\main.rs:2161
+msgid "&Open post / comments"
+msgstr "Bericht / opmerkingen &openen"
+
+#: app/src\main.rs:2161
+msgid "Open the selected item; Enter in the items list"
+msgstr "Het geselecteerde item openen; Enter in de itemlijst"
+
+#: app/src\main.rs:2162
+msgid "Share the selected post"
+msgstr "Het geselecteerde bericht delen"
+
+#: app/src\main.rs:2163
+msgid "Comment on the selected post"
+msgstr "Een opmerking plaatsen bij het geselecteerde bericht"
+
+#: app/src\main.rs:2164 app/src\main.rs:7257
+msgid "Facebook post &menu…"
+msgstr "Facebook-berichtme&nu…"
+
+#: app/src\main.rs:2164
+msgid "Facebook's own menu for the selected post: Not interested, Save, Snooze, Hide, Report and more"
+msgstr "Het eigen menu van Facebook voor het geselecteerde bericht: Niet geïnteresseerd, Opslaan, Snoozen, Verbergen, Melden en meer"
+
+#: app/src\main.rs:2165
+msgid "Show the profile of the selected item's author or owner"
+msgstr "Het profiel van de auteur of eigenaar van het geselecteerde item tonen"
+
+#: app/src\main.rs:2166
+msgid "Posts by the selected item's author"
+msgstr "Berichten van de auteur van het geselecteerde item"
+
+#: app/src\main.rs:2167 app/src\main.rs:7264
+msgid "Group's p&osts"
+msgstr "Berichten van de gr&oep"
+
+#: app/src\main.rs:2167
+msgid "Posts in the group the selected post belongs to"
+msgstr "Berichten in de groep waartoe het geselecteerde bericht behoort"
+
+#: app/src\main.rs:2168
+msgid "&Message author / friend"
+msgstr "&Bericht aan auteur / vriend"
+
+#: app/src\main.rs:2168
+msgid "Open a Messenger chat with this person"
+msgstr "Een Messenger-chat met deze persoon openen"
+
+#: app/src\main.rs:2169
+msgid "Open the selected post in your browser"
+msgstr "Het geselecteerde bericht in je browser openen"
+
+#: app/src\main.rs:2170
+msgid "Open person or group on Fa&cebook (web)"
+msgstr "Persoon of groep openen op Fa&cebook (web)"
+
+#: app/src\main.rs:2170
+msgid "Open the selected person's profile (or the group) in your browser, where friend management lives"
+msgstr "Het profiel van de geselecteerde persoon (of de groep) openen in je browser, waar je vrienden beheert"
+
+#: app/src\main.rs:2172 app/src\main.rs:7291
+msgid "&Delete post…"
+msgstr "Bericht &verwijderen…"
+
+#: app/src\main.rs:2172
+msgid "Delete the selected post (your own posts only)"
+msgstr "Het geselecteerde bericht verwijderen (alleen je eigen berichten)"
+
+#: app/src\main.rs:2177
+msgid "Set this reaction on the selected post"
+msgstr "Deze reactie op het geselecteerde bericht zetten"
+
+#: app/src\main.rs:2183 app/src\main.rs:7324 app/src\main.rs:7333
+msgid "&Open chat"
+msgstr "Chat &openen"
+
+#: app/src\main.rs:2183
+msgid "Open the selected chat"
+msgstr "De geselecteerde chat openen"
+
+#: app/src\main.rs:2186
+msgid "Open chat in &Messenger (web)"
+msgstr "Chat openen in &Messenger (web)"
+
+#: app/src\main.rs:2187
+msgid "Open this chat in your browser"
+msgstr "Deze chat in je browser openen"
+
+#: app/src\main.rs:2192
+msgid "Remove your newest message in the open chat for everyone"
+msgstr "Je nieuwste bericht in de geopende chat voor iedereen verwijderen"
+
+#: app/src\main.rs:2196
+msgid "Unloc&k encrypted chats…"
+msgstr "Versleutelde chats ontgrende&len…"
+
+#: app/src\main.rs:2197
+msgid "Enter your Messenger PIN to read end-to-end encrypted chats"
+msgstr "Voer je Messenger-pincode in om end-to-end versleutelde chats te lezen"
+
+#: app/src\main.rs:2204
+msgid "&Install or update backend…"
+msgstr "Backend &installeren of bijwerken…"
+
+#: app/src\main.rs:2205
+msgid "Download BlindFB's supported facebook-cli backend from Forgejo"
+msgstr "De ondersteunde facebook-cli-backend van BlindFB downloaden van Forgejo"
+
+#: app/src\main.rs:2207
+msgid "Backend &status"
+msgstr "Backend&status"
+
+#: app/src\main.rs:2207
+msgid "Show fb daemon status"
+msgstr "Status van de fb-daemon tonen"
+
+#: app/src\main.rs:2208
+msgid "&Sign in…"
+msgstr "&Aanmelden…"
+
+#: app/src\main.rs:2208
+msgid "Sign in through your browser"
+msgstr "Aanmelden via je browser"
+
+#: app/src\main.rs:2211
+msgid "Install a &browser…"
+msgstr "Een &browser installeren…"
+
+#: app/src\main.rs:2212
+msgid "Download a browser BlindFB can use (Chrome, Brave, Edge, Firefox)"
+msgstr "Een browser downloaden die BlindFB kan gebruiken (Chrome, Brave, Edge, Firefox)"
+
+#: app/src\main.rs:2214
+msgid "S&top daemon"
+msgstr "Daemon s&toppen"
+
+#: app/src\main.rs:2214
+msgid "Stop the fb daemon"
+msgstr "De fb-daemon stoppen"
+
+#: app/src\main.rs:2217
+msgid "&Quit daemon and Chrome"
+msgstr "Daemon en Chrome af&sluiten"
+
+#: app/src\main.rs:2218
+msgid "Stop the daemon and close its hidden Chrome"
+msgstr "De daemon stoppen en de verborgen Chrome ervan sluiten"
+
+#: app/src\main.rs:2225
+msgid "&Keyboard commands"
+msgstr "&Toetsenbordopdrachten"
+
+#: app/src\main.rs:2226
+msgid "Keyboard commands and reader controls"
+msgstr "Toetsenbordopdrachten en bediening van de lezer"
+
+#: app/src\main.rs:2230
+msgid "BlindFB on &Forgejo"
+msgstr "BlindFB op &Forgejo"
+
+#: app/src\main.rs:2231
+msgid "Open the BlindFB repository"
+msgstr "De BlindFB-repository openen"
+
+#: app/src\main.rs:2235
+msgid "Report an &issue on GitHub…"
+msgstr "Een &probleem melden op GitHub…"
+
+#: app/src\main.rs:2236
+msgid "Describe a problem or an idea, then send it as a GitHub issue"
+msgstr "Beschrijf een probleem of idee en stuur het als GitHub-issue"
+
+#: app/src\main.rs:2241
+msgid "&Debug logging"
+msgstr "&Foutopsporingslogboek"
+
+#: app/src\main.rs:2242
+msgid "Record what BlindFB runs and the errors it gets, for a bug report"
+msgstr "Vastleggen wat BlindFB uitvoert en welke fouten het krijgt, voor een foutmelding"
+
+#: app/src\main.rs:2246
+msgid "Save debug &report…"
+msgstr "Foutopsporings&rapport opslaan…"
+
+#: app/src\main.rs:2247
+msgid "Save a file you can send to the developer"
+msgstr "Een bestand opslaan dat je naar de ontwikkelaar kunt sturen"
+
+#: app/src\main.rs:2253
+msgid "Language: &system default"
+msgstr "Taal: &systeemstandaard"
+
+#: app/src\main.rs:2254
+msgid "Use the system language when BlindFB has it, English otherwise"
+msgstr "De systeemtaal gebruiken als BlindFB die heeft, anders Engels"
+
+#: app/src\main.rs:2278
+msgid "&About BlindFB"
+msgstr "&Over BlindFB"
+
+#: app/src\main.rs:2278
+msgid "About this program"
+msgstr "Over dit programma"
+
+#: app/src\main.rs:2282 app/src\shortcuts_dialog.rs:164
+msgid "&File"
+msgstr "&Bestand"
+
+#: app/src\main.rs:2283 app/src\shortcuts_dialog.rs:165
+msgid "&View"
+msgstr "Beel&d"
+
+#: app/src\main.rs:2284 app/src\shortcuts_dialog.rs:166
+msgid "&Post"
+msgstr "Be&richt"
+
+#: app/src\main.rs:2285 app/src\shortcuts_dialog.rs:167
+msgid "&Chat"
+msgstr "&Chat"
+
+#: app/src\main.rs:2286 app/src\shortcuts_dialog.rs:168
+msgid "&Backend"
+msgstr "Bac&kend"
+
+#: app/src\main.rs:2287 app/src\shortcuts_dialog.rs:169
+msgid "&Help"
+msgstr "&Help"
+
+#: app/src\main.rs:2464
+msgid "Alerts"
+msgstr "Meldingen"
+
+#: app/src\main.rs:2476
+msgid "Voice alerts on."
+msgstr "Spraakmeldingen aan."
+
+#: app/src\main.rs:2477
+msgid "Voice alerts off."
+msgstr "Spraakmeldingen uit."
+
+#: app/src\main.rs:2478
+msgid "Sound alerts on."
+msgstr "Geluidsmeldingen aan."
+
+#: app/src\main.rs:2479
+msgid "Sound alerts off."
+msgstr "Geluidsmeldingen uit."
+
+#: app/src\main.rs:2480
+msgid "List voice alerts on."
+msgstr "Spraakmeldingen voor lijsten aan."
+
+#: app/src\main.rs:2481
+msgid "List voice alerts off."
+msgstr "Spraakmeldingen voor lijsten uit."
+
+#: app/src\main.rs:2482
+msgid "List sound alerts on."
+msgstr "Geluidsmeldingen voor lijsten aan."
+
+#: app/src\main.rs:2483
+msgid "List sound alerts off."
+msgstr "Geluidsmeldingen voor lijsten uit."
+
+#: app/src\main.rs:2484
+msgid "Post voice alerts on."
+msgstr "Spraakmeldingen voor berichten aan."
+
+#: app/src\main.rs:2485
+msgid "Post voice alerts off."
+msgstr "Spraakmeldingen voor berichten uit."
+
+#: app/src\main.rs:2486
+msgid "Post sound alerts on."
+msgstr "Geluidsmeldingen voor berichten aan."
+
+#: app/src\main.rs:2487
+msgid "Post sound alerts off."
+msgstr "Geluidsmeldingen voor berichten uit."
+
+#: app/src\main.rs:2488
+msgid "Chats voice alerts on."
+msgstr "Spraakmeldingen voor chats aan."
+
+#: app/src\main.rs:2489
+msgid "Chats voice alerts off."
+msgstr "Spraakmeldingen voor chats uit."
+
+#: app/src\main.rs:2490
+msgid "Chats sound alerts on."
+msgstr "Geluidsmeldingen voor chats aan."
+
+#: app/src\main.rs:2491
+msgid "Chats sound alerts off."
+msgstr "Geluidsmeldingen voor chats uit."
+
+#: app/src\main.rs:2492
+msgid "Notifications voice alerts on."
+msgstr "Spraakmeldingen voor meldingen aan."
+
+#: app/src\main.rs:2493
+msgid "Notifications voice alerts off."
+msgstr "Spraakmeldingen voor meldingen uit."
+
+#: app/src\main.rs:2494
+msgid "Notifications sound alerts on."
+msgstr "Geluidsmeldingen voor meldingen aan."
+
+#: app/src\main.rs:2495
+msgid "Notifications sound alerts off."
+msgstr "Geluidsmeldingen voor meldingen uit."
+
+#. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
+#: app/src\main.rs:2587 app/src\main.rs:2613 app/src\main.rs:2796
+#, rust-format
+msgid "Loading {view}…"
+msgstr "{view} laden…"
+
+#. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
+#: app/src\main.rs:2684
+#, rust-format
+msgid "Back to {view}"
+msgstr "Terug naar {view}"
+
+#: app/src\main.rs:2687
+msgid "No previous list to go back to."
+msgstr "Er is geen vorige lijst om naar terug te gaan."
+
+#: app/src\main.rs:2812
+msgid "BlindFB needs an installed Chromium browser (Chrome, Brave or Edge) to run its separate browser profile. Firefox can supply your Facebook session but cannot run the backend. Install Google Chrome now?"
+msgstr "BlindFB heeft een geïnstalleerde Chromium-browser nodig (Chrome, Brave of Edge) om zijn aparte browserprofiel te draaien. Firefox kan je Facebook-sessie leveren, maar kan de backend niet draaien. Google Chrome nu installeren?"
+
+#: app/src\main.rs:2813 app/src\main.rs:2833 app/src\main.rs:2869 app/src\main.rs:2881 app/src\main.rs:5613
+msgid "Sign in"
+msgstr "Aanmelden"
+
+#: app/src\main.rs:2823
+#, rust-format
+msgid "{browser} (your default browser)"
+msgstr "{browser} (je standaardbrowser)"
+
+#: app/src\main.rs:2829
+msgid "Sign in in a new browser window"
+msgstr "Aanmelden in een nieuw browservenster"
+
+#: app/src\main.rs:2835
+msgid "Copy your Facebook session from which browser? You must be signed in to Facebook in that browser. Close the browser first if its cookie database is locked. In Chrome, Brave and Edge, tick \"Allow remote debugging\" if the browser asks. Or choose a new browser window to sign in directly."
+msgstr "Van welke browser wil je je Facebook-sessie kopiëren? Je moet in die browser aangemeld zijn bij Facebook. Sluit de browser eerst als de cookiedatabase vergrendeld is. Vink in Chrome, Brave en Edge \"Allow remote debugging\" aan als de browser erom vraagt. Of kies een nieuw browservenster om je direct aan te melden."
+
+#: app/src\main.rs:2837
+msgid "Copy your Facebook session from which browser? You must be signed in to Facebook in that browser. In Chrome, Brave and Edge, tick \"Allow remote debugging\" if the browser asks."
+msgstr "Van welke browser wil je je Facebook-sessie kopiëren? Je moet in die browser aangemeld zijn bij Facebook. Vink in Chrome, Brave en Edge \"Allow remote debugging\" aan als de browser erom vraagt."
+
+#: app/src\main.rs:2870 app/src\main.rs:5614
+msgid "Sign-in failed. Use Backend → Sign in to retry."
+msgstr "Aanmelden mislukt. Gebruik Backend → Aanmelden om het opnieuw te proberen."
+
+#: app/src\main.rs:2878
+#, rust-format
+msgid "{browser} is open. To copy your Facebook sign-in, BlindFB has to restart {browser} with remote debugging turned on. Close every {browser} window now, then press OK. When {browser} opens again and asks whether to allow remote debugging, choose Allow."
+msgstr "{browser} is geopend. Om je Facebook-aanmelding te kopiëren, moet BlindFB {browser} opnieuw starten met foutopsporing op afstand ingeschakeld. Sluit nu alle vensters van {browser} en druk op OK. Als {browser} weer opent en vraagt of foutopsporing op afstand mag, kies dan Toestaan."
+
+#: app/src\main.rs:2915 app/src\main.rs:2992
+#, rust-format
+msgid "Installing {browser}…"
+msgstr "{browser} installeren…"
+
+#: app/src\main.rs:2927
+msgid "Signing in through your browser…"
+msgstr "Aanmelden via je browser…"
+
+#: app/src\main.rs:2955
+#, rust-format
+msgid "{browser} (installed)"
+msgstr "{browser} (geïnstalleerd)"
+
+#: app/src\main.rs:2963
+msgid "Install which browser? On Linux BlindFB cannot download a browser itself, so pick a browser to see the package to install with your package manager. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session."
+msgstr "Welke browser installeren? Op Linux kan BlindFB zelf geen browser downloaden, dus kies een browser om het pakket te zien dat je met je pakketbeheerder installeert. Chrome, Chromium, Brave en Edge kunnen het aparte browserprofiel van BlindFB draaien. Firefox kan een Facebook-sessie leveren."
+
+#: app/src\main.rs:2965
+msgid "Install which browser? Downloads come from the vendor. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session."
+msgstr "Welke browser installeren? Downloads komen van de maker. Chrome, Chromium, Brave en Edge kunnen het aparte browserprofiel van BlindFB draaien. Firefox kan een Facebook-sessie leveren."
+
+#: app/src\main.rs:2969 app/src\main.rs:2986
+msgid "Install a browser"
+msgstr "Een browser installeren"
+
+#: app/src\main.rs:3007
+msgid "Wait for this section to finish loading before refreshing."
+msgstr "Wacht tot dit onderdeel klaar is met laden voordat je vernieuwt."
+
+#: app/src\main.rs:3098
+msgid "Reels are already loading…"
+msgstr "Reels worden al geladen…"
+
+#: app/src\main.rs:3100
+msgid "Load the reels list first, or refresh it to retry."
+msgstr "Laad eerst de lijst met reels, of vernieuw die om het opnieuw te proberen."
+
+#: app/src\main.rs:3109
+msgid "Wait for this section to load before requesting more items."
+msgstr "Wacht tot dit onderdeel geladen is voordat je meer items opvraagt."
+
+#. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
+#: app/src\main.rs:3123 app/src\main.rs:3155
+#, rust-format
+msgid "Loading more {view}…"
+msgstr "Meer {view} laden…"
+
+#: app/src\main.rs:3136
+msgid "Load more is available for feeds, posts, search results, notifications, friends and chat lists."
+msgstr "Meer laden is beschikbaar voor feeds, berichten, zoekresultaten, meldingen, vrienden en chatlijsten."
+
+#. TRANSLATORS: {action} is a "Load more…" row label such as "Load more posts".
+#: app/src\main.rs:3173
+#, rust-format
+msgid "{action}: loading…"
+msgstr "{action}: laden…"
+
+#. TRANSLATORS: {item} is a list row (a post); the mark says it has no link to open.
+#: app/src\main.rs:3299
+#, rust-format
+msgid "{item} (no link)"
+msgstr "{item} (geen link)"
+
+#: app/src\main.rs:3324
+#, rust-format
+msgid "Actions: {actions}"
+msgstr "Acties: {actions}"
+
+#: app/src\main.rs:3346 app/src\main.rs:3779
+#, rust-format
+msgid "Image description: {description}"
+msgstr "Afbeeldingsbeschrijving: {description}"
+
+#: app/src\main.rs:3349
+#, rust-format
+msgid "{label}. Image description: {description}"
+msgstr "{label}. Afbeeldingsbeschrijving: {description}"
+
+#. TRANSLATORS: {notification} is a notification's text and time.
+#: app/src\main.rs:3406
+#, rust-format
+msgid "Unread. {notification}"
+msgstr "Ongelezen. {notification}"
+
+#. TRANSLATORS: {name} is a chat's name in the Chats list.
+#: app/src\main.rs:3445
+#, rust-format
+msgid "{name} (unread) (group)"
+msgstr "{name} (ongelezen) (groep)"
+
+#. TRANSLATORS: {name} is a chat's name in the Chats list.
+#: app/src\main.rs:3447
+#, rust-format
+msgid "{name} (unread)"
+msgstr "{name} (ongelezen)"
+
+#. TRANSLATORS: {name} is a chat's name in the Chats list.
+#: app/src\main.rs:3449
+#, rust-format
+msgid "{name} (group)"
+msgstr "{name} (groep)"
+
+#: app/src\main.rs:3505
+#, rust-format
+msgid ""
+"Author: {author}\n"
+"Time: {time}\n"
+"{counts}\n"
+"\n"
+"{text}"
+msgstr ""
+"Auteur: {author}\n"
+"Tijd: {time}\n"
+"{counts}\n"
+"\n"
+"{text}"
+
+#: app/src\main.rs:3516
+#, rust-format
+msgid ""
+"Name: {name}\n"
+"Ref: {reference}\n"
+"{info}"
+msgstr ""
+"Naam: {name}\n"
+"Ref: {reference}\n"
+"{info}"
+
+#: app/src\main.rs:3522
+#, rust-format
+msgid ""
+"Name: {name}\n"
+"{info}"
+msgstr ""
+"Naam: {name}\n"
+"{info}"
+
+#: app/src\main.rs:3531
+#, rust-format
+msgid ""
+"Chat: {name}\n"
+"Time: {time}\n"
+"Flags: {flags} (! unread, g group, e encrypted)\n"
+"\n"
+"{text}"
+msgstr ""
+"Chat: {name}\n"
+"Tijd: {time}\n"
+"Markeringen: {flags} (! ongelezen, g groep, e versleuteld)\n"
+"\n"
+"{text}"
+
+#: app/src\main.rs:3539
+#, rust-format
+msgid ""
+"Chat: {name}\n"
+"Time: {time}\n"
+"Flags: {flags} (! unread, g group, e encrypted)\n"
+"Status: {status}\n"
+"\n"
+"{text}"
+msgstr ""
+"Chat: {name}\n"
+"Tijd: {time}\n"
+"Markeringen: {flags} (! ongelezen, g groep, e versleuteld)\n"
+"Status: {status}\n"
+"\n"
+"{text}"
+
+#: app/src\main.rs:3554
+#, rust-format
+msgid ""
+"{name}\n"
+"{info}On the web: {url}"
+msgstr ""
+"{name}\n"
+"{info}Op het web: {url}"
+
+#: app/src\main.rs:3568
+#, rust-format
+msgid ""
+"Group: {name}\n"
+"{info}On the web: {url}\n"
+"\n"
+"Open the group for its window: its posts, and its full member list. Posting to a group, and group settings, live on the web page."
+msgstr ""
+"Groep: {name}\n"
+"{info}Op het web: {url}\n"
+"\n"
+"Open de groep voor het groepsvenster: de berichten en de volledige ledenlijst. Berichten plaatsen in een groep en groepsinstellingen vind je op de webpagina."
+
+#: app/src\main.rs:3659 app/src\post_dialog.rs:1837 crates/core/src\posts.rs:69
+msgid "Full post on Facebook"
+msgstr "Volledig bericht op Facebook"
+
+#: app/src\main.rs:3873
+msgid "&Links"
+msgstr "&Links"
+
+#: app/src\main.rs:3873
+msgid "Open a link in your browser"
+msgstr "Een link in je browser openen"
+
+#: app/src\main.rs:3906
+msgid "View photo f&ull screen"
+msgstr "Foto op vol&ledig scherm bekijken"
+
+#: app/src\main.rs:3907
+msgid "Show a photo full screen, for Be My Eyes or other picture description"
+msgstr "Een foto op volledig scherm tonen, voor Be My Eyes of een andere afbeeldingsbeschrijving"
+
+#: app/src\main.rs:4064 app/src\photo_viewer.rs:129 app/src\photo_viewer.rs:226 app/src\post_dialog.rs:1837 app/src\post_dialog.rs:1841 app/src\post_dialog.rs:1869
+msgid "Photo"
+msgstr "Foto"
+
+#: app/src\main.rs:4065 app/src\photo_viewer.rs:129
+#, rust-format
+msgid "Photo: {description}"
+msgstr "Foto: {description}"
+
+#: app/src\main.rs:4214 app/src\main.rs:5240 app/src\main.rs:5250 app/src\main.rs:5339 app/src\main.rs:5348 app/src\main.rs:5384 app/src\main.rs:5452 app/src\main.rs:5467 app/src\main.rs:5487 app/src\main.rs:7626 app/src\photo_viewer.rs:122 app/src\photo_viewer.rs:311
+msgid "Done"
+msgstr "Klaar"
+
+#: app/src\main.rs:4220
+msgid "This item cannot be described."
+msgstr "Dit item kan niet worden beschreven."
+
+#: app/src\main.rs:4227 app/src\main.rs:5355 app/src\main.rs:5359 app/src\photo_viewer.rs:276 app/src\photo_viewer.rs:306 app/src\post_dialog.rs:1492
+msgid "Describe photo"
+msgstr "Foto beschrijven"
+
+#: app/src\main.rs:4231 app/src\post_dialog.rs:226
+msgid "Describing…"
+msgstr "Beschrijven…"
+
+#. TRANSLATORS: {action} is a "Load more…" row label such as "Load more posts".
+#: app/src\main.rs:4333
+#, rust-format
+msgid "{action}. Press Enter to load the next batch."
+msgstr "{action}. Druk op Enter om de volgende reeks te laden."
+
+#: app/src\main.rs:4377
+msgid "BlindFB could not find the screen where Messenger asks for your PIN. Your PIN was not checked. Open Messenger in the browser you use with BlindFB. If Messenger offers to restore your chat history, follow its prompts, then try again in BlindFB."
+msgstr "BlindFB kon het scherm niet vinden waar Messenger om je pincode vraagt. Je pincode is niet gecontroleerd. Open Messenger in de browser die je met BlindFB gebruikt. Als Messenger aanbiedt je chatgeschiedenis te herstellen, volg dan de aanwijzingen en probeer het daarna opnieuw in BlindFB."
+
+#: app/src\main.rs:4380
+#, rust-format
+msgid ""
+"Messenger could not restore your history. Check the PIN, or restore history in Messenger and retry.\n"
+"\n"
+"{error}"
+msgstr ""
+"Messenger kon je geschiedenis niet herstellen. Controleer de pincode, of herstel de geschiedenis in Messenger en probeer het opnieuw.\n"
+"\n"
+"{error}"
+
+#: app/src\main.rs:4396
+msgid "Load more reels"
+msgstr "Meer reels laden"
+
+#: app/src\main.rs:4397
+msgid "Load more notifications"
+msgstr "Meer meldingen laden"
+
+#: app/src\main.rs:4398
+msgid "Load more friends"
+msgstr "Meer vrienden laden"
+
+#: app/src\main.rs:4399
+msgid "Load more groups"
+msgstr "Meer groepen laden"
+
+#: app/src\main.rs:4400
+msgid "Load more listings"
+msgstr "Meer advertenties laden"
+
+#: app/src\main.rs:4401
+msgid "Load more conversations"
+msgstr "Meer gesprekken laden"
+
+#: app/src\main.rs:4423
+#, rust-format
+msgid "Reactions: {reactions}, comments: {comments}, shares: {shares}"
+msgstr "Reacties: {reactions}, opmerkingen: {comments}, gedeeld: {shares}"
+
+#: app/src\main.rs:4429
+#, rust-format
+msgid "Reactions / comments / shares: {counts}"
+msgstr "Reacties / opmerkingen / gedeeld: {counts}"
+
+#: app/src\main.rs:4580
+msgid "(nothing here)"
+msgstr "(niets hier)"
+
+#. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
+#: app/src\main.rs:4583
+#, rust-format
+msgid "{view} — {n} item"
+msgid_plural "{view} — {n} items"
+msgstr[0] "{view} — {n} item"
+msgstr[1] "{view} — {n} items"
+
+#: app/src\main.rs:4745
+msgid "Preparing image descriptions…"
+msgstr "Afbeeldingsbeschrijvingen voorbereiden…"
+
+#. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
+#: app/src\main.rs:4868 crates/core/src\alerts.rs:121
+#, rust-format
+msgid "{view}: no items to show."
+msgstr "{view}: geen items om te tonen."
+
+#: app/src\main.rs:4874
+#, rust-format
+msgid "{n} new item loaded."
+msgid_plural "{n} new items loaded."
+msgstr[0] "{n} nieuw item geladen."
+msgstr[1] "{n} nieuwe items geladen."
+
+#: app/src\main.rs:4875 crates/core/src\alerts.rs:118
+#, rust-format
+msgid "{n} item total."
+msgid_plural "{n} items total."
+msgstr[0] "{n} item in totaal."
+msgstr[1] "{n} items in totaal."
+
+#: app/src\main.rs:4915
+msgid "Messenger needs its history restored. Enter your PIN in the unlock dialog."
+msgstr "Messenger moet je geschiedenis herstellen. Voer je pincode in het ontgrendelvenster in."
+
+#: app/src\main.rs:4918
+msgid "Messenger history is still locked. Use Chat → Unlock encrypted chats to retry."
+msgstr "De Messenger-geschiedenis is nog vergrendeld. Gebruik Chat → Versleutelde chats ontgrendelen om het opnieuw te proberen."
+
+#: app/src\main.rs:4922
+msgid "Messenger still blocks input after unlocking. Check your PIN or restore message history in Messenger, then retry."
+msgstr "Messenger blokkeert nog steeds invoer na het ontgrendelen. Controleer je pincode of herstel de berichtgeschiedenis in Messenger en probeer het opnieuw."
+
+#: app/src\main.rs:4923
+msgid "Messenger history"
+msgstr "Messenger-geschiedenis"
+
+#: app/src\main.rs:4932
+#, rust-format
+msgid "Could not update {view}. Showing earlier results."
+msgstr "{view} kon niet worden bijgewerkt. Eerdere resultaten worden getoond."
+
+#: app/src\main.rs:4937 app/src\main.rs:5147 app/src\main.rs:5155 app/src\main.rs:5175 app/src\main.rs:5188 app/src\main.rs:5203 app/src\main.rs:5243 app/src\main.rs:5257 app/src\main.rs:5283 app/src\main.rs:5339 app/src\main.rs:5358 app/src\main.rs:5373 app/src\main.rs:5388 app/src\main.rs:5460 app/src\main.rs:5480 app/src\main.rs:5494 app/src\main.rs:5552 app/src\photo_viewer.rs:99 app/src\photo_viewer.rs:305 app/src\update.rs:55
+msgid "Error"
+msgstr "Fout"
+
+#: app/src\main.rs:4993
+msgid "Post ready."
+msgstr "Bericht klaar."
+
+#: app/src\main.rs:4996 app/src\main.rs:5366
+msgid "Comment sent."
+msgstr "Opmerking verzonden."
+
+#: app/src\main.rs:5005
+msgid "Like changed."
+msgstr "Vind ik leuk gewijzigd."
+
+#: app/src\main.rs:5017
+msgid "Facebook's translation switched. Press Translate again for the original."
+msgstr "De vertaling van Facebook is omgeschakeld. Druk nogmaals op Vertalen voor het origineel."
+
+#: app/src\main.rs:5025
+msgid "Shared to your feed."
+msgstr "Gedeeld in je overzicht."
+
+#: app/src\main.rs:5032 app/src\post_dialog.rs:713
+msgid "Share cancelled. Nothing was shared."
+msgstr "Delen geannuleerd. Er is niets gedeeld."
+
+#: app/src\main.rs:5060
+msgid "PIN accepted. Facebook is still restoring your chat history — loading your chats…"
+msgstr "Pincode geaccepteerd. Facebook is je chatgeschiedenis nog aan het herstellen — je chats worden geladen…"
+
+#: app/src\main.rs:5062
+msgid "Messenger unlocked. Loading your chats…"
+msgstr "Messenger ontgrendeld. Je chats worden geladen…"
+
+#: app/src\main.rs:5068
+msgid "PIN accepted. Facebook is still restoring your chat history; chats unlock as it finishes."
+msgstr "Pincode geaccepteerd. Facebook is je chatgeschiedenis nog aan het herstellen; chats worden ontgrendeld zodra dat klaar is."
+
+#: app/src\main.rs:5070
+msgid "Messenger unlocked."
+msgstr "Messenger ontgrendeld."
+
+#: app/src\main.rs:5075
+msgid "Messenger could not be unlocked."
+msgstr "Messenger kon niet worden ontgrendeld."
+
+#: app/src\main.rs:5076 app/src\main.rs:5736
+msgid "Unlock encrypted chats"
+msgstr "Versleutelde chats ontgrendelen"
+
+#: app/src\main.rs:5101
+msgid "No login request is waiting."
+msgstr "Er wacht geen aanmeldverzoek."
+
+#: app/src\main.rs:5103
+#, rust-format
+msgid ""
+"This login request is no longer waiting for an answer. It may have expired or been answered already.\n"
+"\n"
+"{page}"
+msgstr ""
+"Dit aanmeldverzoek wacht niet meer op een antwoord. Het is misschien verlopen of al beantwoord.\n"
+"\n"
+"{page}"
+
+#: app/src\main.rs:5106 app/src\main.rs:5109 app/src\main.rs:5114 app/src\main.rs:5148 app/src\main.rs:5170 app/src\main.rs:5176
+msgid "Login request"
+msgstr "Aanmeldverzoek"
+
+#: app/src\main.rs:5126
+#, rust-format
+msgid "Answering: {answer}…"
+msgstr "Antwoorden: {answer}…"
+
+#: app/src\main.rs:5142
+msgid "Login request left unanswered."
+msgstr "Aanmeldverzoek niet beantwoord."
+
+#: app/src\main.rs:5156 app/src\main.rs:6274 app/src\main.rs:6317
+msgid "Facebook post menu"
+msgstr "Facebook-berichtmenu"
+
+#: app/src\main.rs:5163
+msgid "Facebook took your answer."
+msgstr "Facebook heeft je antwoord ontvangen."
+
+#: app/src\main.rs:5165
+msgid "Your answer was pressed, but Facebook's login request is still showing. Open the notification again to check."
+msgstr "Je antwoord is ingedrukt, maar het aanmeldverzoek van Facebook wordt nog getoond. Open de melding opnieuw om het te controleren."
+
+#: app/src\main.rs:5182
+msgid "Debug report saved."
+msgstr "Foutopsporingsrapport opgeslagen."
+
+#: app/src\main.rs:5183 app/src\main.rs:5189
+msgid "Debug report"
+msgstr "Foutopsporingsrapport"
+
+#: app/src\main.rs:5280
+msgid "Removed from saved."
+msgstr "Verwijderd uit opgeslagen items."
+
+#: app/src\main.rs:5354 crates/core/src\describe.rs:731
+msgid "This post has no photo to describe."
+msgstr "Dit bericht heeft geen foto om te beschrijven."
+
+#: app/src\main.rs:5389
+msgid "Join group"
+msgstr "Lid worden van groep"
+
+#: app/src\main.rs:5396
+#, rust-format
+msgid "Created group {name}."
+msgstr "Groep {name} gemaakt."
+
+#: app/src\main.rs:5405
+msgid "Group creation could not be confirmed."
+msgstr "Het maken van de groep kon niet worden bevestigd."
+
+#: app/src\main.rs:5410
+msgid "Group could not be created."
+msgstr "De groep kon niet worden gemaakt."
+
+#: app/src\main.rs:5413
+msgid "Facebook may have created your group, but BlindFB could not confirm it. Check your groups before trying again."
+msgstr "Facebook heeft je groep misschien gemaakt, maar BlindFB kon het niet bevestigen. Controleer je groepen voordat je het opnieuw probeert."
+
+#: app/src\main.rs:5424
+#, rust-format
+msgid "Invited {count} friend(s) to {group}."
+msgstr "{count} vriend(en) uitgenodigd voor {group}."
+
+#: app/src\main.rs:5433
+msgid "Invitations could not be confirmed."
+msgstr "De uitnodigingen konden niet worden bevestigd."
+
+#: app/src\main.rs:5438
+msgid "Invitations could not be sent."
+msgstr "De uitnodigingen konden niet worden verzonden."
+
+#: app/src\main.rs:5495 app/src\main.rs:7663
+msgid "Leave group"
+msgstr "Groep verlaten"
+
+#: app/src\main.rs:5521
+msgid "Sent"
+msgstr "Verzonden"
+
+#: app/src\main.rs:5532
+msgid "Message could not be sent. Your draft and attachments have been kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit."
+msgstr "Het bericht kon niet worden verzonden. Je concept en bijlagen zijn bewaard. Gebruik de knop Bijlagen om een bestand te verwijderen, bijvoorbeeld een bestand boven de limiet van 25 MB van Messenger."
+
+#: app/src\main.rs:5534
+msgid "Message could not be sent. Your draft has been kept."
+msgstr "Het bericht kon niet worden verzonden. Je concept is bewaard."
+
+#: app/src\main.rs:5536
+msgid "Send message"
+msgstr "Bericht verzenden"
+
+#: app/src\main.rs:5546
+msgid "Message removed"
+msgstr "Bericht verwijderd"
+
+#: app/src\main.rs:5565
+msgid "The backend is installed but not signed in."
+msgstr "De backend is geïnstalleerd maar niet aangemeld."
+
+#: app/src\main.rs:5567 app/src\main.rs:5588 app/src\main.rs:5621
+msgid "Signed out. Use Backend → Sign in when ready."
+msgstr "Afgemeld. Gebruik Backend → Aanmelden als je klaar bent."
+
+#: app/src\main.rs:5572
+msgid "Installing the Facebook backend…"
+msgstr "De Facebook-backend wordt geïnstalleerd…"
+
+#: app/src\main.rs:5579
+msgid "The Facebook backend could not start."
+msgstr "De Facebook-backend kon niet starten."
+
+#: app/src\main.rs:5580
+msgid "Backend startup"
+msgstr "Backend starten"
+
+#: app/src\main.rs:5595
+#, rust-format
+msgid ""
+"The backend could not be installed automatically: {error}\n"
+"You can retry from Backend → Install or update backend."
+msgstr ""
+"De backend kon niet automatisch worden geïnstalleerd: {error}\n"
+"Je kunt het opnieuw proberen via Backend → Backend installeren of bijwerken."
+
+#: app/src\main.rs:5598
+msgid "Backend install failed"
+msgstr "Installatie van backend mislukt"
+
+#: app/src\main.rs:5604
+msgid "Signed in."
+msgstr "Aangemeld."
+
+#: app/src\main.rs:5609
+msgid "Sign-in did not finish — see the details, or try Backend → Sign in."
+msgstr "Aanmelden is niet voltooid — bekijk de details, of probeer Backend → Aanmelden."
+
+#: app/src\main.rs:5610
+msgid "Sign-in did not finish"
+msgstr "Aanmelden niet voltooid"
+
+#: app/src\main.rs:5625 app/src\main.rs:5631
+msgid "Browser install"
+msgstr "Browser installeren"
+
+#: app/src\main.rs:5626
+msgid "Browser installation failed."
+msgstr "Installatie van de browser mislukt."
+
+#: app/src\main.rs:5736
+msgid "Messenger PIN:"
+msgstr "Messenger-pincode:"
+
+#: app/src\main.rs:5745
+msgid "Unlock cancelled."
+msgstr "Ontgrendelen geannuleerd."
+
+#: app/src\main.rs:5768
+msgid "Unlocking Messenger…"
+msgstr "Messenger ontgrendelen…"
+
+#: app/src\main.rs:5783
+msgid "Facebook post, video or reel link (full https:// URL):"
+msgstr "Link naar een Facebook-bericht, -video of -reel (volledige https://-URL):"
+
+#: app/src\main.rs:5784 app/src\main.rs:5798
+msgid "Open Facebook link"
+msgstr "Facebook-link openen"
+
+#: app/src\main.rs:5797
+msgid "Paste a full https:// Facebook post, video or reel link. This link is invalid or unsupported."
+msgstr "Plak een volledige https://-link naar een Facebook-bericht, -video of -reel. Deze link is ongeldig of wordt niet ondersteund."
+
+#: app/src\main.rs:5834
+msgid "Reading the login request…"
+msgstr "Het aanmeldverzoek lezen…"
+
+#: app/src\main.rs:5874
+msgid "This row has no link, so there is no post to open. Sponsored and suggested rows usually have none."
+msgstr "Deze rij heeft geen link, dus er is geen bericht om te openen. Gesponsorde en voorgestelde rijen hebben er meestal geen."
+
+#: app/src\main.rs:5901
+msgid "Opened notification on Facebook."
+msgstr "Melding geopend op Facebook."
+
+#: app/src\main.rs:5925
+msgid "This page has no link, so there is nothing to open."
+msgstr "Deze pagina heeft geen link, dus er is niets om te openen."
+
+#: app/src\main.rs:5926
+msgid "Open page"
+msgstr "Pagina openen"
+
+#: app/src\main.rs:5939
+msgid "This row has no link, so there is nothing to open."
+msgstr "Deze rij heeft geen link, dus er is niets om te openen."
+
+#: app/src\main.rs:5940 app/src\main.rs:7580 app/src\main.rs:7590
+msgid "Open"
+msgstr "Openen"
+
+#: app/src\main.rs:5944 app/src\main.rs:5958
+msgid "Opened on Facebook in your browser."
+msgstr "Geopend op Facebook in je browser."
+
+#: app/src\main.rs:5955
+msgid "This profile row has no link to open."
+msgstr "Deze profielrij heeft geen link om te openen."
+
+#: app/src\main.rs:5963
+msgid "Information only. Applications or Shift+F10 opens this person's actions."
+msgstr "Alleen informatie. Toepassingen of Shift+F10 opent de acties voor deze persoon."
+
+#: app/src\main.rs:5975
+msgid "This row has no link, so BlindFB cannot open, react to or comment on it. Sponsored and suggested rows usually have none."
+msgstr "Deze rij heeft geen link, dus BlindFB kan hem niet openen, erop reageren of er een opmerking bij plaatsen. Gesponsorde en voorgestelde rijen hebben er meestal geen."
+
+#: app/src\main.rs:5977
+msgid "Select a post first."
+msgstr "Selecteer eerst een bericht."
+
+#: app/src\main.rs:6000
+msgid "Share"
+msgstr "Delen"
+
+#: app/src\main.rs:6012
+msgid "Reaction"
+msgstr "Reactie"
+
+#: app/src\main.rs:6070
+msgid "Your comment:"
+msgstr "Je opmerking:"
+
+#: app/src\main.rs:6176
+#, rust-format
+msgid "Unfollowing {name}…"
+msgstr "{name} ontvolgen…"
+
+#: app/src\main.rs:6178
+#, rust-format
+msgid "Following {name}…"
+msgstr "{name} volgen…"
+
+#: app/src\main.rs:6273
+msgid "This row has no link, so there is no post menu to open."
+msgstr "Deze rij heeft geen link, dus er is geen berichtmenu om te openen."
+
+#: app/src\main.rs:6282
+msgid "Opening Facebook's post menu…"
+msgstr "Het berichtmenu van Facebook openen…"
+
+#: app/src\main.rs:6297
+#, rust-format
+msgid "Done: {choice}."
+msgstr "Klaar: {choice}."
+
+#: app/src\main.rs:6298 app/src\main.rs:6307
+msgid "Facebook showed no menu for this post."
+msgstr "Facebook toonde geen menu voor dit bericht."
+
+#: app/src\main.rs:6306
+#, rust-format
+msgid "Facebook shows no actions to choose after {choice}."
+msgstr "Facebook toont geen acties om uit te kiezen na {choice}."
+
+#: app/src\main.rs:6328
+msgid "This is the post's own menu. Interested and Not interested exist only on the post's card in the News feed."
+msgstr "Dit is het eigen menu van het bericht. Geïnteresseerd en Niet geïnteresseerd bestaan alleen op de kaart van het bericht in het Nieuwsoverzicht."
+
+#. TRANSLATORS: {choice} is a menu item Facebook shows as switched on.
+#: app/src\main.rs:6342
+#, rust-format
+msgid "{choice} (on)"
+msgstr "{choice} (aan)"
+
+#: app/src\main.rs:6361
+msgid "Facebook post menu closed."
+msgstr "Facebook-berichtmenu gesloten."
+
+#: app/src\main.rs:6379
+msgid "This row has no web link (it is a suggestion or ad row)."
+msgstr "Deze rij heeft geen weblink (het is een suggestie of advertentie)."
+
+#: app/src\main.rs:6380
+msgid "Open on Facebook"
+msgstr "Openen op Facebook"
+
+#: app/src\main.rs:6466
+msgid "Select or open a chat first."
+msgstr "Selecteer of open eerst een chat."
+
+#: app/src\main.rs:6467
+msgid "Open in Messenger"
+msgstr "Openen in Messenger"
+
+#: app/src\main.rs:6476
+#, rust-format
+msgid "Opening {name} in Messenger…"
+msgstr "{name} openen in Messenger…"
+
+#: app/src\main.rs:6490
+msgid "Archive chat"
+msgstr "Chat archiveren"
+
+#: app/src\main.rs:6490 app/src\main.rs:6508
+msgid "Select a chat first."
+msgstr "Selecteer eerst een chat."
+
+#: app/src\main.rs:6494
+#, rust-format
+msgid "Archiving {name}…"
+msgstr "{name} archiveren…"
+
+#: app/src\main.rs:6508 app/src\main.rs:6517
+msgid "Delete chat"
+msgstr "Chat verwijderen"
+
+#: app/src\main.rs:6514
+#, rust-format
+msgid "Delete the chat with {name} permanently? This cannot be undone."
+msgstr "De chat met {name} definitief verwijderen? Dit kan niet ongedaan worden gemaakt."
+
+#: app/src\main.rs:6522
+#, rust-format
+msgid "Deleting {name}…"
+msgstr "{name} verwijderen…"
+
+#: app/src\main.rs:6538
+msgid "Poke"
+msgstr "Porren"
+
+#: app/src\main.rs:6538
+msgid "Select a person first."
+msgstr "Selecteer eerst een persoon."
+
+#: app/src\main.rs:6547
+#, rust-format
+msgid "Poking {name}…"
+msgstr "{name} porren…"
+
+#: app/src\main.rs:6556
+msgid "Select one of your posts first."
+msgstr "Selecteer eerst een van je eigen berichten."
+
+#: app/src\main.rs:6561
+msgid "Delete this post? Facebook moves it to the trash (permanent removal after 30 days)."
+msgstr "Dit bericht verwijderen? Facebook verplaatst het naar de prullenbak (na 30 dagen definitief verwijderd)."
+
+#: app/src\main.rs:6575
+msgid "Removing from saved…"
+msgstr "Verwijderen uit opgeslagen items…"
+
+#: app/src\main.rs:6602 app/src\main.rs:6612
+msgid "Attached files"
+msgstr "Toegevoegde bestanden"
+
+#: app/src\main.rs:6609
+msgid "Attached &files"
+msgstr "Toegevoegde &bestanden"
+
+#: app/src\main.rs:6628
+msgid "&Remove selected"
+msgstr "Geselecteerde &verwijderen"
+
+#: app/src\main.rs:6630
+msgid "Remove &all"
+msgstr "&Alles verwijderen"
+
+#: app/src\main.rs:6749
+#, rust-format
+msgid "Replying to: {text}. Write your reply in the message box and send as usual."
+msgstr "Antwoord op: {text}. Schrijf je antwoord in het berichtvak en verzend zoals gewoonlijk."
+
+#: app/src\main.rs:6777
+msgid "Open a chat first, then write and send."
+msgstr "Open eerst een chat, schrijf dan en verzend."
+
+#: app/src\main.rs:6854
+msgid "BlindFB cannot share this kind of item yet. Open it on Facebook to share it."
+msgstr "BlindFB kan dit soort item nog niet delen. Open het op Facebook om het te delen."
+
+#: app/src\main.rs:6855 app/src\post_dialog.rs:694
+msgid "Share post"
+msgstr "Bericht delen"
+
+#: app/src\main.rs:6877
+msgid "Copy link"
+msgstr "Link kopiëren"
+
+#: app/src\main.rs:6882
+msgid "Opened Facebook's share page in your browser."
+msgstr "De deelpagina van Facebook is geopend in je browser."
+
+#: app/src\main.rs:6886
+msgid "This item has no link to share."
+msgstr "Dit item heeft geen link om te delen."
+
+#: app/src\main.rs:6887
+msgid "Share on Facebook"
+msgstr "Delen op Facebook"
+
+#: app/src\main.rs:6903 app/src\main.rs:7559
+msgid "Opened the listing in your browser."
+msgstr "De advertentie is geopend in je browser."
+
+#: app/src\main.rs:6928
+msgid "Downloading the Facebook backend…"
+msgstr "De Facebook-backend wordt gedownload…"
+
+#: app/src\main.rs:6955
+msgid "Open a chat first."
+msgstr "Open eerst een chat."
+
+#: app/src\main.rs:6962 app/src\post_dialog.rs:1071 app/src\shortcuts_dialog.rs:252 app/src\shortcuts_dialog.rs:469
+msgid "no shortcut"
+msgstr "geen sneltoets"
+
+#: app/src\main.rs:6980
+msgid "Unread chats only"
+msgstr "Alleen ongelezen chats"
+
+#: app/src\main.rs:6991
+msgid "No view has a shortcut; switch views from the View menu."
+msgstr "Geen enkele weergave heeft een sneltoets; wissel van weergave via het menu Beeld."
+
+#: app/src\main.rs:6993
+#, rust-format
+msgid "Switch views: {list}."
+msgstr "Weergave wisselen: {list}."
+
+#: app/src\main.rs:6997
+#, rust-format
+msgid "{label}: hide BlindFB to the system tray. Bring it back with the same shortcut, from the tray icon (double-click it, or its Show / hide menu item). Change the hotkey in File, Show/hide hotkey."
+msgstr "{label}: BlindFB verbergen in het systeemvak. Haal het terug met dezelfde sneltoets of via het pictogram in het systeemvak (dubbelklik erop, of kies Tonen / verbergen in het menu ervan). Wijzig de sneltoets via Bestand, Sneltoets tonen/verbergen."
+
+#: app/src\main.rs:7000
+msgid "The show/hide hotkey is off: bring BlindFB back from the tray icon (double-click it, or its Show / hide menu item), or turn the hotkey on in File, Show/hide hotkey."
+msgstr "De sneltoets tonen/verbergen staat uit: haal BlindFB terug via het pictogram in het systeemvak (dubbelklik erop, of kies Tonen / verbergen in het menu ervan), of zet de sneltoets aan via Bestand, Sneltoets tonen/verbergen."
+
+#: app/src\main.rs:7008
+#, rust-format
+msgid "{key}: open a Facebook post, video or reel link."
+msgstr "{key}: een link naar een Facebook-bericht, -video of -reel openen."
+
+#: app/src\main.rs:7010
+#, rust-format
+msgid "{key}: refresh."
+msgstr "{key}: vernieuwen."
+
+#: app/src\main.rs:7011
+#, rust-format
+msgid "{key}: load more."
+msgstr "{key}: meer laden."
+
+#: app/src\main.rs:7014
+msgid ""
+"Enter on an item: open it. Applications or Shift+F10: item actions.\n"
+"End then Enter on Load more posts or Load more reels loads the next batch.\n"
+"Reels stay cached until you refresh. Arrows change the selected reel; Enter opens it and starts playback automatically. Escape returns to the list.\n"
+"Tab from Items to Links in selected item; Enter opens its selected link. External links come first and Full post on Facebook is last.\n"
+"The post reader starts on Post links. Applications or Shift+F10 on a post includes a Links submenu. Tab reaches post text, video controls, comments and the composer.\n"
+"Enter on a selected link or Open link opens your browser.\n"
+"On a photo link, View photo full screen (Alt+W), or the View photo full screen submenu, shows the full-size photo alone on screen for Be My Eyes, screen reader picture description or OCR. Right and Left arrows move through the post's or album's other photos. Escape closes it, Ctrl+C copies the photo, Ctrl+S saves it.\n"
+"Tab to Play/Pause, Stop, Back 10 seconds or Forward 10 seconds, then press Space.\n"
+"Arrow keys on Video volume change its percentage. The Video playback speed list changes how fast the video plays.\n"
+"Applications or Shift+F10 on post text: comment, react or share. On a comment: reply or like.\n"
+"Tab to Comment identity to read your current group identity and restrictions. Change comment identity opens Facebook's available choices and nickname setup. Continue applies the choice; Cancel keeps your draft and reply target.\n"
+"Ctrl+Enter in the comment box sends. Escape closes the reader and stops playback."
+msgstr ""
+"Enter op een item: het openen. Toepassingen of Shift+F10: acties voor het item.\n"
+"End en dan Enter op Meer berichten laden of Meer reels laden laadt de volgende reeks.\n"
+"Reels blijven in de cache tot je vernieuwt. De pijltoetsen wijzigen de geselecteerde reel; Enter opent hem en start het afspelen automatisch. Escape gaat terug naar de lijst.\n"
+"Tab van Items naar Links in geselecteerd item; Enter opent de geselecteerde link. Externe links komen eerst en Volledig bericht op Facebook komt als laatste.\n"
+"De berichtlezer start op Berichtlinks. Toepassingen of Shift+F10 op een bericht bevat een submenu Links. Met Tab bereik je de berichttekst, de videobediening, de opmerkingen en het invoerveld.\n"
+"Enter op een geselecteerde link of Link openen opent je browser.\n"
+"Op een fotolink toont Foto op volledig scherm bekijken (Alt+W), of het submenu Foto op volledig scherm bekijken, de foto op ware grootte alleen op het scherm, voor Be My Eyes, de afbeeldingsbeschrijving van je schermlezer of OCR. De pijltoetsen rechts en links gaan door de andere foto's van het bericht of album. Escape sluit hem, Ctrl+C kopieert de foto, Ctrl+S slaat hem op.\n"
+"Tab naar Afspelen/pauzeren, Stoppen, 10 seconden terug of 10 seconden vooruit en druk dan op Spatie.\n"
+"De pijltoetsen op Videovolume wijzigen het percentage. De lijst Afspeelsnelheid video wijzigt hoe snel de video afspeelt.\n"
+"Toepassingen of Shift+F10 op de berichttekst: opmerking plaatsen, reageren of delen. Op een opmerking: beantwoorden of leuk vinden.\n"
+"Tab naar Identiteit voor opmerkingen om je huidige groepsidentiteit en beperkingen te lezen. Identiteit voor opmerkingen wijzigen opent de keuzes van Facebook en de instelling van je bijnaam. Doorgaan past de keuze toe; Annuleren bewaart je concept en het antwoorddoel.\n"
+"Ctrl+Enter in het opmerkingenvak verzendt. Escape sluit de lezer en stopt het afspelen."
+
+#: app/src\main.rs:7026
+msgid "File, New group: choose a group name, privacy and visibility, then Create group. Tab moves between fields; Escape cancels."
+msgstr "Bestand, Nieuwe groep: kies een groepsnaam, privacy en zichtbaarheid en dan Groep maken. Tab gaat tussen de velden; Escape annuleert."
+
+#: app/src\main.rs:7027
+msgid "Groups list, Invite friends: enter each friend's full name on its own line; names must match exactly or no invitations are sent."
+msgstr "Groepenlijst, Vrienden uitnodigen: voer de volledige naam van elke vriend op een eigen regel in; namen moeten exact overeenkomen, anders worden er geen uitnodigingen verzonden."
+
+#: app/src\main.rs:7028
+msgid "File, Keyboard shortcuts: change any of these shortcuts, or give any menu command one."
+msgstr "Bestand, Sneltoetsen: wijzig een van deze sneltoetsen, of geef een menuopdracht er een."
+
+#: app/src\main.rs:7030
+msgid "Keyboard commands"
+msgstr "Toetsenbordopdrachten"
+
+#: app/src\main.rs:7061
+msgid "Language saved. Restart BlindFB to use it."
+msgstr "Taal opgeslagen. Start BlindFB opnieuw om deze te gebruiken."
+
+#: app/src\main.rs:7062
+msgid "Language"
+msgstr "Taal"
+
+#: app/src\main.rs:7069
+msgid "Debug logging on. Repeat what failed, then use Help, Save debug report."
+msgstr "Foutopsporingslogboek aan. Herhaal wat misging en kies dan Help, Foutopsporingsrapport opslaan."
+
+#: app/src\main.rs:7071
+msgid "Debug logging off."
+msgstr "Foutopsporingslogboek uit."
+
+#: app/src\main.rs:7072
+msgid "Debug logging"
+msgstr "Foutopsporingslogboek"
+
+#: app/src\main.rs:7077
+msgid "Save debug report"
+msgstr "Foutopsporingsrapport opslaan"
+
+#. TRANSLATORS: a file-type filter; translate "Text files" only, keep "(*.txt)|*.txt".
+#: app/src\main.rs:7080
+msgid "Text files (*.txt)|*.txt"
+msgstr "Tekstbestanden (*.txt)|*.txt"
+
+#: app/src\main.rs:7085
+msgid "Saving the debug report…"
+msgstr "Het foutopsporingsrapport opslaan…"
+
+#: app/src\main.rs:7130
+msgid "Copy"
+msgstr "Kopiëren"
+
+#: app/src\main.rs:7130 app/src\photo_viewer.rs:179
+msgid "Could not copy to the clipboard."
+msgstr "Kopiëren naar het klembord mislukt."
+
+#: app/src\main.rs:7193 app/src\main.rs:7388
+msgid "&Open group"
+msgstr "Groep &openen"
+
+#: app/src\main.rs:7194
+msgid "&Join group"
+msgstr "&Lid worden van groep"
+
+#: app/src\main.rs:7195 app/src\main.rs:7389
+msgid "&Invite friends…"
+msgstr "Vrienden &uitnodigen…"
+
+#: app/src\main.rs:7196 app/src\main.rs:7391
+msgid "Open group on &Facebook (web)"
+msgstr "Groep openen op &Facebook (web)"
+
+#: app/src\main.rs:7204 app/src\main.rs:7315
+msgid "&Profile"
+msgstr "&Profiel"
+
+#: app/src\main.rs:7205 app/src\main.rs:7316 app/src\main.rs:7400
+msgid "P&osts"
+msgstr "Be&richten"
+
+#: app/src\main.rs:7211 app/src\main.rs:7236 app/src\main.rs:7309 app/src\main.rs:7318 app/src\main.rs:7405 app/src\post_dialog.rs:1505
+msgid "Open on &Facebook (web)"
+msgstr "Openen op &Facebook (web)"
+
+#: app/src\main.rs:7218
+msgid "&Open listing in browser"
+msgstr "Advertentie &openen in browser"
+
+#: app/src\main.rs:7219
+msgid "&Message seller…"
+msgstr "&Bericht aan verkoper…"
+
+#: app/src\main.rs:7221
+msgid "Share on &Facebook…"
+msgstr "Delen op &Facebook…"
+
+#: app/src\main.rs:7229 app/src\main.rs:7303 app/src\main.rs:7412
+msgid "&Open"
+msgstr "&Openen"
+
+#: app/src\main.rs:7287
+msgid "Open author on Fa&cebook (web)"
+msgstr "Auteur openen op Fa&cebook (web)"
+
+#: app/src\main.rs:7295
+msgid "&Remove from saved"
+msgstr "&Verwijderen uit opgeslagen items"
+
+#: app/src\main.rs:7325 app/src\shortcuts_dialog.rs:183
+msgid "&Archive chat"
+msgstr "Chat &archiveren"
+
+#: app/src\main.rs:7326 app/src\shortcuts_dialog.rs:184
+msgid "&Delete chat"
+msgstr "Chat &verwijderen"
+
+#: app/src\main.rs:7327 app/src\main.rs:7334 app/src\main.rs:7370
+msgid "Open in &Messenger (web)"
+msgstr "Openen in &Messenger (web)"
+
+#: app/src\main.rs:7343
+msgid "&Poke"
+msgstr "&Porren"
+
+#: app/src\main.rs:7343
+msgid "Poke &back"
+msgstr "&Terugporren"
+
+#: app/src\main.rs:7377
+msgid "Commenter &profile"
+msgstr "&Profiel van reageerder"
+
+#: app/src\main.rs:7379 app/src\main.rs:7403
+msgid "Follo&w"
+msgstr "Vol&gen"
+
+#: app/src\main.rs:7380 app/src\main.rs:7404
+msgid "U&nfollow"
+msgstr "O&ntvolgen"
+
+#: app/src\main.rs:7381
+msgid "&Message commenter"
+msgstr "&Bericht aan reageerder"
+
+#: app/src\main.rs:7393
+msgid "&Leave group…"
+msgstr "Groep ver&laten…"
+
+#: app/src\main.rs:7466
+msgid "This group row has no link, so nobody can be invited."
+msgstr "Deze groepsrij heeft geen link, dus er kan niemand worden uitgenodigd."
+
+#: app/src\main.rs:7472
+#, rust-format
+msgid "Inviting {n} friend(s) to {name}…"
+msgstr "{n} vriend(en) uitnodigen voor {name}…"
+
+#: app/src\main.rs:7484
+msgid "Anonymously"
+msgstr "Anoniem"
+
+#: app/src\main.rs:7484
+msgid "With my name"
+msgstr "Met mijn naam"
+
+#: app/src\main.rs:7487
+#, rust-format
+msgid "How do you want to post in {group}? Anonymous posts hide your name from group members, but group admins, moderators and Facebook can still see who you are."
+msgstr "Hoe wil je in {group} plaatsen? Anonieme berichten verbergen je naam voor groepsleden, maar groepsbeheerders, moderators en Facebook kunnen nog steeds zien wie je bent."
+
+#: app/src\main.rs:7490
+msgid "Post as"
+msgstr "Plaatsen als"
+
+#: app/src\main.rs:7514
+msgid "Only me"
+msgstr "Alleen ik"
+
+#: app/src\main.rs:7517
+msgid "Audience"
+msgstr "Publiek"
+
+#: app/src\main.rs:7517
+msgid "Who can see this?"
+msgstr "Wie kan dit zien?"
+
+#: app/src\main.rs:7561
+msgid "This listing row has no link to open."
+msgstr "Deze advertentierij heeft geen link om te openen."
+
+#: app/src\main.rs:7568
+msgid "This row has no link, so there is no post to open."
+msgstr "Deze rij heeft geen link, dus er is geen bericht om te openen."
+
+#: app/src\main.rs:7579
+msgid "This row has no link, so it cannot be opened."
+msgstr "Deze rij heeft geen link en kan dus niet worden geopend."
+
+#: app/src\main.rs:7589
+msgid "BlindFB cannot read this kind of item yet. Open it in your web browser?"
+msgstr "BlindFB kan dit soort item nog niet lezen. Openen in je webbrowser?"
+
+#: app/src\main.rs:7606
+msgid "This group row has no link, so it cannot be joined."
+msgstr "Deze groepsrij heeft geen link, dus je kunt er geen lid van worden."
+
+#: app/src\main.rs:7609
+#, rust-format
+msgid "Joining {group}…"
+msgstr "Lid worden van {group}…"
+
+#: app/src\main.rs:7633
+msgid "Membership questions"
+msgstr "Lidmaatschapsvragen"
+
+#. TRANSLATORS: {question} is a group's membership question, asked in a text box.
+#: app/src\main.rs:7633
+#, rust-format
+msgid "{question}:"
+msgstr "{question}:"
+
+#: app/src\main.rs:7635
+msgid "Join cancelled: the membership questions were not answered."
+msgstr "Lid worden geannuleerd: de lidmaatschapsvragen zijn niet beantwoord."
+
+#: app/src\main.rs:7640
+msgid "Submitting your answers…"
+msgstr "Je antwoorden worden verzonden…"
+
+#: app/src\main.rs:7653
+msgid "This group row has no link, so it cannot be left."
+msgstr "Deze groepsrij heeft geen link, dus je kunt hem niet verlaten."
+
+#: app/src\main.rs:7660
+#, rust-format
+msgid "Leave the group {name}? You can rejoin later, but private groups will need approval again."
+msgstr "De groep {name} verlaten? Je kunt later opnieuw lid worden, maar bij privégroepen is dan weer goedkeuring nodig."
+
+#: app/src\main.rs:7667
+#, rust-format
+msgid "Leaving {name}…"
+msgstr "{name} verlaten…"
+
+#: app/src\main.rs:7680
+msgid "This listing row has no link, so its seller cannot be messaged."
+msgstr "Deze advertentierij heeft geen link, dus de verkoper kan geen bericht krijgen."
+
+#: app/src\main.rs:7685
+#, rust-format
+msgid "Message to the seller of {listing}:"
+msgstr "Bericht aan de verkoper van {listing}:"
+
+#: app/src\main.rs:7686
+msgid "Message seller"
+msgstr "Bericht aan verkoper"
+
+#: app/src\main.rs:7693
+msgid "Messaging the seller…"
+msgstr "Bericht naar de verkoper sturen…"
+
+#: app/src\main.rs:7703
+msgid "Listing title:"
+msgstr "Titel van advertentie:"
+
+#: app/src\main.rs:7703 app/src\main.rs:7712 app/src\main.rs:7722 app/src\main.rs:7736 app/src\main.rs:7753 app/src\main.rs:7759 app/src\main.rs:7769
+msgid "Sell on Marketplace"
+msgstr "Verkopen op Marketplace"
+
+#: app/src\main.rs:7711
+msgid "Price (0 lists it as free):"
+msgstr "Prijs (0 maakt het gratis):"
+
+#: app/src\main.rs:7721
+msgid "Enter the price as a number, for example 40 or 12.50. Use 0 for a free listing."
+msgstr "Voer de prijs in als getal, bijvoorbeeld 40 of 12.50. Gebruik 0 voor een gratis advertentie."
+
+#: app/src\main.rs:7727
+msgid "New"
+msgstr "Nieuw"
+
+#: app/src\main.rs:7728
+msgid "Used - like new"
+msgstr "Gebruikt - als nieuw"
+
+#: app/src\main.rs:7729
+msgid "Used - good"
+msgstr "Gebruikt - goed"
+
+#: app/src\main.rs:7730
+msgid "Used - fair"
+msgstr "Gebruikt - redelijk"
+
+#: app/src\main.rs:7735
+msgid "Condition:"
+msgstr "Staat:"
+
+#: app/src\main.rs:7752
+msgid "Category (leave empty to skip):"
+msgstr "Categorie (leeg laten om over te slaan):"
+
+#: app/src\main.rs:7758
+msgid "Description (leave empty to skip):"
+msgstr "Beschrijving (leeg laten om over te slaan):"
+
+#: app/src\main.rs:7768
+msgid "Marketplace allows at most 10 photos and videos per listing."
+msgstr "Marketplace staat maximaal 10 foto's en video's per advertentie toe."
+
+#: app/src\main.rs:7773
+#, rust-format
+msgid "Listing {title} on Marketplace…"
+msgstr "{title} op Marketplace plaatsen…"
+
+#: app/src\main.rs:7796
+msgid "Everything"
+msgstr "Alles"
+
+#: app/src\main.rs:7798
+msgid "People"
+msgstr "Personen"
+
+#: app/src\main.rs:7800
+msgid "Photos"
+msgstr "Foto's"
+
+#: app/src\main.rs:7831
+msgid "Search Facebook"
+msgstr "Facebook doorzoeken"
+
+#: app/src\main.rs:7838
+msgid "Search &for:"
+msgstr "&Zoeken naar:"
+
+#: app/src\main.rs:7843
+msgid "Search for"
+msgstr "Zoeken naar"
+
+#: app/src\main.rs:7845
+msgid "Search &in:"
+msgstr "Zoeken &in:"
+
+#: app/src\main.rs:7853
+msgid "Search in"
+msgstr "Zoeken in"
+
+#: app/src\main.rs:7858
+msgid "&Search"
+msgstr "&Zoeken"
+
+#: app/src\main.rs:7860
+msgid "Search"
+msgstr "Zoeken"
+
+#: app/src\main.rs:7868
+msgid "C&lear field"
+msgstr "Veld &wissen"
+
+#: app/src\main.rs:7870
+msgid "Clear field"
+msgstr "Veld wissen"
+
+#: app/src\main.rs:7903
+msgid "Report an issue"
+msgstr "Een probleem melden"
+
+#: app/src\main.rs:7906
+msgid "Issue title: one line saying what went wrong or what you would like"
+msgstr "Titel van het probleem: één regel over wat er misging of wat je zou willen"
+
+#: app/src\main.rs:7915
+msgid ""
+"Describe what you did, what happened, and what you expected.\n"
+"Your browser then opens GitHub with this filled in. Sign in, attach a debug report if you have one, and press Create."
+msgstr ""
+"Beschrijf wat je deed, wat er gebeurde en wat je verwachtte.\n"
+"Je browser opent daarna GitHub met dit al ingevuld. Meld je aan, voeg een foutopsporingsrapport toe als je er een hebt en druk op Create."
+
+#: app/src\main.rs:7958
+msgid "Enter starts a new line. Tab to OK when done."
+msgstr "Enter begint een nieuwe regel. Tab naar OK als je klaar bent."
+
+#: app/src\main.rs:7973
+msgid "No OCR engine is available on this system. On Linux, install tesseract-ocr."
+msgstr "Er is geen OCR-engine beschikbaar op dit systeem. Installeer op Linux tesseract-ocr."
+
+#: app/src\main.rs:7974
+msgid "OCR an image"
+msgstr "OCR op een afbeelding"
+
+#: app/src\main.rs:7980
+msgid "Choose a picture file (a screenshot or a saved photo) to read the text written in it"
+msgstr "Kies een afbeeldingsbestand (een schermafbeelding of opgeslagen foto) om de tekst erin te lezen"
+
+#: app/src\main.rs:7984
+msgid "Pictures"
+msgstr "Afbeeldingen"
+
+#: app/src\main.rs:7985
+msgid "All files"
+msgstr "Alle bestanden"
+
+#: app/src\main.rs:7995
+msgid "Reading image text…"
+msgstr "Tekst in afbeelding lezen…"
+
+#: app/src\main.rs:8007
+#, rust-format
+msgid "could not open image: {error}"
+msgstr "kon afbeelding niet openen: {error}"
+
+#: app/src\main.rs:8011
+#, rust-format
+msgid "OCR failed: {error}"
+msgstr "OCR mislukt: {error}"
+
+#: app/src\media_post_dialog.rs:29
+msgid "Suggested alternative text is ready."
+msgstr "Voorgestelde alternatieve tekst is klaar."
+
+#: app/src\media_post_dialog.rs:31
+msgid "Your alternative text was kept."
+msgstr "Je alternatieve tekst is behouden."
+
+#: app/src\media_post_dialog.rs:38
+msgid "New post with media"
+msgstr "Nieuw bericht met media"
+
+#: app/src\media_post_dialog.rs:43
+msgid "Post text"
+msgstr "Berichttekst"
+
+#: app/src\media_post_dialog.rs:59
+msgid "OpenRouter is drafting alternative text for the selected photos."
+msgstr "OpenRouter stelt alternatieve tekst op voor de geselecteerde foto's."
+
+#: app/src\media_post_dialog.rs:61
+msgid "Add your OpenRouter API key in Settings for automatic suggestions."
+msgstr "Voeg je OpenRouter-API-sleutel toe in Instellingen voor automatische suggesties."
+
+#: app/src\media_post_dialog.rs:68
+msgid "Photo for alternative text"
+msgstr "Foto voor alternatieve tekst"
+
+#: app/src\media_post_dialog.rs:80
+msgid "Photo alternative text"
+msgstr "Alternatieve tekst van foto"
+
+#: app/src\media_post_dialog.rs:90
+msgid "Alternative text status"
+msgstr "Status van alternatieve tekst"
+
+#: app/src\media_post_dialog.rs:130 crates/core/src\describe.rs:593
+#, rust-format
+msgid "could not read the photo: {error}"
+msgstr "kon de foto niet lezen: {error}"
+
+#: app/src\participation_dialog.rs:15 app/src\participation_dialog.rs:114
+msgid "Participation questions"
+msgstr "Deelnamevragen"
+
+#: app/src\participation_dialog.rs:21
+msgid "Questions and group &rules"
+msgstr "Vragen en groeps&regels"
+
+#: app/src\participation_dialog.rs:25
+msgid "Questions and group rules"
+msgstr "Vragen en groepsregels"
+
+#: app/src\participation_dialog.rs:84
+msgid "Submit sends these answers to the group admins. Your comment stays in its draft until confirmed."
+msgstr "Verzenden stuurt deze antwoorden naar de groepsbeheerders. Je opmerking blijft een concept tot ze bevestigd is."
+
+#: app/src\participation_dialog.rs:87
+msgid "&Submit answers"
+msgstr "Antwoorden &verzenden"
+
+#: app/src\participation_dialog.rs:113
+msgid "Answer every question before submitting."
+msgstr "Beantwoord elke vraag voordat je verzendt."
+
+#: app/src\photo_viewer.rs:42
+msgid "Opening the photo…"
+msgstr "De foto openen…"
+
+#: app/src\photo_viewer.rs:63
+msgid "Loading the next photo…"
+msgstr "De volgende foto laden…"
+
+#: app/src\photo_viewer.rs:65
+msgid "Loading the previous photo…"
+msgstr "De vorige foto laden…"
+
+#: app/src\photo_viewer.rs:90
+#, rust-format
+msgid "The photo could not be opened: {error}"
+msgstr "De foto kon niet worden geopend: {error}"
+
+#: app/src\photo_viewer.rs:93
+msgid "The photo could not be opened."
+msgstr "De foto kon niet worden geopend."
+
+#: app/src\photo_viewer.rs:105 app/src\photo_viewer.rs:116 app/src\photo_viewer.rs:177 app/src\photo_viewer.rs:179
+msgid "View photo"
+msgstr "Foto bekijken"
+
+#: app/src\photo_viewer.rs:131
+#, rust-format
+msgid "{description}. Right and Left arrows: next and previous photo. Escape closes, Ctrl+C copies the photo, Ctrl+S saves it, Ctrl+D describes the photo."
+msgstr "{description}. Pijltoetsen rechts en links: volgende en vorige foto. Escape sluit, Ctrl+C kopieert de foto, Ctrl+S slaat hem op, Ctrl+D beschrijft de foto."
+
+#: app/src\photo_viewer.rs:135
+#, rust-format
+msgid "Back at the first photo you opened. {title}"
+msgstr "Terug bij de eerste foto die je opende. {title}"
+
+#: app/src\photo_viewer.rs:177
+msgid "Photo copied."
+msgstr "Foto gekopieerd."
+
+#. TRANSLATORS: a file-type filter; translate "JPEG pictures" only, keep "(*.jpg)|*.jpg".
+#: app/src\photo_viewer.rs:229
+msgid "JPEG pictures (*.jpg)|*.jpg"
+msgstr "JPEG-afbeeldingen (*.jpg)|*.jpg"
+
+#: app/src\photo_viewer.rs:232 app/src\photo_viewer.rs:245
+msgid "Save photo"
+msgstr "Foto opslaan"
+
+#: app/src\photo_viewer.rs:244 crates/core/src\posts.rs:502
+#, rust-format
+msgid "The photo could not be saved: {error}"
+msgstr "De foto kon niet worden opgeslagen: {error}"
+
+#: app/src\photo_viewer.rs:258
+msgid "Describing the photo…"
+msgstr "De foto beschrijven…"
+
+#: app/src\photo_viewer.rs:317 app/src\photo_viewer.rs:326
+msgid "Image description"
+msgstr "Afbeeldingsbeschrijving"
+
+#: app/src\player.rs:36 app/src\player.rs:290
+msgid "Video display"
+msgstr "Videoweergave"
+
+#: app/src\player.rs:57
+msgid "The media backend could not load this video."
+msgstr "De mediabackend kon deze video niet laden."
+
+#: app/src\player.rs:179
+msgid "The video player could not complete that action."
+msgstr "De videospeler kon die actie niet voltooien."
+
+#: app/src\player.rs:214
+msgid "The video could not be played. Try another video or check your connection."
+msgstr "De video kon niet worden afgespeeld. Probeer een andere video of controleer je verbinding."
+
+#: app/src\player.rs:409
+msgid "The video player is not installed."
+msgstr "De videospeler is niet geïnstalleerd."
+
+#: app/src\player.rs:472
+msgid "The video player could not start."
+msgstr "De videospeler kon niet starten."
+
+#: app/src\player.rs:642
+msgid "The video player disconnected. Close this post and try again."
+msgstr "De verbinding met de videospeler is verbroken. Sluit dit bericht en probeer het opnieuw."
+
+#: app/src\post_dialog.rs:48
+msgid "&Write a comment (Ctrl+Enter to send)"
+msgstr "&Opmerking schrijven (Ctrl+Enter om te verzenden)"
+
+#: app/src\post_dialog.rs:59
+msgid "&Like / unlike"
+msgstr "&Leuk vinden / niet meer leuk vinden"
+
+#: app/src\post_dialog.rs:60
+msgid "&Like"
+msgstr "&Leuk vinden"
+
+#: app/src\post_dialog.rs:61
+msgid "&Unlike"
+msgstr "&Niet meer leuk vinden"
+
+#: app/src\post_dialog.rs:62
+#, rust-format
+msgid "&Remove your reaction ({reaction})"
+msgstr "Je reactie ve&rwijderen ({reaction})"
+
+#: app/src\post_dialog.rs:368 app/src\post_dialog.rs:406
+msgid "Nothing to copy yet."
+msgstr "Nog niets om te kopiëren."
+
+#: app/src\post_dialog.rs:372
+msgid "Copied."
+msgstr "Gekopieerd."
+
+#: app/src\post_dialog.rs:387 app/src\post_dialog.rs:737
+msgid "The post has not loaded yet. Try again in a moment."
+msgstr "Het bericht is nog niet geladen. Probeer het zo meteen opnieuw."
+
+#: app/src\post_dialog.rs:410
+msgid "Post and comments copied."
+msgstr "Bericht en opmerkingen gekopieerd."
+
+#: app/src\post_dialog.rs:431
+msgid "This comment has no link to open."
+msgstr "Deze opmerking heeft geen link om te openen."
+
+#: app/src\post_dialog.rs:449
+#, rust-format
+msgid "Links in {author}'s comment. Enter opens the selected link in your browser"
+msgstr "Links in de opmerking van {author}. Enter opent de geselecteerde link in je browser"
+
+#: app/src\post_dialog.rs:456 app/src\post_dialog.rs:1008
+msgid "Post links. Enter opens the selected link in your browser"
+msgstr "Berichtlinks. Enter opent de geselecteerde link in je browser"
+
+#: app/src\post_dialog.rs:474
+msgid "&Pause video"
+msgstr "Video &pauzeren"
+
+#: app/src\post_dialog.rs:476 app/src\post_dialog.rs:1032
+msgid "&Play video"
+msgstr "Video af&spelen"
+
+#: app/src\post_dialog.rs:493
+msgid "Video paused."
+msgstr "Video gepauzeerd."
+
+#: app/src\post_dialog.rs:495 app/src\post_dialog.rs:624
+msgid "Playing video."
+msgstr "Video wordt afgespeeld."
+
+#: app/src\post_dialog.rs:505 app/src\post_dialog.rs:626
+msgid "Playback failed. Press Play to retry."
+msgstr "Afspelen mislukt. Druk op Afspelen om het opnieuw te proberen."
+
+#: app/src\post_dialog.rs:527
+msgid "Preparing video…"
+msgstr "Video voorbereiden…"
+
+#: app/src\post_dialog.rs:547
+msgid "Downloading audio…"
+msgstr "Audio downloaden…"
+
+#: app/src\post_dialog.rs:549
+msgid "Downloading video…"
+msgstr "Video downloaden…"
+
+#: app/src\post_dialog.rs:563
+msgid "Loading video…"
+msgstr "Video laden…"
+
+#: app/src\post_dialog.rs:566
+msgid "Could not load video. Press Play to retry."
+msgstr "De video kon niet worden geladen. Druk op Afspelen om het opnieuw te proberen."
+
+#: app/src\post_dialog.rs:585
+msgid "Could not stop video. Try Pause or close the reader."
+msgstr "De video kon niet worden gestopt. Probeer Pauzeren of sluit de lezer."
+
+#: app/src\post_dialog.rs:587
+msgid "Video stopped."
+msgstr "Video gestopt."
+
+#: app/src\post_dialog.rs:595
+msgid "This video could not seek."
+msgstr "In deze video kon niet worden gezocht."
+
+#: app/src\post_dialog.rs:600
+#, rust-format
+msgid "Video position: {n} second."
+msgid_plural "Video position: {n} seconds."
+msgstr[0] "Videopositie: {n} seconde."
+msgstr[1] "Videopositie: {n} seconden."
+
+#: app/src\post_dialog.rs:635
+msgid "Video finished."
+msgstr "Video afgelopen."
+
+#: app/src\post_dialog.rs:644 app/src\post_dialog.rs:1686
+#, rust-format
+msgid "{error} Press Play to retry."
+msgstr "{error} Druk op Afspelen om het opnieuw te proberen."
+
+#: app/src\post_dialog.rs:682
+msgid "Opening Facebook's share dialog…"
+msgstr "Het deelvenster van Facebook openen…"
+
+#: app/src\post_dialog.rs:691
+#, rust-format
+msgid ""
+"Share this post to your feed. Audience: {audience}.\n"
+"Say something about it (optional), then press OK to share:"
+msgstr ""
+"Deel dit bericht in je overzicht. Publiek: {audience}.\n"
+"Zeg er iets over (optioneel) en druk dan op OK om te delen:"
+
+#: app/src\post_dialog.rs:706
+msgid "Sharing…"
+msgstr "Delen…"
+
+#: app/src\post_dialog.rs:731
+msgid "Asking Facebook to translate…"
+msgstr "Facebook vragen om te vertalen…"
+
+#: app/src\post_dialog.rs:744
+msgid "Post copied."
+msgstr "Bericht gekopieerd."
+
+#: app/src\post_dialog.rs:746
+msgid "Could not copy the post."
+msgstr "Het bericht kon niet worden gekopieerd."
+
+#: app/src\post_dialog.rs:757
+msgid "Could not copy the link."
+msgstr "De link kon niet worden gekopieerd."
+
+#: app/src\post_dialog.rs:773 app/src\post_dialog.rs:785
+msgid "Reacting…"
+msgstr "Reageren…"
+
+#: app/src\post_dialog.rs:795
+msgid "Write a comment or reply first."
+msgstr "Schrijf eerst een opmerking of antwoord."
+
+#: app/src\post_dialog.rs:817
+msgid "Sending comment…"
+msgstr "Opmerking verzenden…"
+
+#: app/src\post_dialog.rs:833
+msgid "Loading comment identities…"
+msgstr "Identiteiten voor opmerkingen laden…"
+
+#: app/src\post_dialog.rs:864
+#, rust-format
+msgid "Reply to {author} (Ctrl+Enter to send)"
+msgstr "Antwoord aan {author} (Ctrl+Enter om te verzenden)"
+
+#: app/src\post_dialog.rs:869
+#, rust-format
+msgid "Replying to {author}."
+msgstr "Antwoord aan {author}."
+
+#: app/src\post_dialog.rs:873
+msgid "Comment copied."
+msgstr "Opmerking gekopieerd."
+
+#: app/src\post_dialog.rs:875
+msgid "Could not copy the comment."
+msgstr "De opmerking kon niet worden gekopieerd."
+
+#: app/src\post_dialog.rs:890
+#, rust-format
+msgid "Changing your Like on {author}'s comment…"
+msgstr "Je Vind ik leuk op de opmerking van {author} wijzigen…"
+
+#: app/src\post_dialog.rs:897
+msgid "Opening the commenter's profile…"
+msgstr "Het profiel van de reageerder openen…"
+
+#: app/src\post_dialog.rs:911
+#, rust-format
+msgid "Sending a friend request to {author}…"
+msgstr "Vriendschapsverzoek verzenden naar {author}…"
+
+#: app/src\post_dialog.rs:914
+msgid "Could not verify the commenter's profile, so no friend request was sent."
+msgstr "Het profiel van de reageerder kon niet worden gecontroleerd, dus er is geen vriendschapsverzoek verzonden."
+
+#: app/src\post_dialog.rs:1005
+msgid "Post lin&ks"
+msgstr "Bericht&links"
+
+#: app/src\post_dialog.rs:1013
+msgid "&Open link"
+msgstr "Link &openen"
+
+#: app/src\post_dialog.rs:1014
+msgid "Vie&w photo full screen"
+msgstr "Foto op volledig scherm bekijken (&W)"
+
+#: app/src\post_dialog.rs:1015
+msgid "View photo full screen"
+msgstr "Foto op volledig scherm bekijken"
+
+#: app/src\post_dialog.rs:1017
+msgid "&Full post"
+msgstr "&Volledig bericht"
+
+#: app/src\post_dialog.rs:1023
+msgid "Full post. Applications or Shift+F10 for links, comment, react, share and copy"
+msgstr "Volledig bericht. Toepassingen of Shift+F10 voor links, opmerking, reageren, delen en kopiëren"
+
+#: app/src\post_dialog.rs:1025
+msgid "Loading post and comments…"
+msgstr "Bericht en opmerkingen laden…"
+
+#: app/src\post_dialog.rs:1028
+msgid "Video player"
+msgstr "Videospeler"
+
+#: app/src\post_dialog.rs:1033
+msgid "Download &video"
+msgstr "&Video downloaden"
+
+#: app/src\post_dialog.rs:1034
+msgid "Download &audio only"
+msgstr "Alleen &audio downloaden"
+
+#: app/src\post_dialog.rs:1035
+msgid "S&top video"
+msgstr "Video s&toppen"
+
+#: app/src\post_dialog.rs:1037
+msgid "Back 10 seconds"
+msgstr "10 seconden terug"
+
+#: app/src\post_dialog.rs:1040
+msgid "Forward 10 seconds"
+msgstr "10 seconden vooruit"
+
+#: app/src\post_dialog.rs:1049
+msgid "Video &volume (percent)"
+msgstr "Video&volume (procent)"
+
+#: app/src\post_dialog.rs:1056
+msgid "Video volume, percent"
+msgstr "Videovolume, procent"
+
+#: app/src\post_dialog.rs:1058
+msgid "Video playback &speed"
+msgstr "Af&speelsnelheid video"
+
+#: app/src\post_dialog.rs:1066
+msgid "Video playback speed"
+msgstr "Afspeelsnelheid video"
+
+#: app/src\post_dialog.rs:1068
+msgid "&Comments"
+msgstr "&Opmerkingen"
+
+#: app/src\post_dialog.rs:1073
+#, rust-format
+msgid "Comments. {copy} copies the comment. {copy_all} copies the post and all comments. {open} opens the comment's first link. Applications or Shift+F10 for reply, like, profile, friend, copy and Facebook actions"
+msgstr "Opmerkingen. {copy} kopieert de opmerking. {copy_all} kopieert het bericht en alle opmerkingen. {open} opent de eerste link van de opmerking. Toepassingen of Shift+F10 voor beantwoorden, leuk vinden, profiel, vriend, kopiëren en Facebook-acties"
+
+#: app/src\post_dialog.rs:1088
+msgid "Change comment &identity…"
+msgstr "&Identiteit voor opmerkingen wijzigen…"
+
+#: app/src\post_dialog.rs:1089
+msgid "Change comment identity"
+msgstr "Identiteit voor opmerkingen wijzigen"
+
+#: app/src\post_dialog.rs:1091 app/src\post_dialog.rs:1096
+msgid "Reader status"
+msgstr "Status van lezer"
+
+#: app/src\post_dialog.rs:1100
+msgid "&Send (Ctrl+Enter)"
+msgstr "&Verzenden (Ctrl+Enter)"
+
+#: app/src\post_dialog.rs:1104
+msgid "Load &more comments"
+msgstr "&Meer opmerkingen laden"
+
+#: app/src\post_dialog.rs:1105
+msgid "Copy lin&k"
+msgstr "Lin&k kopiëren"
+
+#: app/src\post_dialog.rs:1107
+msgid "Tr&anslate"
+msgstr "Ver&talen"
+
+#: app/src\post_dialog.rs:1108
+msgid "Ca&ncel reply"
+msgstr "Antwoord a&nnuleren"
+
+#: app/src\post_dialog.rs:1301
+msgid "Could not set video volume."
+msgstr "Het videovolume kon niet worden ingesteld."
+
+#: app/src\post_dialog.rs:1314
+msgid "Could not set video speed."
+msgstr "De videosnelheid kon niet worden ingesteld."
+
+#: app/src\post_dialog.rs:1316
+#, rust-format
+msgid "Playback speed: {rate}"
+msgstr "Afspeelsnelheid: {rate}"
+
+#: app/src\post_dialog.rs:1384
+msgid "Loading more comments…"
+msgstr "Meer opmerkingen laden…"
+
+#: app/src\post_dialog.rs:1384
+msgid "Refreshing comments…"
+msgstr "Opmerkingen vernieuwen…"
+
+#: app/src\post_dialog.rs:1411
+msgid "Reply to this exact comment"
+msgstr "Precies deze opmerking beantwoorden"
+
+#: app/src\post_dialog.rs:1415
+msgid "Like this comment, or remove your Like"
+msgstr "Deze opmerking leuk vinden, of je Vind ik leuk verwijderen"
+
+#: app/src\post_dialog.rs:1417
+msgid "&Copy comment"
+msgstr "Opmerking &kopiëren"
+
+#: app/src\post_dialog.rs:1417
+msgid "Copy the full comment"
+msgstr "De volledige opmerking kopiëren"
+
+#: app/src\post_dialog.rs:1420 app/src\post_dialog.rs:1501
+msgid "Copy &all comments"
+msgstr "&Alle opmerkingen kopiëren"
+
+#: app/src\post_dialog.rs:1421
+msgid "Copy the post and every comment"
+msgstr "Het bericht en alle opmerkingen kopiëren"
+
+#: app/src\post_dialog.rs:1425
+msgid "Open comment on &Facebook"
+msgstr "Opmerking openen op &Facebook"
+
+#: app/src\post_dialog.rs:1426
+msgid "Open the comment permalink"
+msgstr "De permalink van de opmerking openen"
+
+#: app/src\post_dialog.rs:1432
+msgid "Open the commenter's profile"
+msgstr "Het profiel van de reageerder openen"
+
+#: app/src\post_dialog.rs:1437
+msgid "Send the commenter a friend request"
+msgstr "De reageerder een vriendschapsverzoek sturen"
+
+#: app/src\post_dialog.rs:1442
+msgid "Comment on the &post"
+msgstr "Opmerking bij het &bericht"
+
+#: app/src\post_dialog.rs:1443
+msgid "Write a new top-level comment"
+msgstr "Een nieuwe opmerking op het hoogste niveau schrijven"
+
+#: app/src\post_dialog.rs:1474
+msgid "Write a comment on this post"
+msgstr "Een opmerking bij dit bericht schrijven"
+
+#: app/src\post_dialog.rs:1479
+msgid "Share with Facebook's own share dialog"
+msgstr "Delen met het eigen deelvenster van Facebook"
+
+#: app/src\post_dialog.rs:1496
+msgid "&Translate post and comments (Facebook)"
+msgstr "Bericht en opmerkingen &vertalen (Facebook)"
+
+#: app/src\post_dialog.rs:1500
+msgid "Cop&y post text"
+msgstr "Berichttekst &kopiëren"
+
+#: app/src\post_dialog.rs:1565
+msgid "Video loading timed out. Press Play to retry."
+msgstr "Het laden van de video duurde te lang. Druk op Afspelen om het opnieuw te proberen."
+
+#: app/src\post_dialog.rs:1613
+msgid "Cancelling identity selection…"
+msgstr "Identiteitskeuze annuleren…"
+
+#: app/src\post_dialog.rs:1614
+msgid "Updating comment identity…"
+msgstr "Identiteit voor opmerkingen bijwerken…"
+
+#: app/src\post_dialog.rs:1696
+#, rust-format
+msgid "Saved to {path}"
+msgstr "Opgeslagen in {path}"
+
+#. TRANSLATORS: a reply in the comments list: who wrote it, then
+#. whose comment it answers ("Bob to Ann: text — 2h")
+#: app/src\post_dialog.rs:1739
+#, rust-format
+msgid "{author} to {parent}"
+msgstr "{author} aan {parent}"
+
+#: app/src\post_dialog.rs:1854
+msgid "This group requires participation answers. Your comment draft has been kept."
+msgstr "Deze groep vereist deelnameantwoorden. Het concept van je opmerking is bewaard."
+
+#: app/src\post_dialog.rs:1862 app/src\post_dialog.rs:2025
+#, rust-format
+msgid "{error} Your draft has been kept."
+msgstr "{error} Je concept is bewaard."
+
+#: app/src\post_dialog.rs:1947
+msgid "Facebook did not expose a comment identity for this post."
+msgstr "Facebook gaf geen identiteit voor opmerkingen voor dit bericht."
+
+#: app/src\post_dialog.rs:1968 crates/core/src\alerts.rs:94
+#, rust-format
+msgid "{n} comment loaded."
+msgid_plural "{n} comments loaded."
+msgstr[0] "{n} opmerking geladen."
+msgstr[1] "{n} opmerkingen geladen."
+
+#: app/src\post_dialog.rs:1970
+msgid "More comments may be available. Use Load more comments."
+msgstr "Er zijn mogelijk meer opmerkingen. Gebruik Meer opmerkingen laden."
+
+#: app/src\post_dialog.rs:1996
+msgid "Answers submitted. Refresh to check whether your comment posted. Your draft has been kept."
+msgstr "Antwoorden verzonden. Vernieuw om te controleren of je opmerking is geplaatst. Je concept is bewaard."
+
+#: app/src\post_dialog.rs:1998
+msgid "Participation review cancelled. Your comment draft has been kept."
+msgstr "Controle van deelname geannuleerd. Het concept van je opmerking is bewaard."
+
+#: app/src\post_dialog.rs:2006
+msgid "Choose your comment identity. Your draft has been kept."
+msgstr "Kies je identiteit voor opmerkingen. Je concept is bewaard."
+
+#: app/src\post_dialog.rs:2018
+msgid "Identity selection cancelled. Your draft has been kept."
+msgstr "Identiteitskeuze geannuleerd. Je concept is bewaard."
+
+#: app/src\post_dialog.rs:2019
+msgid "Comment identity refreshed. Your draft has been kept."
+msgstr "Identiteit voor opmerkingen vernieuwd. Je concept is bewaard."
+
+#: app/src\settings_dialog.rs:51 app/src\settings_dialog.rs:152
+msgid "Settings"
+msgstr "Instellingen"
+
+#: app/src\settings_dialog.rs:60
+msgid "Get an API key at openrouter.ai. BlindFB stores the key on this computer. OpenRouter receives photos you ask BlindFB to describe and photos from post lists when automatic descriptions are enabled."
+msgstr "Vraag een API-sleutel aan op openrouter.ai. BlindFB bewaart de sleutel op deze computer. OpenRouter ontvangt foto's die je BlindFB laat beschrijven en foto's uit berichtenlijsten als automatische beschrijvingen zijn ingeschakeld."
+
+#: app/src\settings_dialog.rs:66
+msgid "Photos you select for a new media post are also sent to OpenRouter to suggest editable alternative text."
+msgstr "Foto's die je kiest voor een nieuw mediabericht worden ook naar OpenRouter gestuurd om bewerkbare alternatieve tekst voor te stellen."
+
+#: app/src\settings_dialog.rs:73
+msgid "OpenRouter API &key (a key is saved)"
+msgstr "OpenRouter-API-&sleutel (er is een sleutel opgeslagen)"
+
+#: app/src\settings_dialog.rs:75
+msgid "OpenRouter API &key"
+msgstr "OpenRouter-API-&sleutel"
+
+#: app/src\settings_dialog.rs:85 app/src\settings_dialog.rs:87
+msgid "Remove saved OpenRouter key"
+msgstr "Opgeslagen OpenRouter-sleutel verwijderen"
+
+#: app/src\settings_dialog.rs:91
+msgid "&Model for image descriptions"
+msgstr "&Model voor afbeeldingsbeschrijvingen"
+
+#: app/src\settings_dialog.rs:94
+msgid "Model for image descriptions"
+msgstr "Model voor afbeeldingsbeschrijvingen"
+
+#: app/src\settings_dialog.rs:99
+msgid "OpenRouter model list"
+msgstr "Lijst met OpenRouter-modellen"
+
+#: app/src\settings_dialog.rs:103
+msgid "Loading OpenRouter models…"
+msgstr "OpenRouter-modellen laden…"
+
+#: app/src\settings_dialog.rs:111
+msgid "&Automatically describe images in post lists and the reader"
+msgstr "Afbeeldingen in berichtenlijsten en de lezer &automatisch beschrijven"
+
+#: app/src\settings_dialog.rs:113
+msgid "Automatically describe images in post lists and the reader"
+msgstr "Afbeeldingen in berichtenlijsten en de lezer automatisch beschrijven"
+
+#: app/src\settings_dialog.rs:120
+msgid "OpenRouter may charge for descriptions. BlindFB saves descriptions of Facebook photos for reuse. Models marked (text only) cannot describe images. Leave the key field blank to keep the saved key."
+msgstr "OpenRouter kan kosten rekenen voor beschrijvingen. BlindFB bewaart beschrijvingen van Facebook-foto's om ze opnieuw te gebruiken. Modellen gemarkeerd met (text only) kunnen geen afbeeldingen beschrijven. Laat het sleutelveld leeg om de opgeslagen sleutel te behouden."
+
+#: app/src\settings_dialog.rs:128
+msgid "&Save"
+msgstr "&Opslaan"
+
+#: app/src\settings_dialog.rs:170
+msgid "OpenRouter models loaded."
+msgstr "OpenRouter-modellen geladen."
+
+#: app/src\settings_dialog.rs:174
+msgid "Could not load OpenRouter models. Built-in choices are available."
+msgstr "OpenRouter-modellen konden niet worden geladen. Ingebouwde keuzes zijn beschikbaar."
+
+#: app/src\settings_dialog.rs:187
+msgid "Settings saved."
+msgstr "Instellingen opgeslagen."
+
+#: app/src\shortcuts_dialog.rs:234
+msgid "Post window"
+msgstr "Berichtvenster"
+
+#: app/src\shortcuts_dialog.rs:236
+msgid "copy the selected comment"
+msgstr "de geselecteerde opmerking kopiëren"
+
+#: app/src\shortcuts_dialog.rs:237
+msgid "copy the post and all comments"
+msgstr "het bericht en alle opmerkingen kopiëren"
+
+#: app/src\shortcuts_dialog.rs:238
+msgid "open the comment's first link"
+msgstr "de eerste link van de opmerking openen"
+
+#: app/src\shortcuts_dialog.rs:263 app/src\shortcuts_dialog.rs:301 app/src\shortcuts_dialog.rs:312 app/src\shortcuts_dialog.rs:332 app/src\shortcuts_dialog.rs:344 app/src\shortcuts_dialog.rs:363 app/src\shortcuts_dialog.rs:421 app/src\shortcuts_dialog.rs:436
+msgid "Keyboard shortcuts"
+msgstr "Sneltoetsen"
+
+#: app/src\shortcuts_dialog.rs:269
+msgid "&Commands"
+msgstr "&Opdrachten"
+
+#: app/src\shortcuts_dialog.rs:271
+msgid "Commands and their shortcuts"
+msgstr "Opdrachten en hun sneltoetsen"
+
+#: app/src\shortcuts_dialog.rs:284
+msgid "C&hange shortcut…"
+msgstr "Sneltoets &wijzigen…"
+
+#: app/src\shortcuts_dialog.rs:285
+msgid "&Remove shortcut"
+msgstr "Sneltoets &verwijderen"
+
+#: app/src\shortcuts_dialog.rs:286
+msgid "Reset to &default"
+msgstr "Standaard &herstellen"
+
+#: app/src\shortcuts_dialog.rs:287
+msgid "Reset &all"
+msgstr "&Alles herstellen"
+
+#: app/src\shortcuts_dialog.rs:329
+#, rust-format
+msgid "{key} copies, pastes and edits text, so a menu cannot use it."
+msgstr "{key} kopieert, plakt en bewerkt tekst, dus een menu kan hem niet gebruiken."
+
+#: app/src\shortcuts_dialog.rs:341
+#, rust-format
+msgid "{key} is the show/hide hotkey. Pick another, or change the hotkey first."
+msgstr "{key} is de sneltoets tonen/verbergen. Kies een andere, of wijzig eerst die sneltoets."
+
+#: app/src\shortcuts_dialog.rs:358 app/src\shortcuts_dialog.rs:416
+#, rust-format
+msgid "{key} already runs \"{other}\". Move it to \"{this}\"?"
+msgstr "{key} voert al \"{other}\" uit. Verplaatsen naar \"{this}\"?"
+
+#: app/src\shortcuts_dialog.rs:436
+msgid "Put every shortcut back to its default?"
+msgstr "Alle sneltoetsen terugzetten naar de standaard?"
+
+#: app/src\shortcuts_dialog.rs:458 app/src\shortcuts_dialog.rs:517
+msgid "Change shortcut"
+msgstr "Sneltoets wijzigen"
+
+#: app/src\shortcuts_dialog.rs:462
+#, rust-format
+msgid "Shortcut for {command}"
+msgstr "Sneltoets voor {command}"
+
+#: app/src\shortcuts_dialog.rs:464
+msgid "&Ctrl"
+msgstr "&Ctrl"
+
+#: app/src\shortcuts_dialog.rs:465
+msgid "&Alt"
+msgstr "&Alt"
+
+#: app/src\shortcuts_dialog.rs:466
+msgid "&Shift"
+msgstr "&Shift"
+
+#: app/src\shortcuts_dialog.rs:467
+msgid "&Key"
+msgstr "&Toets"
+
+#: app/src\shortcuts_dialog.rs:483
+msgid "OK"
+msgstr "OK"
+
+#: app/src\shortcuts_dialog.rs:516
+msgid "A letter, digit, space or punctuation key needs Ctrl or Alt, or it would type text."
+msgstr "Een letter, cijfer, spatie of leesteken heeft Ctrl of Alt nodig, anders typt hij tekst."
+
+#: app/src\update.rs:46
+msgid "Update to %s"
+msgstr "Bijwerken naar %s"
+
+#: app/src\update.rs:47
+msgid "A new version of %s is available. Here's what's new:"
+msgstr "Er is een nieuwe versie van %s beschikbaar. Dit is er nieuw:"
+
+#: app/src\update.rs:48
+msgid "&Yes"
+msgstr "&Ja"
+
+#: app/src\update.rs:49
+msgid "&No"
+msgstr "&Nee"
+
+#: app/src\update.rs:51
+msgid "No release notes provided."
+msgstr "Geen releaseopmerkingen beschikbaar."
+
+#: app/src\update.rs:52
+msgid "%s Update"
+msgstr "%s-update"
+
+#: app/src\update.rs:53
+msgid "Downloading update..."
+msgstr "Update downloaden..."
+
+#: app/src\update.rs:54
+msgid "Preparing update..."
+msgstr "Update voorbereiden..."
+
+#: app/src\update.rs:56
+msgid "Update Ready"
+msgstr "Update klaar"
+
+#: app/src\update.rs:57
+msgid "No updates available."
+msgstr "Geen updates beschikbaar."
+
+#: app/src\update.rs:58
+msgid "No updates available. Latest version: %s"
+msgstr "Geen updates beschikbaar. Nieuwste versie: %s"
+
+#: app/src\update.rs:59
+msgid "Info"
+msgstr "Info"
+
+#: app/src\update.rs:60
+msgid "Security verification failed. The update might have been tampered with: %s"
+msgstr "Beveiligingscontrole mislukt. Mogelijk is er met de update geknoeid: %s"
+
+#: app/src\update.rs:61
+msgid "Security Error"
+msgstr "Beveiligingsfout"
+
+#: app/src\update.rs:62
+msgid "The update server returned HTTP error %s."
+msgstr "De updateserver gaf HTTP-fout %s."
+
+#: app/src\update.rs:63
+msgid "Could not reach the update server: %s"
+msgstr "De updateserver kon niet worden bereikt: %s"
+
+#: app/src\update.rs:64
+msgid "Update cancelled."
+msgstr "Update geannuleerd."
+
+#: app/src\update.rs:65
+msgid "Current version is not a valid semver."
+msgstr "De huidige versie is geen geldige semver."
+
+#: app/src\update.rs:66
+msgid "Latest release tag is not a valid semver."
+msgstr "De nieuwste releasetag is geen geldige semver."
+
+#: app/src\update.rs:67
+msgid "Latest release does not include downloadable assets."
+msgstr "De nieuwste release bevat geen downloadbare bestanden."
+
+#: app/src\update.rs:68
+msgid "Update is available but no matching download asset or signature was found."
+msgstr "Er is een update beschikbaar, maar er is geen passend downloadbestand of handtekening gevonden."
+
+#: app/src\update.rs:69
+msgid "Failed to parse release JSON"
+msgstr "Release-JSON kon niet worden verwerkt"
+
+#: app/src\update.rs:70
+msgid "Invalid public key"
+msgstr "Ongeldige openbare sleutel"
+
+#: app/src\update.rs:71
+msgid "Invalid signature"
+msgstr "Ongeldige handtekening"
+
+#: app/src\update.rs:72
+msgid "Failed to read signature"
+msgstr "Handtekening kon niet worden gelezen"
+
+#: app/src\update.rs:73
+msgid "Signature verification failed"
+msgstr "Controle van de handtekening mislukt"
+
+#: app/src\update.rs:74
+msgid "Failed to create private download directory"
+msgstr "Privé-downloadmap kon niet worden gemaakt"
+
+#: app/src\update.rs:75
+msgid "Failed to create file"
+msgstr "Bestand kon niet worden gemaakt"
+
+#: app/src\update.rs:76
+msgid "Failed to write file"
+msgstr "Bestand kon niet worden geschreven"
+
+#: app/src\update.rs:77
+msgid "Failed to read file for verification"
+msgstr "Bestand kon niet worden gelezen voor controle"
+
+#: app/src\update.rs:78
+msgid "Failed to rename verified file"
+msgstr "Gecontroleerd bestand kon niet worden hernoemd"
+
+#: crates/core/src\alerts.rs:98 crates/core/src\alerts.rs:103
+msgid "Post loaded."
+msgstr "Bericht geladen."
+
+#: crates/core/src\alerts.rs:100
+msgid "Facebook did not load every comment."
+msgstr "Facebook heeft niet alle opmerkingen geladen."
+
+#: crates/core/src\alerts.rs:113
+#, rust-format
+msgid "{view}: {n} new item loaded."
+msgid_plural "{view}: {n} new items loaded."
+msgstr[0] "{view}: {n} nieuw item geladen."
+msgstr[1] "{view}: {n} nieuwe items geladen."
+
+#: crates/core/src\alerts.rs:123
+#, rust-format
+msgid "{view} loaded. {n} item."
+msgid_plural "{view} loaded. {n} items."
+msgstr[0] "{view} geladen. {n} item."
+msgstr[1] "{view} geladen. {n} items."
+
+#: crates/core/src\alerts.rs:128 crates/core/src\alerts.rs:130 crates/core/src\debug.rs:48 crates/core/src\debug.rs:50 crates/core/src\describe.rs:88 crates/core/src\describe.rs:144 crates/core/src\describe.rs:269 crates/core/src\i18n.rs:86 crates/core/src\media.rs:41 crates/core/src\media.rs:474 crates/core/src\mpv.rs:48 crates/core/src\tray_hotkey.rs:123
+msgid "could not find BlindFB's data folder"
+msgstr "kon de gegevensmap van BlindFB niet vinden"
+
+#: crates/core/src\alerts.rs:132 crates/core/src\alerts.rs:134 crates/core/src\alerts.rs:137 crates/core/src\debug.rs:52 crates/core/src\debug.rs:54 crates/core/src\debug.rs:57 crates/core/src\describe.rs:97 crates/core/src\describe.rs:108 crates/core/src\describe.rs:120 crates/core/src\describe.rs:127 crates/core/src\describe.rs:147 crates/core/src\describe.rs:149 crates/core/src\describe.rs:272 crates/core/src\describe.rs:275 crates/core/src\i18n.rs:89 crates/core/src\i18n.rs:92 crates/core/src\media.rs:43 crates/core/src\media.rs:46 crates/core/src\tray_hotkey.rs:126 crates/core/src\tray_hotkey.rs:129
+#, rust-format
+msgid "could not save the setting: {error}"
+msgstr "kon de instelling niet opslaan: {error}"
+
+#: crates/core/src\alerts.rs:196
+#, rust-format
+msgid "And {n} more."
+msgid_plural "And {n} more."
+msgstr[0] "En nog {n}."
+msgstr[1] "En nog {n}."
+
+#: crates/core/src\backend.rs:116 crates/core/src\backend.rs:118 crates/core/src\backend.rs:203
+#, rust-format
+msgid "download failed: {error}"
+msgstr "downloaden mislukt: {error}"
+
+#: crates/core/src\backend.rs:140 crates/core/src\backend.rs:163
+#, rust-format
+msgid "could not open the backend download: {error}"
+msgstr "kon de backenddownload niet openen: {error}"
+
+#: crates/core/src\backend.rs:144 crates/core/src\backend.rs:166
+#, rust-format
+msgid "could not read the backend download: {error}"
+msgstr "kon de backenddownload niet lezen: {error}"
+
+#: crates/core/src\backend.rs:147 crates/core/src\backend.rs:169
+#, rust-format
+msgid "bad backend download: {error}"
+msgstr "ongeldige backenddownload: {error}"
+
+#: crates/core/src\backend.rs:153 crates/core/src\backend.rs:175
+#, rust-format
+msgid "could not unpack the backend: {error}"
+msgstr "kon de backend niet uitpakken: {error}"
+
+#: crates/core/src\backend.rs:157 crates/core/src\backend.rs:179
+#, rust-format
+msgid "the backend download did not contain {want}"
+msgstr "de backenddownload bevatte geen {want}"
+
+#: crates/core/src\backend.rs:187
+msgid "no prebuilt backend for this platform"
+msgstr "geen kant-en-klare backend voor dit platform"
+
+#: crates/core/src\backend.rs:188
+msgid "could not find a place to install the backend"
+msgstr "kon geen plek vinden om de backend te installeren"
+
+#: crates/core/src\backend.rs:207
+msgid "download failed: no tag in the release response"
+msgstr "downloaden mislukt: geen tag in het releaseantwoord"
+
+#: crates/core/src\backend.rs:212
+msgid "download failed: no assets in the release response"
+msgstr "downloaden mislukt: geen bestanden in het releaseantwoord"
+
+#: crates/core/src\backend.rs:225
+msgid "download failed: release has no build for this platform"
+msgstr "downloaden mislukt: de release heeft geen build voor dit platform"
+
+#: crates/core/src\backend.rs:227
+msgid "download failed: release has no checksums file"
+msgstr "downloaden mislukt: de release heeft geen bestand met controlesommen"
+
+#: crates/core/src\backend.rs:232
+msgid "download failed: no checksum for this build"
+msgstr "downloaden mislukt: geen controlesom voor deze build"
+
+#: crates/core/src\backend.rs:234
+msgid "the backend download failed its checksum — not installing it"
+msgstr "de controlesom van de backenddownload klopt niet — hij wordt niet geïnstalleerd"
+
+#: crates/core/src\backend.rs:244 crates/core/src\media.rs:180
+msgid "bad install path"
+msgstr "ongeldig installatiepad"
+
+#: crates/core/src\backend.rs:246 crates/core/src\media.rs:182
+#, rust-format
+msgid "could not create the install folder: {error}"
+msgstr "kon de installatiemap niet maken: {error}"
+
+#: crates/core/src\backend.rs:248
+#, rust-format
+msgid "could not write the backend: {error}"
+msgstr "kon de backend niet wegschrijven: {error}"
+
+#: crates/core/src\backend.rs:255
+#, rust-format
+msgid "could not install the backend: {error}"
+msgstr "kon de backend niet installeren: {error}"
+
+#: crates/core/src\backend.rs:257
+#, rust-format
+msgid "Installed the Facebook backend {version} to {path}"
+msgstr "Facebook-backend {version} geïnstalleerd in {path}"
+
+#: crates/core/src\browsers.rs:124
+#, rust-format
+msgid "macOS is blocking access to {browser}’s browser data. Open System Settings, go to Privacy & Security, then Full Disk Access, and enable BlindFB. Quit and reopen BlindFB, then try signing in again."
+msgstr "macOS blokkeert de toegang tot de browsergegevens van {browser}. Open Systeeminstellingen, ga naar Privacy en beveiliging en dan Volledige schijftoegang, en schakel BlindFB in. Sluit BlindFB af, open het opnieuw en probeer je dan opnieuw aan te melden."
+
+#: crates/core/src\browsers.rs:758
+#, rust-format
+msgid "{browser} is still open. Close every {browser} window, including one left running in the notification area, then sign in again."
+msgstr "{browser} is nog geopend. Sluit alle vensters van {browser}, ook een die in het systeemvak blijft draaien, en meld je dan opnieuw aan."
+
+#: crates/core/src\browsers.rs:779
+#, rust-format
+msgid "cannot read {path}: {error}"
+msgstr "kan {path} niet lezen: {error}"
+
+#: crates/core/src\browsers.rs:790
+#, rust-format
+msgid "cannot back up Local State: {error}"
+msgstr "kan geen reservekopie maken van Local State: {error}"
+
+#: crates/core/src\browsers.rs:800
+#, rust-format
+msgid "cannot update Local State: {error}"
+msgstr "kan Local State niet bijwerken: {error}"
+
+#: crates/core/src\browsers.rs:809
+#, rust-format
+msgid "{browser} is not installed"
+msgstr "{browser} is niet geïnstalleerd"
+
+#: crates/core/src\browsers.rs:817 crates/core/src\engine.rs:73
+#, rust-format
+msgid "cannot start {browser}: {error}"
+msgstr "kan {browser} niet starten: {error}"
+
+#: crates/core/src\browsers.rs:877
+msgid "the cookie database could not be read; close this browser normally and retry"
+msgstr "de cookiedatabase kon niet worden gelezen; sluit deze browser normaal af en probeer het opnieuw"
+
+#: crates/core/src\browsers.rs:879
+msgid "the saved Facebook sign-in was encrypted for a different installation of this browser, so it cannot be imported"
+msgstr "de opgeslagen Facebook-aanmelding is versleuteld voor een andere installatie van deze browser en kan dus niet worden geïmporteerd"
+
+#: crates/core/src\browsers.rs:882
+#, rust-format
+msgid "cookie extraction failed ({code}): {error}"
+msgstr "cookies uitlezen mislukt ({code}): {error}"
+
+#: crates/core/src\browsers.rs:897
+#, rust-format
+msgid "Could not import {browser} from its cookie file: {cookie_error} Importing through the browser also failed: {debugging_error}"
+msgstr "Kon {browser} niet importeren uit het cookiebestand: {cookie_error} Importeren via de browser is ook mislukt: {debugging_error}"
+
+#: crates/core/src\browsers.rs:919
+#, rust-format
+msgid "{browser} has not run yet — open it once, sign in to Facebook there, then try again"
+msgstr "{browser} is nog nooit gestart — open hem één keer, meld je daar aan bij Facebook en probeer het dan opnieuw"
+
+#. TRANSLATORS: {page} is the browser's inspect page address; "Allow remote debugging
+#. for this browser instance" is the browser's own checkbox, in its own language.
+#: crates/core/src\browsers.rs:943
+#, rust-format
+msgid "{browser} did not offer a debugging endpoint — in {page}, tick \"Allow remote debugging for this browser instance\", then try again"
+msgstr "{browser} bood geen foutopsporingsverbinding aan — vink op {page} \"Allow remote debugging for this browser instance\" aan en probeer het dan opnieuw"
+
+#: crates/core/src\browsers.rs:1021
+msgid "this browser has no profile yet; sign in to Facebook there first"
+msgstr "deze browser heeft nog geen profiel; meld je daar eerst aan bij Facebook"
+
+#: crates/core/src\browsers.rs:1046
+msgid "no signed-in Facebook profile found"
+msgstr "geen bij Facebook aangemeld profiel gevonden"
+
+#: crates/core/src\browsers.rs:1087
+#, rust-format
+msgid "Could not import {browser}: {error}. Sign in to Facebook there, or choose a new browser window."
+msgstr "Kon {browser} niet importeren: {error}. Meld je daar aan bij Facebook, of kies een nieuw browservenster."
+
+#: crates/core/src\browsers.rs:1112
+msgid "The selected profile has no valid Facebook session. Sign in to Facebook in that browser first."
+msgstr "Het geselecteerde profiel heeft geen geldige Facebook-sessie. Meld je eerst aan bij Facebook in die browser."
+
+#: crates/core/src\browsers.rs:1160
+#, rust-format
+msgid ""
+"{error}\n"
+"Could not restore the previous browser session: {restore_error}"
+msgstr ""
+"{error}\n"
+"Kon de vorige browsersessie niet herstellen: {restore_error}"
+
+#: crates/core/src\browsers.rs:1172
+msgid "The backend browser could not back up its stored cookies."
+msgstr "De backendbrowser kon geen reservekopie maken van zijn opgeslagen cookies."
+
+#: crates/core/src\browsers.rs:1234
+msgid "The backend browser did not restore its stored cookies."
+msgstr "De backendbrowser heeft zijn opgeslagen cookies niet hersteld."
+
+#: crates/core/src\browsers.rs:1251
+msgid "Facebook did not accept the imported session. Choose a new browser window to sign in directly."
+msgstr "Facebook heeft de geïmporteerde sessie niet geaccepteerd. Kies een nieuw browservenster om je direct aan te melden."
+
+#: crates/core/src\browsers.rs:1368
+msgid "this Firefox profile has no cookie database — sign in to Facebook in Firefox first"
+msgstr "dit Firefox-profiel heeft geen cookiedatabase — meld je eerst aan bij Facebook in Firefox"
+
+#: crates/core/src\browsers.rs:1411
+#, rust-format
+msgid "cannot open the Firefox cookie database: {error}"
+msgstr "kan de cookiedatabase van Firefox niet openen: {error}"
+
+#: crates/core/src\browsers.rs:1424
+#, rust-format
+msgid "cannot query the Firefox cookie database: {error}"
+msgstr "kan de cookiedatabase van Firefox niet doorzoeken: {error}"
+
+#: crates/core/src\browsers.rs:1431
+#, rust-format
+msgid "cannot read the Firefox cookies: {error}"
+msgstr "kan de cookies van Firefox niet lezen: {error}"
+
+#: crates/core/src\browsers.rs:1476
+msgid "Firefox is not signed in to Facebook — sign in there first, then try again"
+msgstr "Firefox is niet aangemeld bij Facebook — meld je daar eerst aan en probeer het dan opnieuw"
+
+#: crates/core/src\browsers.rs:1526
+#, rust-format
+msgid "cannot reach the backend browser: {error}"
+msgstr "kan de backendbrowser niet bereiken: {error}"
+
+#: crates/core/src\browsers.rs:1533
+#, rust-format
+msgid "cannot talk to the backend browser: {error}"
+msgstr "kan niet communiceren met de backendbrowser: {error}"
+
+#: crates/core/src\browsers.rs:1537
+#, rust-format
+msgid "the backend browser did not answer: {error}"
+msgstr "de backendbrowser antwoordde niet: {error}"
+
+#: crates/core/src\browsers.rs:1555
+#, rust-format
+msgid "the backend browser refused {method}: {error}"
+msgstr "de backendbrowser weigerde {method}: {error}"
+
+#: crates/core/src\browsers.rs:1581
+msgid "Firefox has not run yet — open it once, sign in to Facebook there, then try again"
+msgstr "Firefox is nog nooit gestart — open het één keer, meld je daar aan bij Facebook en probeer het dan opnieuw"
+
+#: crates/core/src\browsers.rs:1592
+msgid "no Firefox profile found — sign in to Facebook in Firefox first"
+msgstr "geen Firefox-profiel gevonden — meld je eerst aan bij Facebook in Firefox"
+
+#: crates/core/src\browsers.rs:1607
+msgid "Several Firefox profiles are signed in to Facebook. Choose a new browser window to sign in directly."
+msgstr "Meerdere Firefox-profielen zijn aangemeld bij Facebook. Kies een nieuw browservenster om je direct aan te melden."
+
+#: crates/core/src\browsers.rs:1635 crates/core/src\browsers.rs:1637
+#, rust-format
+msgid "download of {url} failed: {error}"
+msgstr "downloaden van {url} mislukt: {error}"
+
+#: crates/core/src\browsers.rs:1657
+#, rust-format
+msgid "cannot run winget: {error}"
+msgstr "kan winget niet uitvoeren: {error}"
+
+#: crates/core/src\browsers.rs:1659
+#, rust-format
+msgid "installed via winget ({id})"
+msgstr "geïnstalleerd via winget ({id})"
+
+#: crates/core/src\browsers.rs:1662
+#, rust-format
+msgid "winget could not install {id} (it may have asked for administrator approval)"
+msgstr "winget kon {id} niet installeren (mogelijk vroeg het om goedkeuring van een beheerder)"
+
+#: crates/core/src\browsers.rs:1687 crates/core/src\browsers.rs:1699
+#, rust-format
+msgid "cannot save the installer: {error}"
+msgstr "kan het installatieprogramma niet opslaan: {error}"
+
+#: crates/core/src\browsers.rs:1691
+msgid "installer downloaded and started — follow its prompts, then try again"
+msgstr "installatieprogramma gedownload en gestart — volg de aanwijzingen en probeer het dan opnieuw"
+
+#: crates/core/src\browsers.rs:1692
+#, rust-format
+msgid "cannot start the installer: {error}"
+msgstr "kan het installatieprogramma niet starten: {error}"
+
+#: crates/core/src\browsers.rs:1707
+#, rust-format
+msgid "cannot open the installer image: {error}"
+msgstr "kan de installatieschijfkopie niet openen: {error}"
+
+#: crates/core/src\browsers.rs:1709
+msgid "the installer image did not open"
+msgstr "de installatieschijfkopie ging niet open"
+
+#: crates/core/src\browsers.rs:1724
+#, rust-format
+msgid "{browser} installed to your Applications folder"
+msgstr "{browser} geïnstalleerd in je map Apps"
+
+#: crates/core/src\browsers.rs:1728
+#, rust-format
+msgid "could not copy {browser} into your Applications folder"
+msgstr "kon {browser} niet naar je map Apps kopiëren"
+
+#: crates/core/src\browsers.rs:1747
+#, rust-format
+msgid "{package} (from Google's download page)"
+msgstr "{package} (van de downloadpagina van Google)"
+
+#: crates/core/src\browsers.rs:1752
+#, rust-format
+msgid "{package} (from Brave's download page)"
+msgstr "{package} (van de downloadpagina van Brave)"
+
+#: crates/core/src\browsers.rs:1755
+#, rust-format
+msgid "{package} (from Microsoft's download page)"
+msgstr "{package} (van de downloadpagina van Microsoft)"
+
+#: crates/core/src\browsers.rs:1761
+#, rust-format
+msgid "installing a browser on Linux needs the administrator — run your package manager to install {package}, then try again"
+msgstr "een browser installeren op Linux vereist de beheerder — installeer {package} met je pakketbeheerder en probeer het dan opnieuw"
+
+#: crates/core/src\browsers.rs:1792
+msgid "Chromium has no official Windows installer — install Google Chrome instead"
+msgstr "Chromium heeft geen officieel installatieprogramma voor Windows — installeer in plaats daarvan Google Chrome"
+
+#: crates/core/src\browsers.rs:1822
+msgid "Chromium has no official macOS installer — install Google Chrome instead"
+msgstr "Chromium heeft geen officieel installatieprogramma voor macOS — installeer in plaats daarvan Google Chrome"
+
+#: crates/core/src\browsers.rs:1833
+msgid "browser installs are not supported on this system"
+msgstr "browsers installeren wordt op dit systeem niet ondersteund"
+
+#: crates/core/src\chat_voice.rs:125
+msgid "Messenger voice controls require a specific conversation."
+msgstr "Spraakbediening van Messenger vereist een specifiek gesprek."
+
+#: crates/core/src\chat_voice.rs:159
+msgid "Messenger voice controls disconnected. Refresh the chat to reconnect."
+msgstr "De verbinding met de spraakbediening van Messenger is verbroken. Vernieuw de chat om opnieuw te verbinden."
+
+#: crates/core/src\chat_voice.rs:347
+msgid "Messenger opened a different conversation. Refresh the chat to reconnect."
+msgstr "Messenger opende een ander gesprek. Vernieuw de chat om opnieuw te verbinden."
+
+#: crates/core/src\chat_voice.rs:351
+msgid "Messenger could not play that voice message."
+msgstr "Messenger kon dat spraakbericht niet afspelen."
+
+#: crates/core/src\chat_voice.rs:352
+msgid "Messenger's voice recorder is unavailable in this conversation."
+msgstr "De spraakrecorder van Messenger is niet beschikbaar in dit gesprek."
+
+#: crates/core/src\chat_voice.rs:353
+msgid "Stop or discard the recording before using this control."
+msgstr "Stop of verwijder de opname voordat je deze knop gebruikt."
+
+#: crates/core/src\chat_voice.rs:355
+msgid "Messenger could not start recording. Check microphone access for your browser in system settings."
+msgstr "Messenger kon de opname niet starten. Controleer de microfoontoegang van je browser in de systeeminstellingen."
+
+#: crates/core/src\chat_voice.rs:358
+msgid "Messenger did not confirm the voice message. Check the conversation before retrying."
+msgstr "Messenger heeft het spraakbericht niet bevestigd. Controleer het gesprek voordat je het opnieuw probeert."
+
+#: crates/core/src\chat_voice.rs:360
+msgid "Messenger shows no call button in this conversation."
+msgstr "Messenger toont geen belknop in dit gesprek."
+
+#: crates/core/src\chat_voice.rs:362
+msgid "Messenger did not open its call window. Try again, or use Open chat in Messenger (web)."
+msgstr "Messenger heeft zijn belvenster niet geopend. Probeer het opnieuw, of gebruik Chat openen in Messenger (web)."
+
+#: crates/core/src\chat_voice.rs:365
+msgid "The call needs your microphone. Check microphone access for your browser in system settings."
+msgstr "Voor het gesprek is je microfoon nodig. Controleer de microfoontoegang van je browser in de systeeminstellingen."
+
+#: crates/core/src\chat_voice.rs:368
+msgid "A video call needs your camera. Check camera access for your browser in system settings."
+msgstr "Voor een videogesprek is je camera nodig. Controleer de cameratoegang van je browser in de systeeminstellingen."
+
+#: crates/core/src\chat_voice.rs:370
+msgid "A call is already in progress. Hang up first."
+msgstr "Er is al een gesprek bezig. Hang eerst op."
+
+#: crates/core/src\chat_voice.rs:371
+msgid "No call is ringing."
+msgstr "Er gaat geen oproep over."
+
+#: crates/core/src\chat_voice.rs:373
+msgid "Messenger's Answer button was not found. Use Open chat in Messenger (web) to answer."
+msgstr "De knop Beantwoorden van Messenger is niet gevonden. Gebruik Chat openen in Messenger (web) om op te nemen."
+
+#: crates/core/src\chat_voice.rs:375
+#, rust-format
+msgid "Messenger voice controls reported an error: {error}"
+msgstr "De spraakbediening van Messenger meldde een fout: {error}"
+
+#: crates/core/src\debug.rs:267
+#, rust-format
+msgid "could not save the debug report: {error}"
+msgstr "kon het foutopsporingsrapport niet opslaan: {error}"
+
+#: crates/core/src\debug.rs:269
+#, rust-format
+msgid ""
+"Saved the debug report to {path}.\n"
+"\n"
+"Send that file to the developer. It holds what BlindFB ran and the errors it got, plus Facebook links you opened or reacted to. It does not hold your post text, messages or PIN."
+msgstr ""
+"Het foutopsporingsrapport is opgeslagen in {path}.\n"
+"\n"
+"Stuur dat bestand naar de ontwikkelaar. Het bevat wat BlindFB uitvoerde en welke fouten het kreeg, plus Facebook-links die je opende of waarop je reageerde. Het bevat niet de tekst van je berichten, je chatberichten of je pincode."
+
+#: crates/core/src\describe.rs:104
+msgid "Enter the complete OpenRouter API key."
+msgstr "Voer de volledige OpenRouter-API-sleutel in."
+
+#: crates/core/src\describe.rs:347
+#, rust-format
+msgid "OpenRouter said: {message}"
+msgstr "OpenRouter meldde: {message}"
+
+#: crates/core/src\describe.rs:350
+msgid "OpenRouter returned an empty description."
+msgstr "OpenRouter gaf een lege beschrijving terug."
+
+#: crates/core/src\describe.rs:378
+msgid "That picture's format is not one image descriptions can read."
+msgstr "Het formaat van die afbeelding kan niet worden gelezen voor afbeeldingsbeschrijvingen."
+
+#: crates/core/src\describe.rs:400
+msgid "OpenRouter rejected the API key. Check the key under File, Settings."
+msgstr "OpenRouter heeft de API-sleutel geweigerd. Controleer de sleutel onder Bestand, Instellingen."
+
+#: crates/core/src\describe.rs:402
+msgid "OpenRouter says this account is out of credit."
+msgstr "OpenRouter meldt dat dit account geen tegoed meer heeft."
+
+#: crates/core/src\describe.rs:404
+msgid "OpenRouter is limiting requests right now; wait a moment and try again."
+msgstr "OpenRouter beperkt op dit moment het aantal verzoeken; wacht even en probeer het opnieuw."
+
+#: crates/core/src\describe.rs:406
+#, rust-format
+msgid "could not reach OpenRouter: {error}"
+msgstr "kon OpenRouter niet bereiken: {error}"
+
+#: crates/core/src\describe.rs:409
+#, rust-format
+msgid "could not read OpenRouter's reply: {error}"
+msgstr "kon het antwoord van OpenRouter niet lezen: {error}"
+
+#: crates/core/src\describe.rs:411
+#, rust-format
+msgid "OpenRouter's reply was not understood: {error}"
+msgstr "het antwoord van OpenRouter werd niet begrepen: {error}"
+
+#: crates/core/src\describe.rs:563 crates/core/src\describe.rs:583
+msgid "Facebook did not show this photo."
+msgstr "Facebook heeft deze foto niet getoond."
+
+#: crates/core/src\describe.rs:654
+#, rust-format
+msgid "Photo {n}: {text}"
+msgstr "Foto {n}: {text}"
+
+#: crates/core/src\describe.rs:718
+#, rust-format
+msgid "Video cover: {text}"
+msgstr "Videoafbeelding: {text}"
+
+#: crates/core/src\describe.rs:736 crates/core/src\describe.rs:738 crates/core/src\posts.rs:496 crates/core/src\posts.rs:498
+#, rust-format
+msgid "The photo could not be downloaded: {error}"
+msgstr "De foto kon niet worden gedownload: {error}"
+
+#: crates/core/src\engine.rs:15
+msgid "cannot find BlindFB's browser data folder"
+msgstr "kan de map met browsergegevens van BlindFB niet vinden"
+
+#: crates/core/src\engine.rs:34
+#, rust-format
+msgid "cannot create the browser profile: {error}"
+msgstr "kan het browserprofiel niet maken: {error}"
+
+#: crates/core/src\engine.rs:39
+#, rust-format
+msgid "cannot clear the stopped browser endpoint: {error}"
+msgstr "kan het gestopte browsereindpunt niet wissen: {error}"
+
+#: crates/core/src\engine.rs:44
+msgid "the selected browser is not installed"
+msgstr "de geselecteerde browser is niet geïnstalleerd"
+
+#: crates/core/src\engine.rs:85
+#, rust-format
+msgid "{browser} exited before its browser connection was ready: {status}"
+msgstr "{browser} werd afgesloten voordat de browserverbinding klaar was: {status}"
+
+#: crates/core/src\engine.rs:95
+#, rust-format
+msgid "{browser} did not start its dedicated BlindFB browser within 40 seconds"
+msgstr "{browser} heeft de aparte BlindFB-browser niet binnen 40 seconden gestart"
+
+#: crates/core/src\engine.rs:115
+msgid "BlindFB's dedicated browser did not close; close its window and retry sign-in"
+msgstr "De aparte browser van BlindFB is niet gesloten; sluit het venster en probeer opnieuw aan te melden"
+
+#: crates/core/src\fb.rs:78
+msgid "Liked"
+msgstr "Leuk gevonden"
+
+#: crates/core/src\fb.rs:87
+#, rust-format
+msgid "React: {reaction}"
+msgstr "Reageren: {reaction}"
+
+#: crates/core/src\fb.rs:242
+msgid "Sponsored"
+msgstr "Gesponsord"
+
+#: crates/core/src\fb.rs:277
+msgid "The backend returned unreadable notifications. Refresh to retry."
+msgstr "De backend gaf onleesbare meldingen terug. Vernieuw om het opnieuw te proberen."
+
+#: crates/core/src\fb.rs:284
+msgid "The backend returned no notification list"
+msgstr "De backend gaf geen lijst met meldingen terug"
+
+#: crates/core/src\fb.rs:318
+msgid "The backend returned no readable notifications. Refresh to retry."
+msgstr "De backend gaf geen leesbare meldingen terug. Vernieuw om het opnieuw te proberen."
+
+#: crates/core/src\fb.rs:394
+msgid "Cookie import is unavailable with a custom FB_CDP browser. Sign in directly in that browser instead."
+msgstr "Cookies importeren is niet beschikbaar met een aangepaste FB_CDP-browser. Meld je in plaats daarvan direct in die browser aan."
+
+#: crates/core/src\fb.rs:401
+msgid "the backend browser is not running"
+msgstr "de backendbrowser draait niet"
+
+#: crates/core/src\fb.rs:447 crates/core/src\fb.rs:569 crates/core/src\fb.rs:581
+#, rust-format
+msgid "could not run {program}: {error}"
+msgstr "kon {program} niet uitvoeren: {error}"
+
+#: crates/core/src\fb.rs:488
+msgid "no dedicated browser selected"
+msgstr "geen aparte browser geselecteerd"
+
+#: crates/core/src\fb.rs:519
+msgid "Sign-in was cancelled: the browser window was closed"
+msgstr "Aanmelden geannuleerd: het browservenster is gesloten"
+
+#. TRANSLATORS: "Backend → Sign in" is a menu path; {error} is the backend's last error.
+#: crates/core/src\fb.rs:545
+#, rust-format
+msgid "Sign-in did not finish within 15 minutes. Use Backend → Sign in to retry. {error}"
+msgstr "Aanmelden is niet binnen 15 minuten voltooid. Gebruik Backend → Aanmelden om het opnieuw te proberen. {error}"
+
+#: crates/core/src\fb.rs:599
+msgid "Invalid backend page name."
+msgstr "Ongeldige naam voor backendpagina."
+
+#: crates/core/src\fb.rs:614
+msgid "The backend returned an invalid reply."
+msgstr "De backend gaf een ongeldig antwoord."
+
+#: crates/core/src\fb.rs:635
+#, rust-format
+msgid "fb exited with {status}"
+msgstr "fb is afgesloten met {status}"
+
+#: crates/core/src\fb.rs:941
+msgid "This group does not offer anonymous posts. Nothing was posted."
+msgstr "Deze groep biedt geen anonieme berichten aan. Er is niets geplaatst."
+
+#: crates/core/src\fb.rs:945
+msgid "Facebook did not turn on anonymous posting. Nothing was posted."
+msgstr "Facebook heeft anoniem plaatsen niet ingeschakeld. Er is niets geplaatst."
+
+#: crates/core/src\fb.rs:953
+#, rust-format
+msgid "Facebook accepted your post for {group}. It may still be publishing or waiting for admin approval. Check the group before posting it again."
+msgstr "Facebook heeft je bericht voor {group} geaccepteerd. Het wordt mogelijk nog gepubliceerd of wacht op goedkeuring van een beheerder. Controleer de groep voordat je het opnieuw plaatst."
+
+#: crates/core/src\fb.rs:955
+#, rust-format
+msgid "Your post is published in {group}."
+msgstr "Je bericht is gepubliceerd in {group}."
+
+#: crates/core/src\fb.rs:961
+#, rust-format
+msgid "Facebook may have published your post, but BlindFB could not confirm it. Check {group} before posting it again."
+msgstr "Facebook heeft je bericht misschien gepubliceerd, maar BlindFB kon het niet bevestigen. Controleer {group} voordat je het opnieuw plaatst."
+
+#. TRANSLATORS: "My posts" is a view name in BlindFB.
+#: crates/core/src\fb.rs:968
+msgid "Facebook accepted your post and is still publishing it. It should appear in My posts soon. You do not need to post it again."
+msgstr "Facebook heeft je bericht geaccepteerd en is het nog aan het publiceren. Het zou snel in Mijn berichten moeten verschijnen. Je hoeft het niet opnieuw te plaatsen."
+
+#: crates/core/src\fb.rs:971
+msgid "Your post is published."
+msgstr "Je bericht is gepubliceerd."
+
+#. TRANSLATORS: "My posts" is a view name in BlindFB.
+#: crates/core/src\fb.rs:981
+msgid "Facebook may have published your post, but BlindFB could not confirm it. Check My posts before posting it again."
+msgstr "Facebook heeft je bericht misschien gepubliceerd, maar BlindFB kon het niet bevestigen. Controleer Mijn berichten voordat je het opnieuw plaatst."
+
+#: crates/core/src\fb.rs:1012
+msgid "Facebook did not confirm that the group was created. Check your groups before trying again."
+msgstr "Facebook heeft niet bevestigd dat de groep is gemaakt. Controleer je groepen voordat je het opnieuw probeert."
+
+#: crates/core/src\fb.rs:1074
+msgid "Facebook did not confirm that the invitations were sent."
+msgstr "Facebook heeft niet bevestigd dat de uitnodigingen zijn verzonden."
+
+#: crates/core/src\i18n.rs:176 crates/core/src\i18n.rs:177
+#, rust-format
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} item"
+msgstr[1] "{n} items"
+
+#: crates/core/src\login_approval.rs:55
+msgid "Facebook's login request page could not be read."
+msgstr "De pagina met het aanmeldverzoek van Facebook kon niet worden gelezen."
+
+#: crates/core/src\login_approval.rs:58
+msgid "The answer button is gone from Facebook's login request. Open the notification again."
+msgstr "De antwoordknop is verdwenen uit het aanmeldverzoek van Facebook. Open de melding opnieuw."
+
+#: crates/core/src\media.rs:64
+msgid "Invalid video metadata"
+msgstr "Ongeldige videometadata"
+
+#: crates/core/src\media.rs:71
+msgid "Invalid video stream URL"
+msgstr "Ongeldige URL van videostream"
+
+#: crates/core/src\media.rs:158 crates/core/src\mpv.rs:52
+msgid "the video helper installer was interrupted"
+msgstr "het installatieprogramma van de videohelper werd onderbroken"
+
+#: crates/core/src\media.rs:160
+msgid "could not find a place to install the video helper"
+msgstr "kon geen plek vinden om de videohelper te installeren"
+
+#: crates/core/src\media.rs:172 crates/core/src\mpv.rs:73
+msgid "no video helper is available for this platform"
+msgstr "er is geen videohelper beschikbaar voor dit platform"
+
+#: crates/core/src\media.rs:176
+msgid "the video helper has no checksum"
+msgstr "de videohelper heeft geen controlesom"
+
+#: crates/core/src\media.rs:178 crates/core/src\mpv.rs:63
+msgid "the video helper download failed its checksum — not installing it"
+msgstr "de controlesom van de videohelperdownload klopt niet — hij wordt niet geïnstalleerd"
+
+#: crates/core/src\media.rs:185
+#, rust-format
+msgid "could not write the video helper: {error}"
+msgstr "kon de videohelper niet wegschrijven: {error}"
+
+#: crates/core/src\media.rs:190
+#, rust-format
+msgid "could not make the video helper executable: {error}"
+msgstr "kon de videohelper niet uitvoerbaar maken: {error}"
+
+#: crates/core/src\media.rs:193
+#, rust-format
+msgid "could not install the video helper: {error}"
+msgstr "kon de videohelper niet installeren: {error}"
+
+#: crates/core/src\media.rs:313
+#, rust-format
+msgid "could not create a private video helper file: {error}"
+msgstr "kon geen privébestand voor de videohelper maken: {error}"
+
+#: crates/core/src\media.rs:317
+#, rust-format
+msgid "could not write the video helper file: {error}"
+msgstr "kon het bestand van de videohelper niet schrijven: {error}"
+
+#: crates/core/src\media.rs:350
+#, rust-format
+msgid "could not capture the video helper output: {error}"
+msgstr "kon de uitvoer van de videohelper niet opvangen: {error}"
+
+#: crates/core/src\media.rs:358
+#, rust-format
+msgid "could not start the video helper: {error}"
+msgstr "kon de videohelper niet starten: {error}"
+
+#: crates/core/src\media.rs:369
+#, rust-format
+msgid "could not wait for the video helper: {error}"
+msgstr "kon niet wachten op de videohelper: {error}"
+
+#: crates/core/src\media.rs:371
+msgid "the video helper timed out; try the video again"
+msgstr "de videohelper reageerde te laat; probeer de video opnieuw"
+
+#: crates/core/src\media.rs:380
+#, rust-format
+msgid "could not read the video helper output: {error}"
+msgstr "kon de uitvoer van de videohelper niet lezen: {error}"
+
+#: crates/core/src\media.rs:395
+msgid "This video is not on Facebook or a video site BlindFB can play."
+msgstr "Deze video staat niet op Facebook of op een videosite die BlindFB kan afspelen."
+
+#: crates/core/src\media.rs:413
+msgid "Videos from other sites play in BlindFB's own player, which this build does not have."
+msgstr "Video's van andere sites spelen af in de eigen speler van BlindFB, die deze build niet heeft."
+
+#: crates/core/src\media.rs:452 crates/core/src\media.rs:561
+msgid "no video found"
+msgstr "geen video gevonden"
+
+#. TRANSLATORS: {reason} is the video helper's own error, usually in English.
+#: crates/core/src\media.rs:456
+#, rust-format
+msgid "Facebook did not give a playable video. {reason}"
+msgstr "Facebook gaf geen afspeelbare video. {reason}"
+
+#: crates/core/src\media.rs:473
+msgid "could not read your Facebook session for the video helper"
+msgstr "kon je Facebook-sessie niet lezen voor de videohelper"
+
+#: crates/core/src\media.rs:534
+msgid "This video is not on Facebook or a video site BlindFB can download."
+msgstr "Deze video staat niet op Facebook of op een videosite die BlindFB kan downloaden."
+
+#: crates/core/src\media.rs:537
+msgid "could not find your Downloads folder"
+msgstr "kon je map Downloads niet vinden"
+
+#: crates/core/src\media.rs:539
+#, rust-format
+msgid "could not create the downloads folder: {error}"
+msgstr "kon de map Downloads niet maken: {error}"
+
+#: crates/core/src\media.rs:564
+#, rust-format
+msgid "The download failed. {reason}"
+msgstr "Het downloaden is mislukt. {reason}"
+
+#: crates/core/src\mpv.rs:30
+msgid "the managed mpv player is available only on Windows with a local data folder"
+msgstr "de beheerde mpv-speler is alleen beschikbaar op Windows met een lokale gegevensmap"
+
+#: crates/core/src\mpv.rs:34
+msgid "the mpv installer lock was poisoned"
+msgstr "de installatievergrendeling van mpv is beschadigd"
+
+#: crates/core/src\mpv.rs:65 crates/core/src\mpv.rs:66
+msgid "bad mpv install path"
+msgstr "ongeldig installatiepad voor mpv"
+
+#: crates/core/src\mpv.rs:68
+#, rust-format
+msgid "could not create the mpv install folder: {error}"
+msgstr "kon de installatiemap van mpv niet maken: {error}"
+
+#: crates/core/src\mpv.rs:79
+#, rust-format
+msgid "could not install mpv: {error}"
+msgstr "kon mpv niet installeren: {error}"
+
+#: crates/core/src\mpv.rs:85
+#, rust-format
+msgid "could not remove the mpv staging folder: {error}"
+msgstr "kon de tijdelijke map van mpv niet verwijderen: {error}"
+
+#: crates/core/src\mpv.rs:97
+#, rust-format
+msgid "could not create the mpv staging folder: {error}"
+msgstr "kon de tijdelijke map van mpv niet maken: {error}"
+
+#: crates/core/src\mpv.rs:101
+msgid "could not find an unused mpv staging folder"
+msgstr "kon geen ongebruikte tijdelijke map voor mpv vinden"
+
+#: crates/core/src\mpv.rs:131
+#, rust-format
+msgid "could not open the mpv bundle: {error}"
+msgstr "kon het mpv-pakket niet openen: {error}"
+
+#: crates/core/src\mpv.rs:135
+#, rust-format
+msgid "could not read the mpv bundle: {error}"
+msgstr "kon het mpv-pakket niet lezen: {error}"
+
+#: crates/core/src\mpv.rs:138
+#, rust-format
+msgid "bad mpv archive name: {error}"
+msgstr "ongeldige naam van mpv-archief: {error}"
+
+#: crates/core/src\mpv.rs:145
+#, rust-format
+msgid "unsafe path in the mpv bundle: {name}"
+msgstr "onveilig pad in het mpv-pakket: {name}"
+
+#: crates/core/src\mpv.rs:149
+msgid "unsafe path in the mpv bundle"
+msgstr "onveilig pad in het mpv-pakket"
+
+#: crates/core/src\mpv.rs:153 crates/core/src\mpv.rs:157
+#, rust-format
+msgid "could not create an mpv folder: {error}"
+msgstr "kon geen mpv-map maken: {error}"
+
+#: crates/core/src\mpv.rs:163
+#, rust-format
+msgid "could not create an mpv file: {error}"
+msgstr "kon geen mpv-bestand maken: {error}"
+
+#: crates/core/src\mpv.rs:165
+#, rust-format
+msgid "could not unpack mpv: {error}"
+msgstr "kon mpv niet uitpakken: {error}"
+
+#: crates/core/src\page_errors.rs:27
+msgid "Facebook does not offer identity switching on this post."
+msgstr "Facebook biedt bij dit bericht geen wisselen van identiteit aan."
+
+#: crates/core/src\page_errors.rs:28
+msgid "Facebook offers a comment identity choice here, but BlindFB could not find it. Please send a debug report."
+msgstr "Facebook biedt hier een keuze van identiteit voor opmerkingen, maar BlindFB kon die niet vinden. Stuur een foutopsporingsrapport."
+
+#: crates/core/src\page_errors.rs:29
+msgid "This group allows anonymous comments, but Facebook's website does not offer your account a choice on this post. Facebook's phone app may still offer it."
+msgstr "Deze groep staat anonieme opmerkingen toe, maar de website van Facebook biedt je account bij dit bericht geen keuze aan. De telefoon-app van Facebook biedt die misschien wel."
+
+#: crates/core/src\page_errors.rs:30
+msgid "Ambiguous comment permalink; refresh the post."
+msgstr "Dubbelzinnige permalink van opmerking; vernieuw het bericht."
+
+#: crates/core/src\page_errors.rs:31
+msgid "Duplicate comment identity; refresh the post."
+msgstr "Dubbele identiteit voor opmerkingen; vernieuw het bericht."
+
+#: crates/core/src\page_errors.rs:32
+msgid "Facebook did not confirm the Like. Refresh to check."
+msgstr "Facebook heeft de Vind ik leuk niet bevestigd. Vernieuw om het te controleren."
+
+#: crates/core/src\page_errors.rs:33
+msgid "Facebook did not confirm the reaction. Refresh to check."
+msgstr "Facebook heeft de reactie niet bevestigd. Vernieuw om het te controleren."
+
+#: crates/core/src\page_errors.rs:34
+msgid "Facebook did not confirm the share. Check your profile before trying again; do not share again automatically."
+msgstr "Facebook heeft het delen niet bevestigd. Controleer je profiel voordat je het opnieuw probeert; deel niet automatisch opnieuw."
+
+#: crates/core/src\page_errors.rs:35
+msgid "Facebook did not open its share dialog. Nothing was shared."
+msgstr "Facebook heeft zijn deelvenster niet geopend. Er is niets gedeeld."
+
+#: crates/core/src\page_errors.rs:36
+msgid "Facebook did not show its reactions. Nothing was changed."
+msgstr "Facebook heeft zijn reacties niet getoond. Er is niets gewijzigd."
+
+#: crates/core/src\page_errors.rs:37
+msgid "Facebook has not expanded all text. Refresh the reader to retry."
+msgstr "Facebook heeft niet alle tekst uitgevouwen. Vernieuw de lezer om het opnieuw te proberen."
+
+#: crates/core/src\page_errors.rs:38
+msgid "Facebook has not expanded the reel caption. Refresh the reader to retry."
+msgstr "Facebook heeft het bijschrift van de reel niet uitgevouwen. Vernieuw de lezer om het opnieuw te proberen."
+
+#: crates/core/src\page_errors.rs:39
+msgid "Facebook has not expanded the reel caption. Refresh to retry."
+msgstr "Facebook heeft het bijschrift van de reel niet uitgevouwen. Vernieuw om het opnieuw te proberen."
+
+#: crates/core/src\page_errors.rs:40
+msgid "More than one post dialog is open."
+msgstr "Er is meer dan één berichtvenster geopend."
+
+#: crates/core/src\page_errors.rs:41
+msgid "More than one post is visible. Open the individual post permalink."
+msgstr "Er is meer dan één bericht zichtbaar. Open de permalink van het afzonderlijke bericht."
+
+#: crates/core/src\page_errors.rs:42
+msgid "No unique comment box on this post. Nothing was sent."
+msgstr "Geen uniek opmerkingenvak bij dit bericht. Er is niets verzonden."
+
+#: crates/core/src\page_errors.rs:43
+msgid "No unique editor inside the selected comment thread. Nothing was sent."
+msgstr "Geen unieke editor in de geselecteerde opmerkingenthread. Er is niets verzonden."
+
+#: crates/core/src\page_errors.rs:44
+msgid "Post changed or reader expired. Refresh or reopen the post."
+msgstr "Het bericht is gewijzigd of de lezer is verlopen. Vernieuw of open het bericht opnieuw."
+
+#: crates/core/src\page_errors.rs:45
+msgid "Selected comment changed or disappeared. Refresh and select it again."
+msgstr "De geselecteerde opmerking is gewijzigd of verdwenen. Vernieuw en selecteer hem opnieuw."
+
+#: crates/core/src\page_errors.rs:46
+msgid "Selected comment is ambiguous or stale."
+msgstr "De geselecteerde opmerking is dubbelzinnig of verouderd."
+
+#: crates/core/src\page_errors.rs:47
+msgid "Submission was not confirmed in the selected thread. Refresh before trying again; do not resend automatically."
+msgstr "Het verzenden is niet bevestigd in de geselecteerde thread. Vernieuw voordat je het opnieuw probeert; verzend niet automatisch opnieuw."
+
+#: crates/core/src\page_errors.rs:48
+msgid "The Facebook editor already contains a draft. Nothing was overwritten."
+msgstr "De Facebook-editor bevat al een concept. Er is niets overschreven."
+
+#: crates/core/src\page_errors.rs:49
+msgid "The Share now button is missing. Nothing was shared."
+msgstr "De knop Nu delen ontbreekt. Er is niets gedeeld."
+
+#: crates/core/src\page_errors.rs:50
+msgid "The comment editor has no reliable accessible name. Nothing was sent."
+msgstr "De opmerkingeneditor heeft geen betrouwbare toegankelijke naam. Er is niets verzonden."
+
+#: crates/core/src\page_errors.rs:51
+msgid "The comment editor is ambiguous. Nothing was sent."
+msgstr "De opmerkingeneditor is dubbelzinnig. Er is niets verzonden."
+
+#: crates/core/src\page_errors.rs:52
+msgid "The post could not be read."
+msgstr "Het bericht kon niet worden gelezen."
+
+#: crates/core/src\page_errors.rs:53
+msgid "The reel could not be read."
+msgstr "De reel kon niet worden gelezen."
+
+#: crates/core/src\page_errors.rs:54
+msgid "The reel's comments could not be opened."
+msgstr "De opmerkingen bij de reel konden niet worden geopend."
+
+#: crates/core/src\page_errors.rs:55
+msgid "The selected comment editor changed. Nothing was sent."
+msgstr "De geselecteerde opmerkingeneditor is gewijzigd. Er is niets verzonden."
+
+#: crates/core/src\page_errors.rs:56
+msgid "The selected comment has no unique Like button. Nothing was changed."
+msgstr "De geselecteerde opmerking heeft geen unieke knop Vind ik leuk. Er is niets gewijzigd."
+
+#: crates/core/src\page_errors.rs:57
+msgid "The selected comment has no unique Reply action. Nothing was sent."
+msgstr "De geselecteerde opmerking heeft geen unieke actie Beantwoorden. Er is niets verzonden."
+
+#: crates/core/src\page_errors.rs:58
+msgid "The share dialog closed. Nothing was shared."
+msgstr "Het deelvenster is gesloten. Er is niets gedeeld."
+
+#: crates/core/src\page_errors.rs:59
+msgid "The share dialog has no unique text box. Nothing was shared."
+msgstr "Het deelvenster heeft geen uniek tekstvak. Er is niets gedeeld."
+
+#: crates/core/src\page_errors.rs:60
+msgid "The share text box already contains text. Nothing was shared."
+msgstr "Het tekstvak voor delen bevat al tekst. Er is niets gedeeld."
+
+#: crates/core/src\page_errors.rs:61
+msgid "The share text box is ambiguous. Nothing was shared."
+msgstr "Het tekstvak voor delen is dubbelzinnig. Er is niets gedeeld."
+
+#: crates/core/src\page_errors.rs:62
+msgid "The share text did not match. Nothing was shared."
+msgstr "De deeltekst kwam niet overeen. Er is niets gedeeld."
+
+#: crates/core/src\page_errors.rs:63
+msgid "The video comments could not be opened."
+msgstr "De opmerkingen bij de video konden niet worden geopend."
+
+#: crates/core/src\page_errors.rs:64
+msgid "There is no pending submission."
+msgstr "Er staat geen verzending te wachten."
+
+#: crates/core/src\page_errors.rs:65
+msgid "This post has no unique Share button. Nothing was shared."
+msgstr "Dit bericht heeft geen unieke knop Delen. Er is niets gedeeld."
+
+#: crates/core/src\page_errors.rs:66
+msgid "This reel has no Like button. Nothing was changed."
+msgstr "Deze reel heeft geen knop Vind ik leuk. Er is niets gewijzigd."
+
+#: crates/core/src\page_errors.rs:67
+msgid "This reel has no unique Comment button."
+msgstr "Deze reel heeft geen unieke knop Opmerking."
+
+#: crates/core/src\page_errors.rs:68
+msgid "This reel has no unique React button. Nothing was changed."
+msgstr "Deze reel heeft geen unieke knop Reageren. Er is niets gewijzigd."
+
+#: crates/core/src\page_errors.rs:69
+msgid "This reels list expired. Refresh it to continue."
+msgstr "Deze lijst met reels is verlopen. Vernieuw hem om verder te gaan."
+
+#: crates/core/src\page_errors.rs:70
+msgid "Unknown reaction. Nothing was changed."
+msgstr "Onbekende reactie. Er is niets gewijzigd."
+
+#: crates/core/src\posts.rs:115
+#, rust-format
+msgid "Invalid post detail: {field} must be text"
+msgstr "Ongeldige berichtgegevens: {field} moet tekst zijn"
+
+#: crates/core/src\posts.rs:122
+#, rust-format
+msgid "Invalid post detail: {field}"
+msgstr "Ongeldige berichtgegevens: {field}"
+
+#: crates/core/src\posts.rs:159 crates/core/src\posts.rs:739 crates/core/src\posts.rs:820
+msgid "The post reader returned invalid JSON"
+msgstr "De berichtlezer gaf ongeldige JSON terug"
+
+#: crates/core/src\posts.rs:164
+msgid "Invalid post detail: comments must be a list"
+msgstr "Ongeldige berichtgegevens: opmerkingen moeten een lijst zijn"
+
+#: crates/core/src\posts.rs:170
+msgid "Invalid post detail: empty or duplicate comment identity"
+msgstr "Ongeldige berichtgegevens: lege of dubbele identiteit van opmerking"
+
+#: crates/core/src\posts.rs:202
+msgid "Invalid post detail: cyclic comment thread"
+msgstr "Ongeldige berichtgegevens: cyclische opmerkingenthread"
+
+#: crates/core/src\posts.rs:206
+msgid "Invalid post detail: missing parent comment"
+msgstr "Ongeldige berichtgegevens: bovenliggende opmerking ontbreekt"
+
+#: crates/core/src\posts.rs:229 crates/core/src\posts.rs:734 crates/core/src\posts.rs:741
+msgid "Invalid comment identity"
+msgstr "Ongeldige identiteit voor opmerkingen"
+
+#: crates/core/src\posts.rs:429
+msgid "This item has no supported Facebook post URL. Refresh the list and open the post again."
+msgstr "Dit item heeft geen ondersteunde URL van een Facebook-bericht. Vernieuw de lijst en open het bericht opnieuw."
+
+#: crates/core/src\posts.rs:479
+msgid "This link is not a Facebook photo."
+msgstr "Deze link is geen Facebook-foto."
+
+#: crates/core/src\posts.rs:485
+msgid "This is the only photo here."
+msgstr "Dit is de enige foto hier."
+
+#: crates/core/src\posts.rs:490
+msgid "Facebook did not show this photo. It may have been removed."
+msgstr "Facebook heeft deze foto niet getoond. Mogelijk is hij verwijderd."
+
+#: crates/core/src\posts.rs:661
+msgid "Enter a comment before sending"
+msgstr "Voer een opmerking in voordat je verzendt"
+
+#: crates/core/src\posts.rs:675
+msgid "Could not identify the selected comment editor"
+msgstr "Kon de geselecteerde opmerkingeneditor niet identificeren"
+
+#: crates/core/src\posts.rs:682
+msgid "Submission could not be confirmed. Refresh before trying again; do not resend automatically."
+msgstr "Het verzenden kon niet worden bevestigd. Vernieuw voordat je het opnieuw probeert; verzend niet automatisch opnieuw."
+
+#: crates/core/src\posts.rs:686
+#, rust-format
+msgid "Submission could not be confirmed. Refresh before trying again; do not resend automatically. {error}"
+msgstr "Het verzenden kon niet worden bevestigd. Vernieuw voordat je het opnieuw probeert; verzend niet automatisch opnieuw. {error}"
+
+#: crates/core/src\posts.rs:824 crates/core/src\posts.rs:842
+msgid "Invalid participation questions"
+msgstr "Ongeldige deelnamevragen"
+
+#: crates/core/src\posts.rs:830
+msgid "Invalid participation question"
+msgstr "Ongeldige deelnamevraag"
+
+#: crates/core/src\posts.rs:833 crates/core/src\posts.rs:837
+msgid "Invalid participation choices"
+msgstr "Ongeldige deelnamekeuzes"
+
+#: crates/core/src\posts.rs:835
+msgid "Invalid participation choice"
+msgstr "Ongeldige deelnamekeuze"
+
+#: crates/core/src\posts.rs:899 crates/core/src\posts.rs:903
+msgid "Could not read Facebook's share audience. Nothing was shared."
+msgstr "Kon het publiek voor delen van Facebook niet lezen. Er is niets gedeeld."
+
+#: crates/core/src\posts.rs:916
+msgid "Could not identify the share text box. Nothing was shared."
+msgstr "Kon het tekstvak voor delen niet identificeren. Er is niets gedeeld."
+
+#: crates/core/src\reels.rs:26
+#, rust-format
+msgid "Reels from {author}"
+msgstr "Reels van {author}"
+
+#: crates/core/src\reels.rs:67
+msgid "Facebook returned an unreadable reels list"
+msgstr "Facebook gaf een onleesbare lijst met reels terug"
+
+#: crates/core/src\reels.rs:70
+msgid "Facebook returned no reels list"
+msgstr "Facebook gaf geen lijst met reels terug"
+
+#: crates/core/src\reels.rs:77
+msgid "Facebook returned an invalid reel link"
+msgstr "Facebook gaf een ongeldige reellink terug"
+
+#: crates/core/src\reels.rs:86
+msgid "Reel"
+msgstr "Reel"
+
+#: crates/core/src\reels.rs:188
+msgid "Reel loading was interrupted. Refresh to retry."
+msgstr "Het laden van de reel werd onderbroken. Vernieuw om het opnieuw te proberen."
+
+#: crates/core/src\reels.rs:192
+msgid "Reel loading was interrupted"
+msgstr "Het laden van de reel werd onderbroken"
+
+#: crates/core/src\reels.rs:195
+msgid "This older reels list expired. Refresh it to load more."
+msgstr "Deze oudere lijst met reels is verlopen. Vernieuw hem om meer te laden."
+
+#: crates/core/src\reels.rs:236
+msgid "This notification has no valid reel link"
+msgstr "Deze melding heeft geen geldige reellink"
+
+#: crates/core/src\reels.rs:253
+msgid "Could not read the notification's reels"
+msgstr "Kon de reels van de melding niet lezen"
+
+#: crates/core/src\reels.rs:285
+#, rust-format
+msgid "Reel {number}"
+msgstr "Reel {number}"
+
+#: crates/core/src\reels.rs:286
+#, rust-format
+msgid "Reel {number}. Preview unavailable; open this reel to retry."
+msgstr "Reel {number}. Voorbeeld niet beschikbaar; open deze reel om het opnieuw te proberen."
+
+#: crates/core/src\reels.rs:320
+msgid "Facebook did not expose the other reels or the account's reels page"
+msgstr "Facebook gaf de andere reels of de reelpagina van het account niet vrij"
+
+#: crates/core/src\reels.rs:324
+#, rust-format
+msgid "Facebook did not expose the exact set. Showing {author}'s reels instead."
+msgstr "Facebook gaf niet precies deze reeks vrij. In plaats daarvan worden de reels van {author} getoond."
+
+#: crates/core/src\tray_hotkey.rs:82
+msgid "Off (no hotkey)"
+msgstr "Uit (geen sneltoets)"

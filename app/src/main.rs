@@ -13,8 +13,8 @@
 //! on one worker thread; results come back over a channel that a timer
 //! drains, so the UI never blocks on the network or on Chrome.
 //!
-//! Not supported in-app, because the backend has no such commands: voice
-//! and video calls, adding/removing friends, and posting into a group. For
+//! Not supported in-app, because the backend has no such commands:
+//! adding/removing friends, and posting into a group. For
 //! those, the menus link out to the exact person, post, group or Messenger
 //! thread on the web. Groups you belong to are listed through the backend's
 //! named-page browser primitives, and a group's posts read and behave like
@@ -179,6 +179,7 @@ const ID_LANG_ENGLISH: i32 = 10095;
 const ID_LANG_FRENCH: i32 = 10096;
 const ID_LANG_RUSSIAN: i32 = 10120;
 const ID_LANG_ESTONIAN: i32 = 10121;
+const ID_LANG_DUTCH: i32 = 10140;
 const ID_SHORTCUTS: i32 = 10122;
 const ID_SETTINGS: i32 = 10138;
 const ID_UNSAVE: i32 = 10139;
@@ -2183,7 +2184,7 @@ fn build_menus(frame: &Frame) {
         .append_item(
             ID_WEB_CHAT,
             &shortcuts_dialog::menu_label(ID_WEB_CHAT, t("Open chat in &Messenger (web)")),
-            &t("Open this chat in your browser — voice and video calls live there"),
+            &t("Open this chat in your browser"),
         )
         .append_item(
             ID_UNSEND,
@@ -2268,6 +2269,11 @@ fn build_menus(frame: &Frame) {
             "Keel: e&esti",
             "Näita BlindFB eesti keeles",
         )
+        .append_radio_item(
+            ID_LANG_DUTCH,
+            "Taal: &Nederlands",
+            "BlindFB in het Nederlands tonen",
+        )
         .append_separator()
         .append_item(ID_ABOUT, &shortcuts_dialog::menu_label(ID_ABOUT, t("&About BlindFB")), &t("About this program"))
         .build();
@@ -2288,6 +2294,7 @@ fn build_menus(frame: &Frame) {
             Language::French => ID_LANG_FRENCH,
             Language::Russian => ID_LANG_RUSSIAN,
             Language::Estonian => ID_LANG_ESTONIAN,
+            Language::Dutch => ID_LANG_DUTCH,
         },
         true,
     );
@@ -6437,8 +6444,8 @@ fn open_person_web(ui: &Ui) {
     }
 }
 
-/// Link out to the selected chat in Messenger on the web, which is where
-/// voice and video calls live. The selected chat's own spec decides where
+/// Link out to the selected chat in Messenger on the web (calls also run
+/// in the chat window). The selected chat's own spec decides where
 /// the link goes: a spec that already names a thread opens it directly
 /// (e2ee threads keep their /messages/e2ee/t/ address), and any other
 /// spec — a daemon ref, or a name when the row has no ref — is resolved
@@ -6995,15 +7002,12 @@ fn handle_menu(ui: &Ui, id: i32) {
             let dialog = MessageDialog::builder(
                 &ui.frame,
                 &format!(
-                    "{}\n{}\n{}\n{}\n{}",
-                    format!(
-                        "{}\n{}\n{}\n{}\n{}",
-                        tf!("{key}: open a Facebook post, video or reel link.", key = binding("open_link")),
-                        views,
-                        tf!("{key}: refresh.", key = binding("refresh")),
-                        tf!("{key}: load more.", key = binding("load_more")),
-                        tray
-                    ),
+                    "{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}\n{}",
+                    tf!("{key}: open a Facebook post, video or reel link.", key = binding("open_link")),
+                    views,
+                    tf!("{key}: refresh.", key = binding("refresh")),
+                    tf!("{key}: load more.", key = binding("load_more")),
+                    tray,
                     t("Enter on an item: open it. Applications or Shift+F10: item actions.\n\
                  End then Enter on Load more posts or Load more reels loads the next batch.\n\
                  Reels stay cached until you refresh. Arrows change the selected reel; Enter opens it and starts playback automatically. Escape returns to the list.\n\
@@ -7039,12 +7043,14 @@ fn handle_menu(ui: &Ui, id: i32) {
         ID_CHAT_SOUND_ALERTS => toggle_alert(ui, alerts::Kind::ChatSound),
         ID_NOTIF_VOICE_ALERTS => toggle_alert(ui, alerts::Kind::NotifVoice),
         ID_NOTIF_SOUND_ALERTS => toggle_alert(ui, alerts::Kind::NotifSound),
-        ID_LANG_SYSTEM | ID_LANG_ENGLISH | ID_LANG_FRENCH | ID_LANG_RUSSIAN | ID_LANG_ESTONIAN => {
+        ID_LANG_SYSTEM | ID_LANG_ENGLISH | ID_LANG_FRENCH | ID_LANG_RUSSIAN | ID_LANG_ESTONIAN
+        | ID_LANG_DUTCH => {
             let language = match id {
                 ID_LANG_ENGLISH => Language::English,
                 ID_LANG_FRENCH => Language::French,
                 ID_LANG_RUSSIAN => Language::Russian,
                 ID_LANG_ESTONIAN => Language::Estonian,
+                ID_LANG_DUTCH => Language::Dutch,
                 _ => Language::System,
             };
             match i18n::save(language) {
@@ -8117,19 +8123,31 @@ mod tests {
     }
 
     #[test]
-    fn the_russian_and_estonian_catalogs_are_embedded() {
+    fn the_russian_estonian_and_dutch_catalogs_are_embedded() {
         let locales = patois::available_locales(i18n::DOMAIN);
         assert!(locales.contains(&"ru"));
         assert!(locales.contains(&"et"));
+        assert!(locales.contains(&"nl"));
     }
 
-    /// Every message in the French catalog has its translation; `cargo xtask i18n`
+    /// Every message in every catalog has its translation; `cargo xtask i18n`
     /// adds new English messages with an empty one, which this test then reports.
     #[test]
-    fn every_french_message_is_translated() {
+    fn every_catalog_message_is_translated() {
+        for (language, po) in [
+            ("fr", include_str!("../locale/fr/LC_MESSAGES/blindfb.po")),
+            ("ru", include_str!("../locale/ru/LC_MESSAGES/blindfb.po")),
+            ("et", include_str!("../locale/et/LC_MESSAGES/blindfb.po")),
+            ("nl", include_str!("../locale/nl/LC_MESSAGES/blindfb.po")),
+        ] {
+            assert_catalog_translated(language, po);
+        }
+    }
+
+    fn assert_catalog_translated(language: &str, po: &str) {
         // A Windows checkout has CRLF line ends: without this, "\n\n" never splits and
         // the whole catalog reads as one block, so nothing was ever checked there.
-        let po = include_str!("../locale/fr/LC_MESSAGES/blindfb.po").replace("\r\n", "\n");
+        let po = po.replace("\r\n", "\n");
         let mut missing = Vec::new();
         let mut id = String::new();
         for block in po.split("\n\n") {
@@ -8146,7 +8164,7 @@ mod tests {
                 missing.push(id.clone());
             }
         }
-        assert!(missing.is_empty(), "untranslated: {missing:?}");
+        assert!(missing.is_empty(), "{language} untranslated: {missing:?}");
     }
     use super::*;
 
