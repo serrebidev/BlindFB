@@ -535,12 +535,9 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     open_chat(ui, id, name, group, None);
 }
 
-/// Open the chat window with `id` and ring it at once: a voice call, or video when true.
-pub(super) fn call(ui: &Ui, id: String, name: String, group: bool, video: bool) {
-    open_chat(ui, id, name, group, Some(video));
-}
-
-fn open_chat(ui: &Ui, id: String, name: String, group: bool, start_call: Option<bool>) {
+/// Open the chat window with `id`, and when `start_call` is set ring it at once: a
+/// voice call, or video when true.
+pub(super) fn open_chat(ui: &Ui, id: String, name: String, group: bool, start_call: Option<bool>) {
     if ui.chat_window.lock().unwrap().is_some() {
         ui.status(&t("A chat window is already open. Close it to open another chat."));
         return;

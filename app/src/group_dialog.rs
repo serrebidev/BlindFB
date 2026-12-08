@@ -25,6 +25,7 @@ const ID_MEMBER_FRIEND: i32 = 12203;
 const ID_MEMBER_WEB: i32 = 12204;
 const ID_MEMBER_VOICE_CALL: i32 = 12205;
 const ID_MEMBER_VIDEO_CALL: i32 = 12206;
+const ID_MEMBER_CHAT: i32 = 12207;
 // The post menu's ids run from ID_POST_VOICE_CALL to the last reaction.
 const ID_POST_VOICE_CALL: i32 = 12208;
 const ID_POST_VIDEO_CALL: i32 = 12209;
@@ -37,6 +38,7 @@ const ID_POST_MESSAGE: i32 = 12215;
 const ID_POST_COPY: i32 = 12216;
 const ID_POST_COPY_LINK: i32 = 12217;
 const ID_POST_WEB: i32 = 12218;
+const ID_POST_CHAT: i32 = 12219;
 const ID_POST_REACT: i32 = 12220; // + index into REACTIONS
 const ID_GROUP_CATEGORIES: i32 = 12230;
 const MEMBER_CAP: u32 = 500;
@@ -119,8 +121,8 @@ struct GroupState {
 
 enum Pending {
     View(View),
-    /// Ring this chat (spec, name) from the chat window: video when true.
-    Call(String, String, bool),
+    /// Open the chat window with (spec, name), ringing it when set: video when true.
+    Chat(String, String, Option<bool>),
 }
 
 /// The view a member context-menu action should open, or None when the row is
@@ -138,11 +140,13 @@ fn member_view_action(id: i32, name: &str, url: &str) -> Option<Pending> {
             thread_path_from_profile_url(url).unwrap_or_else(|| name.to_owned()),
             name.to_owned(),
         ))),
-        ID_MEMBER_VOICE_CALL | ID_MEMBER_VIDEO_CALL if !name.is_empty() => Some(Pending::Call(
-            thread_path_from_profile_url(url).unwrap_or_else(|| name.to_owned()),
-            name.to_owned(),
-            id == ID_MEMBER_VIDEO_CALL,
-        )),
+        ID_MEMBER_CHAT | ID_MEMBER_VOICE_CALL | ID_MEMBER_VIDEO_CALL if !name.is_empty() => {
+            Some(Pending::Chat(
+                thread_path_from_profile_url(url).unwrap_or_else(|| name.to_owned()),
+                name.to_owned(),
+                (id != ID_MEMBER_CHAT).then_some(id == ID_MEMBER_VIDEO_CALL),
+            ))
+        }
         _ => None,
     }
 }
@@ -170,7 +174,8 @@ impl GroupWindow {
         let name = member.field(0).to_owned();
         let url = member.field(1).to_owned();
         match id {
-            ID_MEMBER_PROFILE | ID_MEMBER_MESSAGE | ID_MEMBER_VOICE_CALL | ID_MEMBER_VIDEO_CALL => {
+            ID_MEMBER_PROFILE | ID_MEMBER_MESSAGE | ID_MEMBER_CHAT | ID_MEMBER_VOICE_CALL
+            | ID_MEMBER_VIDEO_CALL => {
                 match member_view_action(id, &name, &url) {
                 Some(pending) => self.state.lock().unwrap().pending = Some(pending),
                 // The row lacks the field this action needs; say so instead of
@@ -409,6 +414,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
                 &t("&Message"),
                 &t("Chat with this member"),
             )
+            .append_item(ID_MEMBER_CHAT, &t("Chat wit&h this person"), &t("Open a chat window with this member"))
             .append_item(ID_MEMBER_VOICE_CALL, &t("&Voice call"), &t("Call this member"))
             .append_item(ID_MEMBER_VIDEO_CALL, &t("Vid&eo call"), &t("Video call this member"))
             .append_item(
@@ -450,6 +456,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
         menu.append(ID_POST_PROFILE, &t("Author &profile"), "", ItemKind::Normal);
         menu.append(ID_POST_AUTHOR_POSTS, &t("Author's p&osts"), "", ItemKind::Normal);
         menu.append(ID_POST_MESSAGE, &t("&Message author"), "", ItemKind::Normal);
+        menu.append(ID_POST_CHAT, &t("Chat with au&thor"), "", ItemKind::Normal);
         menu.append(ID_POST_VOICE_CALL, &t("&Voice call author"), "", ItemKind::Normal);
         menu.append(ID_POST_VIDEO_CALL, &t("Vid&eo call author"), "", ItemKind::Normal);
         menu.append_separator();
@@ -460,6 +467,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
             ID_POST_PROFILE,
             ID_POST_AUTHOR_POSTS,
             ID_POST_MESSAGE,
+            ID_POST_CHAT,
             ID_POST_VOICE_CALL,
             ID_POST_VIDEO_CALL,
         ] {
@@ -471,7 +479,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     let d = dialog;
     dialog.bind_internal(EventType::MENU, move |event| {
         let id = event.get_id();
-        if (ID_MEMBER_PROFILE..=ID_MEMBER_VIDEO_CALL).contains(&id) {
+        if (ID_MEMBER_PROFILE..=ID_MEMBER_CHAT).contains(&id) {
             event.skip(false);
             w.member_action(&u, id);
             if w.state.lock().unwrap().close_requested {
@@ -532,7 +540,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     if let Some(pending) = window.state.lock().unwrap().take_pending() {
         match pending {
             Pending::View(view) => load_view(ui, view),
-            Pending::Call(id, name, video) => super::chat_dialog::call(ui, id, name, false, video),
+            Pending::Chat(id, name, call) => super::chat_dialog::open_chat(ui, id, name, false, call),
         }
     }
     ui.items.set_focus();
@@ -739,14 +747,14 @@ impl GroupWindow {
                     .unwrap_or_else(|| name.clone());
                 View::ChatWith(spec, name)
             }),
-            ID_POST_VOICE_CALL | ID_POST_VIDEO_CALL => {
+            ID_POST_CHAT | ID_POST_VOICE_CALL | ID_POST_VIDEO_CALL => {
                 if !name.is_empty() {
                     let spec = who
                         .as_deref()
                         .and_then(thread_path_from_profile_url)
                         .unwrap_or_else(|| name.clone());
-                    let video = id == ID_POST_VIDEO_CALL;
-                    self.state.lock().unwrap().pending = Some(Pending::Call(spec, name, video));
+                    let call = (id != ID_POST_CHAT).then_some(id == ID_POST_VIDEO_CALL);
+                    self.state.lock().unwrap().pending = Some(Pending::Chat(spec, name, call));
                     dialog.end_modal(ID_OK);
                 }
                 return;
@@ -1112,7 +1120,11 @@ mod tests {
         assert!(member_view_action(ID_MEMBER_VOICE_CALL, "", "https://facebook.com/x").is_none());
         assert!(matches!(
             member_view_action(ID_MEMBER_VIDEO_CALL, "Alice", ""),
-            Some(Pending::Call(spec, name, true)) if spec == "Alice" && name == "Alice"
+            Some(Pending::Chat(spec, name, Some(true))) if spec == "Alice" && name == "Alice"
+        ));
+        assert!(matches!(
+            member_view_action(ID_MEMBER_CHAT, "Alice", ""),
+            Some(Pending::Chat(_, _, None))
         ));
     }
 

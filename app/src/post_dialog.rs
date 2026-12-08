@@ -30,6 +30,7 @@ const ID_TRANSLATE: i32 = 12113;
 const ID_DESCRIBE: i32 = 12114;
 const ID_COMMENT_VOICE_CALL: i32 = 12115;
 const ID_COMMENT_VIDEO_CALL: i32 = 12116;
+const ID_COMMENT_CHAT: i32 = 12117;
 /// Offered playback speeds; index 2 (1x) is the default.
 const SPEEDS: [f64; 7] = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 const DEFAULT_SPEED_INDEX: u32 = 2;
@@ -165,8 +166,9 @@ struct ReaderState {
     /// Set from a comment's context menu (View profile): the reader closes
     /// and the main window opens this profile.
     pending_profile: Option<String>,
-    /// Likewise for Voice call or Video call: the chat (spec, name) and true for video.
-    pending_call: Option<(String, String, bool)>,
+    /// Likewise for Chat with commenter, Voice call or Video call: the chat (spec,
+    /// name), and whether to ring it (true for video).
+    pending_call: Option<(String, String, Option<bool>)>,
     profile_close_sent: bool,
 }
 
@@ -901,13 +903,15 @@ impl PostReader {
                     self.message(ui, &t("Opening the commenter's profile…"));
                 }
             }
-            ID_COMMENT_VOICE_CALL | ID_COMMENT_VIDEO_CALL if !author.is_empty() => {
+            ID_COMMENT_CHAT | ID_COMMENT_VOICE_CALL | ID_COMMENT_VIDEO_CALL
+                if !author.is_empty() =>
+            {
                 let spec = author_ref
                     .as_deref()
                     .and_then(super::thread_path_from_profile_url)
                     .unwrap_or_else(|| author.clone());
-                let video = action == ID_COMMENT_VIDEO_CALL;
-                self.state.borrow_mut().pending_call = Some((spec, author, video));
+                let call = (action != ID_COMMENT_CHAT).then_some(action == ID_COMMENT_VIDEO_CALL);
+                self.state.borrow_mut().pending_call = Some((spec, author, call));
             }
             ID_COMMENT_FRIEND => {
                 // A friend request names a person, so it requires the verified
@@ -1444,6 +1448,7 @@ fn open_requested(
                 &t("View &profile"),
                 &t("Open the commenter's profile"),
             )
+            .append_item(ID_COMMENT_CHAT, &t("Chat wit&h commenter"), "")
             .append_item(ID_COMMENT_VOICE_CALL, &t("&Voice call commenter"), "")
             .append_item(ID_COMMENT_VIDEO_CALL, &t("Vid&eo call commenter"), "")
             .append_item(
@@ -1462,6 +1467,7 @@ fn open_requested(
         menu.enable_item(ID_LIKE, reply);
         menu.enable_item(ID_WEB, web);
         menu.enable_item(ID_COMMENT_PROFILE, person);
+        menu.enable_item(ID_COMMENT_CHAT, person);
         menu.enable_item(ID_COMMENT_VOICE_CALL, person);
         menu.enable_item(ID_COMMENT_VIDEO_CALL, person);
         menu.enable_item(ID_COMMENT_FRIEND, friend);
@@ -1540,7 +1546,7 @@ fn open_requested(
             r.describe(&u);
         }
         ID_REPLY | ID_COPY | ID_WEB | ID_LIKE | ID_COMMENT_PROFILE | ID_COMMENT_FRIEND
-        | ID_COMMENT_VOICE_CALL | ID_COMMENT_VIDEO_CALL => {
+        | ID_COMMENT_CHAT | ID_COMMENT_VOICE_CALL | ID_COMMENT_VIDEO_CALL => {
             event.skip(false);
             r.menu_action(&u, event.get_id());
         }
@@ -1658,8 +1664,8 @@ fn open_requested(
     });
     dialog.destroy();
     let call = reader.state.borrow_mut().pending_call.take();
-    if let Some((id, name, video)) = call {
-        super::chat_dialog::call(ui, id, name, false, video);
+    if let Some((id, name, call)) = call {
+        super::chat_dialog::open_chat(ui, id, name, false, call);
         return false;
     }
     if let Some(who) = reader.state.borrow_mut().pending_profile.take() {

@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.166 - 2026-12-08
+
+- Chat with this person joins the context menus of friends, profiles, search results, post authors (Chat with author), commenters (Chat with commenter) and group members. It opens the chat window with that person, the one with voice messages and calls, where Message shows the conversation in the main list.
+
 ## v0.7.165 - 2026-12-08
 
 - Voice call and Video call are now in the context menus wherever a person is: chats (including an open conversation), friends, profiles, search results, post authors in your feeds and in a group's window, commenters, and group members. Each opens the chat window with that person and starts the call as soon as Messenger is ready, with focus on Hang up once it rings.
