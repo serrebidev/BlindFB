@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.168 - 2026-12-11
+
+- Manage the groups you run and the Pages you manage. **Manage group** (Groups list context menu, or the group window's new button) reads Facebook's own admin screens: members and roles, member requests, pending posts, potential spam, scheduled posts, reported content, moderation alerts, the activity log, rules, Admin Assist and group settings, each with its buttons, switches, text fields and links to the other sections. **Manage member** in a group member's context menu opens that member's actions: make or remove admin or moderator, remove, mute or block. **Manage Page access** in the Pages list opens the people with access to a Page in Meta Business Suite, with each person's actions as your access allows. The Pages list also gains Page profile, Message Page, Follow, Unfollow, Copy link and Open Page on Facebook.
+- Unsend, Reply to a message and message reactions work again. Facebook changed how focus moves between messages, so BlindFB could not open a message's actions and reported "message cannot be focused". Backend 0.1.5-blindfb.123.
+
 ## v0.7.167 - 2026-12-08
 
 - A long chat message no longer reports "not confirmed: the message did not show up as sent" after it was sent. A long message fills the whole width of its bubble, so the backend did not recognise it as yours and gave up waiting, and trying again sent it twice. Backend 0.1.5-blindfb.122.

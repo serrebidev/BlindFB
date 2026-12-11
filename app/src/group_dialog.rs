@@ -41,6 +41,8 @@ const ID_POST_WEB: i32 = 12218;
 const ID_POST_CHAT: i32 = 12219;
 const ID_POST_REACT: i32 = 12220; // + index into REACTIONS
 const ID_GROUP_CATEGORIES: i32 = 12230;
+/// Facebook's own actions for a member: admin and moderator roles, remove, mute, block.
+const ID_MEMBER_MANAGE: i32 = 12231;
 const MEMBER_CAP: u32 = 500;
 /// The window opens with a small first page per list and grows only by
 /// manual "Load more", so photo-heavy groups stay fast to open.
@@ -206,6 +208,17 @@ impl GroupWindow {
                     open_url(&url);
                 }
             }
+            ID_MEMBER_MANAGE if name.is_empty() => {
+                self.note(&t("This member row has no name, so its actions cannot open."))
+            }
+            ID_MEMBER_MANAGE => {
+                let group = self.state.lock().unwrap().url.clone();
+                super::send_manage(
+                    ui,
+                    tf!("Manage member: {name}", name = name),
+                    blindfb_core::manage::Request::Member { group, name },
+                );
+            }
             _ => {}
         }
         // The dialog closes itself from its menu handler (see open()), but only
@@ -246,7 +259,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     let members_label = StaticText::builder(&dialog).with_label(&t("&Members")).build();
     let members = ListBox::builder(&dialog).build();
     members.set_name(&t(
-        "Members of this group. Applications or Shift+F10 for profile, message and friend actions"
+        "Members of this group. Applications or Shift+F10 for profile, message, friend and admin actions"
     ));
     let photos_label = StaticText::builder(&dialog).with_label(&t("&Photos")).build();
     let photos = ListBox::builder(&dialog).build();
@@ -266,6 +279,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
         .with_id(ID_GROUP_CATEGORIES)
         .with_label(&t("Cate&gories…"))
         .build();
+    let manage = Button::builder(&dialog).with_label(&t("Man&age group…")).build();
     let close = Button::builder(&dialog)
         .with_id(ID_CANCEL)
         .with_label(&t("C&lose"))
@@ -281,6 +295,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     root.add(&new_post, 0, SizerFlag::All, 4);
     root.add(&copy_photo, 0, SizerFlag::All, 4);
     root.add(&categories, 0, SizerFlag::All, 4);
+    root.add(&manage, 0, SizerFlag::All, 4);
     root.add(&close, 0, SizerFlag::All, 4);
     dialog.set_sizer(root, true);
 
@@ -427,6 +442,11 @@ pub(super) fn open(ui: &Ui, record: &Record) {
                 &t("Open on &Facebook"),
                 &t("Open this member's profile on the web"),
             )
+            .append_item(
+                ID_MEMBER_MANAGE,
+                &t("Mana&ge member…"),
+                &t("Facebook's own actions for this member: make or remove admin or moderator, remove, mute or block"),
+            )
             .build();
         w.members.popup_menu(&mut menu, None);
     });
@@ -479,7 +499,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     let d = dialog;
     dialog.bind_internal(EventType::MENU, move |event| {
         let id = event.get_id();
-        if (ID_MEMBER_PROFILE..=ID_MEMBER_CHAT).contains(&id) {
+        if (ID_MEMBER_PROFILE..=ID_MEMBER_CHAT).contains(&id) || id == ID_MEMBER_MANAGE {
             event.skip(false);
             w.member_action(&u, id);
             if w.state.lock().unwrap().close_requested {
@@ -517,6 +537,18 @@ pub(super) fn open(ui: &Ui, record: &Record) {
             (state.name.clone(), state.url.clone())
         };
         super::categories_dialog::open_group_categories(&u, &name, &url);
+    });
+    let (w, u) = (window.clone(), ui.clone());
+    manage.on_click(move |_| {
+        let (name, url) = {
+            let state = w.state.lock().unwrap();
+            (state.name.clone(), state.url.clone())
+        };
+        super::send_manage(
+            &u,
+            tf!("Manage group: {name}", name = name),
+            blindfb_core::manage::Request::Open(blindfb_core::manage::members_url(&url)),
+        );
     });
     let w = window.clone();
     copy_photo.on_click(move |_| {

@@ -183,6 +183,7 @@ const ID_LANG_DUTCH: i32 = 10140;
 const ID_VOICE_CALL: i32 = 10141;
 const ID_VIDEO_CALL: i32 = 10142;
 const ID_CHAT_WINDOW: i32 = 10143;
+const ID_MANAGE: i32 = 10144;
 const ID_SHORTCUTS: i32 = 10122;
 const ID_SETTINGS: i32 = 10138;
 const ID_UNSAVE: i32 = 10139;
@@ -471,6 +472,11 @@ enum Tag {
     PostMenu {
         post: String,
         path: Vec<String>,
+    },
+    /// A step on a group's or Page's admin screen, captioned for its dialogs.
+    Manage {
+        caption: String,
+        request: blindfb_core::manage::Request,
     },
     Silent,
     SetupStatus,
@@ -1694,6 +1700,9 @@ fn spawn_worker(
                                     *post = target;
                                     output
                                 })
+                            }
+                            (None, Tag::Manage { request, .. }) => {
+                                blindfb_core::manage::run(fb, request)
                             }
                             (None, _) => fb.run(&refs(&args)),
                         },
@@ -5159,6 +5168,16 @@ fn apply_done(ui: &Ui, done: Done) {
                 show_error(parent, &e, &t("Facebook post menu"));
             }
         },
+        Tag::Manage { caption, .. } => {
+            match done.result.and_then(|output| blindfb_core::manage::parse(&output)) {
+                Ok(screen) => manage_step(ui, parent, caption, screen),
+                Err(e) => {
+                    ui.status(&t("Error"));
+                    show_error(parent, &e, &caption);
+                    close_manage(ui);
+                }
+            }
+        }
         Tag::LoginAnswered => {
             match done.result.and_then(|raw| blindfb_core::login_approval::parse(&raw)) {
                 Ok(result) => {
@@ -6094,7 +6113,7 @@ fn person_of(ui: &Ui, record: &Record) -> Option<String> {
     let view = ui.state.borrow().view.clone();
     match view {
         View::ProfileOf(who) => Some(who.clone()),
-        View::Friends | View::FriendsOf(_) => Some(record.field(1).to_owned()),
+        View::Friends | View::FriendsOf(_) | View::Pages => Some(record.field(1).to_owned()),
         View::Chats | View::ArchivedChats | View::ActiveChats => Some(record.field(3).to_owned()),
         View::CommentsOf(_) => {
             let ref_ = record.field(1);
@@ -6173,6 +6192,7 @@ fn follow_selected(ui: &Ui, undo: bool) {
     };
     let name = match ui.state.borrow().view {
         View::CommentsOf(_) => record.field(2).to_owned(),
+        View::Pages => record.field(0).to_owned(),
         _ => who.clone(),
     };
     ui.status(&if undo {
@@ -6228,7 +6248,9 @@ fn person_message_spec(spec: &str) -> String {
 fn message_target(view: &View, record: &Record) -> (String, String) {
     match view {
         View::ProfileOf(who) => (person_message_spec(who), who.clone()),
-        View::Friends | View::FriendsOf(_) => (record.field(1).to_owned(), record.field(0).to_owned()),
+        View::Friends | View::FriendsOf(_) | View::Pages => {
+            (record.field(1).to_owned(), record.field(0).to_owned())
+        }
         View::SearchResults => (record.field(1).to_owned(), record.field(0).to_owned()),
         View::Chats | View::ArchivedChats | View::ActiveChats => (record.field(0).to_owned(), record.field(3).to_owned()),
         View::CommentsOf(_) => {
@@ -6385,6 +6407,69 @@ fn post_menu_step(ui: &Ui, post: String, path: Vec<String>, output: &str) {
     }
 }
 
+/// Run one manage request in the backend's manage tab; its answer comes back to `manage_step`.
+fn send_manage(ui: &Ui, caption: String, request: blindfb_core::manage::Request) {
+    ui.status(&t("Reading Facebook's admin screen…"));
+    ui.send(Job {
+        task: Task::Fb(Vec::new(), None),
+        tag: Tag::Manage { caption, request },
+    });
+}
+
+fn close_manage(ui: &Ui) {
+    ui.send(Job {
+        task: Task::Fb(blindfb_core::manage::close_args(), None),
+        tag: Tag::Silent,
+    });
+}
+
+/// Show what the admin screen offers now and apply the user's pick to the same live page.
+/// Facebook asks for its own confirmation before it removes anyone.
+fn manage_step(
+    ui: &Ui,
+    parent: &dyn WxWidget,
+    caption: String,
+    screen: blindfb_core::manage::Screen,
+) {
+    use blindfb_core::manage::{Pick, Request, Step};
+    let mut message: Vec<String> = Vec::new();
+    if screen.done {
+        message.push(tf!("Done: {choice}.", choice = screen.last));
+    }
+    message.extend(screen.notes.iter().cloned());
+    if !screen.title.is_empty() {
+        message.push(screen.title.clone());
+    }
+    message.extend(screen.text.iter().cloned());
+    let picks = blindfb_core::manage::picks(&screen);
+    ui.status(&message.first().cloned().unwrap_or_else(|| caption.clone()));
+    let labels: Vec<&str> = picks.iter().map(|(label, _)| label.as_str()).collect();
+    let text = if message.is_empty() { t("Choose an action") } else { message.join("\n") };
+    let dialog = SingleChoiceDialog::builder(parent, &text, &caption, &labels).build();
+    let picked = (dialog.show_modal() == ID_OK).then(|| dialog.get_selection());
+    dialog.destroy();
+    let pick = picked.and_then(|index| usize::try_from(index).ok()).and_then(|i| picks.get(i));
+    let request = match pick.map(|(_, pick)| pick.clone()) {
+        Some(Pick::Press(label)) => Request::Apply(vec![Step::Press(label)]),
+        Some(Pick::Scroll) => Request::Apply(vec![Step::Scroll]),
+        Some(Pick::Open(url)) => Request::Open(url),
+        Some(Pick::Type(field)) => {
+            let prompt = if field.is_empty() { t("Text:") } else { tf!("{field}:", field = field) };
+            match prompt_long_text(parent, prompt, &caption) {
+                Some(text) => Request::Apply(vec![Step::Type { text, field }]),
+                // Back to the same screen: the field may still hold what was there.
+                None => Request::Apply(Vec::new()),
+            }
+        }
+        None => {
+            ui.status(&tf!("{caption} closed.", caption = caption));
+            close_manage(ui);
+            return;
+        }
+    };
+    send_manage(ui, caption, request);
+}
+
 fn open_post_web(ui: &Ui) {
     let Some((_, record)) = selected(ui) else {
         return;
@@ -6423,7 +6508,7 @@ fn open_person_web(ui: &Ui) {
     let Some((_, record)) = selected(ui) else {
         return;
     };
-    if ui.state.borrow().view == View::Groups {
+    if matches!(ui.state.borrow().view, View::Groups | View::Pages) {
         let url = record.field(1).to_owned();
         if !url.is_empty() {
             open_url(&url);
@@ -6920,6 +7005,7 @@ fn handle_menu(ui: &Ui, id: i32) {
         ID_SELL => sell_dialog(ui),
         ID_GROUP_JOIN => group_join_selected(ui),
         ID_GROUP_LEAVE => group_leave_selected(ui),
+        ID_MANAGE => manage_selected(ui),
         ID_LISTING_MESSAGE => listing_message_selected(ui),
         ID_LISTING_OPEN => {
             if let Some((_, record)) = selected(ui) {
@@ -7164,7 +7250,9 @@ fn item_link_target(view: &View, record: &Record) -> Option<String> {
         View::CommentsOf(_) => return None,
         View::ProfileOf(person) => person.as_str(),
         View::Notifications => record.field(3),
-        View::Marketplace | View::Friends | View::FriendsOf(_) | View::Groups => record.field(1),
+        View::Marketplace | View::Friends | View::FriendsOf(_) | View::Groups | View::Pages => {
+            record.field(1)
+        }
         // A search row's link is its web address when the backend carries
         // one (the fifth field); its target is a daemon ref, not a link.
         View::SearchResults => search_web_target(record),
@@ -7430,6 +7518,7 @@ fn show_item_menu(ui: &Ui) {
                 (ID_INVITE, t("&Invite friends…")),
                 (ID_COPY_LINK, t("Copy &link")),
                 (ID_WEB_PERSON, t("Open group on &Facebook (web)")),
+                (ID_MANAGE, t("&Manage group…")),
                 (0, String::new()),
                 (ID_GROUP_LEAVE, t("&Leave group…")),
             ],
@@ -7450,7 +7539,21 @@ fn show_item_menu(ui: &Ui) {
                 (ID_COPY_TEXT, t("Cop&y text")),
             ],
         ),
-        View::Events | View::Pages | View::Places => add(
+        View::Pages => add(
+            &menu,
+            &[
+                (ID_OPEN, t("&Open")),
+                (ID_PROFILE, t("Page &profile")),
+                (ID_MESSAGE, t("&Message Page")),
+                (ID_FOLLOW, t("Follo&w")),
+                (ID_UNFOLLOW, t("U&nfollow")),
+                (ID_COPY_LINK, t("Copy &link")),
+                (ID_WEB_PERSON, t("Open Page on &Facebook (web)")),
+                (ID_COPY_TEXT, t("Cop&y text")),
+                (ID_MANAGE, t("Manage Page &access…")),
+            ],
+        ),
+        View::Events | View::Places => add(
             &menu,
             &[
                 (ID_OPEN, t("&Open")),
@@ -7686,6 +7789,33 @@ fn answer_group_questions(ui: &Ui, group: &str, output: &str) {
         task: Task::Fb(group_apply_args(group, &answers), None),
         tag: Tag::Text,
     });
+}
+
+/// Facebook's own admin screens for the selected group (members and their roles,
+/// requests, pending posts, settings) or Page (who has access to it).
+fn manage_selected(ui: &Ui) {
+    let Some((_, record)) = selected(ui) else {
+        return;
+    };
+    let (name, url) = (record.field(0).to_owned(), record.field(1).to_owned());
+    if url.is_empty() || url == "-" {
+        ui.status(&t("This row has no link, so there is nothing to manage."));
+        return;
+    }
+    let view = ui.state.borrow().view.clone();
+    match view {
+        View::Groups => send_manage(
+            ui,
+            tf!("Manage group: {name}", name = name),
+            blindfb_core::manage::Request::Open(blindfb_core::manage::members_url(&url)),
+        ),
+        View::Pages => send_manage(
+            ui,
+            tf!("Manage Page: {name}", name = name),
+            blindfb_core::manage::Request::PageAccess(url),
+        ),
+        _ => {}
+    }
 }
 
 fn group_leave_selected(ui: &Ui) {

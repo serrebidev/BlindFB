@@ -18,6 +18,7 @@ pub mod i18n;
 pub mod http;
 pub mod labels;
 pub mod login_approval;
+pub mod manage;
 pub mod media;
 pub mod page_errors;
 pub mod mpv;
