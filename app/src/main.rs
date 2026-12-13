@@ -1338,6 +1338,9 @@ fn run() {
     views.set_focus();
     // A copy the updater just relaunched takes the foreground on Windows.
     ship_shape::ui::bring_to_front_after_update(&frame);
+    // BlindFB checks for updates on its own once a day (issue #86): silent
+    // unless a new version is actually available.
+    update::check_automatically(&frame);
     startup_log("run: window shown");
 }
 

@@ -49,7 +49,7 @@ BlindFB is a front end for the [`fb` command-line tool](https://github.com/hieu-
 - In the post reader, Ctrl+C copies the selected comment, Ctrl+Shift+C copies the post and all comments, and Ctrl+Enter opens the first link in the comment. The feed also offers Group's posts on group posts.
 - File > Keyboard shortcuts changes, removes or adds a shortcut for any menu command and for the post reader's comment keys. Pick Ctrl, Alt and Shift and a key from a list; BlindFB warns before taking a shortcut another command uses. Changes apply right away and are saved in `shortcuts.txt` in BlindFB's data folder.
 - The video volume is remembered between videos and launches, and Help > Language offers French, Russian, Estonian and Dutch, all fully translated.
-- File, Check for updates downloads the new release, verifies its minisign signature, installs it and restarts. Releases come from Forgejo; when Forgejo cannot be reached, the update and the backend download come from the GitHub mirror instead.
+- BlindFB checks for updates on its own once a day and offers the new release when one is available; File, Check for updates does the same on demand. Either way it downloads the new release, verifies its minisign signature, installs it and restarts. A download whose signature does not verify is never installed. Releases come from Forgejo; when Forgejo cannot be reached, the update and the backend download come from the GitHub mirror instead.
 
 Some things the `fb` backend cannot do are linked out instead of faked: adding or removing friends opens the person's real profile. Photo albums open in your browser. A few feed rows (often ads and suggestions) never expose a link to Facebook's own scripts; BlindFB marks those "(no link)" and cannot open them.
 

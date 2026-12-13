@@ -5,7 +5,9 @@
 //! The public key below is the one `cargo xtask minisign-key` made; its secret half signs
 //! every release asset and lives in the `MINISIGN_KEY` secret, never in git.
 
+use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use ship_shape::ui::{self, CheckTrigger};
 use ship_shape::{InstallKind, UpdateChannel, UpdaterConfig};
@@ -34,6 +36,54 @@ pub fn check(parent: &dyn WxWidget, trigger: CheckTrigger) {
         "-x64"
     });
     ui::run_update_check(Arc::new(config), parent, UpdateChannel::Stable, trigger);
+}
+
+/// How often the automatic startup check may run: at most once a day, so
+/// restarting BlindFB never turns into update nagging (issue #86).
+const AUTO_CHECK_INTERVAL: u64 = 24 * 60 * 60;
+
+/// When the last automatic check ran, kept beside the other small settings
+/// files in BlindFB's data folder.
+fn auto_check_stamp() -> Option<PathBuf> {
+    blindfb_core::backend::data_dir().map(|dir| dir.join("last-update-check"))
+}
+
+fn now_unix() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs())
+}
+
+/// An automatic check is due when none has run yet, or the last one is at
+/// least a day old. A stamp in the future (the clock moved back) is not due.
+fn auto_check_due(last: Option<u64>, now: u64) -> bool {
+    match last {
+        None => true,
+        Some(last) => now >= last.saturating_add(AUTO_CHECK_INTERVAL),
+    }
+}
+
+/// The startup check (issue #86): like `check` from the menu, but silent
+/// unless an update is actually available, and throttled to once a day.
+/// The stamp is written before checking, so a failed or offline check still
+/// counts and the next start does not retry right away.
+pub fn check_automatically(parent: &dyn WxWidget) {
+    let stamp = auto_check_stamp();
+    let last = stamp
+        .as_ref()
+        .and_then(|path| std::fs::read_to_string(path).ok())
+        .and_then(|text| text.trim().parse::<u64>().ok());
+    let now = now_unix();
+    if !auto_check_due(last, now) {
+        return;
+    }
+    if let Some(path) = &stamp {
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = std::fs::write(path, now.to_string());
+    }
+    check(parent, CheckTrigger::Automatic);
 }
 
 /// Texts that ship-shape (the update dialogs) and wx-utils (Yes/No/Cancel) translate
@@ -86,5 +136,24 @@ mod tests {
     #[test]
     fn the_compiled_key_is_a_minisign_public_key() {
         assert!(PUBLIC_KEY.starts_with("RW"), "got {PUBLIC_KEY:?}");
+    }
+
+    #[test]
+    fn an_automatic_check_is_due_when_none_has_run() {
+        assert!(auto_check_due(None, 1_000_000));
+    }
+
+    #[test]
+    fn an_automatic_check_waits_a_day_between_runs() {
+        let now = 10_000_000;
+        assert!(!auto_check_due(Some(now), now));
+        assert!(!auto_check_due(Some(now - AUTO_CHECK_INTERVAL + 1), now));
+        assert!(auto_check_due(Some(now - AUTO_CHECK_INTERVAL), now));
+        assert!(auto_check_due(Some(now - AUTO_CHECK_INTERVAL * 30), now));
+    }
+
+    #[test]
+    fn a_stamp_in_the_future_is_not_due() {
+        assert!(!auto_check_due(Some(2_000_000), 1_000_000));
     }
 }

@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.169 - 2026-12-13
+
+- BlindFB now checks for updates on its own, once a day at startup, and offers the new version when one is available; you no longer have to visit GitHub or Forgejo to find out (issue #86). The check stays silent when BlindFB is up to date or the server cannot be reached. File, Check for updates still checks on demand. Either way the download is verified with its minisign signature before it installs; a download that does not verify is never installed.
+
 ## v0.7.168 - 2026-12-11
 
 - Manage the groups you run and the Pages you manage. **Manage group** (Groups list context menu, or the group window's new button) reads Facebook's own admin screens: members and roles, member requests, pending posts, potential spam, scheduled posts, reported content, moderation alerts, the activity log, rules, Admin Assist and group settings, each with its buttons, switches, text fields and links to the other sections. **Manage member** in a group member's context menu opens that member's actions: make or remove admin or moderator, remove, mute or block. **Manage Page access** in the Pages list opens the people with access to a Page in Meta Business Suite, with each person's actions as your access allows. The Pages list also gains Page profile, Message Page, Follow, Unfollow, Copy link and Open Page on Facebook.
