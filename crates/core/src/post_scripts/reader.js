@@ -29,7 +29,7 @@
   let root, address, target, serial = 0, records = new Map(), pending;
   // A reel has no post dialog: its card holds the caption and actions, a side panel the comments.
   // Opening its comments hides the card's author and caption, so they are read before that.
-  let card = null, reel = null;
+  let card = null, reel = null, story = false;
   const identities = new WeakMap();
   const commentIdentities = window.__blindfbIdentities.create({current, editorFor, target: () => target, read});
 
@@ -432,8 +432,40 @@
     return !remaining().length;
   }
 
+  // A story (issue #89) has no post dialog or comments: the viewer shows the
+  // author, a time, the photo or video, and any text over it. Read those, and
+  // let the app offer a photo story's picture in the photo viewer (no video)
+  // or play a video story through the normal player (video = the story).
+  function storyDetail() {
+    const authorLink = [...root.querySelectorAll('a[href]')].find(a => {
+      if (!F.visible(a) || a.closest(ARTICLE)) return false;
+      const text = F.clean(a.innerText || '');
+      if (!text) return false;
+      let url;
+      try { url = new URL(a.href, location.href); } catch { return false; }
+      return /(^|\.)facebook\.com$/.test(url.hostname)
+        && !/^\/(stories|photo|reel|videos|watch|hashtag)\b/.test(url.pathname);
+    });
+    const author = authorLink ? F.clean(authorLink.innerText || '') : '';
+    const lines = [...root.querySelectorAll('[dir=auto]')]
+      .filter(element => F.visible(element) && !element.closest(ARTICLE + ',' + EDITOR + ',a,[role=button],button'))
+      .map(element => F.clean(element.innerText || ''))
+      .filter(Boolean);
+    const when = lines.find(line => time.test(line)) || '';
+    const image = [...root.querySelectorAll('img')].find(element => F.visible(element) && (element.alt || element.naturalWidth >= 200));
+    const video = [...root.querySelectorAll('video')].find(element => F.visible(element));
+    const text = [...new Set(lines.filter(line => line !== author && line !== when))].join('\n')
+      || (image && !video ? F.clean(image.alt || '') : '');
+    return JSON.stringify({
+      url: target, author, time: when, text, comments: [],
+      links: links(root, []), video: video ? target : null,
+      comment_identity: null, reaction_label: '', reaction_pressed: null
+    });
+  }
+
   async function read(firstOpen = false) {
     current();
+    if (story) return storyDetail();
     // Let the post become readable while Facebook still has comments to fetch.
     const deadline = firstOpen ? Date.now() + 2000 : Infinity;
     let deferred = false;
@@ -887,6 +919,16 @@
       };
       // Facebook can send a /videos/ link on to the reel viewer once the page has loaded.
       if (isVideo) await F.waitFor(() => inReelViewer() || leaveComment(), 15000);
+      if (/^\/stories\/\d+/.test(path)) {
+        story = true;
+        root = await F.waitFor(() => F.postRoot?.()
+          || [...document.querySelectorAll('[role=main],[role=dialog]')].find(element => F.visible(element) && element.querySelector('img,video,a[href]')), 15000);
+        if (!root) throw Error('The story could not be read.');
+        // A playing story moves on to the next one; hold this one still.
+        for (const video of document.querySelectorAll('video')) { video.muted = true; video.pause(); }
+        address = location.href;
+        return read(true);
+      }
       if (/^\/reel\//.test(path) || inReelViewer()) {
         card = await F.waitFor(reelCard, 15000);
         if (!card) throw Error('The reel could not be read.');

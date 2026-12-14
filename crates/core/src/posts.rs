@@ -414,7 +414,12 @@ pub fn validate_target(target: &str) -> Result<(), String> {
     }) {
         let path = rest.split(['?', '#']).next().unwrap_or("");
         let segments: Vec<_> = path.split('/').filter(|p| !p.is_empty()).collect();
-        let post_path = matches!(segments.as_slice(), [_, "posts", id] | ["groups", _, "posts", id] | ["groups", _, "permalink", id] | ["reel", id] | ["videos", id] | [_, "videos", id] if !id.is_empty())
+        // A story viewer link: /stories/<owner id> or /stories/<owner id>/<story id>
+        // (issue #89). The owner id is numeric; a story id may be opaque.
+        let story_path = matches!(segments.as_slice(), ["stories", owner] | ["stories", owner, _]
+            if !owner.is_empty() && owner.bytes().all(|b| b.is_ascii_digit()));
+        let post_path = story_path
+            || matches!(segments.as_slice(), [_, "posts", id] | ["groups", _, "posts", id] | ["groups", _, "permalink", id] | ["reel", id] | ["videos", id] | [_, "videos", id] if !id.is_empty())
             // A bare post id; Facebook redirects it to the post.
             || matches!(segments.as_slice(), [id] if id.bytes().all(|b| b.is_ascii_digit()));
         let query_post = matches!(path, "permalink.php" | "story.php")
@@ -457,6 +462,23 @@ pub fn is_photo_url(url: &str) -> bool {
         )
 }
 
+/// A Facebook story viewer link (`/stories/<owner id>[/<story id>]`, issue #89):
+/// the reader opens it like a post, and a photo story's picture goes to the viewer.
+pub fn is_story_url(url: &str) -> bool {
+    if validate_target(url).is_err() {
+        return false;
+    }
+    let path = url.split(['?', '#']).next().unwrap_or("");
+    // Skip scheme and host segments ("https:", host) when present.
+    let segments: Vec<_> = path.split('/').filter(|part| !part.is_empty()).collect();
+    let tail: Vec<_> = segments
+        .iter()
+        .skip_while(|part| !matches!(**part, "stories"))
+        .collect();
+    matches!(tail.as_slice(), [_, owner] | [_, owner, _]
+        if owner.bytes().all(|b| b.is_ascii_digit()))
+}
+
 const PHOTO_PARENT_SCRIPT: &str = r#"(async()=>{const links=await window.__fb.waitFor(()=>{const found=[...new Set([...document.querySelectorAll('a[href]')].filter(a=>!a.closest('[role=article][aria-label],[aria-hidden=true],[inert]')&&window.__fb.visible(a)&&/^(View post|Voir la publication|Xem bài viết)$/i.test(window.__fb.clean(a.innerText||''))).map(a=>a.href))];return found.length===1?found[0]:null;},3000);return JSON.stringify(links);})()"#;
 
 fn parse_photo_parent(raw: &str) -> Option<String> {
@@ -493,7 +515,12 @@ pub fn photo_id(url: &str) -> &str {
 /// first (Facebook goes round: after the last comes the first).
 /// Returns JSON `{"path": <saved file>, "alt": <Facebook's description>, "url": <photo page>}`.
 pub fn photo(fb: &Fb, url: &str, step: i32) -> Result<String, String> {
-    if !is_photo_url(url) {
+    // A photo story (issue #89) shows its picture on the story page itself;
+    // there is no album to step through, so arrows report the only photo.
+    if is_story_url(url) && step != 0 {
+        return Err(t("This is the only photo here."));
+    }
+    if !is_photo_url(url) && !is_story_url(url) {
         return Err(t("This link is not a Facebook photo."));
     }
     let script = PHOTO_SCRIPT.replace("STEP", &step.signum().to_string());
@@ -507,7 +534,10 @@ pub fn photo(fb: &Fb, url: &str, step: i32) -> Result<String, String> {
         .filter(|src| photo_source(src))
         .ok_or_else(|| t("Facebook did not show this photo. It may have been removed."))?;
     // The page's own address names the photo now showing; keep the old one if it is odd.
-    let page = found["url"].as_str().filter(|page| is_photo_url(page)).unwrap_or(url);
+    let page = found["url"]
+        .as_str()
+        .filter(|page| is_photo_url(page) || is_story_url(page))
+        .unwrap_or(url);
     let mut response = crate::http::agent()
         .get(src)
         .call()
@@ -523,7 +553,19 @@ pub fn photo(fb: &Fb, url: &str, step: i32) -> Result<String, String> {
 
 fn photo_path(page: &str, bytes: &[u8]) -> std::path::PathBuf {
     let extension = if crate::describe::media_type(bytes) == Some("image/png") { "png" } else { "jpg" };
-    std::env::temp_dir().join(format!("blindfb-photo-{}.{extension}", photo_id(page)))
+    let id = photo_id(page);
+    let id = if id.is_empty() {
+        page.split(['?', '#'])
+            .next()
+            .unwrap_or("")
+            .trim_end_matches('/')
+            .rsplit('/')
+            .next()
+            .unwrap_or("story")
+    } else {
+        id
+    };
+    std::env::temp_dir().join(format!("blindfb-photo-{id}.{extension}"))
 }
 
 /// Only Facebook's image servers: the page could name any address.
@@ -972,6 +1014,9 @@ mod tests {
             "https://www.facebook.com/alice/posts/123",
             "https://www.facebook.com/groups/7/posts/123",
             "https://www.facebook.com/reel/123",
+            // Story posts open in the reader, not the browser (issue #89).
+            "https://www.facebook.com/stories/10156970495512889/?source=notification&notif_t=direct_message_story_posted",
+            "https://www.facebook.com/stories/10156970495512889/1234567890/",
         ] {
             assert_eq!(link_route(url), LinkRoute::Reader(url.to_owned()));
         }
@@ -979,6 +1024,8 @@ mod tests {
             "https://example.com/alice/posts/123",
             "https://www.facebook.com/groups/7/",
             "https://www.facebook.com/alice",
+            "https://www.facebook.com/stories/",
+            "https://www.facebook.com/stories/create/",
         ] {
             assert_eq!(link_route(url), LinkRoute::Browser);
         }
@@ -1273,6 +1320,8 @@ mod tests {
             "https://user@www.facebook.com/a/posts/1",
             "https://www.facebook.com/reel/",
             "https://www.facebook.com/photo/?fbid=not-a-number",
+            "https://www.facebook.com/stories/alice/",
+            "https://www.facebook.com/stories/123/456/789",
             "https://www.facebook.com/afad/?approval_id=1",
         ] {
             assert!(validate_target(bad).is_err(), "{bad}");
@@ -1288,6 +1337,8 @@ mod tests {
             "https://www.facebook.com/watch/?v=123",
             "https://www.facebook.com/photo/?fbid=1&set=a.5",
             "https://www.facebook.com/photo.php?fbid=1",
+            "https://www.facebook.com/stories/10156970495512889/",
+            "https://www.facebook.com/stories/10156970495512889/987654321/?source=notification",
         ] {
             assert!(validate_target(good).is_ok(), "{good}");
         }
@@ -1308,6 +1359,12 @@ mod tests {
             Some("https://www.facebook.com/22")
         );
         assert_eq!(reader_url("/2284937812074776/x"), None);
+        assert_eq!(
+            reader_url("/stories/10156970495512889/?source=notification").as_deref(),
+            Some("https://www.facebook.com/stories/10156970495512889/?source=notification")
+        );
+        assert!(super::is_story_url("https://www.facebook.com/stories/123/456"));
+        assert!(!super::is_story_url("https://www.facebook.com/alice/posts/123"));
         assert!(reader_url("/alice/posts/pfbid0x").is_some());
         // Group window rows (`posts <group>`) carry relative links.
         assert_eq!(

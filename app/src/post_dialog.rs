@@ -299,6 +299,9 @@ impl PostReader {
         self.open_link.enable(self.links.get_selection().is_some());
         self.view_photo.enable(self.selected_link().is_some_and(|link| {
             blindfb_core::posts::is_photo_url(&link.url)
+                // A photo story's Photo link (issue #89) opens in the viewer too.
+                || (blindfb_core::posts::is_story_url(&link.url)
+                    && link.label == t("Photo"))
         }));
         self.send.enable(state.loaded && !state.busy);
         self.identity.enable(state.loaded && !state.busy
@@ -1909,6 +1912,14 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
                     && blindfb_core::posts::photo_id(&link.url) == blindfb_core::posts::photo_id(&reader.url))
             {
                 detail.links.push(Link { label: t("Photo"), url: reader.url.clone(), profile: None });
+            }
+            // A photo story (issue #89): no video, so its picture is the story
+            // itself; offer it to the photo viewer like a photo page does.
+            if blindfb_core::posts::is_story_url(&reader.url)
+                && detail.video.is_none()
+                && !detail.links.iter().any(|link| link.label == t("Photo"))
+            {
+                detail.links.insert(0, Link { label: t("Photo"), url: reader.url.clone(), profile: None });
             }
             if let Some(confirmed) = reader.state.borrow().confirmed_reaction.clone() {
                 detail.reaction = Some(confirmed);
