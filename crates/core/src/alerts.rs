@@ -10,7 +10,7 @@ use patois::t;
 
 use crate::backend::data_dir;
 use crate::fb::{parse_notifications, parse_records};
-use crate::{ntf, tf};
+use crate::{ntf, speech, tf};
 
 /// Speech and sound are one at a time, so two alerts never talk over each other.
 static PLAYING: Mutex<()> = Mutex::new(());
@@ -212,18 +212,8 @@ pub fn play(sound: bool, voice: Option<String>) {
 fn run(sound: bool, voice: Option<&str>) {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    // The words travel in the environment, so they are never read as script.
-    let mut script = String::new();
-    if sound {
-        script.push_str(
-            r#"(New-Object Media.SoundPlayer "$env:windir\Media\Windows Notify Messaging.wav").PlaySync();"#,
-        );
-    }
-    if voice.is_some() {
-        script.push_str(
-            "Add-Type -AssemblyName System.Speech;(New-Object System.Speech.Synthesis.SpeechSynthesizer).Speak($env:BLINDFB_ALERT)",
-        );
-    }
+    let settings = speech::load();
+    let script = speech::windows_script(sound, &settings);
     let _ = Command::new("powershell.exe")
         .args(["-NoProfile", "-NonInteractive", "-Command", &script])
         .env("BLINDFB_ALERT", voice.unwrap_or(""))
@@ -237,7 +227,17 @@ fn run(sound: bool, voice: Option<&str>) {
         let _ = Command::new("afplay").arg("/System/Library/Sounds/Glass.aiff").status();
     }
     if let Some(text) = voice {
-        let _ = Command::new("say").arg(text).status();
+        let settings = speech::load();
+        // say has no volume or pitch flags.
+        let mut say = Command::new("say");
+        if !settings.voice.is_empty() {
+            say.arg("-v").arg(settings.voice);
+        }
+        let _ = say
+            .arg("-r")
+            .arg(speech::rate_to_wpm(settings.rate).to_string())
+            .arg(text)
+            .status();
     }
 }
 
@@ -247,7 +247,17 @@ fn run(sound: bool, voice: Option<&str>) {
         let _ = Command::new("canberra-gtk-play").args(["-i", "message-new-instant"]).status();
     }
     if let Some(text) = voice {
-        let _ = Command::new("spd-say").args(["-w", text]).status();
+        let settings = speech::load();
+        // Leave voice selection to Speech Dispatcher.
+        let _ = Command::new("spd-say")
+            .arg("-r")
+            .arg(speech::spd_rate(settings.rate).to_string())
+            .arg("-p")
+            .arg(speech::spd_pitch(settings.pitch).to_string())
+            .arg("-i")
+            .arg(speech::spd_volume(settings.volume).to_string())
+            .args(["-w", text])
+            .status();
     }
 }
 

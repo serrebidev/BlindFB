@@ -26,6 +26,7 @@ pub mod post_menu;
 pub mod posts;
 pub mod reels;
 pub mod shortcuts;
+pub mod speech;
 pub mod tray_hotkey;
 
 pub use fb::{parse_records, Fb, Record};

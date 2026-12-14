@@ -237,6 +237,24 @@ pub fn parse_detail(output: &str) -> Result<PostDetail, String> {
     })
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub enum LinkRoute {
+    Photo,
+    Reader(String),
+    Browser,
+}
+
+/// A directly selected photo takes precedence over its enclosing post.
+pub fn link_route(url: &str) -> LinkRoute {
+    if is_photo_url(url) {
+        LinkRoute::Photo
+    } else if let Some(target) = reader_url(url) {
+        LinkRoute::Reader(target)
+    } else {
+        LinkRoute::Browser
+    }
+}
+
 /// The URL the reader opens for a list row's target, if the reader can read it.
 /// A photo shared inside a post (`set=pcb.<id>` or `set=gm.<id>`) opens that post.
 pub fn reader_url(target: &str) -> Option<String> {
@@ -944,6 +962,28 @@ fn closed_page(result: Result<String, String>) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn links_open_in_the_viewer_reader_or_browser() {
+        assert_eq!(
+            link_route("https://www.facebook.com/photo/?fbid=1&set=pcb.22"),
+            LinkRoute::Photo
+        );
+        for url in [
+            "https://www.facebook.com/alice/posts/123",
+            "https://www.facebook.com/groups/7/posts/123",
+            "https://www.facebook.com/reel/123",
+        ] {
+            assert_eq!(link_route(url), LinkRoute::Reader(url.to_owned()));
+        }
+        for url in [
+            "https://example.com/alice/posts/123",
+            "https://www.facebook.com/groups/7/",
+            "https://www.facebook.com/alice",
+        ] {
+            assert_eq!(link_route(url), LinkRoute::Browser);
+        }
+    }
+
     #[test]
     fn closing_a_page_already_gone_is_not_an_error() {
         let gone = Err("error: page expired or unknown; nothing to close".to_owned());
