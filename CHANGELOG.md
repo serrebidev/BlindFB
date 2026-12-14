@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.171 - 2026-12-14
+
+- Facebook stories now open inside BlindFB instead of your web browser (issue #89). A story link in a post, a notification or a list opens in the reader like a feed post, showing who posted it, when, and any text over it. A photo story's picture opens full screen in the photo viewer, where Describe works; a video story plays in BlindFB's player.
+
 ## v0.7.170 - 2026-12-14
 
 - Links in a post no longer throw you into your web browser when BlindFB can open them itself (issue #87). In the post reader, a Facebook post, group post, reel or video link now opens in the reader, a photo link opens in the photo viewer (where Describe works), and profile links still open the profile, as before. Only links BlindFB cannot open, and explicit Open in browser actions, go to the browser.
