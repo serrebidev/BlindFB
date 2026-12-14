@@ -3,14 +3,14 @@ use super::player::{Player, PlayerEvent};
 use super::shortcuts_dialog::{post_key, COMMENT_COPY, COMMENT_COPY_ALL, COMMENT_OPEN_LINK};
 use super::{append_links_menu, open_url, Job, Tag, Task, Ui, REACTIONS};
 use blindfb_core::fb::{friend_add_args, react_args};
+use blindfb_core::posts::{is_photo_url, parse_detail, Comment, Link, LinkRoute};
 use blindfb_core::{ntf, tf};
-use blindfb_core::posts::{is_photo_url, parse_detail, Comment, Link};
+use patois::t;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 use wxdragon::keycode::{WXK_NUMPAD_ENTER, WXK_RETURN};
-use patois::t;
 use wxdragon::prelude::*;
 
 const ID_REPLY: i32 = 12101;
@@ -166,6 +166,7 @@ struct ReaderState {
     /// Set from a comment's context menu (View profile): the reader closes
     /// and the main window opens this profile.
     pending_profile: Option<String>,
+    pending_post: Option<String>,
     /// Likewise for Chat with commenter, Voice call or Video call: the chat (spec,
     /// name), and whether to ring it (true for video).
     pending_call: Option<(String, String, Option<bool>)>,
@@ -321,15 +322,21 @@ impl PostReader {
         self.state.borrow().links.get(index as usize).cloned()
     }
 
-    /// Open the selected link: a profile in BlindFB (the reader closes, as
-    /// for a commenter's profile), anything else in the browser.
-    fn open_link(&self) {
-        let Some(link) = self.selected_link() else {
+    fn open_link(&self, ui: &Ui) {
+        if let Some(link) = self.selected_link() {
+            self.route_link(ui, &link);
+        }
+    }
+
+    fn route_link(&self, ui: &Ui, link: &Link) {
+        if let Some(profile) = &link.profile {
+            self.state.borrow_mut().pending_profile = Some(profile.clone());
             return;
-        };
-        match link.profile {
-            Some(profile) => self.state.borrow_mut().pending_profile = Some(profile),
-            None => open_url(&link.url),
+        }
+        match blindfb_core::posts::link_route(&link.url) {
+            LinkRoute::Photo => super::photo_viewer::request(ui, &link.url),
+            LinkRoute::Reader(url) => self.state.borrow_mut().pending_post = Some(url),
+            LinkRoute::Browser => open_url(&link.url),
         }
     }
 
@@ -420,9 +427,7 @@ impl PostReader {
         self.message(ui, &message);
     }
 
-    /// Open the first link of the selected comment in the browser, if it
-    /// has links. The Links list already shows them; this skips Tabbing
-    /// into it.
+    /// Open the first link without tabbing to the Links list.
     fn open_first_comment_link(&self, ui: &Ui) {
         let first = {
             let state = self.state.borrow();
@@ -430,10 +435,10 @@ impl PostReader {
                 .get_selection()
                 .and_then(|index| state.comments.get(index as usize))
                 .and_then(|comment| comment.links.first())
-                .map(|link| link.url.clone())
+                .cloned()
         };
         match first {
-            Some(url) => open_url(&url),
+            Some(link) => self.route_link(ui, &link),
             None => self.message(ui, &t("This comment has no link to open.")),
         }
     }
@@ -1223,6 +1228,7 @@ fn open_requested(
             action_requested,
             playback,
             pending_profile: None,
+            pending_post: None,
             pending_call: None,
             profile_close_sent: false,
         })),
@@ -1231,16 +1237,16 @@ fn open_requested(
     *ui.post_reader.borrow_mut() = Some(reader.clone());
     let (r, u) = (reader.clone(), ui.clone());
     identity.on_click(move |_| r.identity_open(&u));
-    let r = reader.clone();
-    open_link.on_click(move |_| r.open_link());
+    let (r, u) = (reader.clone(), ui.clone());
+    open_link.on_click(move |_| r.open_link(&u));
     let (r, u) = (reader.clone(), ui.clone());
     view_photo.on_click(move |_| {
         if let Some(link) = r.selected_link() {
             super::photo_viewer::request(&u, &link.url);
         }
     });
-    let r = reader.clone();
-    links.on_item_double_clicked(move |_| r.open_link());
+    let (r, u) = (reader.clone(), ui.clone());
+    links.on_item_double_clicked(move |_| r.open_link(&u));
     let r = reader.clone();
     links.on_selection_changed(move |_| r.controls());
     let r = reader.clone();
@@ -1291,7 +1297,7 @@ fn open_requested(
                 && matches!(key.get_key_code(), Some(WXK_RETURN | WXK_NUMPAD_ENTER))
             {
                 event.skip(false);
-                r.open_link();
+                r.open_link(&u);
                 return;
             }
         }
@@ -1590,7 +1596,9 @@ fn open_requested(
         }
         let close_for_profile = {
             let mut state = r.state.borrow_mut();
-            let leaving = state.pending_profile.is_some() || state.pending_call.is_some();
+            let leaving = state.pending_profile.is_some()
+                || state.pending_post.is_some()
+                || state.pending_call.is_some();
             if leaving && !state.profile_close_sent {
                 state.profile_close_sent = true;
                 true
@@ -1670,6 +1678,10 @@ fn open_requested(
     }
     if let Some(who) = reader.state.borrow_mut().pending_profile.take() {
         super::load_view(ui, super::View::ProfileOf(who));
+        return false;
+    }
+    if let Some(target) = reader.state.borrow_mut().pending_post.take() {
+        open(ui, &target, false);
         return false;
     }
     if let Some(index) = selection.filter(|i| *i < ui.items.get_count()) {
@@ -2151,6 +2163,7 @@ mod tests {
             action_requested: Some(ID_POST_COMMENT),
             playback: None,
             pending_profile: None,
+            pending_post: None,
             pending_call: None,
             profile_close_sent: false,
         };
