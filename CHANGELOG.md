@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.170 - 2026-12-14
+
+- Links in a post no longer throw you into your web browser when BlindFB can open them itself (issue #87). In the post reader, a Facebook post, group post, reel or video link now opens in the reader, a photo link opens in the photo viewer (where Describe works), and profile links still open the profile, as before. Only links BlindFB cannot open, and explicit Open in browser actions, go to the browser.
+- BlindFB's speech is now yours to tune (issue #88). File, Settings gains a Speech section: pick any SAPI5 voice installed on the computer (or leave the system default), and set rate (-10 to 10), volume (0 to 100) and pitch (-10 to 10) for the voice alerts. The settings are saved on this computer and apply to every spoken alert. On macOS the voice and rate apply to `say`; on Linux the rate, pitch and volume apply to Speech Dispatcher.
+
 ## v0.7.169 - 2026-12-13
 
 - BlindFB now checks for updates on its own, once a day at startup, and offers the new version when one is available; you no longer have to visit GitHub or Forgejo to find out (issue #86). The check stays silent when BlindFB is up to date or the server cannot be reached. File, Check for updates still checks on demand. Either way the download is verified with its minisign signature before it installs; a download that does not verify is never installed.
