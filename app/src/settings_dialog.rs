@@ -1,7 +1,8 @@
 //! File, Settings: the user's own OpenRouter API key, the model image
 //! descriptions use, and whether post lists describe their photos on
 //! their own. The model catalog request does not send the saved key.
-use blindfb_core::describe;
+//! Speech preferences apply to all voice alerts.
+use blindfb_core::{describe, speech};
 use patois::t;
 use std::{cell::RefCell, rc::Rc, sync::mpsc};
 use wx_utils::show_error;
@@ -40,6 +41,33 @@ fn set_models(model: Choice, choices: &[describe::ModelChoice], selected: &str) 
         model.set_selection(index as u32);
     }
     model.thaw();
+}
+
+fn speech_number(
+    dialog: &Dialog,
+    row: &BoxSizer,
+    name: &str,
+    min: i32,
+    max: i32,
+    value: i32,
+) -> SpinCtrl {
+    let column = BoxSizer::builder(Orientation::Vertical).build();
+    let label = StaticText::builder(dialog).with_label(name).build();
+    let number = SpinCtrl::builder(dialog).with_range(min, max).build();
+    number.set_value(value);
+    number.set_name(&name.replace('&', ""));
+    column.add(&label, 0, SizerFlag::All, 6);
+    column.add(&number, 0, SizerFlag::Expand | SizerFlag::All, 6);
+    row.add_sizer(&column, 1, SizerFlag::Expand, 0);
+    number
+}
+
+fn load_voices() -> mpsc::Receiver<Vec<String>> {
+    let (sender, results) = mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(speech::voices());
+    });
+    results
 }
 
 pub(super) fn show(ui: &super::Ui) {
@@ -123,6 +151,52 @@ pub(super) fn show(ui: &super::Ui) {
     note.wrap(510);
     root.add(&note, 0, SizerFlag::Expand | SizerFlag::All, 6);
 
+    let saved = speech::load();
+    let heading = StaticText::builder(&dialog)
+        .with_label(&t("Speech"))
+        .build();
+    root.add(&heading, 0, SizerFlag::All, 6);
+    let voice_label = StaticText::builder(&dialog)
+        .with_label(&t("&Voice"))
+        .build();
+    let voice = Choice::builder(&dialog).build();
+    voice.set_name(&t("Voice (loading voices…)"));
+    // Saving before enumeration finishes must preserve the saved voice.
+    voice.append(&t("System default"));
+    if !saved.voice.is_empty() {
+        voice.append(&saved.voice);
+    }
+    voice.set_selection(u32::from(!saved.voice.is_empty()));
+    root.add(&voice_label, 0, SizerFlag::All, 6);
+    root.add(&voice, 0, SizerFlag::Expand | SizerFlag::All, 6);
+
+    let numbers = BoxSizer::builder(Orientation::Horizontal).build();
+    let rate = speech_number(
+        &dialog,
+        &numbers,
+        &t("&Rate (-10 to 10)"),
+        -10,
+        10,
+        saved.rate,
+    );
+    let volume = speech_number(
+        &dialog,
+        &numbers,
+        &t("V&olume (0 to 100)"),
+        0,
+        100,
+        saved.volume,
+    );
+    let pitch = speech_number(
+        &dialog,
+        &numbers,
+        &t("&Pitch (-10 to 10)"),
+        -10,
+        10,
+        saved.pitch,
+    );
+    root.add_sizer(&numbers, 0, SizerFlag::Expand, 0);
+
     let save = Button::builder(&dialog)
         .with_id(ID_OK)
         .with_label(&t("&Save"))
@@ -144,10 +218,20 @@ pub(super) fn show(ui: &super::Ui) {
     let save_choices = choices.clone();
     save.on_click(move |_| {
         let picked = save_choices.borrow()[model.get_selection().unwrap_or(0) as usize].id.clone();
+        let speech_settings = speech::SpeechSettings {
+            voice: match voice.get_selection() {
+                None | Some(0) => String::new(),
+                Some(_) => voice.get_string_selection().unwrap_or_default(),
+            },
+            rate: rate.value(),
+            volume: volume.value(),
+            pitch: pitch.value(),
+        };
         let input = key.get_value();
         let saved = describe::save_api_key((!remove_key.get_value()).then_some(input.as_str()))
             .and_then(|()| describe::save_model(&picked))
-            .and_then(|()| describe::save_auto_describe_lists(auto.get_value()));
+            .and_then(|()| describe::save_auto_describe_lists(auto.get_value()))
+            .and_then(|()| speech::save(&speech_settings));
         if let Err(error) = saved {
             show_error(&dialog, &error, &t("Settings"));
             if key.is_enabled() {
@@ -179,7 +263,36 @@ pub(super) fn show(ui: &super::Ui) {
         }
     });
     timer.start(120, false);
+
+    let voice_timer = Rc::new(Timer::new(&dialog));
+    let voice_timer_ref = Rc::downgrade(&voice_timer);
+    let voices = load_voices();
+    let voice_tick = voice_timer.on_tick(move |_| {
+        let names = match voices.try_recv() {
+            Ok(names) => names,
+            Err(mpsc::TryRecvError::Empty) => return,
+            Err(mpsc::TryRecvError::Disconnected) => Vec::new(),
+        };
+        if names.is_empty() {
+            voice.set_name(&t("Voice (could not load voices)"));
+        } else {
+            // Append without disturbing focus or a choice made while loading.
+            for name in names {
+                if name != saved.voice {
+                    voice.append(&name);
+                }
+            }
+            voice.set_name(&t("Voice"));
+        }
+        if let Some(timer) = voice_timer_ref.upgrade() {
+            timer.stop();
+        }
+    });
+    voice_timer.start(120, false);
     let result = dialog.show_modal();
+    voice_timer.stop();
+    dialog.unbind(voice_tick);
+    drop(voice_timer);
     timer.stop();
     dialog.unbind(tick);
     drop(timer);
