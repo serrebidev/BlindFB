@@ -1,0 +1,5735 @@
+# Turkish translation of BlindFB.
+# Regenerate the msgids with `cargo xtask i18n`; fill in msgstr by hand.
+# Untranslated strings fall back to English.
+msgid ""
+msgstr ""
+"Project-Id-Version: BlindFB\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 06:54-0700\n"
+"PO-Revision-Date: 2026-12-16 00:00-0700\n"
+"Last-Translator: BlindFB\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: app/src/about_dialog.rs:11
+msgid "GitHub: serrebidev/BlindFB"
+msgstr "GitHub: serrebidev/BlindFB"
+
+#: app/src/about_dialog.rs:12
+msgid "Forgejo: serrebi/BlindFB"
+msgstr "Forgejo: serrebi/BlindFB"
+
+#: app/src/about_dialog.rs:13
+msgid "Projects: projects.serrebiradio.com"
+msgstr "Projeler: projects.serrebiradio.com"
+
+#: app/src/about_dialog.rs:14
+msgid "Telegram: SerrebiProjects"
+msgstr "Telegram: SerrebiProjects"
+
+#: app/src/about_dialog.rs:16
+msgid "Full credits"
+msgstr "Tüm katkıda bulunanlar"
+
+#: app/src/about_dialog.rs:23
+msgid "About BlindFB"
+msgstr "BlindFB Hakkında"
+
+#: app/src/about_dialog.rs:30
+msgid ""
+"An accessible Facebook and Messenger client for screen reader users.\n"
+"Built with wxDragon on the facebook-cli (fb) backend."
+msgstr "Ekran okuyucu kullanıcıları için erişilebilir bir Facebook ve Messenger istemcisi.\nwxDragon ile facebook-cli (fb) arka ucu üzerinde geliştirildi."
+
+#: app/src/about_dialog.rs:31
+msgid "Author: serrebidev."
+msgstr "Yazar: serrebidev."
+
+#: app/src/about_dialog.rs:32
+msgid "Copyright (c) 2026 Brandon Bracey. MIT licence."
+msgstr "Telif hakkı (c) 2026 Brandon Bracey. MIT lisansı."
+
+#: app/src/about_dialog.rs:42 app/src/photo_viewer.rs:330
+msgid "Close"
+msgstr "Kapat"
+
+#: app/src/categories_dialog.rs:160 app/src/categories_dialog.rs:690
+#: app/src/group_dialog.rs:671 app/src/main.rs:3156
+msgid "Items are already loading…"
+msgstr "Öğeler zaten yükleniyor…"
+
+#: app/src/categories_dialog.rs:189 app/src/categories_dialog.rs:211
+#: app/src/categories_dialog.rs:735
+msgid "This row has no link to open."
+msgstr "Bu satırın açılacak bir bağlantısı yok."
+
+#: app/src/categories_dialog.rs:223 app/src/group_dialog.rs:725
+#: app/src/group_dialog.rs:812
+msgid "This post row has no link, so it cannot be opened."
+msgstr "Bu gönderi satırının bağlantısı yok, bu yüzden açılamaz."
+
+#: app/src/categories_dialog.rs:237 app/src/group_dialog.rs:740
+#: app/src/main.rs:5947
+msgid "BlindFB cannot read this kind of item yet (for example a photo album). Open it in your web browser?"
+msgstr "BlindFB bu tür öğeleri henüz okuyamıyor (örneğin bir fotoğraf albümü). Web tarayıcınızda açılsın mı?"
+
+#: app/src/categories_dialog.rs:238 app/src/group_dialog.rs:741
+#: app/src/main.rs:5915 app/src/main.rs:5948 app/src/main.rs:7735
+msgid "Open post"
+msgstr "Gönderiyi aç"
+
+#: app/src/categories_dialog.rs:245
+msgid "BlindFB cannot open this kind of item in the reader, so it cannot be reacted to, commented on or shared here."
+msgstr "BlindFB bu tür öğeleri okuyucuda açamıyor, bu yüzden burada tepki verilemez, yorum yapılamaz veya paylaşılamaz."
+
+#: app/src/categories_dialog.rs:313
+#, rust-format
+msgid "{label}: {n} so far"
+msgstr "{label}: şu ana kadar {n}"
+
+#: app/src/categories_dialog.rs:314
+#, rust-format
+msgid "{label}: {n}"
+msgstr "{label}: {n}"
+
+#: app/src/categories_dialog.rs:315
+#, rust-format
+msgid "{label}: loading"
+msgstr "{label}: yükleniyor"
+
+#: app/src/categories_dialog.rs:326
+msgid "Featured"
+msgstr "Öne çıkanlar"
+
+#: app/src/categories_dialog.rs:327
+msgid "Featured posts in this group. Enter opens the selected post. Applications or Shift+F10 for post actions, including react"
+msgstr "Bu gruptaki öne çıkan gönderiler. Enter seçili gönderiyi açar. Tepki verme dahil gönderi eylemleri için Applications veya Shift+F10"
+
+#: app/src/categories_dialog.rs:328 app/src/group_dialog.rs:619
+#: app/src/main.rs:4417
+msgid "Load more posts"
+msgstr "Daha fazla gönderi yükle"
+
+#: app/src/categories_dialog.rs:333 app/src/main.rs:7994
+msgid "Videos"
+msgstr "Videolar"
+
+#: app/src/categories_dialog.rs:334
+msgid "Videos in this group. Enter opens the selected video. Applications or Shift+F10 for post actions, including react"
+msgstr "Bu gruptaki videolar. Enter seçili videoyu açar. Tepki verme dahil gönderi eylemleri için Applications veya Shift+F10"
+
+#: app/src/categories_dialog.rs:335
+msgid "Load more videos"
+msgstr "Daha fazla video yükle"
+
+#: app/src/categories_dialog.rs:340
+msgid "Files"
+msgstr "Dosyalar"
+
+#: app/src/categories_dialog.rs:342
+msgid "Files in this group. Enter opens the post that shared the selected file. Applications or Shift+F10 for post actions, including react"
+msgstr "Bu gruptaki dosyalar. Enter seçili dosyayı paylaşan gönderiyi açar. Tepki verme dahil gönderi eylemleri için Applications veya Shift+F10"
+
+#: app/src/categories_dialog.rs:344
+msgid "Load more files"
+msgstr "Daha fazla dosya yükle"
+
+#: app/src/categories_dialog.rs:349 app/src/main.rs:350 app/src/main.rs:859
+#: app/src/main.rs:7106 app/src/main.rs:7998
+msgid "Events"
+msgstr "Etkinlikler"
+
+#: app/src/categories_dialog.rs:350
+msgid "Events in this group. Enter opens the selected event in your web browser"
+msgstr "Bu gruptaki etkinlikler. Enter seçili etkinliği web tarayıcınızda açar"
+
+#: app/src/categories_dialog.rs:351
+msgid "Load more events"
+msgstr "Daha fazla etkinlik yükle"
+
+#: app/src/categories_dialog.rs:356 app/src/categories_dialog.rs:766
+msgid "About"
+msgstr "Hakkında"
+
+#: app/src/categories_dialog.rs:357
+msgid "About this group, one row per section"
+msgstr "Bu grup hakkında, her bölüm için bir satır"
+
+#: app/src/categories_dialog.rs:358 app/src/categories_dialog.rs:645
+msgid "Load more"
+msgstr "Daha fazla yükle"
+
+#: app/src/categories_dialog.rs:365
+#, rust-format
+msgid "Categories for {name}"
+msgstr "{name} için kategoriler"
+
+#: app/src/categories_dialog.rs:373 app/src/categories_dialog.rs:749
+msgid "A categories window is already open. Close it to open another."
+msgstr "Bir kategoriler penceresi zaten açık. Başka bir tane açmak için onu kapatın."
+
+#: app/src/categories_dialog.rs:392 app/src/categories_dialog.rs:396
+#: app/src/categories_dialog.rs:780 app/src/categories_dialog.rs:784
+msgid "Status"
+msgstr "Durum"
+
+#: app/src/categories_dialog.rs:398 app/src/categories_dialog.rs:697
+msgid "Loading…"
+msgstr "Yükleniyor…"
+
+#: app/src/categories_dialog.rs:401 app/src/categories_dialog.rs:789
+#: app/src/chat_dialog.rs:589 app/src/chat_dialog.rs:1207
+#: app/src/group_dialog.rs:285 app/src/main.rs:6759 app/src/post_dialog.rs:1135
+#: app/src/shortcuts_dialog.rs:288
+msgid "C&lose"
+msgstr "Ka&pat"
+
+#: app/src/categories_dialog.rs:455 app/src/group_dialog.rs:463
+#: app/src/main.rs:7385
+msgid "&Open post and comments"
+msgstr "G&önderiyi ve yorumları aç"
+
+#: app/src/categories_dialog.rs:456 app/src/group_dialog.rs:464
+#: app/src/main.rs:2178 app/src/main.rs:7364 app/src/main.rs:7387
+#: app/src/main.rs:7441 app/src/post_dialog.rs:1126 app/src/post_dialog.rs:1510
+msgid "S&hare…"
+msgstr "Payla&ş…"
+
+#: app/src/categories_dialog.rs:457 app/src/group_dialog.rs:465
+#: app/src/main.rs:2179 app/src/main.rs:7365 app/src/main.rs:7388
+#: app/src/post_dialog.rs:1505
+msgid "&Comment…"
+msgstr "&Yorum yap…"
+
+#: app/src/categories_dialog.rs:594
+#, rust-format
+msgid "{label} could not load: {error}"
+msgstr "{label} yüklenemedi: {error}"
+
+#: app/src/categories_dialog.rs:753
+#, rust-format
+msgid "Categories for {who}"
+msgstr "{who} için kategoriler"
+
+#: app/src/categories_dialog.rs:759
+msgid "Cate&gories"
+msgstr "Kate&goriler"
+
+#: app/src/categories_dialog.rs:762
+msgid "Categories for this profile. Enter on Posts, About or Friends opens that view; Enter on Photos, Albums or Reels loads the list below"
+msgstr "Bu profilin kategorileri. Gönderiler, Hakkında veya Arkadaşlar üzerinde Enter o görünümü açar; Fotoğraflar, Albümler veya Reels üzerinde Enter aşağıdaki listeyi yükler"
+
+#: app/src/categories_dialog.rs:765 app/src/main.rs:899 app/src/main.rs:7990
+msgid "Posts"
+msgstr "Gönderiler"
+
+#: app/src/categories_dialog.rs:767 app/src/main.rs:342 app/src/main.rs:852
+#: app/src/main.rs:7099 app/src/main.rs:7680 app/src/main.rs:7992
+msgid "Friends"
+msgstr "Arkadaşlar"
+
+#: app/src/categories_dialog.rs:768
+msgid "Photos of you"
+msgstr "Fotoğraflarınız"
+
+#: app/src/categories_dialog.rs:769
+msgid "Your photos"
+msgstr "Fotoğraflarınız"
+
+#: app/src/categories_dialog.rs:770
+msgid "Albums"
+msgstr "Albümler"
+
+#: app/src/categories_dialog.rs:771 app/src/main.rs:857 app/src/main.rs:7104
+#: crates/core/src/reels.rs:25
+msgid "Reels"
+msgstr "Reels"
+
+#: app/src/categories_dialog.rs:777
+msgid "&Results"
+msgstr "&Sonuçlar"
+
+#: app/src/categories_dialog.rs:779
+msgid "Results for the chosen category. Enter opens the selected item"
+msgstr "Seçilen kategorinin sonuçları. Enter seçili öğeyi açar"
+
+#: app/src/categories_dialog.rs:786
+msgid "Choose a category."
+msgstr "Bir kategori seçin."
+
+#: app/src/categories_dialog.rs:918
+#, rust-format
+msgid "{n} items"
+msgstr "{n} öğe"
+
+#: app/src/categories_dialog.rs:924
+#, rust-format
+msgid "This category could not load: {error}"
+msgstr "Bu kategori yüklenemedi: {error}"
+
+#: app/src/chat_dialog.rs:212 app/src/main.rs:246 app/src/post_dialog.rs:72
+msgid "Like"
+msgstr "Beğen"
+
+#: app/src/chat_dialog.rs:213 app/src/main.rs:247 app/src/post_dialog.rs:73
+#: crates/core/src/fb.rs:79
+msgid "Love"
+msgstr "Muhteşem"
+
+#: app/src/chat_dialog.rs:214 app/src/main.rs:248 app/src/post_dialog.rs:74
+#: crates/core/src/fb.rs:80
+msgid "Care"
+msgstr "Önemse"
+
+#: app/src/chat_dialog.rs:215 app/src/main.rs:249 app/src/post_dialog.rs:75
+#: crates/core/src/fb.rs:81
+msgid "Haha"
+msgstr "Haha"
+
+#: app/src/chat_dialog.rs:216 app/src/main.rs:250 app/src/post_dialog.rs:76
+#: crates/core/src/fb.rs:82
+msgid "Wow"
+msgstr "İnanılmaz"
+
+#: app/src/chat_dialog.rs:217 app/src/main.rs:251 app/src/post_dialog.rs:77
+#: crates/core/src/fb.rs:83
+msgid "Sad"
+msgstr "Üzgün"
+
+#: app/src/chat_dialog.rs:218 app/src/main.rs:252 app/src/post_dialog.rs:78
+#: crates/core/src/fb.rs:84
+msgid "Angry"
+msgstr "Kızgın"
+
+#: app/src/chat_dialog.rs:281
+msgid "Starting a video call…"
+msgstr "Görüntülü arama başlatılıyor…"
+
+#: app/src/chat_dialog.rs:283
+msgid "Starting a voice call…"
+msgstr "Sesli arama başlatılıyor…"
+
+#: app/src/chat_dialog.rs:335
+msgid "Stop recordin&g"
+msgstr "Kaydı dur&dur"
+
+#: app/src/chat_dialog.rs:337 app/src/chat_dialog.rs:576
+msgid "Record voice messa&ge"
+msgstr "Sesli mesaj ka&ydet"
+
+#: app/src/chat_dialog.rs:355
+msgid "Select a voice message in the message list first."
+msgstr "Önce mesaj listesinden bir sesli mesaj seçin."
+
+#: app/src/chat_dialog.rs:369
+msgid "Loading members…"
+msgstr "Üyeler yükleniyor…"
+
+#: app/src/chat_dialog.rs:387 app/src/main.rs:6920
+msgid "Wait for your message to finish sending."
+msgstr "Mesajınızın gönderilmesinin bitmesini bekleyin."
+
+#: app/src/chat_dialog.rs:394
+msgid "Sending…"
+msgstr "Gönderiliyor…"
+
+#: app/src/chat_dialog.rs:446 app/src/post_dialog.rs:390
+#: app/src/post_dialog.rs:428
+msgid "Could not copy."
+msgstr "Kopyalanamadı."
+
+#: app/src/chat_dialog.rs:446
+msgid "Message copied."
+msgstr "Mesaj kopyalandı."
+
+#: app/src/chat_dialog.rs:453 app/src/main.rs:7076
+msgid "Remove your newest message in this chat for everyone?"
+msgstr "Bu sohbetteki en yeni mesajınız herkes için kaldırılsın mı?"
+
+#: app/src/chat_dialog.rs:454 app/src/main.rs:7077 app/src/main.rs:7085
+msgid "Unsend"
+msgstr "Gönderimi geri al"
+
+#: app/src/chat_dialog.rs:457
+msgid "Removing your newest message…"
+msgstr "En yeni mesajınız kaldırılıyor…"
+
+#: app/src/chat_dialog.rs:467 app/src/main.rs:6865
+msgid "Reply cancelled. Your next message sends normally."
+msgstr "Yanıt iptal edildi. Bir sonraki mesajınız normal şekilde gönderilir."
+
+#: app/src/chat_dialog.rs:479 app/src/main.rs:6869
+msgid "Messenger did not identify this message. Refresh the chat and try again."
+msgstr "Messenger bu mesajı tanımlayamadı. Sohbeti yenileyip tekrar deneyin."
+
+#: app/src/chat_dialog.rs:490
+#, rust-format
+msgid "Replying to: {text}. Write your reply and send as usual."
+msgstr "Yanıtlanan: {text}. Yanıtınızı yazın ve her zamanki gibi gönderin."
+
+#: app/src/chat_dialog.rs:506 app/src/chat_dialog.rs:510 app/src/main.rs:6886
+msgid "That message has no text to react to."
+msgstr "Bu mesajın tepki verilecek bir metni yok."
+
+#: app/src/chat_dialog.rs:520 app/src/main.rs:6894
+#, rust-format
+msgid "Reacting {reaction} to: {text}"
+msgstr "{text} öğesine {reaction} tepkisi veriliyor"
+
+#: app/src/chat_dialog.rs:532
+msgid "This chat row has no name or link, so its window cannot open."
+msgstr "Bu sohbet satırının adı veya bağlantısı yok, bu yüzden penceresi açılamaz."
+
+#: app/src/chat_dialog.rs:542
+msgid "A chat window is already open. Close it to open another chat."
+msgstr "Bir sohbet penceresi zaten açık. Başka bir sohbet açmak için onu kapatın."
+
+#: app/src/chat_dialog.rs:547
+#, rust-format
+msgid "Group chat: {name}"
+msgstr "Grup sohbeti: {name}"
+
+#: app/src/chat_dialog.rs:549
+#, rust-format
+msgid "Chat: {name}"
+msgstr "Sohbet: {name}"
+
+#: app/src/chat_dialog.rs:557
+msgid "&Messages"
+msgstr "&Mesajlar"
+
+#: app/src/chat_dialog.rs:559
+msgid "Messages in this chat, oldest first"
+msgstr "Bu sohbetteki mesajlar, en eskiden yeniye"
+
+#: app/src/chat_dialog.rs:560
+msgid "Load &more"
+msgstr "Daha fazla &yükle"
+
+#: app/src/chat_dialog.rs:561
+msgid "Load &all messages"
+msgstr "&Tüm mesajları yükle"
+
+#: app/src/chat_dialog.rs:562 app/src/main.rs:2117 app/src/post_dialog.rs:1130
+msgid "&Refresh"
+msgstr "&Yenile"
+
+#: app/src/chat_dialog.rs:563
+msgid "&Members…"
+msgstr "&Üyeler…"
+
+#: app/src/chat_dialog.rs:564
+msgid "Members. Show who is in this group chat"
+msgstr "Üyeler. Bu grup sohbetinde kimlerin olduğunu göster"
+
+#: app/src/chat_dialog.rs:566
+msgid "Me&ssage"
+msgstr "Me&saj"
+
+#: app/src/chat_dialog.rs:568
+#, rust-format
+msgid "Message to {name}. Enter sends"
+msgstr "{name} kişisine mesaj. Enter gönderir"
+
+#: app/src/chat_dialog.rs:569
+msgid "Attach &files"
+msgstr "&Dosya ekle"
+
+#: app/src/chat_dialog.rs:570
+msgid "A&ttachments…"
+msgstr "Ek&ler…"
+
+#: app/src/chat_dialog.rs:571
+msgid "Attachments. Review or remove attached files"
+msgstr "Ekler. Ekli dosyaları gözden geçirin veya kaldırın"
+
+#: app/src/chat_dialog.rs:572
+msgid "&Send"
+msgstr "&Gönder"
+
+#: app/src/chat_dialog.rs:574
+msgid "&Play selected voice message"
+msgstr "Seçili sesli mesajı &oynat"
+
+#: app/src/chat_dialog.rs:575
+msgid "Stop voice playbac&k"
+msgstr "Sesli oynatmayı dur&dur"
+
+#: app/src/chat_dialog.rs:577
+msgid "Send &voice message"
+msgstr "&Sesli mesaj gönder"
+
+#: app/src/chat_dialog.rs:578
+msgid "&Discard recording"
+msgstr "Kaydı &sil"
+
+#: app/src/chat_dialog.rs:579
+msgid "Voice &call"
+msgstr "&Sesli arama"
+
+#: app/src/chat_dialog.rs:580
+msgid "V&ideo call"
+msgstr "G&örüntülü arama"
+
+#: app/src/chat_dialog.rs:581
+msgid "&Hang up"
+msgstr "&Aramayı bitir"
+
+#: app/src/chat_dialog.rs:582
+msgid "Ans&wer call"
+msgstr "Aramayı &yanıtla"
+
+#: app/src/chat_dialog.rs:583
+msgid "Decli&ne call"
+msgstr "Aramayı &reddet"
+
+#: app/src/chat_dialog.rs:584 app/src/chat_dialog.rs:586
+msgid "Chat status"
+msgstr "Sohbet durumu"
+
+#: app/src/chat_dialog.rs:588
+msgid "Loading messages…"
+msgstr "Mesajlar yükleniyor…"
+
+#: app/src/chat_dialog.rs:707 app/src/main.rs:7496 app/src/post_dialog.rs:1437
+msgid "&Reply"
+msgstr "&Yanıtla"
+
+#: app/src/chat_dialog.rs:707 app/src/main.rs:7496
+msgid "Cancel &reply"
+msgstr "Yanıtı i&ptal et"
+
+#: app/src/chat_dialog.rs:708
+msgid "Quote this message in your next send"
+msgstr "Bu mesajı bir sonraki gönderiminizde alıntılayın"
+
+#: app/src/chat_dialog.rs:712 app/src/main.rs:7511
+msgid "Cop&y message"
+msgstr "Mesajı kop&yala"
+
+#: app/src/chat_dialog.rs:712
+msgid "Copy the message text"
+msgstr "Mesaj metnini kopyala"
+
+#: app/src/chat_dialog.rs:715 app/src/main.rs:2207 app/src/main.rs:7514
+msgid "&Unsend my last message…"
+msgstr "Son mesajımın gönderimini &geri al…"
+
+#: app/src/chat_dialog.rs:716
+msgid "Remove your newest message in this chat for everyone"
+msgstr "Bu sohbetteki en yeni mesajınızı herkes için kaldırın"
+
+#: app/src/chat_dialog.rs:728 app/src/main.rs:7507
+msgid "Re&act"
+msgstr "Te&pki ver"
+
+#: app/src/chat_dialog.rs:728 app/src/main.rs:7507
+msgid "React to this message"
+msgstr "Bu mesaja tepki ver"
+
+#: app/src/chat_dialog.rs:755
+msgid "Refreshing…"
+msgstr "Yenileniyor…"
+
+#: app/src/chat_dialog.rs:766
+msgid "Loading more…"
+msgstr "Daha fazla yükleniyor…"
+
+#: app/src/chat_dialog.rs:772
+msgid "Loading all messages…"
+msgstr "Tüm mesajlar yükleniyor…"
+
+#: app/src/chat_dialog.rs:780 app/src/main.rs:6800
+msgid "No files are attached."
+msgstr "Ekli dosya yok."
+
+#: app/src/chat_dialog.rs:792 app/src/chat_dialog.rs:803 app/src/main.rs:6714
+#: app/src/main.rs:6807
+#, rust-format
+msgid "{n} file attached"
+msgid_plural "{n} files attached"
+msgstr[0] "{n} dosya eklendi"
+
+#: app/src/chat_dialog.rs:831
+msgid "Voice message"
+msgstr "Sesli mesaj"
+
+#: app/src/chat_dialog.rs:901 crates/core/src/chat_voice.rs:173
+msgid "Messenger returned an unreadable response. Refresh the chat to reconnect."
+msgstr "Messenger okunamayan bir yanıt döndürdü. Yeniden bağlanmak için sohbeti yenileyin."
+
+#: app/src/chat_dialog.rs:964
+msgid "Recording. Activate Stop recording when finished."
+msgstr "Kaydediliyor. Bitirdiğinizde Kaydı durdur'u etkinleştirin."
+
+#: app/src/chat_dialog.rs:968
+msgid "Recording ready. Activate Send voice message or Discard recording."
+msgstr "Kayıt hazır. Sesli mesaj gönder'i veya Kaydı sil'i etkinleştirin."
+
+#: app/src/chat_dialog.rs:975
+msgid "Recording discarded."
+msgstr "Kayıt silindi."
+
+#: app/src/chat_dialog.rs:981
+msgid "Voice message sent."
+msgstr "Sesli mesaj gönderildi."
+
+#: app/src/chat_dialog.rs:1071
+#, rust-format
+msgid "{name}: {n} message."
+msgid_plural "{name}: {n} messages."
+msgstr[0] "{name}: {n} mesaj."
+
+#: app/src/chat_dialog.rs:1077
+msgid "All messages are loaded."
+msgstr "Tüm mesajlar yüklendi."
+
+#: app/src/chat_dialog.rs:1080
+msgid "Loading stopped before the start of the conversation."
+msgstr "Yükleme, konuşmanın başlangıcından önce durdu."
+
+#: app/src/chat_dialog.rs:1095 crates/core/src/chat_voice.rs:365
+msgid "Messenger is locked. Close this window and use Chat, Unlock encrypted chats, then reopen the chat."
+msgstr "Messenger kilitli. Bu pencereyi kapatın ve Sohbet, Şifreli sohbetlerin kilidini aç seçeneğini kullanın, ardından sohbeti yeniden açın."
+
+#: app/src/chat_dialog.rs:1098
+#, rust-format
+msgid "Messages could not load: {error}"
+msgstr "Mesajlar yüklenemedi: {error}"
+
+#: app/src/chat_dialog.rs:1115
+msgid "Calling. Activate Hang up to end the call."
+msgstr "Arama sürüyor. Aramayı bitirmek için Aramayı bitir'i etkinleştirin."
+
+#: app/src/chat_dialog.rs:1119
+msgid "Call declined."
+msgstr "Arama reddedildi."
+
+#: app/src/chat_dialog.rs:1123 app/src/chat_dialog.rs:1131
+msgid "Call ended."
+msgstr "Arama sona erdi."
+
+#: app/src/chat_dialog.rs:1139
+msgid "Call connected."
+msgstr "Arama bağlandı."
+
+#: app/src/chat_dialog.rs:1154
+#, rust-format
+msgid "Incoming video call. {text}"
+msgstr "Gelen görüntülü arama. {text}"
+
+#: app/src/chat_dialog.rs:1156
+#, rust-format
+msgid "Incoming call. {text}"
+msgstr "Gelen arama. {text}"
+
+#: app/src/chat_dialog.rs:1163
+msgid "Activate Answer call or Decline call."
+msgstr "Aramayı yanıtla'yı veya Aramayı reddet'i etkinleştirin."
+
+#: app/src/chat_dialog.rs:1167
+msgid "The call stopped ringing."
+msgstr "Arama çalmayı bıraktı."
+
+#: app/src/chat_dialog.rs:1177
+#, rust-format
+msgid "{name} (admin)"
+msgstr "{name} (yönetici)"
+
+#: app/src/chat_dialog.rs:1191
+#, rust-format
+msgid "Members of {name}"
+msgstr "{name} üyeleri"
+
+#: app/src/chat_dialog.rs:1197 app/src/group_dialog.rs:259
+msgid "&Members"
+msgstr "&Üyeler"
+
+#: app/src/chat_dialog.rs:1199
+msgid "Members of this group chat"
+msgstr "Bu grup sohbetinin üyeleri"
+
+#: app/src/chat_dialog.rs:1214
+#, rust-format
+msgid "{count} members."
+msgstr "{count} üye."
+
+#: app/src/chat_dialog.rs:1218 app/src/group_dialog.rs:1100
+#, rust-format
+msgid "Members could not load: {error}"
+msgstr "Üyeler yüklenemedi: {error}"
+
+#: app/src/chat_dialog.rs:1237
+msgid "Message sent."
+msgstr "Mesaj gönderildi."
+
+#: app/src/chat_dialog.rs:1244
+#, rust-format
+msgid "Could not send: {error} Your attachments are kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit."
+msgstr "Gönderilemedi: {error} Ekleriniz korunuyor. Örneğin Messenger'ın 25 MB sınırını aşan bir dosyayı kaldırmak için Ekler düğmesini kullanın."
+
+#: app/src/chat_dialog.rs:1248
+#, rust-format
+msgid "Could not send: {error}"
+msgstr "Gönderilemedi: {error}"
+
+#: app/src/chat_dialog.rs:1261
+msgid "Message removed."
+msgstr "Mesaj kaldırıldı."
+
+#: app/src/chat_dialog.rs:1265
+#, rust-format
+msgid "Could not unsend: {error}"
+msgstr "Gönderim geri alınamadı: {error}"
+
+#: app/src/chat_dialog.rs:1279 app/src/main.rs:4968 app/src/main.rs:5257
+#: app/src/post_dialog.rs:1833
+msgid "Reaction set."
+msgstr "Tepki ayarlandı."
+
+#: app/src/chat_dialog.rs:1280
+#, rust-format
+msgid "Reaction could not be set: {error}"
+msgstr "Tepki ayarlanamadı: {error}"
+
+#: app/src/comment_identity_dialog.rs:26 app/src/comment_identity_dialog.rs:126
+#: app/src/post_dialog.rs:1108 app/src/post_dialog.rs:1110
+msgid "Comment identity"
+msgstr "Yorum kimliği"
+
+#: app/src/comment_identity_dialog.rs:32
+msgid "Identity &details"
+msgstr "Kimlik &ayrıntıları"
+
+#: app/src/comment_identity_dialog.rs:35
+msgid "Identity details"
+msgstr "Kimlik ayrıntıları"
+
+#: app/src/comment_identity_dialog.rs:47
+msgid "Identity or &action"
+msgstr "Kimlik veya &eylem"
+
+#: app/src/comment_identity_dialog.rs:50
+msgid "Identity or action"
+msgstr "Kimlik veya eylem"
+
+#: app/src/comment_identity_dialog.rs:51 app/src/main.rs:6414
+#: app/src/main.rs:6465
+msgid "Choose an action"
+msgstr "Bir eylem seçin"
+
+#: app/src/comment_identity_dialog.rs:60
+#, rust-format
+msgid "{identity} (current, unavailable)"
+msgstr "{identity} (geçerli, kullanılamıyor)"
+
+#: app/src/comment_identity_dialog.rs:61
+#, rust-format
+msgid "{identity} (unavailable)"
+msgstr "{identity} (kullanılamıyor)"
+
+#: app/src/comment_identity_dialog.rs:76 app/src/participation_dialog.rs:49
+msgid "Choose an answer"
+msgstr "Bir yanıt seçin"
+
+#: app/src/comment_identity_dialog.rs:105
+msgid "Continue changes your Facebook identity or completes its setup. Your comment draft is kept."
+msgstr "Devam, Facebook kimliğinizi değiştirir veya kurulumunu tamamlar. Yorum taslağınız korunur."
+
+#: app/src/comment_identity_dialog.rs:108 app/src/media_post_dialog.rs:155
+msgid "&Continue"
+msgstr "&Devam et"
+
+#: app/src/comment_identity_dialog.rs:110 app/src/create_group_dialog.rs:50
+#: app/src/group_picker.rs:185 app/src/invite_dialog.rs:48 app/src/main.rs:8057
+#: app/src/main.rs:8059 app/src/media_post_dialog.rs:156
+#: app/src/participation_dialog.rs:88 app/src/settings_dialog.rs:206
+#: app/src/shortcuts_dialog.rs:484 app/src/update.rs:100
+msgid "Cancel"
+msgstr "İptal"
+
+#: app/src/comment_identity_dialog.rs:126
+msgid "Choose an action before continuing."
+msgstr "Devam etmeden önce bir eylem seçin."
+
+#: app/src/create_group_dialog.rs:22 app/src/create_group_dialog.rs:76
+#: app/src/main.rs:5438 app/src/main.rs:5446 app/src/main.rs:5448
+msgid "New group"
+msgstr "Yeni grup"
+
+#: app/src/create_group_dialog.rs:28
+msgid "Group &name"
+msgstr "Grup &adı"
+
+#: app/src/create_group_dialog.rs:30
+msgid "Group name"
+msgstr "Grup adı"
+
+#: app/src/create_group_dialog.rs:32
+msgid "Group &privacy"
+msgstr "Grup &gizliliği"
+
+#: app/src/create_group_dialog.rs:34
+msgid "Group privacy"
+msgstr "Grup gizliliği"
+
+#: app/src/create_group_dialog.rs:35 app/src/main.rs:7680
+msgid "Public"
+msgstr "Herkese açık"
+
+#: app/src/create_group_dialog.rs:36
+msgid "Private"
+msgstr "Özel"
+
+#: app/src/create_group_dialog.rs:39
+msgid "Private group &visibility"
+msgstr "Özel grup &görünürlüğü"
+
+#: app/src/create_group_dialog.rs:41
+msgid "Private group visibility"
+msgstr "Özel grup görünürlüğü"
+
+#: app/src/create_group_dialog.rs:42
+msgid "Visible"
+msgstr "Görünür"
+
+#: app/src/create_group_dialog.rs:43
+msgid "Hidden"
+msgstr "Gizli"
+
+#: app/src/create_group_dialog.rs:46
+msgid "Visible groups can be found in search. Hidden groups can only be found by members and invited people."
+msgstr "Görünür gruplar aramada bulunabilir. Gizli gruplar yalnızca üyeler ve davet edilen kişiler tarafından bulunabilir."
+
+#: app/src/create_group_dialog.rs:49
+msgid "&Create group"
+msgstr "Grup &oluştur"
+
+#: app/src/create_group_dialog.rs:75
+msgid "Enter a group name of up to 75 characters and choose its privacy."
+msgstr "En fazla 75 karakterlik bir grup adı girin ve gizliliğini seçin."
+
+#: app/src/group_dialog.rs:186 app/src/group_dialog.rs:407
+msgid "This member row has no profile link."
+msgstr "Bu üye satırının profil bağlantısı yok."
+
+#: app/src/group_dialog.rs:188
+msgid "This member row has no name, so its chat cannot open."
+msgstr "Bu üye satırının adı yok, bu yüzden sohbeti açılamaz."
+
+#: app/src/group_dialog.rs:194
+msgid "This member row has no profile link, so a friend request cannot be sent."
+msgstr "Bu üye satırının profil bağlantısı yok, bu yüzden arkadaşlık isteği gönderilemez."
+
+#: app/src/group_dialog.rs:197 app/src/main.rs:6194
+#, rust-format
+msgid "Sending a friend request to {name}…"
+msgstr "{name} kişisine arkadaşlık isteği gönderiliyor…"
+
+#: app/src/group_dialog.rs:206
+msgid "This member row has no link to open."
+msgstr "Bu üye satırının açılacak bir bağlantısı yok."
+
+#: app/src/group_dialog.rs:212
+msgid "This member row has no name, so its actions cannot open."
+msgstr "Bu üye satırının adı yok, bu yüzden eylemleri açılamaz."
+
+#: app/src/group_dialog.rs:218
+#, rust-format
+msgid "Manage member: {name}"
+msgstr "Üyeyi yönet: {name}"
+
+#: app/src/group_dialog.rs:240
+msgid "A group window is already open. Close it to open another group."
+msgstr "Bir grup penceresi zaten açık. Başka bir grup açmak için onu kapatın."
+
+#: app/src/group_dialog.rs:246
+msgid "This group row has no link, so its window cannot open."
+msgstr "Bu grup satırının bağlantısı yok, bu yüzden penceresi açılamaz."
+
+#: app/src/group_dialog.rs:250
+#, rust-format
+msgid "Group: {name}"
+msgstr "Grup: {name}"
+
+#: app/src/group_dialog.rs:256
+msgid "&Posts"
+msgstr "&Gönderiler"
+
+#: app/src/group_dialog.rs:258
+msgid "Posts in this group. Enter opens the selected post"
+msgstr "Bu gruptaki gönderiler. Enter seçili gönderiyi açar"
+
+#: app/src/group_dialog.rs:262
+msgid "Members of this group. Applications or Shift+F10 for profile, message, friend and admin actions"
+msgstr "Bu grubun üyeleri. Profil, mesaj, arkadaşlık ve yönetici eylemleri için Applications veya Shift+F10"
+
+#: app/src/group_dialog.rs:264
+msgid "&Photos"
+msgstr "&Fotoğraflar"
+
+#: app/src/group_dialog.rs:266
+msgid "Photos in this group. Enter opens the selected photo"
+msgstr "Bu gruptaki fotoğraflar. Enter seçili fotoğrafı açar"
+
+#: app/src/group_dialog.rs:268 app/src/group_dialog.rs:273
+msgid "Group status"
+msgstr "Grup durumu"
+
+#: app/src/group_dialog.rs:275
+msgid "Loading posts and members…"
+msgstr "Gönderiler ve üyeler yükleniyor…"
+
+#: app/src/group_dialog.rs:276
+msgid "&New post"
+msgstr "&Yeni gönderi"
+
+#: app/src/group_dialog.rs:277
+msgid "Copy photo &link"
+msgstr "Fotoğraf &bağlantısını kopyala"
+
+#: app/src/group_dialog.rs:280 app/src/main.rs:7548
+#: app/src/shortcuts_dialog.rs:185
+msgid "Cate&gories…"
+msgstr "Kate&goriler…"
+
+#: app/src/group_dialog.rs:282
+msgid "Man&age group…"
+msgstr "Grubu yö&net…"
+
+#: app/src/group_dialog.rs:424 app/src/post_dialog.rs:1457
+msgid "View &profile"
+msgstr "&Profili görüntüle"
+
+#: app/src/group_dialog.rs:425
+msgid "Open this member's profile"
+msgstr "Bu üyenin profilini aç"
+
+#: app/src/group_dialog.rs:429 app/src/main.rs:7336 app/src/main.rs:7453
+#: app/src/main.rs:7550
+msgid "&Message"
+msgstr "&Mesaj"
+
+#: app/src/group_dialog.rs:430
+msgid "Chat with this member"
+msgstr "Bu üyeyle sohbet et"
+
+#: app/src/group_dialog.rs:432 app/src/main.rs:7337 app/src/main.rs:7454
+#: app/src/main.rs:7551
+msgid "Chat wit&h this person"
+msgstr "Bu kişiyle so&hbet et"
+
+#: app/src/group_dialog.rs:432
+msgid "Open a chat window with this member"
+msgstr "Bu üyeyle bir sohbet penceresi aç"
+
+#: app/src/group_dialog.rs:433 app/src/main.rs:7338 app/src/main.rs:7455
+#: app/src/main.rs:7464 app/src/main.rs:7475 app/src/main.rs:7512
+#: app/src/main.rs:7552
+msgid "&Voice call"
+msgstr "&Sesli arama"
+
+#: app/src/group_dialog.rs:433
+msgid "Call this member"
+msgstr "Bu üyeyi ara"
+
+#: app/src/group_dialog.rs:434 app/src/main.rs:7339 app/src/main.rs:7456
+#: app/src/main.rs:7465 app/src/main.rs:7476 app/src/main.rs:7513
+#: app/src/main.rs:7553
+msgid "Vid&eo call"
+msgstr "G&örüntülü arama"
+
+#: app/src/group_dialog.rs:434
+msgid "Video call this member"
+msgstr "Bu üyeyi görüntülü ara"
+
+#: app/src/group_dialog.rs:437 app/src/main.rs:7342 app/src/main.rs:7523
+#: app/src/main.rs:7554 app/src/post_dialog.rs:1465
+msgid "Add &friend"
+msgstr "&Arkadaş ekle"
+
+#: app/src/group_dialog.rs:438
+msgid "Send this member a friend request"
+msgstr "Bu üyeye arkadaşlık isteği gönder"
+
+#: app/src/group_dialog.rs:442
+msgid "Open on &Facebook"
+msgstr "&Facebook'ta aç"
+
+#: app/src/group_dialog.rs:443
+msgid "Open this member's profile on the web"
+msgstr "Bu üyenin profilini web'de aç"
+
+#: app/src/group_dialog.rs:447
+msgid "Mana&ge member…"
+msgstr "Üyeyi yö&net…"
+
+#: app/src/group_dialog.rs:448
+msgid "Facebook's own actions for this member: make or remove admin or moderator, remove, mute or block"
+msgstr "Facebook'un bu üye için kendi eylemleri: yönetici veya moderatör yap ya da kaldır, çıkar, sessize al veya engelle"
+
+#: app/src/group_dialog.rs:476 app/src/main.rs:2181 app/src/main.rs:7413
+msgid "Author &profile"
+msgstr "Yazar &profili"
+
+#: app/src/group_dialog.rs:477 app/src/main.rs:2182 app/src/main.rs:7414
+msgid "Author's p&osts"
+msgstr "Yazarın g&önderileri"
+
+#: app/src/group_dialog.rs:478 app/src/main.rs:7415
+msgid "&Message author"
+msgstr "Yazara &mesaj gönder"
+
+#: app/src/group_dialog.rs:479 app/src/main.rs:7416
+msgid "Chat with au&thor"
+msgstr "Yazarla soh&bet et"
+
+#: app/src/group_dialog.rs:480 app/src/main.rs:7417
+msgid "&Voice call author"
+msgstr "Yazarı &sesli ara"
+
+#: app/src/group_dialog.rs:481 app/src/main.rs:7418
+msgid "Vid&eo call author"
+msgstr "Yazarı g&örüntülü ara"
+
+#: app/src/group_dialog.rs:483 app/src/main.rs:7327 app/src/main.rs:7345
+#: app/src/main.rs:7355 app/src/main.rs:7367 app/src/main.rs:7420
+#: app/src/main.rs:7443 app/src/main.rs:7530 app/src/main.rs:7558
+#: app/src/main.rs:7571 app/src/main.rs:7579
+msgid "Cop&y text"
+msgstr "Metni kop&yala"
+
+#: app/src/group_dialog.rs:484 app/src/main.rs:7353 app/src/main.rs:7368
+#: app/src/main.rs:7421 app/src/main.rs:7444 app/src/main.rs:7538
+#: app/src/main.rs:7569 app/src/post_dialog.rs:1534
+msgid "Copy &link"
+msgstr "&Bağlantıyı kopyala"
+
+#: app/src/group_dialog.rs:485 app/src/main.rs:2185 app/src/main.rs:7422
+msgid "Open post on &Facebook (web)"
+msgstr "Gönderiyi &Facebook'ta aç (web)"
+
+#: app/src/group_dialog.rs:521 app/src/main.rs:5241 app/src/main.rs:7672
+msgid "New post"
+msgstr "Yeni gönderi"
+
+#: app/src/group_dialog.rs:521 app/src/main.rs:7672
+msgid "Post text:"
+msgstr "Gönderi metni:"
+
+#: app/src/group_dialog.rs:549 app/src/main.rs:7828
+#, rust-format
+msgid "Manage group: {name}"
+msgstr "Grubu yönet: {name}"
+
+#: app/src/group_dialog.rs:556 app/src/group_dialog.rs:803 app/src/main.rs:7005
+#: app/src/post_dialog.rs:769 app/src/post_dialog.rs:1378
+msgid "Link copied."
+msgstr "Bağlantı kopyalandı."
+
+#: app/src/group_dialog.rs:558 app/src/group_dialog.rs:805 app/src/main.rs:7006
+#: app/src/post_dialog.rs:1381
+msgid "This item has no link to copy."
+msgstr "Bu öğenin kopyalanacak bir bağlantısı yok."
+
+#: app/src/group_dialog.rs:620
+msgid "Load more members"
+msgstr "Daha fazla üye yükle"
+
+#: app/src/group_dialog.rs:621
+msgid "Load more photos"
+msgstr "Daha fazla fotoğraf yükle"
+
+#: app/src/group_dialog.rs:700
+msgid "This photo row has no link, so it cannot be opened."
+msgstr "Bu fotoğraf satırının bağlantısı yok, bu yüzden açılamaz."
+
+#: app/src/group_dialog.rs:797 app/src/main.rs:7001
+msgid "Text copied."
+msgstr "Metin kopyalandı."
+
+#: app/src/group_dialog.rs:857
+#, rust-format
+msgid "{n} post so far"
+msgid_plural "{n} posts so far"
+msgstr[0] "Şu ana kadar {n} gönderi"
+
+#: app/src/group_dialog.rs:859
+#, rust-format
+msgid "{n} post"
+msgid_plural "{n} posts"
+msgstr[0] "{n} gönderi"
+
+#: app/src/group_dialog.rs:862
+msgid "posts loading"
+msgstr "gönderiler yükleniyor"
+
+#: app/src/group_dialog.rs:867
+#, rust-format
+msgid "{n} member so far"
+msgid_plural "{n} members so far"
+msgstr[0] "Şu ana kadar {n} üye"
+
+#: app/src/group_dialog.rs:869
+#, rust-format
+msgid "{n} member"
+msgid_plural "{n} members"
+msgstr[0] "{n} üye"
+
+#: app/src/group_dialog.rs:872
+msgid "members loading"
+msgstr "üyeler yükleniyor"
+
+#: app/src/group_dialog.rs:877
+#, rust-format
+msgid "{n} photo so far"
+msgid_plural "{n} photos so far"
+msgstr[0] "Şu ana kadar {n} fotoğraf"
+
+#: app/src/group_dialog.rs:879
+#, rust-format
+msgid "{n} photo"
+msgid_plural "{n} photos"
+msgstr[0] "{n} fotoğraf"
+
+#: app/src/group_dialog.rs:882
+msgid "photos loading"
+msgstr "fotoğraflar yükleniyor"
+
+#: app/src/group_dialog.rs:886
+#, rust-format
+msgid "{group}: {posts} · {members} · {photos}."
+msgstr "{group}: {posts} · {members} · {photos}."
+
+#: app/src/group_dialog.rs:960
+#, rust-format
+msgid "Photos could not load: {error}"
+msgstr "Fotoğraflar yüklenemedi: {error}"
+
+#: app/src/group_dialog.rs:1075
+#, rust-format
+msgid "Posts could not load: {error}"
+msgstr "Gönderiler yüklenemedi: {error}"
+
+#: app/src/group_dialog.rs:1114 app/src/main.rs:5032
+msgid "Friend request sent."
+msgstr "Arkadaşlık isteği gönderildi."
+
+#: app/src/group_dialog.rs:1116
+#, rust-format
+msgid "Friend request could not be sent: {error}"
+msgstr "Arkadaşlık isteği gönderilemedi: {error}"
+
+#: app/src/group_picker.rs:22 app/src/group_picker.rs:26
+#: app/src/group_picker.rs:100 app/src/group_picker.rs:120
+msgid "Could not load groups. Try again."
+msgstr "Gruplar yüklenemedi. Tekrar deneyin."
+
+#: app/src/group_picker.rs:106
+msgid "Loading your groups…"
+msgstr "Gruplarınız yükleniyor…"
+
+#: app/src/group_picker.rs:145
+msgid "No joined groups were found. Retry to check again."
+msgstr "Katıldığınız grup bulunamadı. Yeniden denemek için Tekrar dene'yi kullanın."
+
+#: app/src/group_picker.rs:148
+#, rust-format
+msgid "{n} group loaded. Load more checks for other groups."
+msgid_plural "{n} groups loaded. Load more checks for other groups."
+msgstr[0] "{n} grup yüklendi. Daha fazla yükle, diğer grupları denetler."
+
+#: app/src/group_picker.rs:159
+#, rust-format
+msgid "Could not load groups: {error}"
+msgstr "Gruplar yüklenemedi: {error}"
+
+#: app/src/group_picker.rs:168
+msgid "Choose a group"
+msgstr "Bir grup seçin"
+
+#: app/src/group_picker.rs:174
+msgid "Your &groups"
+msgstr "&Gruplarınız"
+
+#: app/src/group_picker.rs:176
+msgid "Your groups. Type a name to find it; Enter chooses the selected group"
+msgstr "Gruplarınız. Bulmak için bir ad yazın; Enter seçili grubu seçer"
+
+#: app/src/group_picker.rs:177 app/src/group_picker.rs:179
+msgid "Group loading status"
+msgstr "Grup yükleme durumu"
+
+#: app/src/group_picker.rs:181
+msgid "&Choose group"
+msgstr "&Grup seç"
+
+#: app/src/group_picker.rs:183
+msgid "&Load more groups"
+msgstr "&Daha fazla grup yükle"
+
+#: app/src/group_picker.rs:184
+msgid "&Retry"
+msgstr "&Tekrar dene"
+
+#: app/src/group_picker.rs:205
+msgid "The Facebook backend is not installed."
+msgstr "Facebook arka ucu kurulu değil."
+
+#: app/src/invite_dialog.rs:22 app/src/invite_dialog.rs:68
+#: app/src/invite_dialog.rs:77 app/src/main.rs:5466 app/src/main.rs:5471
+msgid "Invite friends"
+msgstr "Arkadaşları davet et"
+
+#: app/src/invite_dialog.rs:30
+msgid "Enter the full name of each friend to invite, one per line."
+msgstr "Davet edilecek her arkadaşın tam adını, her satıra bir tane olacak şekilde girin."
+
+#: app/src/invite_dialog.rs:37
+msgid "Friends to invite, one per line"
+msgstr "Davet edilecek arkadaşlar, her satıra bir tane"
+
+#: app/src/invite_dialog.rs:39
+msgid "Names are matched exactly. If a name does not match exactly one friend, no invitations are sent."
+msgstr "Adlar tam olarak eşleştirilir. Bir ad tam olarak bir arkadaşla eşleşmezse davet gönderilmez."
+
+#: app/src/invite_dialog.rs:44
+msgid "&Send invitations"
+msgstr "Davetleri &gönder"
+
+#: app/src/invite_dialog.rs:67
+msgid "Enter at least one friend name, one per line."
+msgstr "Her satıra bir tane olmak üzere en az bir arkadaş adı girin."
+
+#: app/src/invite_dialog.rs:76
+msgid "Invite at most 50 friends at once; split the list into smaller batches."
+msgstr "Tek seferde en fazla 50 arkadaş davet edin; listeyi daha küçük gruplara bölün."
+
+#: app/src/main.rs:199
+msgid "React: like"
+msgstr "Tepki: beğen"
+
+#: app/src/main.rs:200
+msgid "React: love"
+msgstr "Tepki: muhteşem"
+
+#: app/src/main.rs:201
+msgid "React: care"
+msgstr "Tepki: önemse"
+
+#: app/src/main.rs:202
+msgid "React: haha"
+msgstr "Tepki: haha"
+
+#: app/src/main.rs:203
+msgid "React: wow"
+msgstr "Tepki: inanılmaz"
+
+#: app/src/main.rs:204
+msgid "React: sad"
+msgstr "Tepki: üzgün"
+
+#: app/src/main.rs:205
+msgid "React: angry"
+msgstr "Tepki: kızgın"
+
+#: app/src/main.rs:206
+msgid "React: none"
+msgstr "Tepki: yok"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src/main.rs:216
+msgid "like"
+msgstr "beğen"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src/main.rs:218
+msgid "love"
+msgstr "muhteşem"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src/main.rs:220
+msgid "care"
+msgstr "önemse"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src/main.rs:222
+msgid "haha"
+msgstr "haha"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src/main.rs:224
+msgid "wow"
+msgstr "inanılmaz"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src/main.rs:226
+msgid "sad"
+msgstr "üzgün"
+
+#. TRANSLATORS: a reaction name in a list of reactions (lower case in English).
+#: app/src/main.rs:228
+msgid "angry"
+msgstr "kızgın"
+
+#. TRANSLATORS: the choice that removes your reaction, in a list of reactions.
+#: app/src/main.rs:230
+msgid "none"
+msgstr "yok"
+
+#: app/src/main.rs:238 app/src/main.rs:239
+msgid "&React"
+msgstr "&Tepki ver"
+
+#: app/src/main.rs:253 app/src/post_dialog.rs:79
+msgid "Remove reaction"
+msgstr "Tepkiyi kaldır"
+
+#: app/src/main.rs:338 app/src/main.rs:850 app/src/main.rs:7097
+msgid "News feed"
+msgstr "Haber kaynağı"
+
+#: app/src/main.rs:339 app/src/main.rs:856 app/src/main.rs:7103
+msgid "Feeds (most recent)"
+msgstr "Akışlar (en güncel)"
+
+#: app/src/main.rs:341 app/src/main.rs:851 app/src/main.rs:7098
+msgid "Notifications"
+msgstr "Bildirimler"
+
+#: app/src/main.rs:343 app/src/main.rs:853 app/src/main.rs:7100
+msgid "My posts"
+msgstr "Gönderilerim"
+
+#: app/src/main.rs:344 app/src/main.rs:854 app/src/main.rs:7101
+msgid "Chats"
+msgstr "Sohbetler"
+
+#: app/src/main.rs:345 app/src/main.rs:7111
+msgid "Archived chats"
+msgstr "Arşivlenen sohbetler"
+
+#: app/src/main.rs:346 app/src/main.rs:7112
+msgid "Active contacts"
+msgstr "Aktif kişiler"
+
+#: app/src/main.rs:347 app/src/main.rs:7113
+msgid "Pokes"
+msgstr "Dürtmeler"
+
+#: app/src/main.rs:348
+msgid "My groups"
+msgstr "Gruplarım"
+
+#: app/src/main.rs:349 app/src/main.rs:858 app/src/main.rs:7105
+#: app/src/main.rs:7999
+msgid "Marketplace"
+msgstr "Marketplace"
+
+#: app/src/main.rs:351 app/src/main.rs:860 app/src/main.rs:7107
+#: app/src/main.rs:7995
+msgid "Pages"
+msgstr "Sayfalar"
+
+#: app/src/main.rs:352 app/src/main.rs:861 app/src/main.rs:7108
+#: app/src/main.rs:7996
+msgid "Places"
+msgstr "Yerler"
+
+#: app/src/main.rs:353 app/src/main.rs:862 app/src/main.rs:7109
+msgid "Saved posts"
+msgstr "Kaydedilen gönderiler"
+
+#: app/src/main.rs:354
+msgid "Search results"
+msgstr "Arama sonuçları"
+
+#: app/src/main.rs:355 crates/core/src/i18n.rs:167
+#, rust-format
+msgid "Posts by {who}"
+msgstr "{who} tarafından gönderiler"
+
+#: app/src/main.rs:356
+#, rust-format
+msgid "Friends of {who}"
+msgstr "{who} kişisinin arkadaşları"
+
+#: app/src/main.rs:357
+#, rust-format
+msgid "Posts in group {group}"
+msgstr "{group} grubundaki gönderiler"
+
+#: app/src/main.rs:358 app/src/post_dialog.rs:1022
+msgid "Post and comments"
+msgstr "Gönderi ve yorumlar"
+
+#: app/src/main.rs:359 crates/core/src/posts.rs:138
+#, rust-format
+msgid "Profile of {who}"
+msgstr "{who} profili"
+
+#: app/src/main.rs:360
+#, rust-format
+msgid "Chat with {name}"
+msgstr "{name} ile sohbet"
+
+#: app/src/main.rs:837
+msgid "Ready. Pick a view to start."
+msgstr "Hazır. Başlamak için bir görünüm seçin."
+
+#: app/src/main.rs:839
+msgid "Setting up the Facebook backend…"
+msgstr "Facebook arka ucu kuruluyor…"
+
+#: app/src/main.rs:847
+msgid "Views"
+msgstr "Görünümler"
+
+#: app/src/main.rs:855 app/src/main.rs:7102 app/src/main.rs:7680
+#: app/src/main.rs:7997
+msgid "Groups"
+msgstr "Gruplar"
+
+#: app/src/main.rs:868
+msgid "Items"
+msgstr "Öğeler"
+
+#: app/src/main.rs:874
+msgid "Lin&ks in selected item"
+msgstr "Seçili öğedeki bağ&lantılar"
+
+#: app/src/main.rs:879
+msgid "Links in selected item. Enter opens the selected link in your browser"
+msgstr "Seçili öğedeki bağlantılar. Enter seçili bağlantıyı tarayıcınızda açar"
+
+#: app/src/main.rs:881
+msgid "Open selected &link"
+msgstr "Seçili &bağlantıyı aç"
+
+#: app/src/main.rs:885
+msgid "Details"
+msgstr "Ayrıntılar"
+
+#: app/src/main.rs:892
+msgid "Refresh (F5)"
+msgstr "Yenile (F5)"
+
+#: app/src/main.rs:894
+msgid "Open / read full post and links"
+msgstr "Gönderinin tamamını ve bağlantıları aç / oku"
+
+#: app/src/main.rs:896 app/src/main.rs:5264 app/src/main.rs:6046
+#: app/src/main.rs:6052 app/src/main.rs:7227 app/src/post_dialog.rs:1127
+#: crates/core/src/fb.rs:85
+msgid "React"
+msgstr "Tepki ver"
+
+#: app/src/main.rs:897 app/src/main.rs:6103 app/src/main.rs:6110
+msgid "Comment"
+msgstr "Yorum yap"
+
+#: app/src/main.rs:898
+msgid "Profile"
+msgstr "Profil"
+
+#: app/src/main.rs:900 app/src/main.rs:916
+msgid "Message"
+msgstr "Mesaj"
+
+#: app/src/main.rs:901 app/src/main.rs:6682 app/src/main.rs:6688
+msgid "Delete post"
+msgstr "Gönderiyi sil"
+
+#: app/src/main.rs:920
+msgid "Attach files"
+msgstr "Dosya ekle"
+
+#: app/src/main.rs:922 app/src/main.rs:6813
+#, rust-format
+msgid "Attachments ({count})"
+msgstr "Ekler ({count})"
+
+#: app/src/main.rs:924 app/src/main.rs:6815
+#, rust-format
+msgid "Attachments, {n} attached"
+msgid_plural "Attachments, {n} attached"
+msgstr[0] "Ekler, {n} eklendi"
+
+#: app/src/main.rs:925 app/src/main.rs:6903
+msgid "Send"
+msgstr "Gönder"
+
+#: app/src/main.rs:995
+msgid "Show / hide BlindFB"
+msgstr "BlindFB'yi göster / gizle"
+
+#: app/src/main.rs:997
+msgid "Exit BlindFB"
+msgstr "BlindFB'den çık"
+
+#: app/src/main.rs:1084
+msgid "Checking the Facebook backend…"
+msgstr "Facebook arka ucu denetleniyor…"
+
+#: app/src/main.rs:1386
+msgid "Working…"
+msgstr "Çalışılıyor…"
+
+#: app/src/main.rs:1560 app/src/main.rs:1572 app/src/main.rs:1647
+#: app/src/main.rs:1660 app/src/main.rs:1721 app/src/main.rs:1727
+#: app/src/main.rs:1736 app/src/main.rs:1741 app/src/main.rs:1745
+#: app/src/main.rs:1751 app/src/main.rs:1755 app/src/main.rs:1759
+#: app/src/main.rs:1763 app/src/main.rs:1767 app/src/main.rs:1771
+#: app/src/main.rs:1775 app/src/main.rs:1779 app/src/main.rs:1791
+#: app/src/main.rs:1795
+msgid "The Facebook backend is not installed"
+msgstr "Facebook arka ucu kurulu değil"
+
+#: app/src/main.rs:1595 app/src/main.rs:1626
+msgid "The Facebook backend is unavailable."
+msgstr "Facebook arka ucu kullanılamıyor."
+
+#: app/src/main.rs:1596 app/src/main.rs:4248 app/src/photo_viewer.rs:275
+msgid "To describe a photo, first add your OpenRouter API key under File, Settings."
+msgstr "Bir fotoğrafı betimlemek için önce Dosya, Ayarlar altından OpenRouter API anahtarınızı ekleyin."
+
+#: app/src/main.rs:1681
+msgid "the backend is not installed yet"
+msgstr "arka uç henüz kurulu değil"
+
+#: app/src/main.rs:1698
+msgid "the fb backend is not installed — use Backend → Install or update backend"
+msgstr "fb arka ucu kurulu değil — Arka Uç → Arka ucu kur veya güncelle seçeneğini kullanın"
+
+#: app/src/main.rs:1833
+msgid "install the browser first"
+msgstr "önce tarayıcıyı kurun"
+
+#: app/src/main.rs:1951 app/src/main.rs:1952
+msgid "Hide to system &tray"
+msgstr "Sistem &tepsisine gizle"
+
+#: app/src/main.rs:1965 app/src/main.rs:1989
+msgid "Show/hide hotkey"
+msgstr "Göster/gizle kısayolu"
+
+#: app/src/main.rs:1966 app/src/main.rs:2055
+msgid "Pick the shortcut that hides and restores BlindFB, or turn it off"
+msgstr "BlindFB'yi gizleyen ve geri getiren kısayolu seçin veya kapatın"
+
+#: app/src/main.rs:1984
+#, rust-format
+msgid "Show/hide hotkey: {label}"
+msgstr "Göster/gizle kısayolu: {label}"
+
+#: app/src/main.rs:1985
+msgid "Show/hide hotkey off."
+msgstr "Göster/gizle kısayolu kapalı."
+
+#: app/src/main.rs:2012
+msgid "Open Facebook &link…"
+msgstr "Facebook &bağlantısını aç…"
+
+#: app/src/main.rs:2013
+msgid "Open a Facebook post, video or reel link"
+msgstr "Bir Facebook gönderisi, videosu veya reels bağlantısını açın"
+
+#: app/src/main.rs:2015
+msgid "&New post…"
+msgstr "&Yeni gönderi…"
+
+#: app/src/main.rs:2015
+msgid "Write a new post"
+msgstr "Yeni bir gönderi yazın"
+
+#: app/src/main.rs:2018
+msgid "New post with &media…"
+msgstr "&Medyalı yeni gönderi…"
+
+#: app/src/main.rs:2019
+msgid "Write a post with photos and videos attached"
+msgstr "Fotoğraf ve video ekli bir gönderi yazın"
+
+#: app/src/main.rs:2023
+msgid "New &group…"
+msgstr "Yeni &grup…"
+
+#: app/src/main.rs:2024
+msgid "Create a Facebook group"
+msgstr "Bir Facebook grubu oluşturun"
+
+#: app/src/main.rs:2028
+msgid "Sell on &Marketplace…"
+msgstr "&Marketplace'te satış yap…"
+
+#: app/src/main.rs:2029
+msgid "Create a Marketplace listing with photos or video"
+msgstr "Fotoğraf veya videolu bir Marketplace ilanı oluşturun"
+
+#: app/src/main.rs:2033
+msgid "&Search Facebook…"
+msgstr "Facebook'ta &ara…"
+
+#: app/src/main.rs:2034
+msgid "Search everything: posts, people, friends, photos, videos, pages, places, groups, events and Marketplace"
+msgstr "Her şeyi arayın: gönderiler, kişiler, arkadaşlar, fotoğraflar, videolar, sayfalar, yerler, gruplar, etkinlikler ve Marketplace"
+
+#: app/src/main.rs:2038
+msgid "&OCR an image…"
+msgstr "Bir görüntüyü &OCR'den geçirin…"
+
+#: app/src/main.rs:2039
+msgid "Read the text in an image file with the operating system's OCR engine"
+msgstr "Bir görüntü dosyasındaki metni işletim sisteminin OCR motoruyla okuyun"
+
+#: app/src/main.rs:2043
+msgid "Check for &updates…"
+msgstr "&Güncellemeleri denetle…"
+
+#: app/src/main.rs:2044
+msgid "Check for a newer BlindFB"
+msgstr "Daha yeni bir BlindFB sürümünü denetleyin"
+
+#: app/src/main.rs:2050
+msgid "Hide BlindFB to the system tray; the tray icon or its menu brings it back"
+msgstr "BlindFB'yi sistem tepsisine gizleyin; tepsi simgesi veya menüsü onu geri getirir"
+
+#: app/src/main.rs:2054
+msgid "Show/hide &hotkey…"
+msgstr "Göster/gizle &kısayolu…"
+
+#: app/src/main.rs:2059
+msgid "&Keyboard shortcuts…"
+msgstr "&Klavye kısayolları…"
+
+#: app/src/main.rs:2060
+msgid "Give any command a shortcut, or change or remove one"
+msgstr "Herhangi bir komuta kısayol verin veya bir kısayolu değiştirin ya da kaldırın"
+
+#: app/src/main.rs:2064
+msgid "&Settings…"
+msgstr "&Ayarlar…"
+
+#: app/src/main.rs:2065
+msgid "Your own OpenRouter API key and the model for image descriptions"
+msgstr "Kendi OpenRouter API anahtarınız ve görüntü betimlemeleri için model"
+
+#: app/src/main.rs:2067
+msgid "Close BlindFB"
+msgstr "BlindFB'yi kapat"
+
+#: app/src/main.rs:2067
+msgid "E&xit"
+msgstr "Çı&kış"
+
+#: app/src/main.rs:2071
+msgid "News &feed"
+msgstr "Haber &kaynağı"
+
+#: app/src/main.rs:2071
+msgid "Your news feed"
+msgstr "Haber kaynağınız"
+
+#: app/src/main.rs:2072
+msgid "&Notifications"
+msgstr "&Bildirimler"
+
+#: app/src/main.rs:2072
+msgid "Your notifications"
+msgstr "Bildirimleriniz"
+
+#: app/src/main.rs:2073
+msgid "Fr&iends"
+msgstr "Ar&kadaşlar"
+
+#: app/src/main.rs:2073
+msgid "Your friends list"
+msgstr "Arkadaş listeniz"
+
+#: app/src/main.rs:2074
+msgid "&My posts"
+msgstr "&Gönderilerim"
+
+#: app/src/main.rs:2074
+msgid "Posts on your own profile"
+msgstr "Kendi profilinizdeki gönderiler"
+
+#: app/src/main.rs:2075
+msgid "&Chats"
+msgstr "&Sohbetler"
+
+#: app/src/main.rs:2075
+msgid "Messenger chats"
+msgstr "Messenger sohbetleri"
+
+#: app/src/main.rs:2076
+msgid "&Groups"
+msgstr "&Gruplar"
+
+#: app/src/main.rs:2076
+msgid "Groups you belong to"
+msgstr "Üyesi olduğunuz gruplar"
+
+#: app/src/main.rs:2079
+msgid "Feeds (most &recent)"
+msgstr "Akışlar (en gü&ncel)"
+
+#: app/src/main.rs:2080
+msgid "Newest posts from followed friends, pages and groups"
+msgstr "Takip edilen arkadaşlar, sayfalar ve gruplardan en yeni gönderiler"
+
+#: app/src/main.rs:2084
+msgid "Re&els"
+msgstr "Re&els"
+
+#: app/src/main.rs:2085
+msgid "Browse reels with the accessible player"
+msgstr "Reels'e erişilebilir oynatıcıyla göz atın"
+
+#: app/src/main.rs:2089
+msgid "&Marketplace"
+msgstr "&Marketplace"
+
+#: app/src/main.rs:2090
+msgid "Browse Marketplace listings"
+msgstr "Marketplace ilanlarına göz atın"
+
+#: app/src/main.rs:2092
+msgid "&Events"
+msgstr "&Etkinlikler"
+
+#: app/src/main.rs:2092
+msgid "Events from your events page"
+msgstr "Etkinlikler sayfanızdaki etkinlikler"
+
+#: app/src/main.rs:2093
+msgid "Pa&ges"
+msgstr "Say&falar"
+
+#: app/src/main.rs:2093
+msgid "Pages from your pages page"
+msgstr "Sayfalar sayfanızdaki sayfalar"
+
+#: app/src/main.rs:2094
+msgid "P&laces"
+msgstr "Y&erler"
+
+#: app/src/main.rs:2094
+msgid "Places from the places page"
+msgstr "Yerler sayfasındaki yerler"
+
+#: app/src/main.rs:2095
+msgid "Posts you saved on Facebook"
+msgstr "Facebook'ta kaydettiğiniz gönderiler"
+
+#: app/src/main.rs:2095
+msgid "Sa&ved posts"
+msgstr "Kay&dedilen gönderiler"
+
+#: app/src/main.rs:2098
+msgid "&Unread chats only"
+msgstr "&Yalnızca okunmamış sohbetler"
+
+#: app/src/main.rs:2099
+msgid "Chats with unread messages"
+msgstr "Okunmamış mesajları olan sohbetler"
+
+#: app/src/main.rs:2103
+msgid "Archived c&hats"
+msgstr "Arşivlenen so&hbetler"
+
+#: app/src/main.rs:2104
+msgid "Chats you archived in Messenger"
+msgstr "Messenger'da arşivlediğiniz sohbetler"
+
+#: app/src/main.rs:2108
+msgid "&Active contacts"
+msgstr "&Aktif kişiler"
+
+#: app/src/main.rs:2109
+msgid "Contacts Facebook shows as active now or recently"
+msgstr "Facebook'un şu anda veya yakın zamanda aktif olarak gösterdiği kişiler"
+
+#: app/src/main.rs:2113
+msgid "Po&kes"
+msgstr "Dü&rtmeler"
+
+#: app/src/main.rs:2114
+msgid "People who poked you, and suggested pokes"
+msgstr "Sizi dürten kişiler ve önerilen dürtmeler"
+
+#: app/src/main.rs:2117
+msgid "Reload the current view"
+msgstr "Geçerli görünümü yeniden yükle"
+
+#: app/src/main.rs:2120
+msgid "&Load more"
+msgstr "&Daha fazla yükle"
+
+#: app/src/main.rs:2121
+msgid "Append more items and keep your reading position"
+msgstr "Daha fazla öğe ekleyin ve okuma konumunuzu koruyun"
+
+#: app/src/main.rs:2126
+msgid "&Voice alerts"
+msgstr "&Sesli uyarılar"
+
+#: app/src/main.rs:2127
+msgid "Say new notifications, unread chats and published posts aloud"
+msgstr "Yeni bildirimleri, okunmamış sohbetleri ve yayınlanan gönderileri sesli söyleyin"
+
+#: app/src/main.rs:2131
+msgid "&Sound alerts"
+msgstr "Se&sli uyarılar"
+
+#: app/src/main.rs:2132
+msgid "Play a sound for new notifications, unread chats and published posts"
+msgstr "Yeni bildirimler, okunmamış sohbetler ve yayınlanan gönderiler için bir ses çalın"
+
+#: app/src/main.rs:2136
+msgid "Voice alert when a &list loads"
+msgstr "Bir &liste yüklendiğinde sesli uyarı"
+
+#: app/src/main.rs:2137
+msgid "Say the name and size of a list when it finishes loading"
+msgstr "Bir liste yüklenmeyi bitirdiğinde adını ve boyutunu söyleyin"
+
+#: app/src/main.rs:2141
+msgid "Sound alert when a list &loads"
+msgstr "Bir liste yü&klendiğinde ses uyarısı"
+
+#: app/src/main.rs:2142
+msgid "Play a sound when a list finishes loading"
+msgstr "Bir liste yüklenmeyi bitirdiğinde bir ses çalın"
+
+#: app/src/main.rs:2146
+msgid "Voice alert when a &post loads"
+msgstr "Bir &gönderi yüklendiğinde sesli uyarı"
+
+#: app/src/main.rs:2147
+msgid "Say that a post and its comments have loaded when a post opens"
+msgstr "Bir gönderi açıldığında gönderinin ve yorumlarının yüklendiğini söyleyin"
+
+#: app/src/main.rs:2151
+msgid "Sound alert when a post &loads"
+msgstr "Bir gönderi yük&lendiğinde ses uyarısı"
+
+#: app/src/main.rs:2152
+msgid "Play a sound when a post and its comments have loaded"
+msgstr "Bir gönderi ve yorumları yüklendiğinde bir ses çalın"
+
+#: app/src/main.rs:2156
+msgid "Voice alert when &chats load"
+msgstr "So&hbetler yüklendiğinde sesli uyarı"
+
+#: app/src/main.rs:2157
+msgid "Say that your chats have loaded when you open Chats"
+msgstr "Sohbetler'i açtığınızda sohbetlerinizin yüklendiğini söyleyin"
+
+#: app/src/main.rs:2161
+msgid "Sound alert when chats &load"
+msgstr "Sohbetler yük&lendiğinde ses uyarısı"
+
+#: app/src/main.rs:2162
+msgid "Play a sound when your chats have loaded"
+msgstr "Sohbetleriniz yüklendiğinde bir ses çalın"
+
+#: app/src/main.rs:2166
+msgid "Voice alert when &notifications load"
+msgstr "&Bildirimler yüklendiğinde sesli uyarı"
+
+#: app/src/main.rs:2167
+msgid "Say that your notifications have loaded when you open Notifications"
+msgstr "Bildirimler'i açtığınızda bildirimlerinizin yüklendiğini söyleyin"
+
+#: app/src/main.rs:2171
+msgid "Sound alert when notifications &load"
+msgstr "Bildirimler yük&lendiğinde ses uyarısı"
+
+#: app/src/main.rs:2172
+msgid "Play a sound when your notifications have loaded"
+msgstr "Bildirimleriniz yüklendiğinde bir ses çalın"
+
+#: app/src/main.rs:2177
+msgid "&Open post / comments"
+msgstr "&Gönderiyi / yorumları aç"
+
+#: app/src/main.rs:2177
+msgid "Open the selected item; Enter in the items list"
+msgstr "Seçili öğeyi açın; öğeler listesinde Enter"
+
+#: app/src/main.rs:2178
+msgid "Share the selected post"
+msgstr "Seçili gönderiyi paylaşın"
+
+#: app/src/main.rs:2179
+msgid "Comment on the selected post"
+msgstr "Seçili gönderiye yorum yapın"
+
+#: app/src/main.rs:2180 app/src/main.rs:7390
+msgid "Facebook post &menu…"
+msgstr "Facebook gönderi &menüsü…"
+
+#: app/src/main.rs:2180
+msgid "Facebook's own menu for the selected post: Not interested, Save, Snooze, Hide, Report and more"
+msgstr "Seçili gönderi için Facebook'un kendi menüsü: İlgilenmiyorum, Kaydet, Ertele, Gizle, Bildir ve daha fazlası"
+
+#: app/src/main.rs:2181
+msgid "Show the profile of the selected item's author or owner"
+msgstr "Seçili öğenin yazarının veya sahibinin profilini gösterin"
+
+#: app/src/main.rs:2182
+msgid "Posts by the selected item's author"
+msgstr "Seçili öğenin yazarının gönderileri"
+
+#: app/src/main.rs:2183 app/src/main.rs:7397
+msgid "Group's p&osts"
+msgstr "Grubun g&önderileri"
+
+#: app/src/main.rs:2183
+msgid "Posts in the group the selected post belongs to"
+msgstr "Seçili gönderinin ait olduğu gruptaki gönderiler"
+
+#: app/src/main.rs:2184
+msgid "&Message author / friend"
+msgstr "Yazara / arkadaşa &mesaj gönder"
+
+#: app/src/main.rs:2184
+msgid "Open a Messenger chat with this person"
+msgstr "Bu kişiyle bir Messenger sohbeti açın"
+
+#: app/src/main.rs:2185
+msgid "Open the selected post in your browser"
+msgstr "Seçili gönderiyi tarayıcınızda açın"
+
+#: app/src/main.rs:2186
+msgid "Open person or group on Fa&cebook (web)"
+msgstr "Kişiyi veya grubu Fa&cebook'ta aç (web)"
+
+#: app/src/main.rs:2186
+msgid "Open the selected person's profile (or the group) in your browser, where friend management lives"
+msgstr "Seçili kişinin profilini (veya grubu) arkadaş yönetiminin bulunduğu tarayıcınızda açın"
+
+#: app/src/main.rs:2188 app/src/main.rs:7427
+msgid "&Delete post…"
+msgstr "Gönderiyi &sil…"
+
+#: app/src/main.rs:2188
+msgid "Delete the selected post (your own posts only)"
+msgstr "Seçili gönderiyi silin (yalnızca kendi gönderileriniz)"
+
+#: app/src/main.rs:2193
+msgid "Set this reaction on the selected post"
+msgstr "Seçili gönderiye bu tepkiyi ayarlayın"
+
+#: app/src/main.rs:2199 app/src/main.rs:7463 app/src/main.rs:7474
+msgid "&Open chat"
+msgstr "S&ohbeti aç"
+
+#: app/src/main.rs:2199
+msgid "Open the selected chat"
+msgstr "Seçili sohbeti açın"
+
+#: app/src/main.rs:2202
+msgid "Open chat in &Messenger (web)"
+msgstr "Sohbeti &Messenger'da aç (web)"
+
+#: app/src/main.rs:2203
+msgid "Open this chat in your browser"
+msgstr "Bu sohbeti tarayıcınızda açın"
+
+#: app/src/main.rs:2208
+msgid "Remove your newest message in the open chat for everyone"
+msgstr "Açık sohbetteki en yeni mesajınızı herkes için kaldırın"
+
+#: app/src/main.rs:2212
+msgid "Unloc&k encrypted chats…"
+msgstr "Şifreli sohbetlerin &kilidini aç…"
+
+#: app/src/main.rs:2213
+msgid "Enter your Messenger PIN to read end-to-end encrypted chats"
+msgstr "Uçtan uca şifreli sohbetleri okumak için Messenger PIN'inizi girin"
+
+#: app/src/main.rs:2220
+msgid "&Install or update backend…"
+msgstr "Arka ucu &kur veya güncelle…"
+
+#: app/src/main.rs:2221
+msgid "Download BlindFB's supported facebook-cli backend from Forgejo"
+msgstr "BlindFB'nin desteklenen facebook-cli arka ucunu Forgejo'dan indirin"
+
+#: app/src/main.rs:2223
+msgid "Backend &status"
+msgstr "Arka uç &durumu"
+
+#: app/src/main.rs:2223
+msgid "Show fb daemon status"
+msgstr "fb arka plan hizmeti durumunu göster"
+
+#: app/src/main.rs:2224
+msgid "&Sign in…"
+msgstr "&Oturum aç…"
+
+#: app/src/main.rs:2224
+msgid "Sign in through your browser"
+msgstr "Tarayıcınız üzerinden oturum açın"
+
+#: app/src/main.rs:2227
+msgid "Install a &browser…"
+msgstr "Bir &tarayıcı kur…"
+
+#: app/src/main.rs:2228
+msgid "Download a browser BlindFB can use (Chrome, Brave, Edge, Firefox)"
+msgstr "BlindFB'nin kullanabileceği bir tarayıcı indirin (Chrome, Brave, Edge, Firefox)"
+
+#: app/src/main.rs:2230
+msgid "S&top daemon"
+msgstr "Arka plan hizmetini dur&dur"
+
+#: app/src/main.rs:2230
+msgid "Stop the fb daemon"
+msgstr "fb arka plan hizmetini durdurun"
+
+#: app/src/main.rs:2233
+msgid "&Quit daemon and Chrome"
+msgstr "Arka plan hizmetinden &çık ve Chrome'u kapat"
+
+#: app/src/main.rs:2234
+msgid "Stop the daemon and close its hidden Chrome"
+msgstr "Arka plan hizmetini durdurun ve gizli Chrome'unu kapatın"
+
+#: app/src/main.rs:2241
+msgid "&Keyboard commands"
+msgstr "&Klavye komutları"
+
+#: app/src/main.rs:2242
+msgid "Keyboard commands and reader controls"
+msgstr "Klavye komutları ve okuyucu denetimleri"
+
+#: app/src/main.rs:2246
+msgid "BlindFB on &Forgejo"
+msgstr "BlindFB &Forgejo'da"
+
+#: app/src/main.rs:2247
+msgid "Open the BlindFB repository"
+msgstr "BlindFB deposunu açın"
+
+#: app/src/main.rs:2251
+msgid "Report an &issue on GitHub…"
+msgstr "GitHub'da bir &sorun bildirin…"
+
+#: app/src/main.rs:2252
+msgid "Describe a problem or an idea, then send it as a GitHub issue"
+msgstr "Bir sorunu veya fikri açıklayın, ardından GitHub sorunu olarak gönderin"
+
+#: app/src/main.rs:2257
+msgid "&Debug logging"
+msgstr "&Hata ayıklama günlüğü"
+
+#: app/src/main.rs:2258
+msgid "Record what BlindFB runs and the errors it gets, for a bug report"
+msgstr "Bir hata raporu için BlindFB'nin çalıştırdıklarını ve aldığı hataları kaydedin"
+
+#: app/src/main.rs:2262
+msgid "Save debug &report…"
+msgstr "Hata ayıklama &raporunu kaydet…"
+
+#: app/src/main.rs:2263
+msgid "Save a file you can send to the developer"
+msgstr "Geliştiriciye gönderebileceğiniz bir dosya kaydedin"
+
+#: app/src/main.rs:2269
+msgid "Language: &system default"
+msgstr "Dil: &sistem varsayılanı"
+
+#: app/src/main.rs:2270
+msgid "Use the system language when BlindFB has it, English otherwise"
+msgstr "BlindFB'de varsa sistem dilini kullanın, yoksa İngilizce"
+
+#: app/src/main.rs:2299
+msgid "&About BlindFB"
+msgstr "BlindFB &Hakkında"
+
+#: app/src/main.rs:2299
+msgid "About this program"
+msgstr "Bu program hakkında"
+
+#: app/src/main.rs:2303 app/src/shortcuts_dialog.rs:164
+msgid "&File"
+msgstr "&Dosya"
+
+#: app/src/main.rs:2304 app/src/shortcuts_dialog.rs:165
+msgid "&View"
+msgstr "&Görünüm"
+
+#: app/src/main.rs:2305 app/src/shortcuts_dialog.rs:166
+msgid "&Post"
+msgstr "&Gönderi"
+
+#: app/src/main.rs:2306 app/src/shortcuts_dialog.rs:167
+msgid "&Chat"
+msgstr "&Sohbet"
+
+#: app/src/main.rs:2307 app/src/shortcuts_dialog.rs:168
+msgid "&Backend"
+msgstr "&Arka Uç"
+
+#: app/src/main.rs:2308 app/src/shortcuts_dialog.rs:169
+msgid "&Help"
+msgstr "&Yardım"
+
+#: app/src/main.rs:2486
+msgid "Alerts"
+msgstr "Uyarılar"
+
+#: app/src/main.rs:2498
+msgid "Voice alerts on."
+msgstr "Sesli uyarılar açık."
+
+#: app/src/main.rs:2499
+msgid "Voice alerts off."
+msgstr "Sesli uyarılar kapalı."
+
+#: app/src/main.rs:2500
+msgid "Sound alerts on."
+msgstr "Ses uyarıları açık."
+
+#: app/src/main.rs:2501
+msgid "Sound alerts off."
+msgstr "Ses uyarıları kapalı."
+
+#: app/src/main.rs:2502
+msgid "List voice alerts on."
+msgstr "Liste sesli uyarıları açık."
+
+#: app/src/main.rs:2503
+msgid "List voice alerts off."
+msgstr "Liste sesli uyarıları kapalı."
+
+#: app/src/main.rs:2504
+msgid "List sound alerts on."
+msgstr "Liste ses uyarıları açık."
+
+#: app/src/main.rs:2505
+msgid "List sound alerts off."
+msgstr "Liste ses uyarıları kapalı."
+
+#: app/src/main.rs:2506
+msgid "Post voice alerts on."
+msgstr "Gönderi sesli uyarıları açık."
+
+#: app/src/main.rs:2507
+msgid "Post voice alerts off."
+msgstr "Gönderi sesli uyarıları kapalı."
+
+#: app/src/main.rs:2508
+msgid "Post sound alerts on."
+msgstr "Gönderi ses uyarıları açık."
+
+#: app/src/main.rs:2509
+msgid "Post sound alerts off."
+msgstr "Gönderi ses uyarıları kapalı."
+
+#: app/src/main.rs:2510
+msgid "Chats voice alerts on."
+msgstr "Sohbet sesli uyarıları açık."
+
+#: app/src/main.rs:2511
+msgid "Chats voice alerts off."
+msgstr "Sohbet sesli uyarıları kapalı."
+
+#: app/src/main.rs:2512
+msgid "Chats sound alerts on."
+msgstr "Sohbet ses uyarıları açık."
+
+#: app/src/main.rs:2513
+msgid "Chats sound alerts off."
+msgstr "Sohbet ses uyarıları kapalı."
+
+#: app/src/main.rs:2514
+msgid "Notifications voice alerts on."
+msgstr "Bildirim sesli uyarıları açık."
+
+#: app/src/main.rs:2515
+msgid "Notifications voice alerts off."
+msgstr "Bildirim sesli uyarıları kapalı."
+
+#: app/src/main.rs:2516
+msgid "Notifications sound alerts on."
+msgstr "Bildirim ses uyarıları açık."
+
+#: app/src/main.rs:2517
+msgid "Notifications sound alerts off."
+msgstr "Bildirim ses uyarıları kapalı."
+
+#. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
+#: app/src/main.rs:2609 app/src/main.rs:2635 app/src/main.rs:2818
+#, rust-format
+msgid "Loading {view}…"
+msgstr "{view} yükleniyor…"
+
+#. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
+#: app/src/main.rs:2706
+#, rust-format
+msgid "Back to {view}"
+msgstr "{view} görünümüne dön"
+
+#: app/src/main.rs:2709
+msgid "No previous list to go back to."
+msgstr "Geri dönülecek önceki bir liste yok."
+
+#: app/src/main.rs:2834
+msgid "BlindFB needs an installed Chromium browser (Chrome, Brave or Edge) to run its separate browser profile. Firefox can supply your Facebook session but cannot run the backend. Install Google Chrome now?"
+msgstr "BlindFB'nin ayrı tarayıcı profilini çalıştırmak için kurulu bir Chromium tarayıcısına (Chrome, Brave veya Edge) ihtiyacı var. Firefox Facebook oturumunuzu sağlayabilir ancak arka ucu çalıştıramaz. Google Chrome şimdi kurulsun mu?"
+
+#: app/src/main.rs:2835 app/src/main.rs:2855 app/src/main.rs:2891
+#: app/src/main.rs:2903 app/src/main.rs:5645
+msgid "Sign in"
+msgstr "Oturum aç"
+
+#: app/src/main.rs:2845
+#, rust-format
+msgid "{browser} (your default browser)"
+msgstr "{browser} (varsayılan tarayıcınız)"
+
+#: app/src/main.rs:2851
+msgid "Sign in in a new browser window"
+msgstr "Yeni bir tarayıcı penceresinde oturum açın"
+
+#: app/src/main.rs:2857
+msgid "Copy your Facebook session from which browser? You must be signed in to Facebook in that browser. Close the browser first if its cookie database is locked. In Chrome, Brave and Edge, tick \"Allow remote debugging\" if the browser asks. Or choose a new browser window to sign in directly."
+msgstr "Facebook oturumunuz hangi tarayıcıdan kopyalansın? O tarayıcıda Facebook'ta oturum açmış olmalısınız. Çerez veritabanı kilitliyse önce tarayıcıyı kapatın. Chrome, Brave ve Edge'de, tarayıcı sorarsa \"Uzaktan hata ayıklamaya izin ver\" seçeneğini işaretleyin. Veya doğrudan oturum açmak için yeni bir tarayıcı penceresi seçin."
+
+#: app/src/main.rs:2859
+msgid "Copy your Facebook session from which browser? You must be signed in to Facebook in that browser. In Chrome, Brave and Edge, tick \"Allow remote debugging\" if the browser asks."
+msgstr "Facebook oturumunuz hangi tarayıcıdan kopyalansın? O tarayıcıda Facebook'ta oturum açmış olmalısınız. Chrome, Brave ve Edge'de, tarayıcı sorarsa \"Uzaktan hata ayıklamaya izin ver\" seçeneğini işaretleyin."
+
+#: app/src/main.rs:2892 app/src/main.rs:5646
+msgid "Sign-in failed. Use Backend → Sign in to retry."
+msgstr "Oturum açma başarısız oldu. Yeniden denemek için Arka Uç → Oturum aç seçeneğini kullanın."
+
+#: app/src/main.rs:2900
+#, rust-format
+msgid "{browser} is open. To copy your Facebook sign-in, BlindFB has to restart {browser} with remote debugging turned on. Close every {browser} window now, then press OK. When {browser} opens again and asks whether to allow remote debugging, choose Allow."
+msgstr "{browser} açık. Facebook oturumunuzu kopyalamak için BlindFB'nin {browser} tarayıcısını uzaktan hata ayıklama açık olarak yeniden başlatması gerekiyor. Şimdi tüm {browser} pencerelerini kapatın, ardından Tamam'a basın. {browser} yeniden açıldığında ve uzaktan hata ayıklamaya izin verilip verilmeyeceğini sorduğunda İzin ver'i seçin."
+
+#: app/src/main.rs:2937 app/src/main.rs:3014
+#, rust-format
+msgid "Installing {browser}…"
+msgstr "{browser} kuruluyor…"
+
+#: app/src/main.rs:2949
+msgid "Signing in through your browser…"
+msgstr "Tarayıcınız üzerinden oturum açılıyor…"
+
+#: app/src/main.rs:2977
+#, rust-format
+msgid "{browser} (installed)"
+msgstr "{browser} (kurulu)"
+
+#: app/src/main.rs:2985
+msgid "Install which browser? On Linux BlindFB cannot download a browser itself, so pick a browser to see the package to install with your package manager. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session."
+msgstr "Hangi tarayıcı kurulsun? Linux'ta BlindFB bir tarayıcıyı kendisi indiremez, bu yüzden paket yöneticinizle kurulacak paketi görmek için bir tarayıcı seçin. Chrome, Chromium, Brave ve Edge, BlindFB'nin ayrı tarayıcı profilini çalıştırabilir. Firefox bir Facebook oturumu sağlayabilir."
+
+#: app/src/main.rs:2987
+msgid "Install which browser? Downloads come from the vendor. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session."
+msgstr "Hangi tarayıcı kurulsun? İndirmeler üreticiden gelir. Chrome, Chromium, Brave ve Edge, BlindFB'nin ayrı tarayıcı profilini çalıştırabilir. Firefox bir Facebook oturumu sağlayabilir."
+
+#: app/src/main.rs:2991 app/src/main.rs:3008
+msgid "Install a browser"
+msgstr "Bir tarayıcı kur"
+
+#: app/src/main.rs:3029
+msgid "Wait for this section to finish loading before refreshing."
+msgstr "Yenilemeden önce bu bölümün yüklenmesinin bitmesini bekleyin."
+
+#: app/src/main.rs:3120
+msgid "Reels are already loading…"
+msgstr "Reels zaten yükleniyor…"
+
+#: app/src/main.rs:3122
+msgid "Load the reels list first, or refresh it to retry."
+msgstr "Önce reels listesini yükleyin veya yeniden denemek için yenileyin."
+
+#: app/src/main.rs:3131
+msgid "Wait for this section to load before requesting more items."
+msgstr "Daha fazla öğe istemeden önce bu bölümün yüklenmesini bekleyin."
+
+#. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
+#: app/src/main.rs:3145 app/src/main.rs:3177
+#, rust-format
+msgid "Loading more {view}…"
+msgstr "Daha fazla {view} yükleniyor…"
+
+#: app/src/main.rs:3158
+msgid "Load more is available for feeds, posts, search results, notifications, friends and chat lists."
+msgstr "Daha fazla yükleme; akışlar, gönderiler, arama sonuçları, bildirimler, arkadaşlar ve sohbet listeleri için kullanılabilir."
+
+#. TRANSLATORS: {action} is a "Load more…" row label such as "Load more posts".
+#: app/src/main.rs:3195
+#, rust-format
+msgid "{action}: loading…"
+msgstr "{action}: yükleniyor…"
+
+#. TRANSLATORS: {item} is a list row (a post); the mark says it has no link to open.
+#: app/src/main.rs:3321
+#, rust-format
+msgid "{item} (no link)"
+msgstr "{item} (bağlantı yok)"
+
+#: app/src/main.rs:3346
+#, rust-format
+msgid "Actions: {actions}"
+msgstr "Eylemler: {actions}"
+
+#: app/src/main.rs:3368 app/src/main.rs:3801
+#, rust-format
+msgid "Image description: {description}"
+msgstr "Görüntü betimlemesi: {description}"
+
+#: app/src/main.rs:3371
+#, rust-format
+msgid "{label}. Image description: {description}"
+msgstr "{label}. Görüntü betimlemesi: {description}"
+
+#. TRANSLATORS: {notification} is a notification's text and time.
+#: app/src/main.rs:3428
+#, rust-format
+msgid "Unread. {notification}"
+msgstr "Okunmadı. {notification}"
+
+#. TRANSLATORS: {name} is a chat's name in the Chats list.
+#: app/src/main.rs:3467
+#, rust-format
+msgid "{name} (unread) (group)"
+msgstr "{name} (okunmadı) (grup)"
+
+#. TRANSLATORS: {name} is a chat's name in the Chats list.
+#: app/src/main.rs:3469
+#, rust-format
+msgid "{name} (unread)"
+msgstr "{name} (okunmadı)"
+
+#. TRANSLATORS: {name} is a chat's name in the Chats list.
+#: app/src/main.rs:3471
+#, rust-format
+msgid "{name} (group)"
+msgstr "{name} (grup)"
+
+#: app/src/main.rs:3527
+#, rust-format
+msgid ""
+"Author: {author}\n"
+"Time: {time}\n"
+"{counts}\n"
+"\n"
+"{text}"
+msgstr "Yazar: {author}\nSaat: {time}\n{counts}\n\n{text}"
+
+#: app/src/main.rs:3538
+#, rust-format
+msgid ""
+"Name: {name}\n"
+"Ref: {reference}\n"
+"{info}"
+msgstr "Ad: {name}\nBaşvuru: {reference}\n{info}"
+
+#: app/src/main.rs:3544
+#, rust-format
+msgid ""
+"Name: {name}\n"
+"{info}"
+msgstr "Ad: {name}\n{info}"
+
+#: app/src/main.rs:3553
+#, rust-format
+msgid ""
+"Chat: {name}\n"
+"Time: {time}\n"
+"Flags: {flags} (! unread, g group, e encrypted)\n"
+"\n"
+"{text}"
+msgstr "Sohbet: {name}\nSaat: {time}\nBayraklar: {flags} (! okunmadı, g grup, e şifreli)\n\n{text}"
+
+#: app/src/main.rs:3561
+#, rust-format
+msgid ""
+"Chat: {name}\n"
+"Time: {time}\n"
+"Flags: {flags} (! unread, g group, e encrypted)\n"
+"Status: {status}\n"
+"\n"
+"{text}"
+msgstr "Sohbet: {name}\nSaat: {time}\nBayraklar: {flags} (! okunmadı, g grup, e şifreli)\nDurum: {status}\n\n{text}"
+
+#: app/src/main.rs:3576
+#, rust-format
+msgid ""
+"{name}\n"
+"{info}On the web: {url}"
+msgstr "{name}\n{info}Web'de: {url}"
+
+#: app/src/main.rs:3590
+#, rust-format
+msgid ""
+"Group: {name}\n"
+"{info}On the web: {url}\n"
+"\n"
+"Open the group for its window: its posts, and its full member list. Posting to a group, and group settings, live on the web page."
+msgstr "Grup: {name}\n{info}Web'de: {url}\n\nPenceresi için grubu açın: gönderileri ve tam üye listesi. Gruba gönderi paylaşma ve grup ayarları web sayfasında bulunur."
+
+#: app/src/main.rs:3681 app/src/post_dialog.rs:1882 crates/core/src/posts.rs:69
+msgid "Full post on Facebook"
+msgstr "Gönderinin tamamı Facebook'ta"
+
+#: app/src/main.rs:3895
+msgid "&Links"
+msgstr "&Bağlantılar"
+
+#: app/src/main.rs:3895
+msgid "Open a link in your browser"
+msgstr "Bir bağlantıyı tarayıcınızda açın"
+
+#: app/src/main.rs:3928
+msgid "View photo f&ull screen"
+msgstr "Fotoğrafı tam &ekran görüntüle"
+
+#: app/src/main.rs:3929
+msgid "Show a photo full screen, for Be My Eyes or other picture description"
+msgstr "Be My Eyes veya başka bir görüntü betimlemesi için bir fotoğrafı tam ekran gösterin"
+
+#: app/src/main.rs:4086 app/src/photo_viewer.rs:129 app/src/photo_viewer.rs:226
+#: app/src/post_dialog.rs:304 app/src/post_dialog.rs:1882
+#: app/src/post_dialog.rs:1886 app/src/post_dialog.rs:1914
+#: app/src/post_dialog.rs:1920 app/src/post_dialog.rs:1922
+msgid "Photo"
+msgstr "Fotoğraf"
+
+#: app/src/main.rs:4087 app/src/photo_viewer.rs:129
+#, rust-format
+msgid "Photo: {description}"
+msgstr "Fotoğraf: {description}"
+
+#: app/src/main.rs:4236 app/src/main.rs:5272 app/src/main.rs:5282
+#: app/src/main.rs:5371 app/src/main.rs:5380 app/src/main.rs:5416
+#: app/src/main.rs:5484 app/src/main.rs:5499 app/src/main.rs:5519
+#: app/src/main.rs:7792 app/src/photo_viewer.rs:122 app/src/photo_viewer.rs:311
+msgid "Done"
+msgstr "Bitti"
+
+#: app/src/main.rs:4242
+msgid "This item cannot be described."
+msgstr "Bu öğe betimlenemez."
+
+#: app/src/main.rs:4249 app/src/main.rs:5387 app/src/main.rs:5391
+#: app/src/photo_viewer.rs:276 app/src/photo_viewer.rs:306
+#: app/src/post_dialog.rs:1524
+msgid "Describe photo"
+msgstr "Fotoğrafı betimle"
+
+#: app/src/main.rs:4253 app/src/post_dialog.rs:233
+msgid "Describing…"
+msgstr "Betimleniyor…"
+
+#. TRANSLATORS: {action} is a "Load more…" row label such as "Load more posts".
+#: app/src/main.rs:4355
+#, rust-format
+msgid "{action}. Press Enter to load the next batch."
+msgstr "{action}. Sonraki grubu yüklemek için Enter'a basın."
+
+#: app/src/main.rs:4399
+msgid "BlindFB could not find the screen where Messenger asks for your PIN. Your PIN was not checked. Open Messenger in the browser you use with BlindFB. If Messenger offers to restore your chat history, follow its prompts, then try again in BlindFB."
+msgstr "BlindFB, Messenger'ın PIN'inizi sorduğu ekranı bulamadı. PIN'iniz denetlenmedi. BlindFB ile kullandığınız tarayıcıda Messenger'ı açın. Messenger sohbet geçmişinizi geri yüklemeyi önerirse yönergelerini izleyin, ardından BlindFB'de tekrar deneyin."
+
+#: app/src/main.rs:4402
+#, rust-format
+msgid ""
+"Messenger could not restore your history. Check the PIN, or restore history in Messenger and retry.\n"
+"\n"
+"{error}"
+msgstr "Messenger geçmişinizi geri yükleyemedi. PIN'i denetleyin veya geçmişi Messenger'da geri yükleyip yeniden deneyin.\n\n{error}"
+
+#: app/src/main.rs:4418
+msgid "Load more reels"
+msgstr "Daha fazla reels yükle"
+
+#: app/src/main.rs:4419
+msgid "Load more notifications"
+msgstr "Daha fazla bildirim yükle"
+
+#: app/src/main.rs:4420
+msgid "Load more friends"
+msgstr "Daha fazla arkadaş yükle"
+
+#: app/src/main.rs:4421
+msgid "Load more groups"
+msgstr "Daha fazla grup yükle"
+
+#: app/src/main.rs:4422
+msgid "Load more listings"
+msgstr "Daha fazla ilan yükle"
+
+#: app/src/main.rs:4423
+msgid "Load more conversations"
+msgstr "Daha fazla konuşma yükle"
+
+#: app/src/main.rs:4445
+#, rust-format
+msgid "Reactions: {reactions}, comments: {comments}, shares: {shares}"
+msgstr "Tepkiler: {reactions}, yorumlar: {comments}, paylaşımlar: {shares}"
+
+#: app/src/main.rs:4451
+#, rust-format
+msgid "Reactions / comments / shares: {counts}"
+msgstr "Tepkiler / yorumlar / paylaşımlar: {counts}"
+
+#: app/src/main.rs:4602
+msgid "(nothing here)"
+msgstr "(burada bir şey yok)"
+
+#. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
+#: app/src/main.rs:4605
+#, rust-format
+msgid "{view} — {n} item"
+msgid_plural "{view} — {n} items"
+msgstr[0] "{view} — {n} öğe"
+
+#: app/src/main.rs:4767
+msgid "Preparing image descriptions…"
+msgstr "Görüntü betimlemeleri hazırlanıyor…"
+
+#. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
+#: app/src/main.rs:4890 crates/core/src/alerts.rs:121
+#, rust-format
+msgid "{view}: no items to show."
+msgstr "{view}: gösterilecek öğe yok."
+
+#: app/src/main.rs:4896
+#, rust-format
+msgid "{n} new item loaded."
+msgid_plural "{n} new items loaded."
+msgstr[0] "{n} yeni öğe yüklendi."
+
+#: app/src/main.rs:4897 crates/core/src/alerts.rs:118
+#, rust-format
+msgid "{n} item total."
+msgid_plural "{n} items total."
+msgstr[0] "Toplam {n} öğe."
+
+#: app/src/main.rs:4937
+msgid "Messenger needs its history restored. Enter your PIN in the unlock dialog."
+msgstr "Messenger'ın geçmişinin geri yüklenmesi gerekiyor. Kilit açma iletişim kutusuna PIN'inizi girin."
+
+#: app/src/main.rs:4940
+msgid "Messenger history is still locked. Use Chat → Unlock encrypted chats to retry."
+msgstr "Messenger geçmişi hâlâ kilitli. Yeniden denemek için Sohbet → Şifreli sohbetlerin kilidini aç seçeneğini kullanın."
+
+#: app/src/main.rs:4944
+msgid "Messenger still blocks input after unlocking. Check your PIN or restore message history in Messenger, then retry."
+msgstr "Messenger, kilit açıldıktan sonra da girişi engelliyor. PIN'inizi denetleyin veya mesaj geçmişini Messenger'da geri yükleyin, ardından yeniden deneyin."
+
+#: app/src/main.rs:4945
+msgid "Messenger history"
+msgstr "Messenger geçmişi"
+
+#: app/src/main.rs:4954
+#, rust-format
+msgid "Could not update {view}. Showing earlier results."
+msgstr "{view} güncellenemedi. Daha önceki sonuçlar gösteriliyor."
+
+#: app/src/main.rs:4959 app/src/main.rs:5169 app/src/main.rs:5177
+#: app/src/main.rs:5185 app/src/main.rs:5207 app/src/main.rs:5220
+#: app/src/main.rs:5235 app/src/main.rs:5275 app/src/main.rs:5289
+#: app/src/main.rs:5315 app/src/main.rs:5371 app/src/main.rs:5390
+#: app/src/main.rs:5405 app/src/main.rs:5420 app/src/main.rs:5492
+#: app/src/main.rs:5512 app/src/main.rs:5526 app/src/main.rs:5584
+#: app/src/photo_viewer.rs:99 app/src/photo_viewer.rs:305 app/src/update.rs:105
+msgid "Error"
+msgstr "Hata"
+
+#: app/src/main.rs:5015
+msgid "Post ready."
+msgstr "Gönderi hazır."
+
+#: app/src/main.rs:5018 app/src/main.rs:5398
+msgid "Comment sent."
+msgstr "Yorum gönderildi."
+
+#: app/src/main.rs:5027
+msgid "Like changed."
+msgstr "Beğeni değiştirildi."
+
+#: app/src/main.rs:5039
+msgid "Facebook's translation switched. Press Translate again for the original."
+msgstr "Facebook'un çevirisi değişti. Orijinal için Çevir'e tekrar basın."
+
+#: app/src/main.rs:5047
+msgid "Shared to your feed."
+msgstr "Akışınızda paylaşıldı."
+
+#: app/src/main.rs:5054 app/src/post_dialog.rs:727
+msgid "Share cancelled. Nothing was shared."
+msgstr "Paylaşım iptal edildi. Hiçbir şey paylaşılmadı."
+
+#: app/src/main.rs:5082
+msgid "PIN accepted. Facebook is still restoring your chat history — loading your chats…"
+msgstr "PIN kabul edildi. Facebook sohbet geçmişinizi hâlâ geri yüklüyor — sohbetleriniz yükleniyor…"
+
+#: app/src/main.rs:5084
+msgid "Messenger unlocked. Loading your chats…"
+msgstr "Messenger'ın kilidi açıldı. Sohbetleriniz yükleniyor…"
+
+#: app/src/main.rs:5090
+msgid "PIN accepted. Facebook is still restoring your chat history; chats unlock as it finishes."
+msgstr "PIN kabul edildi. Facebook sohbet geçmişinizi hâlâ geri yüklüyor; tamamlandıkça sohbetlerin kilidi açılır."
+
+#: app/src/main.rs:5092
+msgid "Messenger unlocked."
+msgstr "Messenger'ın kilidi açıldı."
+
+#: app/src/main.rs:5097
+msgid "Messenger could not be unlocked."
+msgstr "Messenger'ın kilidi açılamadı."
+
+#: app/src/main.rs:5098 app/src/main.rs:5768
+msgid "Unlock encrypted chats"
+msgstr "Şifreli sohbetlerin kilidini aç"
+
+#: app/src/main.rs:5123
+msgid "No login request is waiting."
+msgstr "Bekleyen bir oturum açma isteği yok."
+
+#: app/src/main.rs:5125
+#, rust-format
+msgid ""
+"This login request is no longer waiting for an answer. It may have expired or been answered already.\n"
+"\n"
+"{page}"
+msgstr "Bu oturum açma isteği artık bir yanıt beklemiyor. Süresi dolmuş veya zaten yanıtlanmış olabilir.\n\n{page}"
+
+#: app/src/main.rs:5128 app/src/main.rs:5131 app/src/main.rs:5136
+#: app/src/main.rs:5170 app/src/main.rs:5202 app/src/main.rs:5208
+msgid "Login request"
+msgstr "Oturum açma isteği"
+
+#: app/src/main.rs:5148
+#, rust-format
+msgid "Answering: {answer}…"
+msgstr "Yanıtlanıyor: {answer}…"
+
+#: app/src/main.rs:5164
+msgid "Login request left unanswered."
+msgstr "Oturum açma isteği yanıtsız bırakıldı."
+
+#: app/src/main.rs:5178 app/src/main.rs:6337 app/src/main.rs:6380
+msgid "Facebook post menu"
+msgstr "Facebook gönderi menüsü"
+
+#: app/src/main.rs:5195
+msgid "Facebook took your answer."
+msgstr "Facebook yanıtınızı aldı."
+
+#: app/src/main.rs:5197
+msgid "Your answer was pressed, but Facebook's login request is still showing. Open the notification again to check."
+msgstr "Yanıtınıza basıldı, ancak Facebook'un oturum açma isteği hâlâ görünüyor. Denetlemek için bildirimi yeniden açın."
+
+#: app/src/main.rs:5214
+msgid "Debug report saved."
+msgstr "Hata ayıklama raporu kaydedildi."
+
+#: app/src/main.rs:5215 app/src/main.rs:5221
+msgid "Debug report"
+msgstr "Hata ayıklama raporu"
+
+#: app/src/main.rs:5312
+msgid "Removed from saved."
+msgstr "Kaydedilenlerden kaldırıldı."
+
+#: app/src/main.rs:5386 crates/core/src/describe.rs:732
+msgid "This post has no photo to describe."
+msgstr "Bu gönderinin betimlenecek bir fotoğrafı yok."
+
+#: app/src/main.rs:5421
+msgid "Join group"
+msgstr "Gruba katıl"
+
+#: app/src/main.rs:5428
+#, rust-format
+msgid "Created group {name}."
+msgstr "{name} grubu oluşturuldu."
+
+#: app/src/main.rs:5437
+msgid "Group creation could not be confirmed."
+msgstr "Grup oluşturma doğrulanamadı."
+
+#: app/src/main.rs:5442
+msgid "Group could not be created."
+msgstr "Grup oluşturulamadı."
+
+#: app/src/main.rs:5445
+msgid "Facebook may have created your group, but BlindFB could not confirm it. Check your groups before trying again."
+msgstr "Facebook grubunuzu oluşturmuş olabilir, ancak BlindFB bunu doğrulayamadı. Tekrar denemeden önce gruplarınızı denetleyin."
+
+#: app/src/main.rs:5456
+#, rust-format
+msgid "Invited {count} friend(s) to {group}."
+msgstr "{count} arkadaş {group} grubuna davet edildi."
+
+#: app/src/main.rs:5465
+msgid "Invitations could not be confirmed."
+msgstr "Davetler doğrulanamadı."
+
+#: app/src/main.rs:5470
+msgid "Invitations could not be sent."
+msgstr "Davetler gönderilemedi."
+
+#: app/src/main.rs:5527 app/src/main.rs:7856
+msgid "Leave group"
+msgstr "Gruptan ayrıl"
+
+#: app/src/main.rs:5553
+msgid "Sent"
+msgstr "Gönderildi"
+
+#: app/src/main.rs:5564
+msgid "Message could not be sent. Your draft and attachments have been kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit."
+msgstr "Mesaj gönderilemedi. Taslağınız ve ekleriniz korundu. Örneğin Messenger'ın 25 MB sınırını aşan bir dosyayı kaldırmak için Ekler düğmesini kullanın."
+
+#: app/src/main.rs:5566
+msgid "Message could not be sent. Your draft has been kept."
+msgstr "Mesaj gönderilemedi. Taslağınız korundu."
+
+#: app/src/main.rs:5568
+msgid "Send message"
+msgstr "Mesaj gönder"
+
+#: app/src/main.rs:5578
+msgid "Message removed"
+msgstr "Mesaj kaldırıldı"
+
+#: app/src/main.rs:5597
+msgid "The backend is installed but not signed in."
+msgstr "Arka uç kurulu ancak oturum açılmamış."
+
+#: app/src/main.rs:5599 app/src/main.rs:5620 app/src/main.rs:5653
+msgid "Signed out. Use Backend → Sign in when ready."
+msgstr "Oturum kapatıldı. Hazır olduğunuzda Arka Uç → Oturum aç seçeneğini kullanın."
+
+#: app/src/main.rs:5604
+msgid "Installing the Facebook backend…"
+msgstr "Facebook arka ucu kuruluyor…"
+
+#: app/src/main.rs:5611
+msgid "The Facebook backend could not start."
+msgstr "Facebook arka ucu başlatılamadı."
+
+#: app/src/main.rs:5612
+msgid "Backend startup"
+msgstr "Arka uç başlatma"
+
+#: app/src/main.rs:5627
+#, rust-format
+msgid ""
+"The backend could not be installed automatically: {error}\n"
+"You can retry from Backend → Install or update backend."
+msgstr "Arka uç otomatik olarak kurulamadı: {error}\nArka Uç → Arka ucu kur veya güncelle seçeneğinden yeniden deneyebilirsiniz."
+
+#: app/src/main.rs:5630
+msgid "Backend install failed"
+msgstr "Arka uç kurulumu başarısız oldu"
+
+#: app/src/main.rs:5636
+msgid "Signed in."
+msgstr "Oturum açıldı."
+
+#: app/src/main.rs:5641
+msgid "Sign-in did not finish — see the details, or try Backend → Sign in."
+msgstr "Oturum açma tamamlanmadı — ayrıntılara bakın veya Arka Uç → Oturum aç seçeneğini deneyin."
+
+#: app/src/main.rs:5642
+msgid "Sign-in did not finish"
+msgstr "Oturum açma tamamlanmadı"
+
+#: app/src/main.rs:5657 app/src/main.rs:5663
+msgid "Browser install"
+msgstr "Tarayıcı kurulumu"
+
+#: app/src/main.rs:5658
+msgid "Browser installation failed."
+msgstr "Tarayıcı kurulumu başarısız oldu."
+
+#: app/src/main.rs:5768
+msgid "Messenger PIN:"
+msgstr "Messenger PIN'i:"
+
+#: app/src/main.rs:5777
+msgid "Unlock cancelled."
+msgstr "Kilit açma iptal edildi."
+
+#: app/src/main.rs:5800
+msgid "Unlocking Messenger…"
+msgstr "Messenger'ın kilidi açılıyor…"
+
+#: app/src/main.rs:5815
+msgid "Facebook post, video or reel link (full https:// URL):"
+msgstr "Facebook gönderi, video veya reels bağlantısı (tam https:// URL'si):"
+
+#: app/src/main.rs:5816 app/src/main.rs:5830
+msgid "Open Facebook link"
+msgstr "Facebook bağlantısını aç"
+
+#: app/src/main.rs:5829
+msgid "Paste a full https:// Facebook post, video or reel link. This link is invalid or unsupported."
+msgstr "Tam bir https:// Facebook gönderi, video veya reels bağlantısı yapıştırın. Bu bağlantı geçersiz veya desteklenmiyor."
+
+#: app/src/main.rs:5866
+msgid "Reading the login request…"
+msgstr "Oturum açma isteği okunuyor…"
+
+#: app/src/main.rs:5914
+msgid "This row has no link, so there is no post to open. Sponsored and suggested rows usually have none."
+msgstr "Bu satırın bağlantısı yok, bu yüzden açılacak bir gönderi yok. Sponsorlu ve önerilen satırların genellikle bağlantısı olmaz."
+
+#: app/src/main.rs:5941
+msgid "Opened notification on Facebook."
+msgstr "Bildirim Facebook'ta açıldı."
+
+#: app/src/main.rs:5965
+msgid "This page has no link, so there is nothing to open."
+msgstr "Bu sayfanın bağlantısı yok, bu yüzden açılacak bir şey yok."
+
+#: app/src/main.rs:5966
+msgid "Open page"
+msgstr "Sayfayı aç"
+
+#: app/src/main.rs:5979
+msgid "This row has no link, so there is nothing to open."
+msgstr "Bu satırın bağlantısı yok, bu yüzden açılacak bir şey yok."
+
+#: app/src/main.rs:5980 app/src/main.rs:7746 app/src/main.rs:7756
+msgid "Open"
+msgstr "Aç"
+
+#: app/src/main.rs:5984 app/src/main.rs:5998
+msgid "Opened on Facebook in your browser."
+msgstr "Tarayıcınızda Facebook'ta açıldı."
+
+#: app/src/main.rs:5995
+msgid "This profile row has no link to open."
+msgstr "Bu profil satırının açılacak bir bağlantısı yok."
+
+#: app/src/main.rs:6003
+msgid "Information only. Applications or Shift+F10 opens this person's actions."
+msgstr "Yalnızca bilgi amaçlıdır. Applications veya Shift+F10 bu kişinin eylemlerini açar."
+
+#: app/src/main.rs:6015
+msgid "This row has no link, so BlindFB cannot open, react to or comment on it. Sponsored and suggested rows usually have none."
+msgstr "Bu satırın bağlantısı yok, bu yüzden BlindFB onu açamaz, tepki veremez veya yorum yapamaz. Sponsorlu ve önerilen satırların genellikle bağlantısı olmaz."
+
+#: app/src/main.rs:6017
+msgid "Select a post first."
+msgstr "Önce bir gönderi seçin."
+
+#: app/src/main.rs:6040
+msgid "Share"
+msgstr "Paylaş"
+
+#: app/src/main.rs:6052
+msgid "Reaction"
+msgstr "Tepki"
+
+#: app/src/main.rs:6110
+msgid "Your comment:"
+msgstr "Yorumunuz:"
+
+#: app/src/main.rs:6217
+#, rust-format
+msgid "Unfollowing {name}…"
+msgstr "{name} takipten çıkarılıyor…"
+
+#: app/src/main.rs:6219
+#, rust-format
+msgid "Following {name}…"
+msgstr "{name} takip ediliyor…"
+
+#: app/src/main.rs:6336
+msgid "This row has no link, so there is no post menu to open."
+msgstr "Bu satırın bağlantısı yok, bu yüzden açılacak bir gönderi menüsü yok."
+
+#: app/src/main.rs:6345
+msgid "Opening Facebook's post menu…"
+msgstr "Facebook'un gönderi menüsü açılıyor…"
+
+#: app/src/main.rs:6360 app/src/main.rs:6455
+#, rust-format
+msgid "Done: {choice}."
+msgstr "Bitti: {choice}."
+
+#: app/src/main.rs:6361 app/src/main.rs:6370
+msgid "Facebook showed no menu for this post."
+msgstr "Facebook bu gönderi için bir menü göstermedi."
+
+#: app/src/main.rs:6369
+#, rust-format
+msgid "Facebook shows no actions to choose after {choice}."
+msgstr "Facebook, {choice} sonrasında seçilecek bir eylem göstermiyor."
+
+#: app/src/main.rs:6391
+msgid "This is the post's own menu. Interested and Not interested exist only on the post's card in the News feed."
+msgstr "Bu, gönderinin kendi menüsüdür. İlgileniyorum ve İlgilenmiyorum yalnızca gönderinin Haber kaynağındaki kartında bulunur."
+
+#. TRANSLATORS: {choice} is a menu item Facebook shows as switched on.
+#: app/src/main.rs:6405 crates/core/src/manage.rs:179
+#, rust-format
+msgid "{choice} (on)"
+msgstr "{choice} (açık)"
+
+#: app/src/main.rs:6424
+msgid "Facebook post menu closed."
+msgstr "Facebook gönderi menüsü kapandı."
+
+#: app/src/main.rs:6430
+msgid "Reading Facebook's admin screen…"
+msgstr "Facebook'un yönetici ekranı okunuyor…"
+
+#: app/src/main.rs:6475
+msgid "Text:"
+msgstr "Metin:"
+
+#: app/src/main.rs:6475
+#, rust-format
+msgid "{field}:"
+msgstr "{field}:"
+
+#: app/src/main.rs:6483
+#, rust-format
+msgid "{caption} closed."
+msgstr "{caption} kapandı."
+
+#: app/src/main.rs:6505
+msgid "This row has no web link (it is a suggestion or ad row)."
+msgstr "Bu satırın bir web bağlantısı yok (bu bir öneri veya reklam satırıdır)."
+
+#: app/src/main.rs:6506
+msgid "Open on Facebook"
+msgstr "Facebook'ta aç"
+
+#: app/src/main.rs:6592
+msgid "Select or open a chat first."
+msgstr "Önce bir sohbet seçin veya açın."
+
+#: app/src/main.rs:6593
+msgid "Open in Messenger"
+msgstr "Messenger'da aç"
+
+#: app/src/main.rs:6602
+#, rust-format
+msgid "Opening {name} in Messenger…"
+msgstr "{name} Messenger'da açılıyor…"
+
+#: app/src/main.rs:6616
+msgid "Archive chat"
+msgstr "Sohbeti arşivle"
+
+#: app/src/main.rs:6616 app/src/main.rs:6634
+msgid "Select a chat first."
+msgstr "Önce bir sohbet seçin."
+
+#: app/src/main.rs:6620
+#, rust-format
+msgid "Archiving {name}…"
+msgstr "{name} arşivleniyor…"
+
+#: app/src/main.rs:6634 app/src/main.rs:6643
+msgid "Delete chat"
+msgstr "Sohbeti sil"
+
+#: app/src/main.rs:6640
+#, rust-format
+msgid "Delete the chat with {name} permanently? This cannot be undone."
+msgstr "{name} ile sohbet kalıcı olarak silinsin mi? Bu geri alınamaz."
+
+#: app/src/main.rs:6648
+#, rust-format
+msgid "Deleting {name}…"
+msgstr "{name} siliniyor…"
+
+#: app/src/main.rs:6664
+msgid "Poke"
+msgstr "Dürt"
+
+#: app/src/main.rs:6664
+msgid "Select a person first."
+msgstr "Önce bir kişi seçin."
+
+#: app/src/main.rs:6673
+#, rust-format
+msgid "Poking {name}…"
+msgstr "{name} dürtülüyor…"
+
+#: app/src/main.rs:6682
+msgid "Select one of your posts first."
+msgstr "Önce kendi gönderilerinizden birini seçin."
+
+#: app/src/main.rs:6687
+msgid "Delete this post? Facebook moves it to the trash (permanent removal after 30 days)."
+msgstr "Bu gönderi silinsin mi? Facebook onu çöp kutusuna taşır (30 gün sonra kalıcı olarak kaldırılır)."
+
+#: app/src/main.rs:6701
+msgid "Removing from saved…"
+msgstr "Kaydedilenlerden kaldırılıyor…"
+
+#: app/src/main.rs:6728 app/src/main.rs:6738
+msgid "Attached files"
+msgstr "Ekli dosyalar"
+
+#: app/src/main.rs:6735
+msgid "Attached &files"
+msgstr "Ekli &dosyalar"
+
+#: app/src/main.rs:6754
+msgid "&Remove selected"
+msgstr "Seçileni &kaldır"
+
+#: app/src/main.rs:6756
+msgid "Remove &all"
+msgstr "&Tümünü kaldır"
+
+#: app/src/main.rs:6875
+#, rust-format
+msgid "Replying to: {text}. Write your reply in the message box and send as usual."
+msgstr "Yanıtlanan: {text}. Yanıtınızı mesaj kutusuna yazın ve her zamanki gibi gönderin."
+
+#: app/src/main.rs:6903
+msgid "Open a chat first, then write and send."
+msgstr "Önce bir sohbet açın, ardından yazıp gönderin."
+
+#: app/src/main.rs:6980
+msgid "BlindFB cannot share this kind of item yet. Open it on Facebook to share it."
+msgstr "BlindFB bu tür öğeleri henüz paylaşamıyor. Paylaşmak için Facebook'ta açın."
+
+#: app/src/main.rs:6981 app/src/post_dialog.rs:708
+msgid "Share post"
+msgstr "Gönderiyi paylaş"
+
+#: app/src/main.rs:7006
+msgid "Copy link"
+msgstr "Bağlantıyı kopyala"
+
+#: app/src/main.rs:7011
+msgid "Opened Facebook's share page in your browser."
+msgstr "Facebook'un paylaşım sayfası tarayıcınızda açıldı."
+
+#: app/src/main.rs:7015
+msgid "This item has no link to share."
+msgstr "Bu öğenin paylaşılacak bir bağlantısı yok."
+
+#: app/src/main.rs:7016
+msgid "Share on Facebook"
+msgstr "Facebook'ta paylaş"
+
+#: app/src/main.rs:7033 app/src/main.rs:7725
+msgid "Opened the listing in your browser."
+msgstr "İlan tarayıcınızda açıldı."
+
+#: app/src/main.rs:7058
+msgid "Downloading the Facebook backend…"
+msgstr "Facebook arka ucu indiriliyor…"
+
+#: app/src/main.rs:7085
+msgid "Open a chat first."
+msgstr "Önce bir sohbet açın."
+
+#: app/src/main.rs:7092 app/src/post_dialog.rs:1095
+#: app/src/shortcuts_dialog.rs:252 app/src/shortcuts_dialog.rs:469
+msgid "no shortcut"
+msgstr "kısayol yok"
+
+#: app/src/main.rs:7110
+msgid "Unread chats only"
+msgstr "Yalnızca okunmamış sohbetler"
+
+#: app/src/main.rs:7121
+msgid "No view has a shortcut; switch views from the View menu."
+msgstr "Hiçbir görünümün kısayolu yok; görünümleri Görünüm menüsünden değiştirin."
+
+#: app/src/main.rs:7123
+#, rust-format
+msgid "Switch views: {list}."
+msgstr "Görünümleri değiştir: {list}."
+
+#: app/src/main.rs:7127
+#, rust-format
+msgid "{label}: hide BlindFB to the system tray. Bring it back with the same shortcut, from the tray icon (double-click it, or its Show / hide menu item). Change the hotkey in File, Show/hide hotkey."
+msgstr "{label}: BlindFB'yi sistem tepsisine gizler. Aynı kısayolla, tepsi simgesinden (çift tıklayın veya Göster / gizle menü öğesini kullanın) geri getirin. Kısayolu Dosya, Göster/gizle kısayolu altından değiştirin."
+
+#: app/src/main.rs:7130
+msgid "The show/hide hotkey is off: bring BlindFB back from the tray icon (double-click it, or its Show / hide menu item), or turn the hotkey on in File, Show/hide hotkey."
+msgstr "Göster/gizle kısayolu kapalı: BlindFB'yi tepsi simgesinden (çift tıklayın veya Göster / gizle menü öğesini kullanın) geri getirin ya da kısayolu Dosya, Göster/gizle kısayolu altından açın."
+
+#: app/src/main.rs:7136
+#, rust-format
+msgid "{key}: open a Facebook post, video or reel link."
+msgstr "{key}: bir Facebook gönderisi, videosu veya reels bağlantısını açar."
+
+#: app/src/main.rs:7138
+#, rust-format
+msgid "{key}: refresh."
+msgstr "{key}: yeniler."
+
+#: app/src/main.rs:7139
+#, rust-format
+msgid "{key}: load more."
+msgstr "{key}: daha fazla yükler."
+
+#: app/src/main.rs:7141
+msgid ""
+"Enter on an item: open it. Applications or Shift+F10: item actions.\n"
+"End then Enter on Load more posts or Load more reels loads the next batch.\n"
+"Reels stay cached until you refresh. Arrows change the selected reel; Enter opens it and starts playback automatically. Escape returns to the list.\n"
+"Tab from Items to Links in selected item; Enter opens its selected link. External links come first and Full post on Facebook is last.\n"
+"The post reader starts on Post links. Applications or Shift+F10 on a post includes a Links submenu. Tab reaches post text, video controls, comments and the composer.\n"
+"Enter on a selected link or Open link opens your browser.\n"
+"On a photo link, View photo full screen (Alt+W), or the View photo full screen submenu, shows the full-size photo alone on screen for Be My Eyes, screen reader picture description or OCR. Right and Left arrows move through the post's or album's other photos. Escape closes it, Ctrl+C copies the photo, Ctrl+S saves it.\n"
+"Tab to Play/Pause, Stop, Back 10 seconds or Forward 10 seconds, then press Space.\n"
+"Arrow keys on Video volume change its percentage. The Video playback speed list changes how fast the video plays.\n"
+"Applications or Shift+F10 on post text: comment, react or share. On a comment: reply or like.\n"
+"Tab to Comment identity to read your current group identity and restrictions. Change comment identity opens Facebook's available choices and nickname setup. Continue applies the choice; Cancel keeps your draft and reply target.\n"
+"Ctrl+Enter in the comment box sends. Escape closes the reader and stops playback."
+msgstr "Bir öğede Enter: onu açar. Applications veya Shift+F10: öğe eylemleri.\nEnd ve ardından Daha fazla gönderi yükle veya Daha fazla reels yükle üzerinde Enter, sonraki grubu yükler.\nReels, siz yenileyene kadar önbellekte kalır. Oklar seçili reels'i değiştirir; Enter onu açar ve oynatmayı otomatik başlatır. Escape listeye döner.\nÖğeler'den seçili öğedeki Bağlantılar'a Tab ile geçin; Enter seçili bağlantısını açar. Dış bağlantılar önce gelir ve Gönderinin tamamı Facebook'ta en sondadır.\nGönderi okuyucu Gönderi bağlantıları ile başlar. Bir gönderide Applications veya Shift+F10 bir Bağlantılar alt menüsü içerir. Tab; gönderi metnine, video denetimlerine, yorumlara ve yazma alanına ulaşır.\nSeçili bir bağlantıda Enter veya Bağlantıyı aç, tarayıcınızı açar.\nBir fotoğraf bağlantısında Tam ekran fotoğrafı görüntüle (Alt+W) veya Tam ekran fotoğrafı görüntüle alt menüsü, tam boyutlu fotoğrafı Be My Eyes, ekran okuyucu görüntü betimlemesi veya OCR için ekranda tek başına gösterir. Sağ ve Sol oklar gönderinin veya albümün diğer fotoğrafları arasında gezinir. Escape onu kapatır, Ctrl+C fotoğrafı kopyalar, Ctrl+S kaydeder.\nOynat/Duraklat, Durdur, 10 saniye geri veya 10 saniye ileri öğesine Tab ile geçin, ardından Boşluk'a basın.\nVideo ses düzeyindeki ok tuşları yüzdesini değiştirir. Video oynatma hızı listesi, videonun ne kadar hızlı oynatılacağını değiştirir.\nGönderi metninde Applications veya Shift+F10: yorum yapın, tepki verin veya paylaşın. Bir yorumda: yanıtlayın veya beğenin.\nGeçerli grup kimliğinizi ve kısıtlamalarınızı okumak için Yorum kimliği'ne Tab ile geçin. Yorum kimliğini değiştir, Facebook'un kullanılabilir seçeneklerini ve takma ad kurulumunu açar. Devam seçimi uygular; İptal taslağınızı ve yanıt hedefinizi korur.\nYorum kutusunda Ctrl+Enter gönderir. Escape okuyucuyu kapatır ve oynatmayı durdurur."
+
+#: app/src/main.rs:7153
+msgid "File, New group: choose a group name, privacy and visibility, then Create group. Tab moves between fields; Escape cancels."
+msgstr "Dosya, Yeni grup: bir grup adı, gizlilik ve görünürlük seçin, ardından Grup oluşturun. Tab alanlar arasında gezinir; Escape iptal eder."
+
+#: app/src/main.rs:7154
+msgid "Groups list, Invite friends: enter each friend's full name on its own line; names must match exactly or no invitations are sent."
+msgstr "Gruplar listesi, Arkadaşları davet et: her arkadaşın tam adını kendi satırına girin; adlar tam olarak eşleşmelidir, yoksa davet gönderilmez."
+
+#: app/src/main.rs:7155
+msgid "File, Keyboard shortcuts: change any of these shortcuts, or give any menu command one."
+msgstr "Dosya, Klavye kısayolları: bu kısayollardan herhangi birini değiştirin veya herhangi bir menü komutuna bir kısayol verin."
+
+#: app/src/main.rs:7157
+msgid "Keyboard commands"
+msgstr "Klavye komutları"
+
+#: app/src/main.rs:7189
+msgid "Language saved. Restart BlindFB to use it."
+msgstr "Dil kaydedildi. Kullanmak için BlindFB'yi yeniden başlatın."
+
+#: app/src/main.rs:7190
+msgid "Language"
+msgstr "Dil"
+
+#: app/src/main.rs:7197
+msgid "Debug logging on. Repeat what failed, then use Help, Save debug report."
+msgstr "Hata ayıklama günlüğü açık. Başarısız olanı tekrarlayın, ardından Yardım, Hata ayıklama raporunu kaydet seçeneğini kullanın."
+
+#: app/src/main.rs:7199
+msgid "Debug logging off."
+msgstr "Hata ayıklama günlüğü kapalı."
+
+#: app/src/main.rs:7200
+msgid "Debug logging"
+msgstr "Hata ayıklama günlüğü"
+
+#: app/src/main.rs:7205
+msgid "Save debug report"
+msgstr "Hata ayıklama raporunu kaydet"
+
+#. TRANSLATORS: a file-type filter; translate "Text files" only, keep "(*.txt)|*.txt".
+#: app/src/main.rs:7208
+msgid "Text files (*.txt)|*.txt"
+msgstr "Metin dosyaları (*.txt)|*.txt"
+
+#: app/src/main.rs:7213
+msgid "Saving the debug report…"
+msgstr "Hata ayıklama raporu kaydediliyor…"
+
+#: app/src/main.rs:7258
+msgid "Copy"
+msgstr "Kopyala"
+
+#: app/src/main.rs:7258 app/src/photo_viewer.rs:179
+msgid "Could not copy to the clipboard."
+msgstr "Panoya kopyalanamadı."
+
+#: app/src/main.rs:7323 app/src/main.rs:7536
+msgid "&Open group"
+msgstr "Grubu &aç"
+
+#: app/src/main.rs:7324
+msgid "&Join group"
+msgstr "Gruba &katıl"
+
+#: app/src/main.rs:7325 app/src/main.rs:7537
+msgid "&Invite friends…"
+msgstr "Arkadaşları &davet et…"
+
+#: app/src/main.rs:7326 app/src/main.rs:7539
+msgid "Open group on &Facebook (web)"
+msgstr "Grubu &Facebook'ta aç (web)"
+
+#: app/src/main.rs:7334 app/src/main.rs:7451
+msgid "&Profile"
+msgstr "&Profil"
+
+#: app/src/main.rs:7335 app/src/main.rs:7452 app/src/main.rs:7549
+msgid "P&osts"
+msgstr "Gön&deriler"
+
+#: app/src/main.rs:7344 app/src/main.rs:7369 app/src/main.rs:7445
+#: app/src/main.rs:7457 app/src/main.rs:7557 app/src/post_dialog.rs:1537
+msgid "Open on &Facebook (web)"
+msgstr "&Facebook'ta aç (web)"
+
+#: app/src/main.rs:7351
+msgid "&Open listing in browser"
+msgstr "İlanı &tarayıcıda aç"
+
+#: app/src/main.rs:7352
+msgid "&Message seller…"
+msgstr "Satıcıya &mesaj gönder…"
+
+#: app/src/main.rs:7354
+msgid "Share on &Facebook…"
+msgstr "&Facebook'ta paylaş…"
+
+#: app/src/main.rs:7362 app/src/main.rs:7439 app/src/main.rs:7564
+#: app/src/main.rs:7578
+msgid "&Open"
+msgstr "&Aç"
+
+#: app/src/main.rs:7423
+msgid "Open author on Fa&cebook (web)"
+msgstr "Yazarı Fa&cebook'ta aç (web)"
+
+#: app/src/main.rs:7431
+msgid "&Remove from saved"
+msgstr "Kaydedilenlerden &kaldır"
+
+#: app/src/main.rs:7466 app/src/shortcuts_dialog.rs:183
+msgid "&Archive chat"
+msgstr "Sohbeti &arşivle"
+
+#: app/src/main.rs:7467 app/src/shortcuts_dialog.rs:184
+msgid "&Delete chat"
+msgstr "Sohbeti &sil"
+
+#: app/src/main.rs:7468 app/src/main.rs:7477 app/src/main.rs:7515
+msgid "Open in &Messenger (web)"
+msgstr "&Messenger'da aç (web)"
+
+#: app/src/main.rs:7486
+msgid "&Poke"
+msgstr "&Dürt"
+
+#: app/src/main.rs:7486
+msgid "Poke &back"
+msgstr "Geri &dürt"
+
+#: app/src/main.rs:7522
+msgid "Commenter &profile"
+msgstr "Yorum yapanın &profili"
+
+#: app/src/main.rs:7524 app/src/main.rs:7555 app/src/main.rs:7567
+msgid "Follo&w"
+msgstr "Taki&p et"
+
+#: app/src/main.rs:7525 app/src/main.rs:7556 app/src/main.rs:7568
+msgid "U&nfollow"
+msgstr "Takibi &bırak"
+
+#: app/src/main.rs:7526
+msgid "&Message commenter"
+msgstr "Yorum yapana &mesaj gönder"
+
+#: app/src/main.rs:7527 app/src/post_dialog.rs:1460
+msgid "Chat wit&h commenter"
+msgstr "Yorum yapanla so&hbet et"
+
+#: app/src/main.rs:7528 app/src/post_dialog.rs:1461
+msgid "&Voice call commenter"
+msgstr "Yorum yapanı &sesli ara"
+
+#: app/src/main.rs:7529 app/src/post_dialog.rs:1462
+msgid "Vid&eo call commenter"
+msgstr "Yorum yapanı g&örüntülü ara"
+
+#: app/src/main.rs:7540
+msgid "&Manage group…"
+msgstr "Grubu &yönet…"
+
+#: app/src/main.rs:7542
+msgid "&Leave group…"
+msgstr "Gruptan &ayrıl…"
+
+#: app/src/main.rs:7565
+msgid "Page &profile"
+msgstr "Sayfa &profili"
+
+#: app/src/main.rs:7566
+msgid "&Message Page"
+msgstr "Sayfaya &mesaj gönder"
+
+#: app/src/main.rs:7570
+msgid "Open Page on &Facebook (web)"
+msgstr "Sayfayı &Facebook'ta aç (web)"
+
+#: app/src/main.rs:7572
+msgid "Manage Page &access…"
+msgstr "Sayfa &erişimini yönet…"
+
+#: app/src/main.rs:7632
+msgid "This group row has no link, so nobody can be invited."
+msgstr "Bu grup satırının bağlantısı yok, bu yüzden kimse davet edilemez."
+
+#: app/src/main.rs:7638
+#, rust-format
+msgid "Inviting {n} friend(s) to {name}…"
+msgstr "{n} arkadaş {name} grubuna davet ediliyor…"
+
+#: app/src/main.rs:7650
+msgid "Anonymously"
+msgstr "Anonim olarak"
+
+#: app/src/main.rs:7650
+msgid "With my name"
+msgstr "Adımla"
+
+#: app/src/main.rs:7653
+#, rust-format
+msgid "How do you want to post in {group}? Anonymous posts hide your name from group members, but group admins, moderators and Facebook can still see who you are."
+msgstr "{group} grubunda nasıl gönderi paylaşmak istersiniz? Anonim gönderiler adınızı grup üyelerinden gizler, ancak grup yöneticileri, moderatörler ve Facebook kim olduğunuzu yine de görebilir."
+
+#: app/src/main.rs:7656
+msgid "Post as"
+msgstr "Şöyle paylaş"
+
+#: app/src/main.rs:7680
+msgid "Only me"
+msgstr "Yalnızca ben"
+
+#: app/src/main.rs:7683
+msgid "Audience"
+msgstr "Hedef kitle"
+
+#: app/src/main.rs:7683
+msgid "Who can see this?"
+msgstr "Bunu kimler görebilir?"
+
+#: app/src/main.rs:7727
+msgid "This listing row has no link to open."
+msgstr "Bu ilan satırının açılacak bir bağlantısı yok."
+
+#: app/src/main.rs:7734
+msgid "This row has no link, so there is no post to open."
+msgstr "Bu satırın bağlantısı yok, bu yüzden açılacak bir gönderi yok."
+
+#: app/src/main.rs:7745
+msgid "This row has no link, so it cannot be opened."
+msgstr "Bu satırın bağlantısı yok, bu yüzden açılamaz."
+
+#: app/src/main.rs:7755
+msgid "BlindFB cannot read this kind of item yet. Open it in your web browser?"
+msgstr "BlindFB bu tür öğeleri henüz okuyamıyor. Web tarayıcınızda açılsın mı?"
+
+#: app/src/main.rs:7772
+msgid "This group row has no link, so it cannot be joined."
+msgstr "Bu grup satırının bağlantısı yok, bu yüzden katılınamaz."
+
+#: app/src/main.rs:7775
+#, rust-format
+msgid "Joining {group}…"
+msgstr "{group} grubuna katılınıyor…"
+
+#: app/src/main.rs:7799
+msgid "Membership questions"
+msgstr "Üyelik soruları"
+
+#. TRANSLATORS: {question} is a group's membership question, asked in a text box.
+#: app/src/main.rs:7799
+#, rust-format
+msgid "{question}:"
+msgstr "{question}:"
+
+#: app/src/main.rs:7801
+msgid "Join cancelled: the membership questions were not answered."
+msgstr "Katılma iptal edildi: üyelik soruları yanıtlanmadı."
+
+#: app/src/main.rs:7806
+msgid "Submitting your answers…"
+msgstr "Yanıtlarınız gönderiliyor…"
+
+#: app/src/main.rs:7821
+msgid "This row has no link, so there is nothing to manage."
+msgstr "Bu satırın bağlantısı yok, bu yüzden yönetilecek bir şey yok."
+
+#: app/src/main.rs:7833
+#, rust-format
+msgid "Manage Page: {name}"
+msgstr "Sayfayı yönet: {name}"
+
+#: app/src/main.rs:7846
+msgid "This group row has no link, so it cannot be left."
+msgstr "Bu grup satırının bağlantısı yok, bu yüzden ayrılınamaz."
+
+#: app/src/main.rs:7853
+#, rust-format
+msgid "Leave the group {name}? You can rejoin later, but private groups will need approval again."
+msgstr "{name} grubundan ayrılmak istiyor musunuz? Daha sonra yeniden katılabilirsiniz, ancak özel gruplar yeniden onay gerektirir."
+
+#: app/src/main.rs:7860
+#, rust-format
+msgid "Leaving {name}…"
+msgstr "{name} grubundan ayrılınıyor…"
+
+#: app/src/main.rs:7873
+msgid "This listing row has no link, so its seller cannot be messaged."
+msgstr "Bu ilan satırının bağlantısı yok, bu yüzden satıcısına mesaj gönderilemez."
+
+#: app/src/main.rs:7878
+#, rust-format
+msgid "Message to the seller of {listing}:"
+msgstr "{listing} ilanının satıcısına mesaj:"
+
+#: app/src/main.rs:7879
+msgid "Message seller"
+msgstr "Satıcıya mesaj gönder"
+
+#: app/src/main.rs:7886
+msgid "Messaging the seller…"
+msgstr "Satıcıya mesaj gönderiliyor…"
+
+#: app/src/main.rs:7896
+msgid "Listing title:"
+msgstr "İlan başlığı:"
+
+#: app/src/main.rs:7896 app/src/main.rs:7905 app/src/main.rs:7915
+#: app/src/main.rs:7929 app/src/main.rs:7946 app/src/main.rs:7952
+#: app/src/main.rs:7962
+msgid "Sell on Marketplace"
+msgstr "Marketplace'te satış yap"
+
+#: app/src/main.rs:7904
+msgid "Price (0 lists it as free):"
+msgstr "Fiyat (0, ücretsiz olarak listeler):"
+
+#: app/src/main.rs:7914
+msgid "Enter the price as a number, for example 40 or 12.50. Use 0 for a free listing."
+msgstr "Fiyatı bir sayı olarak girin, örneğin 40 veya 12,50. Ücretsiz bir ilan için 0 kullanın."
+
+#: app/src/main.rs:7920
+msgid "New"
+msgstr "Yeni"
+
+#: app/src/main.rs:7921
+msgid "Used - like new"
+msgstr "Kullanılmış - yeni gibi"
+
+#: app/src/main.rs:7922
+msgid "Used - good"
+msgstr "Kullanılmış - iyi"
+
+#: app/src/main.rs:7923
+msgid "Used - fair"
+msgstr "Kullanılmış - orta"
+
+#: app/src/main.rs:7928
+msgid "Condition:"
+msgstr "Durum:"
+
+#: app/src/main.rs:7945
+msgid "Category (leave empty to skip):"
+msgstr "Kategori (atlamak için boş bırakın):"
+
+#: app/src/main.rs:7951
+msgid "Description (leave empty to skip):"
+msgstr "Açıklama (atlamak için boş bırakın):"
+
+#: app/src/main.rs:7961
+msgid "Marketplace allows at most 10 photos and videos per listing."
+msgstr "Marketplace, ilan başına en fazla 10 fotoğraf ve videoya izin verir."
+
+#: app/src/main.rs:7966
+#, rust-format
+msgid "Listing {title} on Marketplace…"
+msgstr "{title} ilanı Marketplace'te listeleniyor…"
+
+#: app/src/main.rs:7989
+msgid "Everything"
+msgstr "Her şey"
+
+#: app/src/main.rs:7991
+msgid "People"
+msgstr "Kişiler"
+
+#: app/src/main.rs:7993
+msgid "Photos"
+msgstr "Fotoğraflar"
+
+#: app/src/main.rs:8024
+msgid "Search Facebook"
+msgstr "Facebook'ta ara"
+
+#: app/src/main.rs:8031
+msgid "Search &for:"
+msgstr "&Aranacak:"
+
+#: app/src/main.rs:8036
+msgid "Search for"
+msgstr "Aranacak"
+
+#: app/src/main.rs:8038
+msgid "Search &in:"
+msgstr "Nerede &aranacak:"
+
+#: app/src/main.rs:8046
+msgid "Search in"
+msgstr "Arama yeri"
+
+#: app/src/main.rs:8051
+msgid "&Search"
+msgstr "&Ara"
+
+#: app/src/main.rs:8053
+msgid "Search"
+msgstr "Ara"
+
+#: app/src/main.rs:8061
+msgid "C&lear field"
+msgstr "Alanı &temizle"
+
+#: app/src/main.rs:8063
+msgid "Clear field"
+msgstr "Alanı temizle"
+
+#: app/src/main.rs:8096
+msgid "Report an issue"
+msgstr "Bir sorun bildirin"
+
+#: app/src/main.rs:8099
+msgid "Issue title: one line saying what went wrong or what you would like"
+msgstr "Sorun başlığı: neyin yanlış gittiğini veya ne istediğinizi söyleyen tek satır"
+
+#: app/src/main.rs:8108
+msgid ""
+"Describe what you did, what happened, and what you expected.\n"
+"Your browser then opens GitHub with this filled in. Sign in, attach a debug report if you have one, and press Create."
+msgstr "Ne yaptığınızı, ne olduğunu ve ne beklediğinizi açıklayın.\nTarayıcınız daha sonra GitHub'ı bu bilgiler doldurulmuş olarak açar. Oturum açın, varsa bir hata ayıklama raporu ekleyin ve Oluştur'a basın."
+
+#: app/src/main.rs:8151
+msgid "Enter starts a new line. Tab to OK when done."
+msgstr "Enter yeni bir satır başlatır. Bitirdiğinizde Tab ile Tamam'a geçin."
+
+#: app/src/main.rs:8166
+msgid "No OCR engine is available on this system. On Linux, install tesseract-ocr."
+msgstr "Bu sistemde kullanılabilir bir OCR motoru yok. Linux'ta tesseract-ocr paketini kurun."
+
+#: app/src/main.rs:8167
+msgid "OCR an image"
+msgstr "Bir görüntüyü OCR'den geçirin"
+
+#: app/src/main.rs:8173
+msgid "Choose a picture file (a screenshot or a saved photo) to read the text written in it"
+msgstr "İçindeki metni okumak için bir görüntü dosyası (bir ekran görüntüsü veya kaydedilmiş bir fotoğraf) seçin"
+
+#: app/src/main.rs:8177
+msgid "Pictures"
+msgstr "Resimler"
+
+#: app/src/main.rs:8178
+msgid "All files"
+msgstr "Tüm dosyalar"
+
+#: app/src/main.rs:8188
+msgid "Reading image text…"
+msgstr "Görüntü metni okunuyor…"
+
+#: app/src/main.rs:8200
+#, rust-format
+msgid "could not open image: {error}"
+msgstr "görüntü açılamadı: {error}"
+
+#: app/src/main.rs:8204
+#, rust-format
+msgid "OCR failed: {error}"
+msgstr "OCR başarısız oldu: {error}"
+
+#: app/src/media_post_dialog.rs:29
+msgid "Suggested alternative text is ready."
+msgstr "Önerilen alternatif metin hazır."
+
+#: app/src/media_post_dialog.rs:31
+msgid "Your alternative text was kept."
+msgstr "Alternatif metniniz korundu."
+
+#: app/src/media_post_dialog.rs:38
+msgid "New post with media"
+msgstr "Medyalı yeni gönderi"
+
+#: app/src/media_post_dialog.rs:43
+msgid "Post text"
+msgstr "Gönderi metni"
+
+#: app/src/media_post_dialog.rs:59
+msgid "OpenRouter is drafting alternative text for the selected photos."
+msgstr "OpenRouter, seçili fotoğraflar için alternatif metin taslağı hazırlıyor."
+
+#: app/src/media_post_dialog.rs:61
+msgid "Add your OpenRouter API key in Settings for automatic suggestions."
+msgstr "Otomatik öneriler için Ayarlar'dan OpenRouter API anahtarınızı ekleyin."
+
+#: app/src/media_post_dialog.rs:68
+msgid "Photo for alternative text"
+msgstr "Alternatif metin için fotoğraf"
+
+#: app/src/media_post_dialog.rs:80
+msgid "Photo alternative text"
+msgstr "Fotoğraf alternatif metni"
+
+#: app/src/media_post_dialog.rs:90
+msgid "Alternative text status"
+msgstr "Alternatif metin durumu"
+
+#: app/src/media_post_dialog.rs:130 crates/core/src/describe.rs:594
+#, rust-format
+msgid "could not read the photo: {error}"
+msgstr "fotoğraf okunamadı: {error}"
+
+#: app/src/participation_dialog.rs:15 app/src/participation_dialog.rs:114
+msgid "Participation questions"
+msgstr "Katılım soruları"
+
+#: app/src/participation_dialog.rs:21
+msgid "Questions and group &rules"
+msgstr "Sorular ve grup &kuralları"
+
+#: app/src/participation_dialog.rs:25
+msgid "Questions and group rules"
+msgstr "Sorular ve grup kuralları"
+
+#: app/src/participation_dialog.rs:84
+msgid "Submit sends these answers to the group admins. Your comment stays in its draft until confirmed."
+msgstr "Gönder, bu yanıtları grup yöneticilerine gönderir. Yorumunuz onaylanana kadar taslağında kalır."
+
+#: app/src/participation_dialog.rs:87
+msgid "&Submit answers"
+msgstr "Yanıtları &gönder"
+
+#: app/src/participation_dialog.rs:113
+msgid "Answer every question before submitting."
+msgstr "Göndermeden önce her soruyu yanıtlayın."
+
+#: app/src/photo_viewer.rs:42
+msgid "Opening the photo…"
+msgstr "Fotoğraf açılıyor…"
+
+#: app/src/photo_viewer.rs:63
+msgid "Loading the next photo…"
+msgstr "Sonraki fotoğraf yükleniyor…"
+
+#: app/src/photo_viewer.rs:65
+msgid "Loading the previous photo…"
+msgstr "Önceki fotoğraf yükleniyor…"
+
+#: app/src/photo_viewer.rs:90
+#, rust-format
+msgid "The photo could not be opened: {error}"
+msgstr "Fotoğraf açılamadı: {error}"
+
+#: app/src/photo_viewer.rs:93
+msgid "The photo could not be opened."
+msgstr "Fotoğraf açılamadı."
+
+#: app/src/photo_viewer.rs:105 app/src/photo_viewer.rs:116
+#: app/src/photo_viewer.rs:177 app/src/photo_viewer.rs:179
+msgid "View photo"
+msgstr "Fotoğrafı görüntüle"
+
+#: app/src/photo_viewer.rs:131
+#, rust-format
+msgid "{description}. Right and Left arrows: next and previous photo. Escape closes, Ctrl+C copies the photo, Ctrl+S saves it, Ctrl+D describes the photo."
+msgstr "{description}. Sağ ve Sol oklar: sonraki ve önceki fotoğraf. Escape kapatır, Ctrl+C fotoğrafı kopyalar, Ctrl+S kaydeder, Ctrl+D fotoğrafı betimler."
+
+#: app/src/photo_viewer.rs:135
+#, rust-format
+msgid "Back at the first photo you opened. {title}"
+msgstr "Açtığınız ilk fotoğrafa geri döndünüz. {title}"
+
+#: app/src/photo_viewer.rs:177
+msgid "Photo copied."
+msgstr "Fotoğraf kopyalandı."
+
+#. TRANSLATORS: a file-type filter; translate "JPEG pictures" only, keep "(*.jpg)|*.jpg".
+#: app/src/photo_viewer.rs:229
+msgid "JPEG pictures (*.jpg)|*.jpg"
+msgstr "JPEG resimleri (*.jpg)|*.jpg"
+
+#: app/src/photo_viewer.rs:232 app/src/photo_viewer.rs:245
+msgid "Save photo"
+msgstr "Fotoğrafı kaydet"
+
+#: app/src/photo_viewer.rs:244 crates/core/src/posts.rs:550
+#, rust-format
+msgid "The photo could not be saved: {error}"
+msgstr "Fotoğraf kaydedilemedi: {error}"
+
+#: app/src/photo_viewer.rs:258
+msgid "Describing the photo…"
+msgstr "Fotoğraf betimleniyor…"
+
+#: app/src/photo_viewer.rs:317 app/src/photo_viewer.rs:326
+msgid "Image description"
+msgstr "Görüntü betimlemesi"
+
+#: app/src/player.rs:36 app/src/player.rs:290
+msgid "Video display"
+msgstr "Video görüntüsü"
+
+#: app/src/player.rs:57
+msgid "The media backend could not load this video."
+msgstr "Medya arka ucu bu videoyu yükleyemedi."
+
+#: app/src/player.rs:179
+msgid "The video player could not complete that action."
+msgstr "Video oynatıcı bu eylemi tamamlayamadı."
+
+#: app/src/player.rs:214
+msgid "The video could not be played. Try another video or check your connection."
+msgstr "Video oynatılamadı. Başka bir video deneyin veya bağlantınızı denetleyin."
+
+#: app/src/player.rs:409
+msgid "The video player is not installed."
+msgstr "Video oynatıcı kurulu değil."
+
+#: app/src/player.rs:472
+msgid "The video player could not start."
+msgstr "Video oynatıcı başlatılamadı."
+
+#: app/src/player.rs:642
+msgid "The video player disconnected. Close this post and try again."
+msgstr "Video oynatıcının bağlantısı kesildi. Bu gönderiyi kapatıp tekrar deneyin."
+
+#: app/src/post_dialog.rs:51
+msgid "&Write a comment (Ctrl+Enter to send)"
+msgstr "&Bir yorum yazın (göndermek için Ctrl+Enter)"
+
+#: app/src/post_dialog.rs:62
+msgid "&Like / unlike"
+msgstr "Beğen / beğenmekten &vazgeç"
+
+#: app/src/post_dialog.rs:63
+msgid "&Like"
+msgstr "&Beğen"
+
+#: app/src/post_dialog.rs:64
+msgid "&Unlike"
+msgstr "Beğenmekten &vazgeç"
+
+#: app/src/post_dialog.rs:65
+#, rust-format
+msgid "&Remove your reaction ({reaction})"
+msgstr "&Tepkinizi kaldırın ({reaction})"
+
+#: app/src/post_dialog.rs:384 app/src/post_dialog.rs:422
+msgid "Nothing to copy yet."
+msgstr "Henüz kopyalanacak bir şey yok."
+
+#: app/src/post_dialog.rs:388
+msgid "Copied."
+msgstr "Kopyalandı."
+
+#: app/src/post_dialog.rs:403 app/src/post_dialog.rs:751
+msgid "The post has not loaded yet. Try again in a moment."
+msgstr "Gönderi henüz yüklenmedi. Birazdan tekrar deneyin."
+
+#: app/src/post_dialog.rs:426
+msgid "Post and comments copied."
+msgstr "Gönderi ve yorumlar kopyalandı."
+
+#: app/src/post_dialog.rs:445
+msgid "This comment has no link to open."
+msgstr "Bu yorumun açılacak bir bağlantısı yok."
+
+#: app/src/post_dialog.rs:463
+#, rust-format
+msgid "Links in {author}'s comment. Enter opens the selected link in your browser"
+msgstr "{author} kişisinin yorumundaki bağlantılar. Enter seçili bağlantıyı tarayıcınızda açar"
+
+#: app/src/post_dialog.rs:470 app/src/post_dialog.rs:1032
+msgid "Post links. Enter opens the selected link in your browser"
+msgstr "Gönderi bağlantıları. Enter seçili bağlantıyı tarayıcınızda açar"
+
+#: app/src/post_dialog.rs:488
+msgid "&Pause video"
+msgstr "Videoyu &duraklat"
+
+#: app/src/post_dialog.rs:490 app/src/post_dialog.rs:1056
+msgid "&Play video"
+msgstr "Videoyu &oynat"
+
+#: app/src/post_dialog.rs:507
+msgid "Video paused."
+msgstr "Video duraklatıldı."
+
+#: app/src/post_dialog.rs:509 app/src/post_dialog.rs:638
+msgid "Playing video."
+msgstr "Video oynatılıyor."
+
+#: app/src/post_dialog.rs:519 app/src/post_dialog.rs:640
+msgid "Playback failed. Press Play to retry."
+msgstr "Oynatma başarısız oldu. Yeniden denemek için Oynat'a basın."
+
+#: app/src/post_dialog.rs:541
+msgid "Preparing video…"
+msgstr "Video hazırlanıyor…"
+
+#: app/src/post_dialog.rs:561
+msgid "Downloading audio…"
+msgstr "Ses indiriliyor…"
+
+#: app/src/post_dialog.rs:563
+msgid "Downloading video…"
+msgstr "Video indiriliyor…"
+
+#: app/src/post_dialog.rs:577
+msgid "Loading video…"
+msgstr "Video yükleniyor…"
+
+#: app/src/post_dialog.rs:580
+msgid "Could not load video. Press Play to retry."
+msgstr "Video yüklenemedi. Yeniden denemek için Oynat'a basın."
+
+#: app/src/post_dialog.rs:599
+msgid "Could not stop video. Try Pause or close the reader."
+msgstr "Video durdurulamadı. Duraklat'ı deneyin veya okuyucuyu kapatın."
+
+#: app/src/post_dialog.rs:601
+msgid "Video stopped."
+msgstr "Video durduruldu."
+
+#: app/src/post_dialog.rs:609
+msgid "This video could not seek."
+msgstr "Bu video aranamadı."
+
+#: app/src/post_dialog.rs:614
+#, rust-format
+msgid "Video position: {n} second."
+msgid_plural "Video position: {n} seconds."
+msgstr[0] "Video konumu: {n} saniye."
+
+#: app/src/post_dialog.rs:649
+msgid "Video finished."
+msgstr "Video bitti."
+
+#: app/src/post_dialog.rs:658 app/src/post_dialog.rs:1731
+#, rust-format
+msgid "{error} Press Play to retry."
+msgstr "{error} Yeniden denemek için Oynat'a basın."
+
+#: app/src/post_dialog.rs:696
+msgid "Opening Facebook's share dialog…"
+msgstr "Facebook'un paylaşım iletişim kutusu açılıyor…"
+
+#: app/src/post_dialog.rs:705
+#, rust-format
+msgid ""
+"Share this post to your feed. Audience: {audience}.\n"
+"Say something about it (optional), then press OK to share:"
+msgstr "Bu gönderiyi akışınızda paylaşın. Hedef kitle: {audience}.\nOnun hakkında bir şeyler söyleyin (isteğe bağlı), ardından paylaşmak için Tamam'a basın:"
+
+#: app/src/post_dialog.rs:720
+msgid "Sharing…"
+msgstr "Paylaşılıyor…"
+
+#: app/src/post_dialog.rs:745
+msgid "Asking Facebook to translate…"
+msgstr "Facebook'tan çevirmesi isteniyor…"
+
+#: app/src/post_dialog.rs:758
+msgid "Post copied."
+msgstr "Gönderi kopyalandı."
+
+#: app/src/post_dialog.rs:760
+msgid "Could not copy the post."
+msgstr "Gönderi kopyalanamadı."
+
+#: app/src/post_dialog.rs:771
+msgid "Could not copy the link."
+msgstr "Bağlantı kopyalanamadı."
+
+#: app/src/post_dialog.rs:787 app/src/post_dialog.rs:799
+msgid "Reacting…"
+msgstr "Tepki veriliyor…"
+
+#: app/src/post_dialog.rs:809
+msgid "Write a comment or reply first."
+msgstr "Önce bir yorum veya yanıt yazın."
+
+#: app/src/post_dialog.rs:831
+msgid "Sending comment…"
+msgstr "Yorum gönderiliyor…"
+
+#: app/src/post_dialog.rs:847
+msgid "Loading comment identities…"
+msgstr "Yorum kimlikleri yükleniyor…"
+
+#: app/src/post_dialog.rs:878
+#, rust-format
+msgid "Reply to {author} (Ctrl+Enter to send)"
+msgstr "{author} kişisine yanıt verin (göndermek için Ctrl+Enter)"
+
+#: app/src/post_dialog.rs:883
+#, rust-format
+msgid "Replying to {author}."
+msgstr "{author} yanıtlanıyor."
+
+#: app/src/post_dialog.rs:887
+msgid "Comment copied."
+msgstr "Yorum kopyalandı."
+
+#: app/src/post_dialog.rs:889
+msgid "Could not copy the comment."
+msgstr "Yorum kopyalanamadı."
+
+#: app/src/post_dialog.rs:904
+#, rust-format
+msgid "Changing your Like on {author}'s comment…"
+msgstr "{author} kişisinin yorumundaki Beğeni'niz değiştiriliyor…"
+
+#: app/src/post_dialog.rs:911
+msgid "Opening the commenter's profile…"
+msgstr "Yorum yapanın profili açılıyor…"
+
+#: app/src/post_dialog.rs:935
+#, rust-format
+msgid "Sending a friend request to {author}…"
+msgstr "{author} kişisine arkadaşlık isteği gönderiliyor…"
+
+#: app/src/post_dialog.rs:938
+msgid "Could not verify the commenter's profile, so no friend request was sent."
+msgstr "Yorum yapanın profili doğrulanamadı, bu yüzden arkadaşlık isteği gönderilmedi."
+
+#: app/src/post_dialog.rs:1029
+msgid "Post lin&ks"
+msgstr "Gönderi bağ&lantıları"
+
+#: app/src/post_dialog.rs:1037
+msgid "&Open link"
+msgstr "&Bağlantıyı aç"
+
+#: app/src/post_dialog.rs:1038
+msgid "Vie&w photo full screen"
+msgstr "Fotoğrafı tam ekran gö&rüntüle"
+
+#: app/src/post_dialog.rs:1039
+msgid "View photo full screen"
+msgstr "Fotoğrafı tam ekran görüntüle"
+
+#: app/src/post_dialog.rs:1041
+msgid "&Full post"
+msgstr "&Gönderinin tamamı"
+
+#: app/src/post_dialog.rs:1047
+msgid "Full post. Applications or Shift+F10 for links, comment, react, share and copy"
+msgstr "Gönderinin tamamı. Bağlantılar, yorum, tepki, paylaşma ve kopyalama için Applications veya Shift+F10"
+
+#: app/src/post_dialog.rs:1049
+msgid "Loading post and comments…"
+msgstr "Gönderi ve yorumlar yükleniyor…"
+
+#: app/src/post_dialog.rs:1052
+msgid "Video player"
+msgstr "Video oynatıcı"
+
+#: app/src/post_dialog.rs:1057
+msgid "Download &video"
+msgstr "&Videoyu indir"
+
+#: app/src/post_dialog.rs:1058
+msgid "Download &audio only"
+msgstr "Yalnızca &sesi indir"
+
+#: app/src/post_dialog.rs:1059
+msgid "S&top video"
+msgstr "Videoyu dur&dur"
+
+#: app/src/post_dialog.rs:1061
+msgid "Back 10 seconds"
+msgstr "10 saniye geri"
+
+#: app/src/post_dialog.rs:1064
+msgid "Forward 10 seconds"
+msgstr "10 saniye ileri"
+
+#: app/src/post_dialog.rs:1073
+msgid "Video &volume (percent)"
+msgstr "Video &ses düzeyi (yüzde)"
+
+#: app/src/post_dialog.rs:1080
+msgid "Video volume, percent"
+msgstr "Video ses düzeyi, yüzde"
+
+#: app/src/post_dialog.rs:1082
+msgid "Video playback &speed"
+msgstr "Video oynatma &hızı"
+
+#: app/src/post_dialog.rs:1090
+msgid "Video playback speed"
+msgstr "Video oynatma hızı"
+
+#: app/src/post_dialog.rs:1092
+msgid "&Comments"
+msgstr "&Yorumlar"
+
+#: app/src/post_dialog.rs:1097
+#, rust-format
+msgid "Comments. {copy} copies the comment. {copy_all} copies the post and all comments. {open} opens the comment's first link. Applications or Shift+F10 for reply, like, profile, friend, copy and Facebook actions"
+msgstr "Yorumlar. {copy} yorumu kopyalar. {copy_all} gönderiyi ve tüm yorumları kopyalar. {open} yorumun ilk bağlantısını açar. Yanıt, beğeni, profil, arkadaşlık, kopyalama ve Facebook eylemleri için Applications veya Shift+F10"
+
+#: app/src/post_dialog.rs:1112
+msgid "Change comment &identity…"
+msgstr "Yorum &kimliğini değiştir…"
+
+#: app/src/post_dialog.rs:1113
+msgid "Change comment identity"
+msgstr "Yorum kimliğini değiştir"
+
+#: app/src/post_dialog.rs:1115 app/src/post_dialog.rs:1120
+msgid "Reader status"
+msgstr "Okuyucu durumu"
+
+#: app/src/post_dialog.rs:1124
+msgid "&Send (Ctrl+Enter)"
+msgstr "&Gönder (Ctrl+Enter)"
+
+#: app/src/post_dialog.rs:1128
+msgid "Load &more comments"
+msgstr "&Daha fazla yorum yükle"
+
+#: app/src/post_dialog.rs:1129
+msgid "Copy lin&k"
+msgstr "Bağlantıyı kop&yala"
+
+#: app/src/post_dialog.rs:1131
+msgid "Tr&anslate"
+msgstr "Ç&evir"
+
+#: app/src/post_dialog.rs:1132
+msgid "Ca&ncel reply"
+msgstr "Yanıtı i&ptal et"
+
+#: app/src/post_dialog.rs:1327
+msgid "Could not set video volume."
+msgstr "Video ses düzeyi ayarlanamadı."
+
+#: app/src/post_dialog.rs:1340
+msgid "Could not set video speed."
+msgstr "Video hızı ayarlanamadı."
+
+#: app/src/post_dialog.rs:1342
+#, rust-format
+msgid "Playback speed: {rate}"
+msgstr "Oynatma hızı: {rate}"
+
+#: app/src/post_dialog.rs:1410
+msgid "Loading more comments…"
+msgstr "Daha fazla yorum yükleniyor…"
+
+#: app/src/post_dialog.rs:1410
+msgid "Refreshing comments…"
+msgstr "Yorumlar yenileniyor…"
+
+#: app/src/post_dialog.rs:1437
+msgid "Reply to this exact comment"
+msgstr "Tam olarak bu yorumu yanıtlayın"
+
+#: app/src/post_dialog.rs:1441
+msgid "Like this comment, or remove your Like"
+msgstr "Bu yorumu beğenin veya Beğeni'nizi kaldırın"
+
+#: app/src/post_dialog.rs:1443
+msgid "&Copy comment"
+msgstr "Yorumu &kopyala"
+
+#: app/src/post_dialog.rs:1443
+msgid "Copy the full comment"
+msgstr "Yorumun tamamını kopyalayın"
+
+#: app/src/post_dialog.rs:1446 app/src/post_dialog.rs:1533
+msgid "Copy &all comments"
+msgstr "&Tüm yorumları kopyala"
+
+#: app/src/post_dialog.rs:1447
+msgid "Copy the post and every comment"
+msgstr "Gönderiyi ve her yorumu kopyalayın"
+
+#: app/src/post_dialog.rs:1451
+msgid "Open comment on &Facebook"
+msgstr "Yorumu &Facebook'ta aç"
+
+#: app/src/post_dialog.rs:1452
+msgid "Open the comment permalink"
+msgstr "Yorumun kalıcı bağlantısını açın"
+
+#: app/src/post_dialog.rs:1458
+msgid "Open the commenter's profile"
+msgstr "Yorum yapanın profilini açın"
+
+#: app/src/post_dialog.rs:1466
+msgid "Send the commenter a friend request"
+msgstr "Yorum yapana arkadaşlık isteği gönderin"
+
+#: app/src/post_dialog.rs:1471
+msgid "Comment on the &post"
+msgstr "G&önderiye yorum yap"
+
+#: app/src/post_dialog.rs:1472
+msgid "Write a new top-level comment"
+msgstr "Yeni bir üst düzey yorum yazın"
+
+#: app/src/post_dialog.rs:1506
+msgid "Write a comment on this post"
+msgstr "Bu gönderiye bir yorum yazın"
+
+#: app/src/post_dialog.rs:1511
+msgid "Share with Facebook's own share dialog"
+msgstr "Facebook'un kendi paylaşım iletişim kutusuyla paylaşın"
+
+#: app/src/post_dialog.rs:1528
+msgid "&Translate post and comments (Facebook)"
+msgstr "Gönderiyi ve yorumları &çevir (Facebook)"
+
+#: app/src/post_dialog.rs:1532
+msgid "Cop&y post text"
+msgstr "Gönderi metnini kop&yala"
+
+#: app/src/post_dialog.rs:1598
+msgid "Video loading timed out. Press Play to retry."
+msgstr "Video yükleme zaman aşımına uğradı. Yeniden denemek için Oynat'a basın."
+
+#: app/src/post_dialog.rs:1649
+msgid "Cancelling identity selection…"
+msgstr "Kimlik seçimi iptal ediliyor…"
+
+#: app/src/post_dialog.rs:1650
+msgid "Updating comment identity…"
+msgstr "Yorum kimliği güncelleniyor…"
+
+#: app/src/post_dialog.rs:1741
+#, rust-format
+msgid "Saved to {path}"
+msgstr "{path} konumuna kaydedildi"
+
+#. TRANSLATORS: a reply in the comments list: who wrote it, then
+#. whose comment it answers ("Bob to Ann: text — 2h")
+#: app/src/post_dialog.rs:1784
+#, rust-format
+msgid "{author} to {parent}"
+msgstr "{author}, {parent} kişisine"
+
+#: app/src/post_dialog.rs:1899
+msgid "This group requires participation answers. Your comment draft has been kept."
+msgstr "Bu grup katılım yanıtları gerektiriyor. Yorum taslağınız korundu."
+
+#: app/src/post_dialog.rs:1907 app/src/post_dialog.rs:2078
+#, rust-format
+msgid "{error} Your draft has been kept."
+msgstr "{error} Taslağınız korundu."
+
+#: app/src/post_dialog.rs:2000
+msgid "Facebook did not expose a comment identity for this post."
+msgstr "Facebook bu gönderi için bir yorum kimliği sunmadı."
+
+#: app/src/post_dialog.rs:2021 crates/core/src/alerts.rs:94
+#, rust-format
+msgid "{n} comment loaded."
+msgid_plural "{n} comments loaded."
+msgstr[0] "{n} yorum yüklendi."
+
+#: app/src/post_dialog.rs:2023
+msgid "More comments may be available. Use Load more comments."
+msgstr "Daha fazla yorum olabilir. Daha fazla yorum yükle'yi kullanın."
+
+#: app/src/post_dialog.rs:2049
+msgid "Answers submitted. Refresh to check whether your comment posted. Your draft has been kept."
+msgstr "Yanıtlar gönderildi. Yorumunuzun paylaşılıp paylaşılmadığını denetlemek için yenileyin. Taslağınız korundu."
+
+#: app/src/post_dialog.rs:2051
+msgid "Participation review cancelled. Your comment draft has been kept."
+msgstr "Katılım incelemesi iptal edildi. Yorum taslağınız korundu."
+
+#: app/src/post_dialog.rs:2059
+msgid "Choose your comment identity. Your draft has been kept."
+msgstr "Yorum kimliğinizi seçin. Taslağınız korundu."
+
+#: app/src/post_dialog.rs:2071
+msgid "Identity selection cancelled. Your draft has been kept."
+msgstr "Kimlik seçimi iptal edildi. Taslağınız korundu."
+
+#: app/src/post_dialog.rs:2072
+msgid "Comment identity refreshed. Your draft has been kept."
+msgstr "Yorum kimliği yenilendi. Taslağınız korundu."
+
+#: app/src/settings_dialog.rs:79 app/src/settings_dialog.rs:236
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: app/src/settings_dialog.rs:88
+msgid "Get an API key at openrouter.ai. BlindFB stores the key on this computer. OpenRouter receives photos you ask BlindFB to describe and photos from post lists when automatic descriptions are enabled."
+msgstr "openrouter.ai adresinden bir API anahtarı alın. BlindFB anahtarı bu bilgisayarda saklar. OpenRouter, BlindFB'den betimlemesini istediğiniz fotoğrafları ve otomatik betimlemeler etkin olduğunda gönderi listelerindeki fotoğrafları alır."
+
+#: app/src/settings_dialog.rs:94
+msgid "Photos you select for a new media post are also sent to OpenRouter to suggest editable alternative text."
+msgstr "Yeni bir medya gönderisi için seçtiğiniz fotoğraflar da düzenlenebilir alternatif metin önermek üzere OpenRouter'a gönderilir."
+
+#: app/src/settings_dialog.rs:101
+msgid "OpenRouter API &key (a key is saved)"
+msgstr "OpenRouter API &anahtarı (bir anahtar kaydedildi)"
+
+#: app/src/settings_dialog.rs:103
+msgid "OpenRouter API &key"
+msgstr "OpenRouter API &anahtarı"
+
+#: app/src/settings_dialog.rs:113 app/src/settings_dialog.rs:115
+msgid "Remove saved OpenRouter key"
+msgstr "Kaydedilen OpenRouter anahtarını kaldır"
+
+#: app/src/settings_dialog.rs:119
+msgid "&Model for image descriptions"
+msgstr "Görüntü betimlemeleri için &model"
+
+#: app/src/settings_dialog.rs:122
+msgid "Model for image descriptions"
+msgstr "Görüntü betimlemeleri için model"
+
+#: app/src/settings_dialog.rs:127
+msgid "OpenRouter model list"
+msgstr "OpenRouter model listesi"
+
+#: app/src/settings_dialog.rs:131
+msgid "Loading OpenRouter models…"
+msgstr "OpenRouter modelleri yükleniyor…"
+
+#: app/src/settings_dialog.rs:139
+msgid "&Automatically describe images in post lists and the reader"
+msgstr "Gönderi listelerindeki ve okuyucudaki görüntüleri &otomatik olarak betimle"
+
+#: app/src/settings_dialog.rs:141
+msgid "Automatically describe images in post lists and the reader"
+msgstr "Gönderi listelerindeki ve okuyucudaki görüntüleri otomatik olarak betimle"
+
+#: app/src/settings_dialog.rs:148
+msgid "OpenRouter may charge for descriptions. BlindFB saves descriptions of Facebook photos for reuse. Models marked (text only) cannot describe images. Leave the key field blank to keep the saved key."
+msgstr "OpenRouter betimlemeler için ücret alabilir. BlindFB, Facebook fotoğraflarının betimlemelerini yeniden kullanım için kaydeder. (yalnızca metin) olarak işaretlenen modeller görüntüleri betimleyemez. Kaydedilen anahtarı korumak için anahtar alanını boş bırakın."
+
+#: app/src/settings_dialog.rs:156
+msgid "Speech"
+msgstr "Konuşma"
+
+#: app/src/settings_dialog.rs:160
+msgid "&Voice"
+msgstr "&Ses"
+
+#: app/src/settings_dialog.rs:163
+msgid "Voice (loading voices…)"
+msgstr "Ses (sesler yükleniyor…)"
+
+#: app/src/settings_dialog.rs:165
+msgid "System default"
+msgstr "Sistem varsayılanı"
+
+#: app/src/settings_dialog.rs:177
+msgid "&Rate (-10 to 10)"
+msgstr "&Hız (-10 ile 10)"
+
+#: app/src/settings_dialog.rs:185
+msgid "V&olume (0 to 100)"
+msgstr "Ses dü&zeyi (0 ile 100)"
+
+#: app/src/settings_dialog.rs:193
+msgid "&Pitch (-10 to 10)"
+msgstr "&Ses perdesi (-10 ile 10)"
+
+#: app/src/settings_dialog.rs:202
+msgid "&Save"
+msgstr "&Kaydet"
+
+#: app/src/settings_dialog.rs:254
+msgid "OpenRouter models loaded."
+msgstr "OpenRouter modelleri yüklendi."
+
+#: app/src/settings_dialog.rs:258
+msgid "Could not load OpenRouter models. Built-in choices are available."
+msgstr "OpenRouter modelleri yüklenemedi. Yerleşik seçenekler kullanılabilir."
+
+#: app/src/settings_dialog.rs:277
+msgid "Voice (could not load voices)"
+msgstr "Ses (sesler yüklenemedi)"
+
+#: app/src/settings_dialog.rs:285
+msgid "Voice"
+msgstr "Ses"
+
+#: app/src/settings_dialog.rs:300
+msgid "Settings saved."
+msgstr "Ayarlar kaydedildi."
+
+#: app/src/shortcuts_dialog.rs:234
+msgid "Post window"
+msgstr "Gönderi penceresi"
+
+#: app/src/shortcuts_dialog.rs:236
+msgid "copy the selected comment"
+msgstr "seçili yorumu kopyala"
+
+#: app/src/shortcuts_dialog.rs:237
+msgid "copy the post and all comments"
+msgstr "gönderiyi ve tüm yorumları kopyala"
+
+#: app/src/shortcuts_dialog.rs:238
+msgid "open the comment's first link"
+msgstr "yorumun ilk bağlantısını aç"
+
+#: app/src/shortcuts_dialog.rs:263 app/src/shortcuts_dialog.rs:301
+#: app/src/shortcuts_dialog.rs:312 app/src/shortcuts_dialog.rs:332
+#: app/src/shortcuts_dialog.rs:344 app/src/shortcuts_dialog.rs:363
+#: app/src/shortcuts_dialog.rs:421 app/src/shortcuts_dialog.rs:436
+msgid "Keyboard shortcuts"
+msgstr "Klavye kısayolları"
+
+#: app/src/shortcuts_dialog.rs:269
+msgid "&Commands"
+msgstr "&Komutlar"
+
+#: app/src/shortcuts_dialog.rs:271
+msgid "Commands and their shortcuts"
+msgstr "Komutlar ve kısayolları"
+
+#: app/src/shortcuts_dialog.rs:284
+msgid "C&hange shortcut…"
+msgstr "Kısayolu &değiştir…"
+
+#: app/src/shortcuts_dialog.rs:285
+msgid "&Remove shortcut"
+msgstr "Kısayolu &kaldır"
+
+#: app/src/shortcuts_dialog.rs:286
+msgid "Reset to &default"
+msgstr "&Varsayılana sıfırla"
+
+#: app/src/shortcuts_dialog.rs:287
+msgid "Reset &all"
+msgstr "&Tümünü sıfırla"
+
+#: app/src/shortcuts_dialog.rs:329
+#, rust-format
+msgid "{key} copies, pastes and edits text, so a menu cannot use it."
+msgstr "{key} metni kopyalar, yapıştırır ve düzenler, bu yüzden bir menü onu kullanamaz."
+
+#: app/src/shortcuts_dialog.rs:341
+#, rust-format
+msgid "{key} is the show/hide hotkey. Pick another, or change the hotkey first."
+msgstr "{key} göster/gizle kısayoludur. Başka bir tane seçin veya önce kısayolu değiştirin."
+
+#: app/src/shortcuts_dialog.rs:358 app/src/shortcuts_dialog.rs:416
+#, rust-format
+msgid "{key} already runs \"{other}\". Move it to \"{this}\"?"
+msgstr "{key} zaten \"{other}\" komutunu çalıştırıyor. \"{this}\" komutuna taşınsın mı?"
+
+#: app/src/shortcuts_dialog.rs:436
+msgid "Put every shortcut back to its default?"
+msgstr "Her kısayol varsayılanına geri getirilsin mi?"
+
+#: app/src/shortcuts_dialog.rs:458 app/src/shortcuts_dialog.rs:517
+msgid "Change shortcut"
+msgstr "Kısayolu değiştir"
+
+#: app/src/shortcuts_dialog.rs:462
+#, rust-format
+msgid "Shortcut for {command}"
+msgstr "{command} için kısayol"
+
+#: app/src/shortcuts_dialog.rs:464
+msgid "&Ctrl"
+msgstr "&Ctrl"
+
+#: app/src/shortcuts_dialog.rs:465
+msgid "&Alt"
+msgstr "&Alt"
+
+#: app/src/shortcuts_dialog.rs:466
+msgid "&Shift"
+msgstr "&Shift"
+
+#: app/src/shortcuts_dialog.rs:467
+msgid "&Key"
+msgstr "&Tuş"
+
+#: app/src/shortcuts_dialog.rs:483
+msgid "OK"
+msgstr "Tamam"
+
+#: app/src/shortcuts_dialog.rs:516
+msgid "A letter, digit, space or punctuation key needs Ctrl or Alt, or it would type text."
+msgstr "Bir harf, rakam, boşluk veya noktalama tuşunun Ctrl veya Alt'a ihtiyacı vardır, yoksa metin yazar."
+
+#: app/src/update.rs:96
+msgid "Update to %s"
+msgstr "%s sürümüne güncelle"
+
+#: app/src/update.rs:97
+msgid "A new version of %s is available. Here's what's new:"
+msgstr "%s için yeni bir sürüm kullanılabilir. Yenilikler:"
+
+#: app/src/update.rs:98
+msgid "&Yes"
+msgstr "&Evet"
+
+#: app/src/update.rs:99
+msgid "&No"
+msgstr "&Hayır"
+
+#: app/src/update.rs:101
+msgid "No release notes provided."
+msgstr "Sürüm notu sağlanmadı."
+
+#: app/src/update.rs:102
+msgid "%s Update"
+msgstr "%s Güncellemesi"
+
+#: app/src/update.rs:103
+msgid "Downloading update..."
+msgstr "Güncelleme indiriliyor..."
+
+#: app/src/update.rs:104
+msgid "Preparing update..."
+msgstr "Güncelleme hazırlanıyor..."
+
+#: app/src/update.rs:106
+msgid "Update Ready"
+msgstr "Güncelleme Hazır"
+
+#: app/src/update.rs:107
+msgid "No updates available."
+msgstr "Kullanılabilir güncelleme yok."
+
+#: app/src/update.rs:108
+msgid "No updates available. Latest version: %s"
+msgstr "Kullanılabilir güncelleme yok. En son sürüm: %s"
+
+#: app/src/update.rs:109
+msgid "Info"
+msgstr "Bilgi"
+
+#: app/src/update.rs:110
+msgid "Security verification failed. The update might have been tampered with: %s"
+msgstr "Güvenlik doğrulaması başarısız oldu. Güncelleme kurcalanmış olabilir: %s"
+
+#: app/src/update.rs:111
+msgid "Security Error"
+msgstr "Güvenlik Hatası"
+
+#: app/src/update.rs:112
+msgid "The update server returned HTTP error %s."
+msgstr "Güncelleme sunucusu HTTP hatası döndürdü: %s"
+
+#: app/src/update.rs:113
+msgid "Could not reach the update server: %s"
+msgstr "Güncelleme sunucusuna ulaşılamadı: %s"
+
+#: app/src/update.rs:114
+msgid "Update cancelled."
+msgstr "Güncelleme iptal edildi."
+
+#: app/src/update.rs:115
+msgid "Current version is not a valid semver."
+msgstr "Geçerli sürüm geçerli bir semver değil."
+
+#: app/src/update.rs:116
+msgid "Latest release tag is not a valid semver."
+msgstr "En son sürüm etiketi geçerli bir semver değil."
+
+#: app/src/update.rs:117
+msgid "Latest release does not include downloadable assets."
+msgstr "En son sürüm indirilebilir öğeler içermiyor."
+
+#: app/src/update.rs:118
+msgid "Update is available but no matching download asset or signature was found."
+msgstr "Güncelleme kullanılabilir ancak eşleşen bir indirme öğesi veya imza bulunamadı."
+
+#: app/src/update.rs:119
+msgid "Failed to parse release JSON"
+msgstr "Sürüm JSON'u ayrıştırılamadı"
+
+#: app/src/update.rs:120
+msgid "Invalid public key"
+msgstr "Geçersiz genel anahtar"
+
+#: app/src/update.rs:121
+msgid "Invalid signature"
+msgstr "Geçersiz imza"
+
+#: app/src/update.rs:122
+msgid "Failed to read signature"
+msgstr "İmza okunamadı"
+
+#: app/src/update.rs:123
+msgid "Signature verification failed"
+msgstr "İmza doğrulaması başarısız oldu"
+
+#: app/src/update.rs:124
+msgid "Failed to create private download directory"
+msgstr "Özel indirme dizini oluşturulamadı"
+
+#: app/src/update.rs:125
+msgid "Failed to create file"
+msgstr "Dosya oluşturulamadı"
+
+#: app/src/update.rs:126
+msgid "Failed to write file"
+msgstr "Dosya yazılamadı"
+
+#: app/src/update.rs:127
+msgid "Failed to read file for verification"
+msgstr "Doğrulama için dosya okunamadı"
+
+#: app/src/update.rs:128
+msgid "Failed to rename verified file"
+msgstr "Doğrulanmış dosya yeniden adlandırılamadı"
+
+#: crates/core/src/alerts.rs:98 crates/core/src/alerts.rs:103
+msgid "Post loaded."
+msgstr "Gönderi yüklendi."
+
+#: crates/core/src/alerts.rs:100
+msgid "Facebook did not load every comment."
+msgstr "Facebook her yorumu yüklemedi."
+
+#: crates/core/src/alerts.rs:113
+#, rust-format
+msgid "{view}: {n} new item loaded."
+msgid_plural "{view}: {n} new items loaded."
+msgstr[0] "{view}: {n} yeni öğe yüklendi."
+
+#: crates/core/src/alerts.rs:123
+#, rust-format
+msgid "{view} loaded. {n} item."
+msgid_plural "{view} loaded. {n} items."
+msgstr[0] "{view} yüklendi. {n} öğe."
+
+#: crates/core/src/alerts.rs:128 crates/core/src/alerts.rs:130
+#: crates/core/src/debug.rs:48 crates/core/src/debug.rs:50
+#: crates/core/src/describe.rs:89 crates/core/src/describe.rs:145
+#: crates/core/src/describe.rs:270 crates/core/src/i18n.rs:90
+#: crates/core/src/media.rs:41 crates/core/src/media.rs:474
+#: crates/core/src/mpv.rs:48 crates/core/src/speech.rs:64
+#: crates/core/src/tray_hotkey.rs:123
+msgid "could not find BlindFB's data folder"
+msgstr "BlindFB'nin veri klasörü bulunamadı"
+
+#: crates/core/src/alerts.rs:132 crates/core/src/alerts.rs:134
+#: crates/core/src/alerts.rs:137 crates/core/src/debug.rs:52
+#: crates/core/src/debug.rs:54 crates/core/src/debug.rs:57
+#: crates/core/src/describe.rs:98 crates/core/src/describe.rs:109
+#: crates/core/src/describe.rs:121 crates/core/src/describe.rs:128
+#: crates/core/src/describe.rs:148 crates/core/src/describe.rs:150
+#: crates/core/src/describe.rs:273 crates/core/src/describe.rs:276
+#: crates/core/src/i18n.rs:93 crates/core/src/i18n.rs:96
+#: crates/core/src/media.rs:43 crates/core/src/media.rs:46
+#: crates/core/src/tray_hotkey.rs:126 crates/core/src/tray_hotkey.rs:129
+#, rust-format
+msgid "could not save the setting: {error}"
+msgstr "ayar kaydedilemedi: {error}"
+
+#: crates/core/src/alerts.rs:196
+#, rust-format
+msgid "And {n} more."
+msgid_plural "And {n} more."
+msgstr[0] "Ve {n} tane daha."
+
+#: crates/core/src/backend.rs:116 crates/core/src/backend.rs:118
+#: crates/core/src/backend.rs:203
+#, rust-format
+msgid "download failed: {error}"
+msgstr "indirme başarısız oldu: {error}"
+
+#: crates/core/src/backend.rs:140 crates/core/src/backend.rs:163
+#, rust-format
+msgid "could not open the backend download: {error}"
+msgstr "arka uç indirmesi açılamadı: {error}"
+
+#: crates/core/src/backend.rs:144 crates/core/src/backend.rs:166
+#, rust-format
+msgid "could not read the backend download: {error}"
+msgstr "arka uç indirmesi okunamadı: {error}"
+
+#: crates/core/src/backend.rs:147 crates/core/src/backend.rs:169
+#, rust-format
+msgid "bad backend download: {error}"
+msgstr "bozuk arka uç indirmesi: {error}"
+
+#: crates/core/src/backend.rs:153 crates/core/src/backend.rs:175
+#, rust-format
+msgid "could not unpack the backend: {error}"
+msgstr "arka uç açılamadı: {error}"
+
+#: crates/core/src/backend.rs:157 crates/core/src/backend.rs:179
+#, rust-format
+msgid "the backend download did not contain {want}"
+msgstr "arka uç indirmesi {want} öğesini içermiyordu"
+
+#: crates/core/src/backend.rs:187
+msgid "no prebuilt backend for this platform"
+msgstr "bu platform için önceden derlenmiş bir arka uç yok"
+
+#: crates/core/src/backend.rs:188
+msgid "could not find a place to install the backend"
+msgstr "arka ucun kurulacağı bir yer bulunamadı"
+
+#: crates/core/src/backend.rs:207
+msgid "download failed: no tag in the release response"
+msgstr "indirme başarısız oldu: sürüm yanıtında etiket yok"
+
+#: crates/core/src/backend.rs:212
+msgid "download failed: no assets in the release response"
+msgstr "indirme başarısız oldu: sürüm yanıtında öğe yok"
+
+#: crates/core/src/backend.rs:225
+msgid "download failed: release has no build for this platform"
+msgstr "indirme başarısız oldu: sürümde bu platform için bir derleme yok"
+
+#: crates/core/src/backend.rs:227
+msgid "download failed: release has no checksums file"
+msgstr "indirme başarısız oldu: sürümde sağlama toplamı dosyası yok"
+
+#: crates/core/src/backend.rs:232
+msgid "download failed: no checksum for this build"
+msgstr "indirme başarısız oldu: bu derleme için sağlama toplamı yok"
+
+#: crates/core/src/backend.rs:234
+msgid "the backend download failed its checksum — not installing it"
+msgstr "arka uç indirmesi sağlama toplamından geçemedi — kurulmuyor"
+
+#: crates/core/src/backend.rs:244 crates/core/src/media.rs:180
+msgid "bad install path"
+msgstr "bozuk kurulum yolu"
+
+#: crates/core/src/backend.rs:246 crates/core/src/media.rs:182
+#, rust-format
+msgid "could not create the install folder: {error}"
+msgstr "kurulum klasörü oluşturulamadı: {error}"
+
+#: crates/core/src/backend.rs:248
+#, rust-format
+msgid "could not write the backend: {error}"
+msgstr "arka uç yazılamadı: {error}"
+
+#: crates/core/src/backend.rs:255
+#, rust-format
+msgid "could not install the backend: {error}"
+msgstr "arka uç kurulamadı: {error}"
+
+#: crates/core/src/backend.rs:257
+#, rust-format
+msgid "Installed the Facebook backend {version} to {path}"
+msgstr "Facebook arka ucu {version} {path} konumuna kuruldu"
+
+#: crates/core/src/browsers.rs:124
+#, rust-format
+msgid "macOS is blocking access to {browser}’s browser data. Open System Settings, go to Privacy & Security, then Full Disk Access, and enable BlindFB. Quit and reopen BlindFB, then try signing in again."
+msgstr "macOS, {browser} tarayıcısının verilerine erişimi engelliyor. Sistem Ayarları'nı açın, Gizlilik ve Güvenlik'e, ardından Tam Disk Erişimi'ne gidin ve BlindFB'yi etkinleştirin. BlindFB'yi kapatıp yeniden açın, ardından oturum açmayı tekrar deneyin."
+
+#: crates/core/src/browsers.rs:758
+#, rust-format
+msgid "{browser} is still open. Close every {browser} window, including one left running in the notification area, then sign in again."
+msgstr "{browser} hâlâ açık. Bildirim alanında çalışan bırakılmış olanlar dahil tüm {browser} pencerelerini kapatın, ardından yeniden oturum açın."
+
+#: crates/core/src/browsers.rs:779
+#, rust-format
+msgid "cannot read {path}: {error}"
+msgstr "{path} okunamıyor: {error}"
+
+#: crates/core/src/browsers.rs:790
+#, rust-format
+msgid "cannot back up Local State: {error}"
+msgstr "Local State yedeklenemiyor: {error}"
+
+#: crates/core/src/browsers.rs:800
+#, rust-format
+msgid "cannot update Local State: {error}"
+msgstr "Local State güncellenemiyor: {error}"
+
+#: crates/core/src/browsers.rs:809
+#, rust-format
+msgid "{browser} is not installed"
+msgstr "{browser} kurulu değil"
+
+#: crates/core/src/browsers.rs:817 crates/core/src/engine.rs:73
+#, rust-format
+msgid "cannot start {browser}: {error}"
+msgstr "{browser} başlatılamıyor: {error}"
+
+#: crates/core/src/browsers.rs:877
+msgid "the cookie database could not be read; close this browser normally and retry"
+msgstr "çerez veritabanı okunamadı; bu tarayıcıyı normal şekilde kapatıp yeniden deneyin"
+
+#: crates/core/src/browsers.rs:879
+msgid "the saved Facebook sign-in was encrypted for a different installation of this browser, so it cannot be imported"
+msgstr "kaydedilen Facebook oturumu bu tarayıcının farklı bir kurulumu için şifrelenmişti, bu yüzden içe aktarılamaz"
+
+#: crates/core/src/browsers.rs:882
+#, rust-format
+msgid "cookie extraction failed ({code}): {error}"
+msgstr "çerez çıkarma başarısız oldu ({code}): {error}"
+
+#: crates/core/src/browsers.rs:897
+#, rust-format
+msgid "Could not import {browser} from its cookie file: {cookie_error} Importing through the browser also failed: {debugging_error}"
+msgstr "{browser}, çerez dosyasından içe aktarılamadı: {cookie_error} Tarayıcı üzerinden içe aktarma da başarısız oldu: {debugging_error}"
+
+#: crates/core/src/browsers.rs:919
+#, rust-format
+msgid "{browser} has not run yet — open it once, sign in to Facebook there, then try again"
+msgstr "{browser} henüz çalıştırılmadı — bir kez açın, orada Facebook'ta oturum açın, ardından tekrar deneyin"
+
+#. TRANSLATORS: {page} is the browser's inspect page address; "Allow remote debugging
+#. for this browser instance" is the browser's own checkbox, in its own language.
+#: crates/core/src/browsers.rs:943
+#, rust-format
+msgid "{browser} did not offer a debugging endpoint — in {page}, tick \"Allow remote debugging for this browser instance\", then try again"
+msgstr "{browser} bir hata ayıklama uç noktası sunmadı — {page} sayfasında \"Bu tarayıcı örneği için uzaktan hata ayıklamaya izin ver\" seçeneğini işaretleyin, ardından tekrar deneyin"
+
+#: crates/core/src/browsers.rs:1021
+msgid "this browser has no profile yet; sign in to Facebook there first"
+msgstr "bu tarayıcının henüz bir profili yok; önce orada Facebook'ta oturum açın"
+
+#: crates/core/src/browsers.rs:1046
+msgid "no signed-in Facebook profile found"
+msgstr "oturum açılmış bir Facebook profili bulunamadı"
+
+#: crates/core/src/browsers.rs:1087
+#, rust-format
+msgid "Could not import {browser}: {error}. Sign in to Facebook there, or choose a new browser window."
+msgstr "{browser} içe aktarılamadı: {error}. Orada Facebook'ta oturum açın veya yeni bir tarayıcı penceresi seçin."
+
+#: crates/core/src/browsers.rs:1112
+msgid "The selected profile has no valid Facebook session. Sign in to Facebook in that browser first."
+msgstr "Seçili profilin geçerli bir Facebook oturumu yok. Önce o tarayıcıda Facebook'ta oturum açın."
+
+#: crates/core/src/browsers.rs:1160
+#, rust-format
+msgid ""
+"{error}\n"
+"Could not restore the previous browser session: {restore_error}"
+msgstr "{error}\nÖnceki tarayıcı oturumu geri yüklenemedi: {restore_error}"
+
+#: crates/core/src/browsers.rs:1172
+msgid "The backend browser could not back up its stored cookies."
+msgstr "Arka uç tarayıcısı saklanan çerezlerini yedekleyemedi."
+
+#: crates/core/src/browsers.rs:1234
+msgid "The backend browser did not restore its stored cookies."
+msgstr "Arka uç tarayıcısı saklanan çerezlerini geri yüklemedi."
+
+#: crates/core/src/browsers.rs:1251
+msgid "Facebook did not accept the imported session. Choose a new browser window to sign in directly."
+msgstr "Facebook içe aktarılan oturumu kabul etmedi. Doğrudan oturum açmak için yeni bir tarayıcı penceresi seçin."
+
+#: crates/core/src/browsers.rs:1368
+msgid "this Firefox profile has no cookie database — sign in to Facebook in Firefox first"
+msgstr "bu Firefox profilinin çerez veritabanı yok — önce Firefox'ta Facebook'ta oturum açın"
+
+#: crates/core/src/browsers.rs:1411
+#, rust-format
+msgid "cannot open the Firefox cookie database: {error}"
+msgstr "Firefox çerez veritabanı açılamıyor: {error}"
+
+#: crates/core/src/browsers.rs:1424
+#, rust-format
+msgid "cannot query the Firefox cookie database: {error}"
+msgstr "Firefox çerez veritabanı sorgulanamıyor: {error}"
+
+#: crates/core/src/browsers.rs:1431
+#, rust-format
+msgid "cannot read the Firefox cookies: {error}"
+msgstr "Firefox çerezleri okunamıyor: {error}"
+
+#: crates/core/src/browsers.rs:1476
+msgid "Firefox is not signed in to Facebook — sign in there first, then try again"
+msgstr "Firefox, Facebook'ta oturum açmamış — önce orada oturum açın, ardından tekrar deneyin"
+
+#: crates/core/src/browsers.rs:1526
+#, rust-format
+msgid "cannot reach the backend browser: {error}"
+msgstr "arka uç tarayıcısına ulaşılamıyor: {error}"
+
+#: crates/core/src/browsers.rs:1533
+#, rust-format
+msgid "cannot talk to the backend browser: {error}"
+msgstr "arka uç tarayıcısıyla iletişim kurulamıyor: {error}"
+
+#: crates/core/src/browsers.rs:1537
+#, rust-format
+msgid "the backend browser did not answer: {error}"
+msgstr "arka uç tarayıcısı yanıt vermedi: {error}"
+
+#: crates/core/src/browsers.rs:1555
+#, rust-format
+msgid "the backend browser refused {method}: {error}"
+msgstr "arka uç tarayıcısı {method} isteğini reddetti: {error}"
+
+#: crates/core/src/browsers.rs:1581
+msgid "Firefox has not run yet — open it once, sign in to Facebook there, then try again"
+msgstr "Firefox henüz çalıştırılmadı — bir kez açın, orada Facebook'ta oturum açın, ardından tekrar deneyin"
+
+#: crates/core/src/browsers.rs:1592
+msgid "no Firefox profile found — sign in to Facebook in Firefox first"
+msgstr "Firefox profili bulunamadı — önce Firefox'ta Facebook'ta oturum açın"
+
+#: crates/core/src/browsers.rs:1607
+msgid "Several Firefox profiles are signed in to Facebook. Choose a new browser window to sign in directly."
+msgstr "Birkaç Firefox profili Facebook'ta oturum açmış. Doğrudan oturum açmak için yeni bir tarayıcı penceresi seçin."
+
+#: crates/core/src/browsers.rs:1635 crates/core/src/browsers.rs:1637
+#, rust-format
+msgid "download of {url} failed: {error}"
+msgstr "{url} indirmesi başarısız oldu: {error}"
+
+#: crates/core/src/browsers.rs:1657
+#, rust-format
+msgid "cannot run winget: {error}"
+msgstr "winget çalıştırılamıyor: {error}"
+
+#: crates/core/src/browsers.rs:1659
+#, rust-format
+msgid "installed via winget ({id})"
+msgstr "winget ile kuruldu ({id})"
+
+#: crates/core/src/browsers.rs:1662
+#, rust-format
+msgid "winget could not install {id} (it may have asked for administrator approval)"
+msgstr "winget {id} öğesini kuramadı (yönetici onayı istemiş olabilir)"
+
+#: crates/core/src/browsers.rs:1687 crates/core/src/browsers.rs:1699
+#, rust-format
+msgid "cannot save the installer: {error}"
+msgstr "yükleyici kaydedilemiyor: {error}"
+
+#: crates/core/src/browsers.rs:1691
+msgid "installer downloaded and started — follow its prompts, then try again"
+msgstr "yükleyici indirildi ve başlatıldı — yönergelerini izleyin, ardından tekrar deneyin"
+
+#: crates/core/src/browsers.rs:1692
+#, rust-format
+msgid "cannot start the installer: {error}"
+msgstr "yükleyici başlatılamıyor: {error}"
+
+#: crates/core/src/browsers.rs:1707
+#, rust-format
+msgid "cannot open the installer image: {error}"
+msgstr "yükleyici görüntüsü açılamıyor: {error}"
+
+#: crates/core/src/browsers.rs:1709
+msgid "the installer image did not open"
+msgstr "yükleyici görüntüsü açılmadı"
+
+#: crates/core/src/browsers.rs:1724
+#, rust-format
+msgid "{browser} installed to your Applications folder"
+msgstr "{browser} Uygulamalar klasörünüze kuruldu"
+
+#: crates/core/src/browsers.rs:1728
+#, rust-format
+msgid "could not copy {browser} into your Applications folder"
+msgstr "{browser} Uygulamalar klasörünüze kopyalanamadı"
+
+#: crates/core/src/browsers.rs:1747
+#, rust-format
+msgid "{package} (from Google's download page)"
+msgstr "{package} (Google'ın indirme sayfasından)"
+
+#: crates/core/src/browsers.rs:1752
+#, rust-format
+msgid "{package} (from Brave's download page)"
+msgstr "{package} (Brave'in indirme sayfasından)"
+
+#: crates/core/src/browsers.rs:1755
+#, rust-format
+msgid "{package} (from Microsoft's download page)"
+msgstr "{package} (Microsoft'un indirme sayfasından)"
+
+#: crates/core/src/browsers.rs:1761
+#, rust-format
+msgid "installing a browser on Linux needs the administrator — run your package manager to install {package}, then try again"
+msgstr "Linux'ta bir tarayıcı kurmak yönetici gerektirir — {package} paketini kurmak için paket yöneticinizi çalıştırın, ardından tekrar deneyin"
+
+#: crates/core/src/browsers.rs:1792
+msgid "Chromium has no official Windows installer — install Google Chrome instead"
+msgstr "Chromium'un resmi bir Windows yükleyicisi yok — bunun yerine Google Chrome'u kurun"
+
+#: crates/core/src/browsers.rs:1822
+msgid "Chromium has no official macOS installer — install Google Chrome instead"
+msgstr "Chromium'un resmi bir macOS yükleyicisi yok — bunun yerine Google Chrome'u kurun"
+
+#: crates/core/src/browsers.rs:1833
+msgid "browser installs are not supported on this system"
+msgstr "tarayıcı kurulumları bu sistemde desteklenmiyor"
+
+#: crates/core/src/chat_voice.rs:132
+msgid "Messenger voice controls require a specific conversation."
+msgstr "Messenger ses denetimleri belirli bir konuşma gerektirir."
+
+#: crates/core/src/chat_voice.rs:166
+msgid "Messenger voice controls disconnected. Refresh the chat to reconnect."
+msgstr "Messenger ses denetimlerinin bağlantısı kesildi. Yeniden bağlanmak için sohbeti yenileyin."
+
+#: crates/core/src/chat_voice.rs:363
+msgid "Messenger opened a different conversation. Refresh the chat to reconnect."
+msgstr "Messenger farklı bir konuşma açtı. Yeniden bağlanmak için sohbeti yenileyin."
+
+#: crates/core/src/chat_voice.rs:367
+msgid "Messenger could not play that voice message."
+msgstr "Messenger o sesli mesajı oynatamadı."
+
+#: crates/core/src/chat_voice.rs:368
+msgid "Messenger's voice recorder is unavailable in this conversation."
+msgstr "Messenger'ın ses kaydedicisi bu konuşmada kullanılamıyor."
+
+#: crates/core/src/chat_voice.rs:369
+msgid "Stop or discard the recording before using this control."
+msgstr "Bu denetimi kullanmadan önce kaydı durdurun veya silin."
+
+#: crates/core/src/chat_voice.rs:371
+msgid "Messenger could not start recording. Check microphone access for your browser in system settings."
+msgstr "Messenger kaydı başlatamadı. Sistem ayarlarından tarayıcınızın mikrofon erişimini denetleyin."
+
+#: crates/core/src/chat_voice.rs:374
+msgid "Messenger did not confirm the voice message. Check the conversation before retrying."
+msgstr "Messenger sesli mesajı doğrulamadı. Yeniden denemeden önce konuşmayı denetleyin."
+
+#: crates/core/src/chat_voice.rs:376
+msgid "Messenger shows no call button in this conversation."
+msgstr "Messenger bu konuşmada bir arama düğmesi göstermiyor."
+
+#: crates/core/src/chat_voice.rs:378
+msgid "Messenger did not open its call window. Try again, or use Open chat in Messenger (web)."
+msgstr "Messenger arama penceresini açmadı. Tekrar deneyin veya Sohbeti Messenger'da aç (web) seçeneğini kullanın."
+
+#: crates/core/src/chat_voice.rs:381
+msgid "The call needs your microphone. Check microphone access for your browser in system settings."
+msgstr "Arama mikrofonunuzu gerektirir. Sistem ayarlarından tarayıcınızın mikrofon erişimini denetleyin."
+
+#: crates/core/src/chat_voice.rs:384
+msgid "A video call needs your camera. Check camera access for your browser in system settings."
+msgstr "Görüntülü arama kameranızı gerektirir. Sistem ayarlarından tarayıcınızın kamera erişimini denetleyin."
+
+#: crates/core/src/chat_voice.rs:386
+msgid "A call is already in progress. Hang up first."
+msgstr "Bir arama zaten sürüyor. Önce aramayı bitirin."
+
+#: crates/core/src/chat_voice.rs:387
+msgid "No call is ringing."
+msgstr "Çalan bir arama yok."
+
+#: crates/core/src/chat_voice.rs:389
+msgid "Messenger's Answer button was not found. Use Open chat in Messenger (web) to answer."
+msgstr "Messenger'ın Yanıtla düğmesi bulunamadı. Yanıtlamak için Sohbeti Messenger'da aç (web) seçeneğini kullanın."
+
+#: crates/core/src/chat_voice.rs:391
+#, rust-format
+msgid "Messenger voice controls reported an error: {error}"
+msgstr "Messenger ses denetimleri bir hata bildirdi: {error}"
+
+#: crates/core/src/debug.rs:267
+#, rust-format
+msgid "could not save the debug report: {error}"
+msgstr "hata ayıklama raporu kaydedilemedi: {error}"
+
+#: crates/core/src/debug.rs:269
+#, rust-format
+msgid ""
+"Saved the debug report to {path}.\n"
+"\n"
+"Send that file to the developer. It holds what BlindFB ran and the errors it got, plus Facebook links you opened or reacted to. It does not hold your post text, messages or PIN."
+msgstr "Hata ayıklama raporu {path} konumuna kaydedildi.\n\nO dosyayı geliştiriciye gönderin. BlindFB'nin çalıştırdıklarını ve aldığı hataları, ayrıca açtığınız veya tepki verdiğiniz Facebook bağlantılarını içerir. Gönderi metninizi, mesajlarınızı veya PIN'inizi içermez."
+
+#: crates/core/src/describe.rs:105
+msgid "Enter the complete OpenRouter API key."
+msgstr "OpenRouter API anahtarının tamamını girin."
+
+#: crates/core/src/describe.rs:348
+#, rust-format
+msgid "OpenRouter said: {message}"
+msgstr "OpenRouter dedi ki: {message}"
+
+#: crates/core/src/describe.rs:351
+msgid "OpenRouter returned an empty description."
+msgstr "OpenRouter boş bir betimleme döndürdü."
+
+#: crates/core/src/describe.rs:379
+msgid "That picture's format is not one image descriptions can read."
+msgstr "O resmin biçimi, görüntü betimlemelerinin okuyabileceği bir biçim değil."
+
+#: crates/core/src/describe.rs:401
+msgid "OpenRouter rejected the API key. Check the key under File, Settings."
+msgstr "OpenRouter API anahtarını reddetti. Anahtarı Dosya, Ayarlar altından denetleyin."
+
+#: crates/core/src/describe.rs:403
+msgid "OpenRouter says this account is out of credit."
+msgstr "OpenRouter bu hesabın kredisinin bittiğini söylüyor."
+
+#: crates/core/src/describe.rs:405
+msgid "OpenRouter is limiting requests right now; wait a moment and try again."
+msgstr "OpenRouter şu anda istekleri sınırlıyor; bir süre bekleyip tekrar deneyin."
+
+#: crates/core/src/describe.rs:407
+#, rust-format
+msgid "could not reach OpenRouter: {error}"
+msgstr "OpenRouter'a ulaşılamadı: {error}"
+
+#: crates/core/src/describe.rs:410
+#, rust-format
+msgid "could not read OpenRouter's reply: {error}"
+msgstr "OpenRouter'ın yanıtı okunamadı: {error}"
+
+#: crates/core/src/describe.rs:412
+#, rust-format
+msgid "OpenRouter's reply was not understood: {error}"
+msgstr "OpenRouter'ın yanıtı anlaşılamadı: {error}"
+
+#: crates/core/src/describe.rs:564 crates/core/src/describe.rs:584
+msgid "Facebook did not show this photo."
+msgstr "Facebook bu fotoğrafı göstermedi."
+
+#: crates/core/src/describe.rs:655
+#, rust-format
+msgid "Photo {n}: {text}"
+msgstr "Fotoğraf {n}: {text}"
+
+#: crates/core/src/describe.rs:719
+#, rust-format
+msgid "Video cover: {text}"
+msgstr "Video kapağı: {text}"
+
+#: crates/core/src/describe.rs:737 crates/core/src/describe.rs:739
+#: crates/core/src/posts.rs:544 crates/core/src/posts.rs:546
+#, rust-format
+msgid "The photo could not be downloaded: {error}"
+msgstr "Fotoğraf indirilemedi: {error}"
+
+#: crates/core/src/engine.rs:15
+msgid "cannot find BlindFB's browser data folder"
+msgstr "BlindFB'nin tarayıcı veri klasörü bulunamıyor"
+
+#: crates/core/src/engine.rs:34
+#, rust-format
+msgid "cannot create the browser profile: {error}"
+msgstr "tarayıcı profili oluşturulamıyor: {error}"
+
+#: crates/core/src/engine.rs:39
+#, rust-format
+msgid "cannot clear the stopped browser endpoint: {error}"
+msgstr "durdurulan tarayıcı uç noktası temizlenemiyor: {error}"
+
+#: crates/core/src/engine.rs:44
+msgid "the selected browser is not installed"
+msgstr "seçili tarayıcı kurulu değil"
+
+#: crates/core/src/engine.rs:85
+#, rust-format
+msgid "{browser} exited before its browser connection was ready: {status}"
+msgstr "{browser}, tarayıcı bağlantısı hazır olmadan çıktı: {status}"
+
+#: crates/core/src/engine.rs:95
+#, rust-format
+msgid "{browser} did not start its dedicated BlindFB browser within 40 seconds"
+msgstr "{browser}, ayrılmış BlindFB tarayıcısını 40 saniye içinde başlatmadı"
+
+#: crates/core/src/engine.rs:115
+msgid "BlindFB's dedicated browser did not close; close its window and retry sign-in"
+msgstr "BlindFB'nin ayrılmış tarayıcısı kapanmadı; penceresini kapatıp oturum açmayı yeniden deneyin"
+
+#: crates/core/src/fb.rs:78
+msgid "Liked"
+msgstr "Beğenildi"
+
+#: crates/core/src/fb.rs:87
+#, rust-format
+msgid "React: {reaction}"
+msgstr "Tepki: {reaction}"
+
+#: crates/core/src/fb.rs:242
+msgid "Sponsored"
+msgstr "Sponsorlu"
+
+#: crates/core/src/fb.rs:277
+msgid "The backend returned unreadable notifications. Refresh to retry."
+msgstr "Arka uç okunamayan bildirimler döndürdü. Yeniden denemek için yenileyin."
+
+#: crates/core/src/fb.rs:284
+msgid "The backend returned no notification list"
+msgstr "Arka uç bir bildirim listesi döndürmedi"
+
+#: crates/core/src/fb.rs:318
+msgid "The backend returned no readable notifications. Refresh to retry."
+msgstr "Arka uç okunabilir bildirim döndürmedi. Yeniden denemek için yenileyin."
+
+#: crates/core/src/fb.rs:419
+msgid "Cookie import is unavailable with a custom FB_CDP browser. Sign in directly in that browser instead."
+msgstr "Özel bir FB_CDP tarayıcısıyla çerez içe aktarma kullanılamaz. Bunun yerine doğrudan o tarayıcıda oturum açın."
+
+#: crates/core/src/fb.rs:426
+msgid "the backend browser is not running"
+msgstr "arka uç tarayıcısı çalışmıyor"
+
+#: crates/core/src/fb.rs:472 crates/core/src/fb.rs:594
+#: crates/core/src/fb.rs:606
+#, rust-format
+msgid "could not run {program}: {error}"
+msgstr "{program} çalıştırılamadı: {error}"
+
+#: crates/core/src/fb.rs:513
+msgid "no dedicated browser selected"
+msgstr "ayrılmış bir tarayıcı seçilmedi"
+
+#: crates/core/src/fb.rs:544
+msgid "Sign-in was cancelled: the browser window was closed"
+msgstr "Oturum açma iptal edildi: tarayıcı penceresi kapatıldı"
+
+#. TRANSLATORS: "Backend → Sign in" is a menu path; {error} is the backend's last error.
+#: crates/core/src/fb.rs:570
+#, rust-format
+msgid "Sign-in did not finish within 15 minutes. Use Backend → Sign in to retry. {error}"
+msgstr "Oturum açma 15 dakika içinde tamamlanmadı. Yeniden denemek için Arka Uç → Oturum aç seçeneğini kullanın. {error}"
+
+#: crates/core/src/fb.rs:624
+msgid "Invalid backend page name."
+msgstr "Geçersiz arka uç sayfa adı."
+
+#: crates/core/src/fb.rs:639
+msgid "The backend returned an invalid reply."
+msgstr "Arka uç geçersiz bir yanıt döndürdü."
+
+#: crates/core/src/fb.rs:660
+#, rust-format
+msgid "fb exited with {status}"
+msgstr "fb {status} ile çıktı"
+
+#: crates/core/src/fb.rs:966
+msgid "This group does not offer anonymous posts. Nothing was posted."
+msgstr "Bu grup anonim gönderilere izin vermiyor. Hiçbir şey paylaşılmadı."
+
+#: crates/core/src/fb.rs:970
+msgid "Facebook did not turn on anonymous posting. Nothing was posted."
+msgstr "Facebook anonim gönderiyi açmadı. Hiçbir şey paylaşılmadı."
+
+#: crates/core/src/fb.rs:978
+#, rust-format
+msgid "Facebook accepted your post for {group}. It may still be publishing or waiting for admin approval. Check the group before posting it again."
+msgstr "Facebook gönderinizi {group} için kabul etti. Hâlâ yayınlanıyor veya yönetici onayı bekliyor olabilir. Yeniden paylaşmadan önce grubu denetleyin."
+
+#: crates/core/src/fb.rs:980
+#, rust-format
+msgid "Your post is published in {group}."
+msgstr "Gönderiniz {group} grubunda yayınlandı."
+
+#: crates/core/src/fb.rs:986
+#, rust-format
+msgid "Facebook may have published your post, but BlindFB could not confirm it. Check {group} before posting it again."
+msgstr "Facebook gönderinizi yayınlamış olabilir, ancak BlindFB bunu doğrulayamadı. Yeniden paylaşmadan önce {group} grubunu denetleyin."
+
+#. TRANSLATORS: "My posts" is a view name in BlindFB.
+#: crates/core/src/fb.rs:993
+msgid "Facebook accepted your post and is still publishing it. It should appear in My posts soon. You do not need to post it again."
+msgstr "Facebook gönderinizi kabul etti ve hâlâ yayınlıyor. Yakında Gönderilerim'de görünmesi gerekir. Yeniden paylaşmanız gerekmez."
+
+#: crates/core/src/fb.rs:996
+msgid "Your post is published."
+msgstr "Gönderiniz yayınlandı."
+
+#. TRANSLATORS: "My posts" is a view name in BlindFB.
+#: crates/core/src/fb.rs:1006
+msgid "Facebook may have published your post, but BlindFB could not confirm it. Check My posts before posting it again."
+msgstr "Facebook gönderinizi yayınlamış olabilir, ancak BlindFB bunu doğrulayamadı. Yeniden paylaşmadan önce Gönderilerim'i denetleyin."
+
+#: crates/core/src/fb.rs:1037
+msgid "Facebook did not confirm that the group was created. Check your groups before trying again."
+msgstr "Facebook grubun oluşturulduğunu doğrulamadı. Tekrar denemeden önce gruplarınızı denetleyin."
+
+#: crates/core/src/fb.rs:1099
+msgid "Facebook did not confirm that the invitations were sent."
+msgstr "Facebook davetlerin gönderildiğini doğrulamadı."
+
+#: crates/core/src/i18n.rs:177 crates/core/src/i18n.rs:178
+#, rust-format
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} öğe"
+
+#: crates/core/src/login_approval.rs:55
+msgid "Facebook's login request page could not be read."
+msgstr "Facebook'un oturum açma isteği sayfası okunamadı."
+
+#: crates/core/src/login_approval.rs:58
+msgid "The answer button is gone from Facebook's login request. Open the notification again."
+msgstr "Yanıt düğmesi Facebook'un oturum açma isteğinden kayboldu. Bildirimi yeniden açın."
+
+#: crates/core/src/manage.rs:82
+msgid "Facebook shows no Page ID here, so the Page's access settings cannot open. You may not manage this Page."
+msgstr "Facebook burada bir Sayfa Kimliği göstermiyor, bu yüzden Sayfanın erişim ayarları açılamaz. Bu Sayfayı yönetmiyor olabilirsiniz."
+
+#: crates/core/src/manage.rs:117
+msgid "Facebook's admin screen could not be read."
+msgstr "Facebook'un yönetici ekranı okunamadı."
+
+#: crates/core/src/manage.rs:189
+msgid "Type text…"
+msgstr "Metin yazın…"
+
+#. TRANSLATORS: {field} is the label of a text field on Facebook's admin screen.
+#: crates/core/src/manage.rs:192
+#, rust-format
+msgid "Type in {field}…"
+msgstr "{field} alanına yazın…"
+
+#: crates/core/src/manage.rs:197
+msgid "Show more (scroll down)"
+msgstr "Daha fazlasını göster (aşağı kaydırın)"
+
+#. TRANSLATORS: {section} is one of the group's or Page's own admin sections, such as Pending posts.
+#: crates/core/src/manage.rs:200
+#, rust-format
+msgid "Go to {section}"
+msgstr "{section} bölümüne git"
+
+#: crates/core/src/media.rs:64
+msgid "Invalid video metadata"
+msgstr "Geçersiz video meta verisi"
+
+#: crates/core/src/media.rs:71
+msgid "Invalid video stream URL"
+msgstr "Geçersiz video akış URL'si"
+
+#: crates/core/src/media.rs:158 crates/core/src/mpv.rs:52
+msgid "the video helper installer was interrupted"
+msgstr "video yardımcısı yükleyicisi kesintiye uğradı"
+
+#: crates/core/src/media.rs:160
+msgid "could not find a place to install the video helper"
+msgstr "video yardımcısının kurulacağı bir yer bulunamadı"
+
+#: crates/core/src/media.rs:172 crates/core/src/mpv.rs:73
+msgid "no video helper is available for this platform"
+msgstr "bu platform için bir video yardımcısı yok"
+
+#: crates/core/src/media.rs:176
+msgid "the video helper has no checksum"
+msgstr "video yardımcısının sağlama toplamı yok"
+
+#: crates/core/src/media.rs:178 crates/core/src/mpv.rs:63
+msgid "the video helper download failed its checksum — not installing it"
+msgstr "video yardımcısı indirmesi sağlama toplamından geçemedi — kurulmuyor"
+
+#: crates/core/src/media.rs:185
+#, rust-format
+msgid "could not write the video helper: {error}"
+msgstr "video yardımcısı yazılamadı: {error}"
+
+#: crates/core/src/media.rs:190
+#, rust-format
+msgid "could not make the video helper executable: {error}"
+msgstr "video yardımcısı çalıştırılabilir yapılamadı: {error}"
+
+#: crates/core/src/media.rs:193
+#, rust-format
+msgid "could not install the video helper: {error}"
+msgstr "video yardımcısı kurulamadı: {error}"
+
+#: crates/core/src/media.rs:313
+#, rust-format
+msgid "could not create a private video helper file: {error}"
+msgstr "özel bir video yardımcısı dosyası oluşturulamadı: {error}"
+
+#: crates/core/src/media.rs:317
+#, rust-format
+msgid "could not write the video helper file: {error}"
+msgstr "video yardımcısı dosyası yazılamadı: {error}"
+
+#: crates/core/src/media.rs:350
+#, rust-format
+msgid "could not capture the video helper output: {error}"
+msgstr "video yardımcısı çıktısı yakalanamadı: {error}"
+
+#: crates/core/src/media.rs:358
+#, rust-format
+msgid "could not start the video helper: {error}"
+msgstr "video yardımcısı başlatılamadı: {error}"
+
+#: crates/core/src/media.rs:369
+#, rust-format
+msgid "could not wait for the video helper: {error}"
+msgstr "video yardımcısı beklenemedi: {error}"
+
+#: crates/core/src/media.rs:371
+msgid "the video helper timed out; try the video again"
+msgstr "video yardımcısı zaman aşımına uğradı; videoyu tekrar deneyin"
+
+#: crates/core/src/media.rs:380
+#, rust-format
+msgid "could not read the video helper output: {error}"
+msgstr "video yardımcısı çıktısı okunamadı: {error}"
+
+#: crates/core/src/media.rs:395
+msgid "This video is not on Facebook or a video site BlindFB can play."
+msgstr "Bu video Facebook'ta veya BlindFB'nin oynatabileceği bir video sitesinde değil."
+
+#: crates/core/src/media.rs:413
+msgid "Videos from other sites play in BlindFB's own player, which this build does not have."
+msgstr "Diğer sitelerdeki videolar BlindFB'nin kendi oynatıcısında oynatılır, bu derlemede o oynatıcı yok."
+
+#: crates/core/src/media.rs:452 crates/core/src/media.rs:561
+msgid "no video found"
+msgstr "video bulunamadı"
+
+#. TRANSLATORS: {reason} is the video helper's own error, usually in English.
+#: crates/core/src/media.rs:456
+#, rust-format
+msgid "Facebook did not give a playable video. {reason}"
+msgstr "Facebook oynatılabilir bir video vermedi. {reason}"
+
+#: crates/core/src/media.rs:473
+msgid "could not read your Facebook session for the video helper"
+msgstr "video yardımcısı için Facebook oturumunuz okunamadı"
+
+#: crates/core/src/media.rs:534
+msgid "This video is not on Facebook or a video site BlindFB can download."
+msgstr "Bu video Facebook'ta veya BlindFB'nin indirebileceği bir video sitesinde değil."
+
+#: crates/core/src/media.rs:537
+msgid "could not find your Downloads folder"
+msgstr "İndirilenler klasörünüz bulunamadı"
+
+#: crates/core/src/media.rs:539
+#, rust-format
+msgid "could not create the downloads folder: {error}"
+msgstr "indirme klasörü oluşturulamadı: {error}"
+
+#: crates/core/src/media.rs:564
+#, rust-format
+msgid "The download failed. {reason}"
+msgstr "İndirme başarısız oldu. {reason}"
+
+#: crates/core/src/mpv.rs:30
+msgid "the managed mpv player is available only on Windows with a local data folder"
+msgstr "yönetilen mpv oynatıcısı yalnızca Windows'ta yerel bir veri klasörüyle kullanılabilir"
+
+#: crates/core/src/mpv.rs:34
+msgid "the mpv installer lock was poisoned"
+msgstr "mpv yükleyici kilidi bozulmuş"
+
+#: crates/core/src/mpv.rs:65 crates/core/src/mpv.rs:66
+msgid "bad mpv install path"
+msgstr "bozuk mpv kurulum yolu"
+
+#: crates/core/src/mpv.rs:68
+#, rust-format
+msgid "could not create the mpv install folder: {error}"
+msgstr "mpv kurulum klasörü oluşturulamadı: {error}"
+
+#: crates/core/src/mpv.rs:79
+#, rust-format
+msgid "could not install mpv: {error}"
+msgstr "mpv kurulamadı: {error}"
+
+#: crates/core/src/mpv.rs:85
+#, rust-format
+msgid "could not remove the mpv staging folder: {error}"
+msgstr "mpv hazırlık klasörü kaldırılamadı: {error}"
+
+#: crates/core/src/mpv.rs:97
+#, rust-format
+msgid "could not create the mpv staging folder: {error}"
+msgstr "mpv hazırlık klasörü oluşturulamadı: {error}"
+
+#: crates/core/src/mpv.rs:101
+msgid "could not find an unused mpv staging folder"
+msgstr "kullanılmayan bir mpv hazırlık klasörü bulunamadı"
+
+#: crates/core/src/mpv.rs:131
+#, rust-format
+msgid "could not open the mpv bundle: {error}"
+msgstr "mpv paketi açılamadı: {error}"
+
+#: crates/core/src/mpv.rs:135
+#, rust-format
+msgid "could not read the mpv bundle: {error}"
+msgstr "mpv paketi okunamadı: {error}"
+
+#: crates/core/src/mpv.rs:138
+#, rust-format
+msgid "bad mpv archive name: {error}"
+msgstr "bozuk mpv arşiv adı: {error}"
+
+#: crates/core/src/mpv.rs:145
+#, rust-format
+msgid "unsafe path in the mpv bundle: {name}"
+msgstr "mpv paketinde güvenli olmayan yol: {name}"
+
+#: crates/core/src/mpv.rs:149
+msgid "unsafe path in the mpv bundle"
+msgstr "mpv paketinde güvenli olmayan yol"
+
+#: crates/core/src/mpv.rs:153 crates/core/src/mpv.rs:157
+#, rust-format
+msgid "could not create an mpv folder: {error}"
+msgstr "bir mpv klasörü oluşturulamadı: {error}"
+
+#: crates/core/src/mpv.rs:163
+#, rust-format
+msgid "could not create an mpv file: {error}"
+msgstr "bir mpv dosyası oluşturulamadı: {error}"
+
+#: crates/core/src/mpv.rs:165
+#, rust-format
+msgid "could not unpack mpv: {error}"
+msgstr "mpv açılamadı: {error}"
+
+#: crates/core/src/page_errors.rs:27
+msgid "Facebook does not offer identity switching on this post."
+msgstr "Facebook bu gönderide kimlik değiştirmeye izin vermiyor."
+
+#: crates/core/src/page_errors.rs:28
+msgid "Facebook offers a comment identity choice here, but BlindFB could not find it. Please send a debug report."
+msgstr "Facebook burada bir yorum kimliği seçeneği sunuyor, ancak BlindFB onu bulamadı. Lütfen bir hata ayıklama raporu gönderin."
+
+#: crates/core/src/page_errors.rs:29
+msgid "This group allows anonymous comments, but Facebook's website does not offer your account a choice on this post. Facebook's phone app may still offer it."
+msgstr "Bu grup anonim yorumlara izin veriyor, ancak Facebook'un web sitesi bu gönderide hesabınıza bir seçenek sunmuyor. Facebook'un telefon uygulaması yine de sunabilir."
+
+#: crates/core/src/page_errors.rs:30
+msgid "Ambiguous comment permalink; refresh the post."
+msgstr "Belirsiz yorum kalıcı bağlantısı; gönderiyi yenileyin."
+
+#: crates/core/src/page_errors.rs:31
+msgid "Duplicate comment identity; refresh the post."
+msgstr "Yinelenen yorum kimliği; gönderiyi yenileyin."
+
+#: crates/core/src/page_errors.rs:32
+msgid "Facebook did not confirm the Like. Refresh to check."
+msgstr "Facebook Beğeni'yi doğrulamadı. Denetlemek için yenileyin."
+
+#: crates/core/src/page_errors.rs:33
+msgid "Facebook did not confirm the reaction. Refresh to check."
+msgstr "Facebook tepkiyi doğrulamadı. Denetlemek için yenileyin."
+
+#: crates/core/src/page_errors.rs:34
+msgid "Facebook did not confirm the share. Check your profile before trying again; do not share again automatically."
+msgstr "Facebook paylaşımı doğrulamadı. Tekrar denemeden önce profilinizi denetleyin; otomatik olarak yeniden paylaşmayın."
+
+#: crates/core/src/page_errors.rs:35
+msgid "Facebook did not open its share dialog. Nothing was shared."
+msgstr "Facebook paylaşım iletişim kutusunu açmadı. Hiçbir şey paylaşılmadı."
+
+#: crates/core/src/page_errors.rs:36
+msgid "Facebook did not show its reactions. Nothing was changed."
+msgstr "Facebook tepkilerini göstermedi. Hiçbir şey değiştirilmedi."
+
+#: crates/core/src/page_errors.rs:37
+msgid "Facebook has not expanded all text. Refresh the reader to retry."
+msgstr "Facebook tüm metni genişletmedi. Yeniden denemek için okuyucuyu yenileyin."
+
+#: crates/core/src/page_errors.rs:38
+msgid "Facebook has not expanded the reel caption. Refresh the reader to retry."
+msgstr "Facebook reels açıklamasını genişletmedi. Yeniden denemek için okuyucuyu yenileyin."
+
+#: crates/core/src/page_errors.rs:39
+msgid "Facebook has not expanded the reel caption. Refresh to retry."
+msgstr "Facebook reels açıklamasını genişletmedi. Yeniden denemek için yenileyin."
+
+#: crates/core/src/page_errors.rs:40
+msgid "More than one post dialog is open."
+msgstr "Birden fazla gönderi iletişim kutusu açık."
+
+#: crates/core/src/page_errors.rs:41
+msgid "More than one post is visible. Open the individual post permalink."
+msgstr "Birden fazla gönderi görünür durumda. Tekil gönderi kalıcı bağlantısını açın."
+
+#: crates/core/src/page_errors.rs:42
+msgid "No unique comment box on this post. Nothing was sent."
+msgstr "Bu gönderide tekil bir yorum kutusu yok. Hiçbir şey gönderilmedi."
+
+#: crates/core/src/page_errors.rs:43
+msgid "No unique editor inside the selected comment thread. Nothing was sent."
+msgstr "Seçili yorum dizisinin içinde tekil bir düzenleyici yok. Hiçbir şey gönderilmedi."
+
+#: crates/core/src/page_errors.rs:44
+msgid "Post changed or reader expired. Refresh or reopen the post."
+msgstr "Gönderi değişti veya okuyucunun süresi doldu. Gönderiyi yenileyin veya yeniden açın."
+
+#: crates/core/src/page_errors.rs:45
+msgid "Selected comment changed or disappeared. Refresh and select it again."
+msgstr "Seçili yorum değişti veya kayboldu. Yenileyin ve tekrar seçin."
+
+#: crates/core/src/page_errors.rs:46
+msgid "Selected comment is ambiguous or stale."
+msgstr "Seçili yorum belirsiz veya eski."
+
+#: crates/core/src/page_errors.rs:47
+msgid "Submission was not confirmed in the selected thread. Refresh before trying again; do not resend automatically."
+msgstr "Gönderim seçili dizide doğrulanmadı. Tekrar denemeden önce yenileyin; otomatik olarak yeniden göndermeyin."
+
+#: crates/core/src/page_errors.rs:48
+msgid "The Facebook editor already contains a draft. Nothing was overwritten."
+msgstr "Facebook düzenleyicisi zaten bir taslak içeriyor. Hiçbir şeyin üzerine yazılmadı."
+
+#: crates/core/src/page_errors.rs:49
+msgid "The Share now button is missing. Nothing was shared."
+msgstr "Şimdi paylaş düğmesi eksik. Hiçbir şey paylaşılmadı."
+
+#: crates/core/src/page_errors.rs:50
+msgid "The comment editor has no reliable accessible name. Nothing was sent."
+msgstr "Yorum düzenleyicisinin güvenilir bir erişilebilir adı yok. Hiçbir şey gönderilmedi."
+
+#: crates/core/src/page_errors.rs:51
+msgid "The comment editor is ambiguous. Nothing was sent."
+msgstr "Yorum düzenleyicisi belirsiz. Hiçbir şey gönderilmedi."
+
+#: crates/core/src/page_errors.rs:52
+msgid "The post could not be read."
+msgstr "Gönderi okunamadı."
+
+#: crates/core/src/page_errors.rs:53
+msgid "The reel could not be read."
+msgstr "Reels okunamadı."
+
+#: crates/core/src/page_errors.rs:54
+msgid "The reel's comments could not be opened."
+msgstr "Reels'in yorumları açılamadı."
+
+#: crates/core/src/page_errors.rs:55
+msgid "The selected comment editor changed. Nothing was sent."
+msgstr "Seçili yorum düzenleyicisi değişti. Hiçbir şey gönderilmedi."
+
+#: crates/core/src/page_errors.rs:56
+msgid "The selected comment has no unique Like button. Nothing was changed."
+msgstr "Seçili yorumun tekil bir Beğen düğmesi yok. Hiçbir şey değiştirilmedi."
+
+#: crates/core/src/page_errors.rs:57
+msgid "The selected comment has no unique Reply action. Nothing was sent."
+msgstr "Seçili yorumun tekil bir Yanıtla eylemi yok. Hiçbir şey gönderilmedi."
+
+#: crates/core/src/page_errors.rs:58
+msgid "The share dialog closed. Nothing was shared."
+msgstr "Paylaşım iletişim kutusu kapandı. Hiçbir şey paylaşılmadı."
+
+#: crates/core/src/page_errors.rs:59
+msgid "The share dialog has no unique text box. Nothing was shared."
+msgstr "Paylaşım iletişim kutusunun tekil bir metin kutusu yok. Hiçbir şey paylaşılmadı."
+
+#: crates/core/src/page_errors.rs:60
+msgid "The share text box already contains text. Nothing was shared."
+msgstr "Paylaşım metin kutusu zaten metin içeriyor. Hiçbir şey paylaşılmadı."
+
+#: crates/core/src/page_errors.rs:61
+msgid "The share text box is ambiguous. Nothing was shared."
+msgstr "Paylaşım metin kutusu belirsiz. Hiçbir şey paylaşılmadı."
+
+#: crates/core/src/page_errors.rs:62
+msgid "The share text did not match. Nothing was shared."
+msgstr "Paylaşım metni eşleşmedi. Hiçbir şey paylaşılmadı."
+
+#: crates/core/src/page_errors.rs:63
+msgid "The video comments could not be opened."
+msgstr "Video yorumları açılamadı."
+
+#: crates/core/src/page_errors.rs:64
+msgid "There is no pending submission."
+msgstr "Bekleyen bir gönderim yok."
+
+#: crates/core/src/page_errors.rs:65
+msgid "This post has no unique Share button. Nothing was shared."
+msgstr "Bu gönderinin tekil bir Paylaş düğmesi yok. Hiçbir şey paylaşılmadı."
+
+#: crates/core/src/page_errors.rs:66
+msgid "This reel has no Like button. Nothing was changed."
+msgstr "Bu reels'in bir Beğen düğmesi yok. Hiçbir şey değiştirilmedi."
+
+#: crates/core/src/page_errors.rs:67
+msgid "This reel has no unique Comment button."
+msgstr "Bu reels'in tekil bir Yorum düğmesi yok."
+
+#: crates/core/src/page_errors.rs:68
+msgid "This reel has no unique React button. Nothing was changed."
+msgstr "Bu reels'in tekil bir Tepki düğmesi yok. Hiçbir şey değiştirilmedi."
+
+#: crates/core/src/page_errors.rs:69
+msgid "This reels list expired. Refresh it to continue."
+msgstr "Bu reels listesinin süresi doldu. Devam etmek için yenileyin."
+
+#: crates/core/src/page_errors.rs:70
+msgid "Unknown reaction. Nothing was changed."
+msgstr "Bilinmeyen tepki. Hiçbir şey değiştirilmedi."
+
+#: crates/core/src/posts.rs:115
+#, rust-format
+msgid "Invalid post detail: {field} must be text"
+msgstr "Geçersiz gönderi ayrıntısı: {field} metin olmalı"
+
+#: crates/core/src/posts.rs:122
+#, rust-format
+msgid "Invalid post detail: {field}"
+msgstr "Geçersiz gönderi ayrıntısı: {field}"
+
+#: crates/core/src/posts.rs:159 crates/core/src/posts.rs:799
+#: crates/core/src/posts.rs:880
+msgid "The post reader returned invalid JSON"
+msgstr "Gönderi okuyucu geçersiz JSON döndürdü"
+
+#: crates/core/src/posts.rs:164
+msgid "Invalid post detail: comments must be a list"
+msgstr "Geçersiz gönderi ayrıntısı: yorumlar bir liste olmalı"
+
+#: crates/core/src/posts.rs:170
+msgid "Invalid post detail: empty or duplicate comment identity"
+msgstr "Geçersiz gönderi ayrıntısı: boş veya yinelenen yorum kimliği"
+
+#: crates/core/src/posts.rs:202
+msgid "Invalid post detail: cyclic comment thread"
+msgstr "Geçersiz gönderi ayrıntısı: döngüsel yorum dizisi"
+
+#: crates/core/src/posts.rs:206
+msgid "Invalid post detail: missing parent comment"
+msgstr "Geçersiz gönderi ayrıntısı: üst yorum eksik"
+
+#: crates/core/src/posts.rs:229 crates/core/src/posts.rs:794
+#: crates/core/src/posts.rs:801
+msgid "Invalid comment identity"
+msgstr "Geçersiz yorum kimliği"
+
+#: crates/core/src/posts.rs:452
+msgid "This item has no supported Facebook post URL. Refresh the list and open the post again."
+msgstr "Bu öğenin desteklenen bir Facebook gönderi URL'si yok. Listeyi yenileyin ve gönderiyi yeniden açın."
+
+#: crates/core/src/posts.rs:521 crates/core/src/posts.rs:530
+msgid "This is the only photo here."
+msgstr "Buradaki tek fotoğraf bu."
+
+#: crates/core/src/posts.rs:524
+msgid "This link is not a Facebook photo."
+msgstr "Bu bağlantı bir Facebook fotoğrafı değil."
+
+#: crates/core/src/posts.rs:535
+msgid "Facebook did not show this photo. It may have been removed."
+msgstr "Facebook bu fotoğrafı göstermedi. Kaldırılmış olabilir."
+
+#: crates/core/src/posts.rs:721
+msgid "Enter a comment before sending"
+msgstr "Göndermeden önce bir yorum girin"
+
+#: crates/core/src/posts.rs:735
+msgid "Could not identify the selected comment editor"
+msgstr "Seçili yorum düzenleyicisi tanımlanamadı"
+
+#: crates/core/src/posts.rs:742
+msgid "Submission could not be confirmed. Refresh before trying again; do not resend automatically."
+msgstr "Gönderim doğrulanamadı. Tekrar denemeden önce yenileyin; otomatik olarak yeniden göndermeyin."
+
+#: crates/core/src/posts.rs:746
+#, rust-format
+msgid "Submission could not be confirmed. Refresh before trying again; do not resend automatically. {error}"
+msgstr "Gönderim doğrulanamadı. Tekrar denemeden önce yenileyin; otomatik olarak yeniden göndermeyin. {error}"
+
+#: crates/core/src/posts.rs:884 crates/core/src/posts.rs:902
+msgid "Invalid participation questions"
+msgstr "Geçersiz katılım soruları"
+
+#: crates/core/src/posts.rs:890
+msgid "Invalid participation question"
+msgstr "Geçersiz katılım sorusu"
+
+#: crates/core/src/posts.rs:893 crates/core/src/posts.rs:897
+msgid "Invalid participation choices"
+msgstr "Geçersiz katılım seçenekleri"
+
+#: crates/core/src/posts.rs:895
+msgid "Invalid participation choice"
+msgstr "Geçersiz katılım seçeneği"
+
+#: crates/core/src/posts.rs:959 crates/core/src/posts.rs:963
+msgid "Could not read Facebook's share audience. Nothing was shared."
+msgstr "Facebook'un paylaşım hedef kitlesi okunamadı. Hiçbir şey paylaşılmadı."
+
+#: crates/core/src/posts.rs:976
+msgid "Could not identify the share text box. Nothing was shared."
+msgstr "Paylaşım metin kutusu tanımlanamadı. Hiçbir şey paylaşılmadı."
+
+#: crates/core/src/reels.rs:26
+#, rust-format
+msgid "Reels from {author}"
+msgstr "{author} tarafından Reels"
+
+#: crates/core/src/reels.rs:67
+msgid "Facebook returned an unreadable reels list"
+msgstr "Facebook okunamayan bir reels listesi döndürdü"
+
+#: crates/core/src/reels.rs:70
+msgid "Facebook returned no reels list"
+msgstr "Facebook bir reels listesi döndürmedi"
+
+#: crates/core/src/reels.rs:77
+msgid "Facebook returned an invalid reel link"
+msgstr "Facebook geçersiz bir reels bağlantısı döndürdü"
+
+#: crates/core/src/reels.rs:86
+msgid "Reel"
+msgstr "Reels"
+
+#: crates/core/src/reels.rs:188
+msgid "Reel loading was interrupted. Refresh to retry."
+msgstr "Reels yükleme kesintiye uğradı. Yeniden denemek için yenileyin."
+
+#: crates/core/src/reels.rs:192
+msgid "Reel loading was interrupted"
+msgstr "Reels yükleme kesintiye uğradı"
+
+#: crates/core/src/reels.rs:195
+msgid "This older reels list expired. Refresh it to load more."
+msgstr "Bu eski reels listesinin süresi doldu. Daha fazla yüklemek için yenileyin."
+
+#: crates/core/src/reels.rs:236
+msgid "This notification has no valid reel link"
+msgstr "Bu bildirimin geçerli bir reels bağlantısı yok"
+
+#: crates/core/src/reels.rs:253
+msgid "Could not read the notification's reels"
+msgstr "Bildirimin reels'i okunamadı"
+
+#: crates/core/src/reels.rs:285
+#, rust-format
+msgid "Reel {number}"
+msgstr "Reels {number}"
+
+#: crates/core/src/reels.rs:286
+#, rust-format
+msgid "Reel {number}. Preview unavailable; open this reel to retry."
+msgstr "Reels {number}. Önizleme kullanılamıyor; yeniden denemek için bu reels'i açın."
+
+#: crates/core/src/reels.rs:320
+msgid "Facebook did not expose the other reels or the account's reels page"
+msgstr "Facebook diğer reels'i veya hesabın reels sayfasını sunmadı"
+
+#: crates/core/src/reels.rs:324
+#, rust-format
+msgid "Facebook did not expose the exact set. Showing {author}'s reels instead."
+msgstr "Facebook tam kümeyi sunmadı. Bunun yerine {author} kişisinin reels'i gösteriliyor."
+
+#: crates/core/src/tray_hotkey.rs:82
+msgid "Off (no hotkey)"
+msgstr "Kapalı (kısayol yok)"

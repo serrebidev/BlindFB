@@ -180,6 +180,7 @@ const ID_LANG_FRENCH: i32 = 10096;
 const ID_LANG_RUSSIAN: i32 = 10120;
 const ID_LANG_ESTONIAN: i32 = 10121;
 const ID_LANG_DUTCH: i32 = 10140;
+const ID_LANG_TURKISH: i32 = 10145;
 const ID_VOICE_CALL: i32 = 10141;
 const ID_VIDEO_CALL: i32 = 10142;
 const ID_CHAT_WINDOW: i32 = 10143;
@@ -2289,6 +2290,11 @@ fn build_menus(frame: &Frame) {
             "Taal: &Nederlands",
             "BlindFB in het Nederlands tonen",
         )
+        .append_radio_item(
+            ID_LANG_TURKISH,
+            "Dil: &Türkçe",
+            "BlindFB'yi Türkçe göster",
+        )
         .append_separator()
         .append_item(ID_ABOUT, &shortcuts_dialog::menu_label(ID_ABOUT, t("&About BlindFB")), &t("About this program"))
         .build();
@@ -2310,6 +2316,7 @@ fn build_menus(frame: &Frame) {
             Language::Russian => ID_LANG_RUSSIAN,
             Language::Estonian => ID_LANG_ESTONIAN,
             Language::Dutch => ID_LANG_DUTCH,
+            Language::Turkish => ID_LANG_TURKISH,
         },
         true,
     );
@@ -7167,13 +7174,14 @@ fn handle_menu(ui: &Ui, id: i32) {
         ID_NOTIF_VOICE_ALERTS => toggle_alert(ui, alerts::Kind::NotifVoice),
         ID_NOTIF_SOUND_ALERTS => toggle_alert(ui, alerts::Kind::NotifSound),
         ID_LANG_SYSTEM | ID_LANG_ENGLISH | ID_LANG_FRENCH | ID_LANG_RUSSIAN | ID_LANG_ESTONIAN
-        | ID_LANG_DUTCH => {
+        | ID_LANG_DUTCH | ID_LANG_TURKISH => {
             let language = match id {
                 ID_LANG_ENGLISH => Language::English,
                 ID_LANG_FRENCH => Language::French,
                 ID_LANG_RUSSIAN => Language::Russian,
                 ID_LANG_ESTONIAN => Language::Estonian,
                 ID_LANG_DUTCH => Language::Dutch,
+                ID_LANG_TURKISH => Language::Turkish,
                 _ => Language::System,
             };
             match i18n::save(language) {
@@ -8311,11 +8319,12 @@ mod tests {
     }
 
     #[test]
-    fn the_russian_estonian_and_dutch_catalogs_are_embedded() {
+    fn the_russian_estonian_dutch_and_turkish_catalogs_are_embedded() {
         let locales = patois::available_locales(i18n::DOMAIN);
         assert!(locales.contains(&"ru"));
         assert!(locales.contains(&"et"));
         assert!(locales.contains(&"nl"));
+        assert!(locales.contains(&"tr"));
     }
 
     /// Every message in every catalog has its translation; `cargo xtask i18n`
@@ -8327,6 +8336,7 @@ mod tests {
             ("ru", include_str!("../locale/ru/LC_MESSAGES/blindfb.po")),
             ("et", include_str!("../locale/et/LC_MESSAGES/blindfb.po")),
             ("nl", include_str!("../locale/nl/LC_MESSAGES/blindfb.po")),
+            ("tr", include_str!("../locale/tr/LC_MESSAGES/blindfb.po")),
         ] {
             assert_catalog_translated(language, po);
         }

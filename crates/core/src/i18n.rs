@@ -1,5 +1,5 @@
 //! Interface language: BlindFB's own words in English, French, Russian,
-//! Estonian or Dutch, through patois.
+//! Estonian, Dutch or Turkish, through patois.
 //!
 //! Text the user sees is written in English in the code and looked up in the
 //! catalog `app/locale/<lang>/LC_MESSAGES/blindfb.po`:
@@ -32,6 +32,7 @@ pub enum Language {
     Russian,
     Estonian,
     Dutch,
+    Turkish,
 }
 
 impl Language {
@@ -43,6 +44,7 @@ impl Language {
             Self::Russian => "ru",
             Self::Estonian => "et",
             Self::Dutch => "nl",
+            Self::Turkish => "tr",
         }
     }
 
@@ -53,6 +55,7 @@ impl Language {
             "ru" => Self::Russian,
             "et" => Self::Estonian,
             "nl" => Self::Dutch,
+            "tr" => Self::Turkish,
             _ => Self::System,
         }
     }
@@ -66,6 +69,7 @@ impl Language {
             Self::Russian => "ru".to_owned(),
             Self::Estonian => "et".to_owned(),
             Self::Dutch => "nl".to_owned(),
+            Self::Turkish => "tr".to_owned(),
         }
     }
 }
@@ -183,6 +187,7 @@ mod tests {
             Language::Russian,
             Language::Estonian,
             Language::Dutch,
+            Language::Turkish,
         ] {
             assert_eq!(Language::from_code(language.code()), language);
         }

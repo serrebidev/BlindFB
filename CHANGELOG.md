@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.173 - 2026-12-16
+
+- BlindFB now speaks Turkish (issue #91). Help, Language offers Türkçe beside French, Russian, Estonian and Dutch, with the whole interface translated; image descriptions follow the choice too. The Speech settings added in v0.7.170 are now translated in every language.
+
 ## v0.7.172 - 2026-12-15
 
 - Pressing Enter on "See all notifications" at the end of the notifications list no longer opens your web browser (issue #90). It now loads more notifications right in the list, the same as the list's Load more row. The Open on Facebook (web) menu item still opens the notifications page in your browser when you want it.
