@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.172 - 2026-12-15
+
+- Pressing Enter on "See all notifications" at the end of the notifications list no longer opens your web browser (issue #90). It now loads more notifications right in the list, the same as the list's Load more row. The Open on Facebook (web) menu item still opens the notifications page in your browser when you want it.
+
 ## v0.7.171 - 2026-12-14
 
 - Facebook stories now open inside BlindFB instead of your web browser (issue #89). A story link in a post, a notification or a list opens in the reader like a feed post, showing who posted it, when, and any text over it. A photo story's picture opens full screen in the photo viewer, where Describe works; a video story plays in BlindFB's player.
