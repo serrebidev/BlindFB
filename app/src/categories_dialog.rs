@@ -107,7 +107,9 @@ impl CategoriesWindow {
     }
 
     fn note(&self, text: &str) {
-        self.status.change_value(text);
+        if self.status.get_value() != text {
+            self.status.change_value(text);
+        }
     }
 
     fn rows(&self, section: usize) -> usize {
@@ -630,7 +632,9 @@ impl ProfileCategoriesWindow {
     }
 
     fn note(&self, text: &str) {
-        self.status.change_value(text);
+        if self.status.get_value() != text {
+            self.status.change_value(text);
+        }
     }
 
     fn show_more(&self, show: bool) {

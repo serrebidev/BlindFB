@@ -161,7 +161,9 @@ impl GroupWindow {
     }
 
     fn note(&self, text: &str) {
-        self.status.change_value(text);
+        if self.status.get_value() != text {
+            self.status.change_value(text);
+        }
     }
 
     fn selected_member(&self) -> Option<Record> {

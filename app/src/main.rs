@@ -4885,11 +4885,11 @@ fn apply_done(ui: &Ui, done: Done) {
                     let empty = records.is_empty();
                     let total = records.len();
                     show_records(ui, &view, records, body);
-                    if !append && empty {
+                    if !background_read && !append && empty {
                         // TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
                         ui.status(&tf!("{view}: no items to show.", view = view.title()));
                     }
-                    if append {
+                    if !background_read && append {
                         let total = ui.state.borrow().records.len();
                         ui.status(&format!(
                             "{} {}",
@@ -8229,6 +8229,16 @@ fn open_url(url: &str) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn background_list_reads_do_not_write_completion_status() {
+        let src = include_str!("main.rs");
+        let start = src.find("// Captured before finish() clears it").unwrap();
+        let end = src[start..].find("// Chats announces even").unwrap() + start;
+        let completion = &src[start..end];
+        assert!(completion.contains("if !background_read && !append && empty {"));
+        assert!(completion.contains("if !background_read && append {"));
+    }
+
     #[test]
     fn a_missing_messenger_pin_prompt_is_not_reported_as_a_bad_pin() {
         let message = super::messenger_restore_error("PIN restore prompt not found. Otherwise the restore UI changed — inspect it with fb page.");

@@ -286,7 +286,9 @@ impl ChatWindow {
     }
 
     fn note(&self, text: &str) {
-        self.status.change_value(text);
+        if self.status.get_value() != text {
+            self.status.change_value(text);
+        }
     }
 
     fn load(&self, ui: &Ui) {
