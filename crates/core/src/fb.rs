@@ -320,6 +320,31 @@ pub fn parse_notifications(output: &str) -> Result<Vec<Record>, String> {
     Ok(records)
 }
 
+
+/// True for the notifications list's own "See all notifications" end row.
+/// Its target is the notifications page itself, not a post, so opening it
+/// must grow the list in place (issue #90) instead of routing to the web
+/// browser. The row is recognised by its label, or by a bare
+/// notifications-page target (no query naming a specific notification),
+/// which covers other interface languages.
+pub fn is_see_all_notifications(text: &str, target: &str) -> bool {
+    let text = text.trim().trim_end_matches(['.', '\u{2026}']).trim();
+    if text.eq_ignore_ascii_case("see all notifications") {
+        return true;
+    }
+    // A query names a specific notification, never the bare page.
+    if target.contains('?') {
+        return false;
+    }
+    let path = target.trim();
+    let path = ["https://www.facebook.com", "http://www.facebook.com", "https://m.facebook.com", "http://m.facebook.com"]
+        .iter()
+        .find_map(|host| path.strip_prefix(host))
+        .unwrap_or(path);
+    let path = path.split(['?', '#']).next().unwrap_or(path);
+    path == "/notifications" || path == "/notifications/"
+}
+
 pub fn recent_feed_args(count: u32) -> Vec<String> {
     vec![
         "posts".into(),
@@ -1539,6 +1564,32 @@ mod tests {
         );
         assert!(parse_notifications(r#"{"err":"notifications unavailable"}"#).is_err());
         assert!(parse_notifications(r#"{"rows":[["1h","!","body"]]}"#).is_err());
+    }
+
+    #[test]
+    fn see_all_notifications_row_is_recognised() {
+        assert!(is_see_all_notifications(
+            "See all notifications",
+            "https://www.facebook.com/notifications/"
+        ));
+        assert!(is_see_all_notifications("see all notifications", "/anything"));
+        // Localised label, bare notifications-page target.
+        assert!(is_see_all_notifications(
+            "Tout afficher",
+            "https://www.facebook.com/notifications/"
+        ));
+        assert!(is_see_all_notifications("Whatever", "/notifications"));
+        // A real notification is not the end row: its target names a post
+        // or carries a notification id.
+        assert!(!is_see_all_notifications(
+            "Someone commented",
+            "https://www.facebook.com/permalink.php?story_fbid=123&id=456"
+        ));
+        assert!(!is_see_all_notifications(
+            "Someone commented",
+            "https://www.facebook.com/notifications/?notif_id=7"
+        ));
+        assert!(!is_see_all_notifications("Someone commented", ""));
     }
 
     #[test]

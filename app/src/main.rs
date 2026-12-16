@@ -5867,6 +5867,14 @@ fn open_selected(ui: &Ui) {
             load_view(ui, View::Reels(source));
             return;
         }
+        if blindfb_core::fb::is_see_all_notifications(record.field(2), record.field(3)) {
+            // The "See all notifications" end row: grow the list in place
+            // instead of opening the notifications page in the web browser
+            // (issue #90). The explicit "Open on Facebook (web)" menu item
+            // still opens that page on purpose.
+            load_more(ui);
+            return;
+        }
         // "Ann shared 9 posts" links one of them: show the whole list instead.
         match blindfb_core::posts::notification_posts(record.field(2), record.field(3)) {
             Some(blindfb_core::posts::NotificationPosts::Person(who)) => {
