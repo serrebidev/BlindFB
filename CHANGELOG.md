@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.175 - 2026-12-16
+
+- Background Messenger checks no longer reach your screen reader (reported by Maarten Verbiest). The browser BlindFB runs behind the scenes now starts without a screen-reader accessibility tree, so when a background check refreshes the Messenger page, JAWS no longer keeps announcing the page's own heading ("Messenger, press Shift and question mark for keyboard shortcuts") while BlindFB is minimized. Background checking itself is unchanged and keeps working, and the sign-in window still opens fully accessible. The built-in Facebook backend is updated to build 124 with the same fix for the browser the backend launches itself.
+
 ## v0.7.174 - 2026-12-16
 
 - Background loading no longer reaches your screen reader (reported by Maarten Verbiest). When a section refreshes itself or pages in behind the scenes, BlindFB now leaves the status line alone instead of reporting the load, and a chat refresh that changes nothing no longer rewrites the chat window's status. Foreground loads still report exactly as before. This is separate from the speech and sound notification settings: background activity stays quiet even with every notification option off.

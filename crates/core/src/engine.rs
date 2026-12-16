@@ -24,6 +24,19 @@ pub(crate) fn endpoint() -> Option<(u16, String)> {
     Some(endpoint)
 }
 
+/// Chromium arguments for the non-visible (background) browser only. The background browser
+/// must not build a renderer accessibility tree: on Windows Chromium exposes its pages through
+/// UI Automation when a screen reader is present, headless or not, so background page rescans
+/// would be announced. Scraping is CDP DOM/Runtime based and does not need the tree. The
+/// visible sign-in window stays accessible for screen-reader users.
+fn background_args(visible: bool) -> Vec<&'static str> {
+    if visible {
+        Vec::new()
+    } else {
+        vec!["--headless=new", "--disable-renderer-accessibility"]
+    }
+}
+
 /// Reuse the dedicated browser, or launch one and report that the daemon must reconnect.
 pub(crate) fn ensure(browser: &Browser, visible: bool) -> Result<((u16, String), bool), String> {
     if let Some(endpoint) = endpoint() {
@@ -52,8 +65,10 @@ pub(crate) fn ensure(browser: &Browser, visible: bool) -> Result<((u16, String),
             "--no-default-browser-check",
             "--disable-background-mode",
         ]);
+    for arg in background_args(visible) {
+        command.arg(arg);
+    }
     if !visible {
-        command.arg("--headless=new");
         // Linux: Chromium joins the accessibility bus when the session runs a screen reader,
         // and the screen reader then reads the hidden pages. Only an explicit 0 keeps it off.
         command.env("ACCESSIBILITY_ENABLED", "0");
@@ -113,4 +128,18 @@ pub(crate) fn close() -> Result<(), String> {
         std::thread::sleep(Duration::from_millis(200));
     }
     Err(t("BlindFB's dedicated browser did not close; close its window and retry sign-in"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn background_browser_disables_renderer_accessibility_but_visible_one_does_not() {
+        assert_eq!(
+            background_args(false),
+            vec!["--headless=new", "--disable-renderer-accessibility"]
+        );
+        assert!(background_args(true).is_empty());
+    }
 }
