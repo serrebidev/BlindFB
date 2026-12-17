@@ -6,7 +6,7 @@ same fix stream, they are combined with a version range such as
 
 ## v0.7.176 - 2026-12-17
 
-- Fixed the startup error about `--reaction-state` and restored the news feed, profile posts, group posts and joined groups in all languages. BlindFB automatically installs backend 125 on startup.
+- Fixed the startup error about `--reaction-state` and restored the news feed, profile posts, group posts and joined groups in all languages. BlindFB automatically installs backend 126 on startup.
 - On Windows, background Messenger checks now use pages without browser windows to prevent repeated JAWS announcements while you work elsewhere. Visible sign-in still opens an accessible browser window.
 
 ## v0.7.175 - 2026-12-16
