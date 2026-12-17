@@ -254,7 +254,8 @@ fn update_check() -> Result<(), Box<dyn Error>> {
         current.trim_start_matches('v'),
     )
     .with_install_kind(ship_shape::InstallKind::Portable)
-    .with_api_base_url("https://git.serrebiradio.com/api/v1");
+    .with_api_base_url("https://git.serrebiradio.com/api/v1")
+    .with_fallback("https://api.github.com", "serrebidev/BlindFB");
     let config = if cfg!(target_os = "macos") {
         config.with_asset_suffix(if cfg!(target_arch = "aarch64") {
             "-arm64"

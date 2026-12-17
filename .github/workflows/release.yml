@@ -104,6 +104,15 @@ jobs:
           MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
         run: cargo run --locked -p xtask --no-default-features -- package
 
+      - name: Keep signed packages for dry-run verification
+        if: inputs.dry_run
+        uses: actions/upload-artifact@v7
+        with:
+          name: BlindFB-${{ matrix.os }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 3
+
       # Forgejo's own release API, not the GitHub-only softprops action:
       # the script finds or creates the tag's draft (the three legs race,
       # creation retries) and uploads this leg's dist/ files to it.

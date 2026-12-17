@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.176 - 2026-12-17
+
+- Fixed the startup error about `--reaction-state` and restored the news feed, profile posts, group posts and joined groups in all languages. BlindFB automatically installs backend 125 on startup.
+- On Windows, background Messenger checks now use pages without browser windows to prevent repeated JAWS announcements while you work elsewhere. Visible sign-in still opens an accessible browser window.
+
 ## v0.7.175 - 2026-12-16
 
 - Background Messenger checks no longer reach your screen reader (reported by Maarten Verbiest). The browser BlindFB runs behind the scenes now starts without a screen-reader accessibility tree, so when a background check refreshes the Messenger page, JAWS no longer keeps announcing the page's own heading ("Messenger, press Shift and question mark for keyboard shortcuts") while BlindFB is minimized. Background checking itself is unchanged and keeps working, and the sign-in window still opens fully accessible. The built-in Facebook backend is updated to build 124 with the same fix for the browser the backend launches itself.
