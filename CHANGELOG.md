@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.178 - 2026-12-19
+
+- On 64-bit Windows, the Speech voice list now includes 32-bit SAPI5 voices (issue #93, reported by klavyecisavas). BlindFB looks in both the 64-bit and the 32-bit Windows speech views and merges the two lists, and spoken alerts are spoken through the view that actually has the selected voice, so a 32-bit voice such as GVZ Gül can be picked and is heard instead of the alert silently falling back to the system default voice.
+
 ## v0.7.177 - 2026-12-19
 
 - Chat messages that are only a rich content attachment (a shared link, story, post, reel or video) now read what the attachment actually is, with its title and source, instead of only "One rich content attachment attached" (issue #92, reported by joshknnd1982). BlindFB automatically installs backend 127 on startup, which reads the attachment card's own text.
