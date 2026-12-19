@@ -29,8 +29,20 @@
     const ACCEPT = /^(accept|answer|accepter|répondre|принять|ответить|nõustu|võta vastu|přijmout|prijať|chấp nhận|trả lời|accepteren|aannemen|opnemen)$/i;
     const DECLINE = /^(decline|refuser|ignorer|отклонить|keeldu|lükka tagasi|odmítnout|odmietnuť|từ chối|weigeren|afwijzen)$/i;
 
+    const decorate = (m, voice) => ({
+        id: m.id || '',
+        time: m.t || '',
+        sender: m.from || '?',
+        mine: m.mine === true || m.from === 'me',
+        text: m.text || '',
+        attachment: m.att || '',
+        rich: m.xma || '',
+        reactions: m.re || '',
+        voice,
+    });
+
     if (typeof module === 'object' && typeof window === 'undefined') {
-        module.exports = {Tail, VOICE_CALL, VIDEO_CALL, ACCEPT, DECLINE};
+        module.exports = {Tail, VOICE_CALL, VIDEO_CALL, ACCEPT, DECLINE, decorate};
         return;
     }
 
@@ -49,16 +61,6 @@
     const slider = row => row.querySelector('[role=slider][aria-valuemax]');
     const isVoice = row => !!(slider(row) && (button(row, PLAY) || button(row, PAUSE)));
     const voiceId = row => row.querySelector('[data-message-id]')?.getAttribute('data-message-id');
-    const decorate = (m, voice) => ({
-        id: m.id || '',
-        time: m.t || '',
-        sender: m.from || '?',
-        mine: m.mine === true || m.from === 'me',
-        text: m.text || '',
-        attachment: m.att || '',
-        reactions: m.re || '',
-        voice,
-    });
     const snapshot = () => rows().map(row => decorate(F.parseMessage(row, log()), isVoice(row)));
     const pathname = () => location.pathname.replace(/\/$/, '');
     const START = /^(send a voice clip|envoyer un (?:clip|message) (?:audio|vocal)|gửi đoạn thoại|отправить голосовое сообщение|odeslat hlasovou zprávu|poslať hlasovú správu|saada häälsõnum|enviar (?:un )?mensaje de voz|sprachnachricht senden|invia (?:un )?messaggio vocale)$/i;

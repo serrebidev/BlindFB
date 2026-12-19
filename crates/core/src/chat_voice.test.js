@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {Tail, VOICE_CALL, VIDEO_CALL, ACCEPT, DECLINE} = require('./chat_voice.js');
+const {Tail, VOICE_CALL, VIDEO_CALL, ACCEPT, DECLINE, decorate} = require('./chat_voice.js');
 
 const row = (id, voice = false, mine = false) => ({id, voice, mine});
 const tail = new Tail();
@@ -16,6 +16,18 @@ assert.deepEqual(tail.update([row('unrelated', true)]), {added: [], play: []});
 assert.deepEqual(tail.update([row('unrelated', true), row('after-gap', true)]), {
     added: [row('after-gap', true)], play: ['after-gap'],
 });
+
+// BlindFB #92: the backend's rich-attachment description rides into the row.
+assert.deepEqual(decorate({
+    id: 'm1', t: '9:12 PM', from: 'Karen',
+    text: 'One rich content attachment attached',
+    xma: 'Shared link: Big Buck Bunny. YouTube',
+}, false), {
+    id: 'm1', time: '9:12 PM', sender: 'Karen', mine: false,
+    text: 'One rich content attachment attached', attachment: '',
+    rich: 'Shared link: Big Buck Bunny. YouTube', reactions: '', voice: false,
+});
+assert.equal(decorate({text: 'hi'}, false).rich, '');
 
 // Labels seen live on Facebook in English (2026-12-08): the thread header and the incoming-call dialog.
 assert.ok(VOICE_CALL.test('Start a voice call') && !VOICE_CALL.test('Start a video call'));

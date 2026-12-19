@@ -822,12 +822,26 @@ pub(super) fn open_chat(ui: &Ui, id: String, name: String, group: bool, start_ca
     ui.items.set_focus();
 }
 
+/// Facebook's own label for a message whose only content is a rich
+/// attachment (a shared link, story, post, reel or video). The backend
+/// extracts the card's own words into the row's `rich` field; that text,
+/// not the placeholder, is what the message says.
+fn rich_placeholder(text: &str) -> bool {
+    text.to_lowercase().contains("rich content attachment")
+}
+
 fn voice_line(row: &Value) -> String {
     let field = |key: &str| row[key].as_str().unwrap_or("");
     if let Some(date) = row["date"].as_str() {
         return format!("# {date}");
     }
     let text = field("text").replace('\n', " ⏎ ");
+    let rich = field("rich");
+    let text = if !rich.is_empty() && (text.is_empty() || rich_placeholder(&text)) {
+        rich.to_owned()
+    } else {
+        text
+    };
     let attachment = field("attachment");
     let mut body = if row["voice"].as_bool() == Some(true) {
         format!("[{}] {text}", t("Voice message")).trim_end().to_owned()
@@ -1286,6 +1300,37 @@ pub(super) fn deliver_reacted(ui: &Ui, session: u64, result: Result<String, Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_rich_attachment_replaces_facebooks_placeholder_label() {
+        let row = serde_json::json!({
+            "time": "9:12 PM", "sender": "Karen",
+            "text": "One rich content attachment attached",
+            "rich": "Shared link: Big Buck Bunny. YouTube",
+        });
+        assert_eq!(
+            voice_line(&row),
+            "9:12 PM Karen: Shared link: Big Buck Bunny. YouTube"
+        );
+    }
+
+    #[test]
+    fn a_rich_attachment_fills_an_otherwise_empty_message() {
+        let row = serde_json::json!({
+            "time": "9:12 PM", "sender": "Karen", "text": "",
+            "rich": "Shared story: Karen Smith. Story",
+        });
+        assert_eq!(voice_line(&row), "9:12 PM Karen: Shared story: Karen Smith. Story");
+    }
+
+    #[test]
+    fn real_message_text_wins_over_its_rich_preview() {
+        let row = serde_json::json!({
+            "time": "9:12 PM", "sender": "Karen", "text": "watch this",
+            "rich": "Shared link: Big Buck Bunny. YouTube",
+        });
+        assert_eq!(voice_line(&row), "9:12 PM Karen: watch this");
+    }
 
     fn chat_state() -> ChatState {
         ChatState::new("/messages/t/42".into(), "Alice".into(), false)
