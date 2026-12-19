@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.177 - 2026-12-19
+
+- Chat messages that are only a rich content attachment (a shared link, story, post, reel or video) now read what the attachment actually is, with its title and source, instead of only "One rich content attachment attached" (issue #92, reported by joshknnd1982). BlindFB automatically installs backend 127 on startup, which reads the attachment card's own text.
+
 ## v0.7.176 - 2026-12-17
 
 - Fixed the startup error about `--reaction-state` and restored the news feed, profile posts, group posts and joined groups in all languages. BlindFB automatically installs backend 126 on startup.
