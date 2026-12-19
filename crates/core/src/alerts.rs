@@ -213,12 +213,39 @@ fn run(sound: bool, voice: Option<&str>) {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let settings = speech::load();
-    let script = speech::windows_script(sound, &settings);
-    let _ = Command::new("powershell.exe")
-        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
-        .env("BLINDFB_ALERT", voice.unwrap_or(""))
-        .creation_flags(CREATE_NO_WINDOW)
-        .status();
+    let hosts = speech::sapi_hosts();
+    // Speak through the host whose SAPI view holds the configured voice,
+    // so a 32-bit voice is spoken by the 32-bit host (issue #93).
+    let host = speech::sapi_host_for_voice(&settings.voice);
+    // The script's exit code: the missing-voice code, another code, or
+    // None when the host could not be run at all.
+    let speak = |host: &PathBuf, sound: bool| -> Option<i32> {
+        let script = speech::windows_script(sound, &settings);
+        Command::new(host)
+            .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+            .env("BLINDFB_ALERT", voice.unwrap_or(""))
+            .creation_flags(CREATE_NO_WINDOW)
+            .status()
+            .ok()
+            .and_then(|status| status.code())
+    };
+    if speak(&host, sound) == Some(speech::VOICE_MISSING_EXIT_CODE) {
+        // The voice is not in the chosen host's view after all (it was
+        // removed, or the views changed since the check): try the other
+        // view once, without replaying the sound, and record it in the
+        // debug log when no view has the voice, rather than silently
+        // speaking with the system default.
+        let heard = hosts
+            .iter()
+            .filter(|other| *other != &host)
+            .any(|other| speak(other, false) != Some(speech::VOICE_MISSING_EXIT_CODE));
+        if !heard {
+            crate::debug::note_failure(&format!(
+                "the configured speech voice {} is not installed in either Windows SAPI view",
+                settings.voice
+            ));
+        }
+    }
 }
 
 #[cfg(target_os = "macos")]
