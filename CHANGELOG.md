@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.179 - 2026-12-19
+
+- Fixed the Microsoft Store copy. The Facebook backend and the video player BlindFB downloads can now find their files, which Windows was hiding from them. Check for Updates opens the Store's updates page, because the Store installs its updates. Copies from the website are unchanged.
+
 ## v0.7.178 - 2026-12-19
 
 - On 64-bit Windows, the Speech voice list now includes 32-bit SAPI5 voices (issue #93, reported by klavyecisavas). BlindFB looks in both the 64-bit and the 32-bit Windows speech views and merges the two lists, and spoken alerts are spoken through the view that actually has the selected voice, so a 32-bit voice such as GVZ Gül can be picked and is heard instead of the alert silently falling back to the system default voice.

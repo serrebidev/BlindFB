@@ -785,6 +785,12 @@ fn startup_log(line: &str) {
 }
 
 fn main() {
+    // Before anything writes there: the backend, mpv and Chrome run from these folders and must
+    // be able to see them in a Microsoft Store copy too.
+    if let Some(dir) = blindfb_core::backend::data_dir() {
+        ship_shape::share_data_folder(&dir);
+        ship_shape::share_data_folder(&dir.with_file_name("fb"));
+    }
     startup_log("main: starting");
     // Before any window: every label below is looked up in the chosen language.
     i18n::apply(i18n::saved());
