@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.180 - 2026-12-19
+
+- Fixed a false "the reaction did not land" error on a Turkish Facebook account. The Like had been applied: Turkish names the reaction first and puts the removal verb last ("Beğen ifadesini ... gönderisinden kaldır"), and neither the backend's verification nor the app's own reaction reading knew that word order, so a landed reaction read as a failure. Both now recognize the Turkish form, with the exact reported label as a regression test (#94).
+- Backend v0.1.5-blindfb.129.
+
 ## v0.7.179 - 2026-12-19
 
 - Fixed the Microsoft Store copy. The Facebook backend and the video player BlindFB downloads can now find their files, which Windows was hiding from them. Check for Updates opens the Store's updates page, because the Store installs its updates. Copies from the website are unchanged.
