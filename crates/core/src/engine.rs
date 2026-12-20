@@ -25,15 +25,22 @@ pub(crate) fn endpoint() -> Option<(u16, String)> {
 }
 
 /// Chromium arguments for the non-visible (background) browser only. The background browser
-/// must not build a renderer accessibility tree: on Windows Chromium exposes its pages through
-/// UI Automation when a screen reader is present, headless or not, so background page rescans
-/// would be announced. Scraping is CDP DOM/Runtime based and does not need the tree. The
-/// visible sign-in window stays accessible for screen-reader users.
+/// must stay out of screen readers. `--disable-renderer-accessibility` alone does not do
+/// that: it only freezes the accessibility mode the browser starts in, while Chromium still
+/// activates accessibility from the platform side when a screen reader uses the Windows UI
+/// Automation APIs, headless or not, and background page rescans are then announced.
+/// `--disable-platform-accessibility-integration` is the switch that refuses that platform
+/// activation. Scraping is CDP DOM/Runtime based and does not need the tree. The visible
+/// sign-in window stays accessible for screen-reader users.
 fn background_args(visible: bool) -> Vec<&'static str> {
     if visible {
         Vec::new()
     } else {
-        vec!["--headless=new", "--disable-renderer-accessibility"]
+        vec![
+            "--headless=new",
+            "--disable-renderer-accessibility",
+            "--disable-platform-accessibility-integration",
+        ]
     }
 }
 
@@ -138,7 +145,11 @@ mod tests {
     fn background_browser_disables_renderer_accessibility_but_visible_one_does_not() {
         assert_eq!(
             background_args(false),
-            vec!["--headless=new", "--disable-renderer-accessibility"]
+            vec![
+                "--headless=new",
+                "--disable-renderer-accessibility",
+                "--disable-platform-accessibility-integration",
+            ]
         );
         assert!(background_args(true).is_empty());
     }
