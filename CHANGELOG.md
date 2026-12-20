@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.182 - 2026-12-20
+
+- Birthday notifications now open in BlindFB instead of the web browser (issue #95, reported by joshknnd1982). A new Birthdays view (View menu) lists friends with birthdays today and coming up, as Facebook's birthdays page presents them. Pressing Enter on a birthday that can be wished opens a wish dialog with an editable message prefilled "Happy birthday!"; sending posts the wish on the person's timeline from the birthdays page, and the wish is only reported as sent once it is seen on the page. A birthday that cannot be wished yet opens the person's posts instead.
+- Backend v0.1.5-blindfb.131.
+
 ## v0.7.181 - 2026-12-20
 
 - Fixed the recurring JAWS announcement Maarten Verbiest reported ("Messenger, press Shift and question mark for keyboard shortcuts") while BlindFB is minimized. The earlier fix only stopped the background browser from starting with a screen-reader accessibility tree; a running screen reader could still switch that tree on from the platform side, and the periodic background Messenger checks then announced the page's heading. The background browser now refuses that platform activation too, in both places that launch it: BlindFB itself, and the built-in Facebook backend, which this release updates to build 130. Background checking for new chats and notifications is unchanged, and the sign-in window still opens fully accessible.
