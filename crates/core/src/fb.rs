@@ -44,6 +44,25 @@ pub fn own_reaction(label: &str, pressed: Option<bool>) -> Option<&'static str> 
     {
         return Some("none");
     }
+    // Turkish names the reaction first and puts the removal verb last:
+    // "Beğen ifadesini <author> gönderisinden kaldır" (remove the Like
+    // expression from <author>'s post). The reaction name is the part
+    // before "ifadesi"; an author's name after it can never match.
+    if let Some(body) = label.strip_suffix(" kaldır") {
+        let raw = body.split(" ifadesi").next().unwrap_or(body).trim();
+        // Rust lowercases Turkish İ to i + combining dot; normalize it back.
+        let name_tr = raw.replace("i\u{307}", "i");
+        return match name_tr.as_str() {
+            "beğen" => Some("like"),
+            "muhteşem" => Some("love"),
+            "önemse" => Some("care"),
+            "haha" => Some("haha"),
+            "inanılmaz" => Some("wow"),
+            "üzgün" => Some("sad"),
+            "kızgın" => Some("angry"),
+            _ => None,
+        };
+    }
     let mut name = label.split(',').next()?.trim();
     let mut selected = pressed == Some(true);
     for prefix in ["remove ", "retirer ", "supprimer ", "annuler ", "удалить ", "eemalda "] {
@@ -1896,6 +1915,16 @@ mod tests {
         for (name, kind) in [("Armastan", "love"), ("Hoolin", "care"), ("Hahaa!", "haha"), ("Ohhoo!", "wow"), ("Kurb", "sad"), ("Vihane", "angry")] {
             assert_eq!(own_reaction(&format!("Eemalda {name}"), None), Some(kind));
         }
+    }
+
+    #[test]
+    fn turkish_reactions_put_the_removal_verb_last() {
+        // Exact label reported in #94 (author redacted): the Like had landed.
+        assert_eq!(own_reaction("Beğen ifadesini Ayşe Yılmaz gönderisinden kaldır", None), Some("like"));
+        assert_eq!(own_reaction("Muhteşem ifadesini Ayşe Yılmaz gönderisinden kaldır", None), Some("love"));
+        assert_eq!(own_reaction("İnanılmaz ifadesini Ayşe Yılmaz gönderisinden kaldır", None), Some("wow"));
+        // An author named like a reaction changes nothing.
+        assert_eq!(own_reaction("Beğen ifadesini Muhteşem gönderisinden kaldır", None), Some("like"));
     }
 
     #[test]
