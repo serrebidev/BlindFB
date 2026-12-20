@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.181 - 2026-12-20
+
+- Fixed the recurring JAWS announcement Maarten Verbiest reported ("Messenger, press Shift and question mark for keyboard shortcuts") while BlindFB is minimized. The earlier fix only stopped the background browser from starting with a screen-reader accessibility tree; a running screen reader could still switch that tree on from the platform side, and the periodic background Messenger checks then announced the page's heading. The background browser now refuses that platform activation too, in both places that launch it: BlindFB itself, and the built-in Facebook backend, which this release updates to build 130. Background checking for new chats and notifications is unchanged, and the sign-in window still opens fully accessible.
+- Backend v0.1.5-blindfb.130.
+
 ## v0.7.180 - 2026-12-19
 
 - Fixed a false "the reaction did not land" error on a Turkish Facebook account. The Like had been applied: Turkish names the reaction first and puts the removal verb last ("Beğen ifadesini ... gönderisinden kaldır"), and neither the backend's verification nor the app's own reaction reading knew that word order, so a landed reaction read as a failure. Both now recognize the Turkish form, with the exact reported label as a regression test (#94).
