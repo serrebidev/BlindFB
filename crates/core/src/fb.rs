@@ -364,6 +364,22 @@ pub fn is_see_all_notifications(text: &str, target: &str) -> bool {
     path == "/notifications" || path == "/notifications/"
 }
 
+/// A birthday notification: its target is the birthdays page
+/// (facebook.com/events/birthdays), the page every birthday
+/// notification links to. Unlike the see-all row a query is expected
+/// here — it carries the notification's own id — so only the path is
+/// compared. The body text is not consulted: it arrives in the
+/// account's language, the path does not change.
+pub fn is_birthday_notification(target: &str) -> bool {
+    let path = target.trim();
+    let path = ["https://www.facebook.com", "http://www.facebook.com", "https://m.facebook.com", "http://m.facebook.com"]
+        .iter()
+        .find_map(|host| path.strip_prefix(host))
+        .unwrap_or(path);
+    let path = path.split(['?', '#']).next().unwrap_or(path);
+    path == "/events/birthdays" || path == "/events/birthdays/"
+}
+
 pub fn recent_feed_args(count: u32) -> Vec<String> {
     vec![
         "posts".into(),
@@ -855,6 +871,19 @@ pub fn pokes_args(count: u32) -> Vec<String> {
 /// The app passes the profile URL when the row has one, else the name.
 pub fn poke_args(who: &str) -> Vec<String> {
     vec!["poke".to_owned(), who.to_owned()]
+}
+
+/// `fb birthdays -n N`: today's and upcoming birthdays.
+pub fn birthdays_args(count: u32) -> Vec<String> {
+    vec!["birthdays".to_owned(), "-n".to_owned(), count.to_string()]
+}
+
+/// `fb birthday-wish <who> <message>`: post a birthday wish from the
+/// birthdays page. The app passes the profile URL when the row has
+/// one, else the name; the message travels as one argument, like a
+/// comment's text.
+pub fn birthday_wish_args(who: &str, message: &str) -> Vec<String> {
+    vec!["birthday-wish".to_owned(), who.to_owned(), message.to_owned()]
 }
 
 pub fn archived_chats_args(count: u32) -> Vec<String> {
@@ -1426,6 +1455,19 @@ mod tests {
     }
 
     #[test]
+    fn birthday_args_match_the_backend_commands() {
+        assert_eq!(birthdays_args(50), ["birthdays", "-n", "50"]);
+        assert_eq!(
+            birthday_wish_args("https://www.facebook.com/danielle.foulds/", "Happy birthday!"),
+            ["birthday-wish", "https://www.facebook.com/danielle.foulds/", "Happy birthday!"]
+        );
+        assert_eq!(
+            birthday_wish_args("Wendy Bracey", "Many happy returns"),
+            ["birthday-wish", "Wendy Bracey", "Many happy returns"]
+        );
+    }
+
+    #[test]
     fn category_args_match_the_backend_commands() {
         assert_eq!(group_videos_args("g", 50), vec!["group-videos", "g", "-n", "50"]);
         assert_eq!(group_files_args("g", 50), vec!["group-files", "g", "-n", "50"]);
@@ -1609,6 +1651,27 @@ mod tests {
             "https://www.facebook.com/notifications/?notif_id=7"
         ));
         assert!(!is_see_all_notifications("Someone commented", ""));
+    }
+
+    #[test]
+    fn birthday_notifications_are_recognised_by_their_target() {
+        // The shape a birthday notification arrives in: the birthdays
+        // page with the notification's own id in the query.
+        assert!(is_birthday_notification(
+            "https://www.facebook.com/events/birthdays/?notif_id=123&notif_t=birthday"
+        ));
+        assert!(is_birthday_notification("https://www.facebook.com/events/birthdays/"));
+        assert!(is_birthday_notification("/events/birthdays"));
+        assert!(is_birthday_notification("https://m.facebook.com/events/birthdays/?notif_id=1"));
+        // Other targets are not birthdays: a single event, the events
+        // hub, a profile, a post.
+        assert!(!is_birthday_notification("https://www.facebook.com/events/4507193409549479/"));
+        assert!(!is_birthday_notification("https://www.facebook.com/events/"));
+        assert!(!is_birthday_notification("https://www.facebook.com/danielle.foulds/"));
+        assert!(!is_birthday_notification(
+            "https://www.facebook.com/permalink.php?story_fbid=123&id=456"
+        ));
+        assert!(!is_birthday_notification(""));
     }
 
     #[test]

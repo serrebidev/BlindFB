@@ -21,6 +21,7 @@
 //! any other posts here.
 
 mod about_dialog;
+mod birthday_dialog;
 mod categories_dialog;
 mod chat_dialog;
 mod create_group_dialog;
@@ -51,7 +52,7 @@ use std::time::{Duration, Instant};
 use blindfb_core::alerts;
 use blindfb_core::browsers::{self, Browser, BrowserKind};
 use blindfb_core::fb::{
-    active_chats_args, archive_args, archived_chats_args, chats_args, comment_args, delete_args, deletechat_args,
+    active_chats_args, archive_args, archived_chats_args, birthday_wish_args, birthdays_args, chats_args, comment_args, delete_args, deletechat_args,
     events_args, facebook_share_url, feed_args,
     follow_args, friend_add_args, friends_args, group_apply_args, group_invite_args, group_join_args,
     group_leave_args,
@@ -119,6 +120,8 @@ const ID_TRAY_HOTKEY: i32 = 10111;
 const ID_GROUP_POSTS: i32 = 10112;
 const ID_TRAY_MENU_TOGGLE: i32 = 10201;
 const ID_TRAY_MENU_EXIT: i32 = 10202;
+const ID_BIRTHDAYS: i32 = 10203;
+const ID_BIRTHDAY_WISH: i32 = 10204;
 const ID_WEB_POST: i32 = 10080;
 const ID_WEB_PERSON: i32 = 10081;
 const ID_WEB_CHAT: i32 = 10082;
@@ -309,6 +312,9 @@ enum View {
     /// The pokes view (issue #39): who poked you, with a poke-back
     /// action per row, over Facebook's suggested pokes.
     Pokes,
+    /// The birthdays view (issue #95): today's and upcoming birthdays;
+    /// today's rows carry a wish action that answers from the app.
+    Birthdays,
     Groups,
     Marketplace,
     Events,
@@ -345,6 +351,7 @@ impl View {
             View::ArchivedChats => t("Archived chats"),
             View::ActiveChats => t("Active contacts"),
             View::Pokes => t("Pokes"),
+            View::Birthdays => t("Birthdays"),
             View::Groups => t("My groups"),
             View::Marketplace => t("Marketplace"),
             View::Events => t("Events"),
@@ -428,6 +435,9 @@ enum Tag {
     /// A poke finished: refresh the pokes view if it is on screen, since
     /// the row's state changed on Facebook's side (issue #39).
     PokeDone,
+    /// A birthday wish finished: refresh the birthdays view if it is on
+    /// screen, since the wish now shows on the person's row (issue #95).
+    BirthdayWishDone,
     ReloadChat(String, String, u64),
     ChatSent(u64),
     /// A reaction sent from the chat window finished: the answer belongs
@@ -2119,6 +2129,11 @@ fn build_menus(frame: &Frame) {
             &shortcuts_dialog::menu_label(ID_POKES, t("Po&kes")),
             &t("People who poked you, and suggested pokes"),
         )
+        .append_item(
+            ID_BIRTHDAYS,
+            &shortcuts_dialog::menu_label(ID_BIRTHDAYS, t("&Birthdays")),
+            &t("Friends with birthdays today and coming up"),
+        )
         .append_separator()
         .append_item(ID_REFRESH, &shortcuts_dialog::menu_label(ID_REFRESH, t("&Refresh")), &t("Reload the current view"))
         .append_item(
@@ -2769,6 +2784,7 @@ fn cacheable(view: &View, args: &[String]) -> bool {
             | View::ArchivedChats
             | View::ActiveChats
             | View::Pokes
+            | View::Birthdays
             | View::Groups
             | View::Events
             | View::Pages
@@ -2793,6 +2809,7 @@ fn default_args(view: &View) -> Option<Vec<String>> {
         View::ArchivedChats => archived_chats_args(PAGE),
         View::ActiveChats => active_chats_args(PAGE),
         View::Pokes => pokes_args(PAGE),
+        View::Birthdays => birthdays_args(PAGE),
         View::Groups => groups_args(PAGE),
         View::Marketplace => marketplace_args(PAGE),
         View::Events => events_args(PAGE),
@@ -3085,6 +3102,7 @@ fn more_args(
         | View::ArchivedChats
         | View::ActiveChats
         | View::Pokes
+        | View::Birthdays
         | View::ChatWith(..)
         | View::SearchResults
         | View::Marketplace
@@ -3452,7 +3470,7 @@ fn display_for(view: &View, record: &Record) -> String {
                 record.raw.clone()
             }
         }
-        View::Pokes => {
+        View::Pokes | View::Birthdays => {
             if record.fields.len() >= 4 {
                 let info = record.field(2);
                 if info.is_empty() {
@@ -3546,7 +3564,7 @@ fn details_for(view: &View, record: &Record) -> String {
             reference = record.field(1),
             info = record.field(2)
         ),
-        View::Pokes => tf!(
+        View::Pokes | View::Birthdays => tf!(
             "Name: {name}\n{info}",
             name = record.field(0),
             info = record.field(2)
@@ -5499,6 +5517,21 @@ fn apply_done(ui: &Ui, done: Done) {
                 show_error(parent, &e, "BlindFB");
             }
         },
+        Tag::BirthdayWishDone => match done.result {
+            Ok(text) => {
+                set_details(ui, text.trim(), None);
+                ui.status(&t("Done"));
+                ui.state.borrow_mut().cache.remove(&View::Birthdays);
+                let view = ui.state.borrow().view.clone();
+                if matches!(view, View::Birthdays) {
+                    load_view(ui, view);
+                }
+            }
+            Err(e) => {
+                ui.status(&t("Error"));
+                show_error(parent, &e, "BlindFB");
+            }
+        },
         Tag::ChatRemoved => match done.result {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
@@ -5900,6 +5933,13 @@ fn open_selected(ui: &Ui) {
             }
             None => {}
         }
+        if blindfb_core::fb::is_birthday_notification(record.field(3)) {
+            // Birthday notifications link the birthdays page: open the
+            // in-app Birthdays view, where the wish can be sent, instead
+            // of handing the page to the web browser (issue #95).
+            load_view(ui, View::Birthdays);
+            return;
+        }
     }
     if matches!(view, View::SearchResults | View::Marketplace) {
         open_search_result(ui, &record);
@@ -5960,6 +6000,7 @@ fn open_selected(ui: &Ui) {
         }
         View::Chats | View::ArchivedChats | View::ActiveChats => chat_dialog::open(ui, &record),
         View::Pokes => poke_selected(ui),
+        View::Birthdays => birthday_selected(ui),
         View::Friends | View::FriendsOf(_) => profile_selected(ui),
         View::Groups => group_dialog::open(ui, &record),
         View::Pages => {
@@ -6683,6 +6724,57 @@ fn poke_selected(ui: &Ui) {
     });
 }
 
+/// Act on the selected row in the Birthdays view (issue #95). A row whose
+/// birthday can be wished from the page (the backend's `wish` action)
+/// opens the wish dialog with an editable, prefilled message; any other
+/// row opens the person's posts, the same fallback other person lists
+/// use. The backend finds the row by profile URL when the row has one,
+/// else by name.
+fn birthday_selected(ui: &Ui) {
+    if !matches!(ui.state.borrow().view, View::Birthdays) {
+        return;
+    }
+    let Some((_, record)) = selected(ui) else {
+        show_warning(
+            &ui.frame,
+            t("Select a person first."),
+            &t("Birthday wish"),
+        );
+        return;
+    };
+    let url = record.field(1);
+    if record.field(3) != "wish" {
+        // No wish box for this row (an upcoming birthday, or one already
+        // wished): show the person's posts instead of doing nothing.
+        if url.is_empty() {
+            show_warning(
+                &ui.frame,
+                t("This birthday cannot be wished from here yet, and the row has no link to the person's posts."),
+                &t("Birthday wish"),
+            );
+        } else {
+            load_view(ui, View::PostsOf(url.to_owned()));
+        }
+        return;
+    }
+    let Some(message) = birthday_dialog::show(ui, record.field(0)) else {
+        return;
+    };
+    let target = if url.is_empty() {
+        record.field(0).to_owned()
+    } else {
+        url.to_owned()
+    };
+    ui.status(&tf!(
+        "Sending birthday wish to {name}…",
+        name = record.field(0)
+    ));
+    ui.send(Job {
+        task: Task::Fb(birthday_wish_args(&target, &message), None),
+        tag: Tag::BirthdayWishDone,
+    });
+}
+
 fn delete_selected(ui: &Ui) {
     let Some(post) = selected_post_ref(ui) else {
         show_warning(&ui.frame, t("Select one of your posts first."), &t("Delete post"));
@@ -6969,6 +7061,8 @@ fn handle_menu(ui: &Ui, id: i32) {
         ID_ACTIVE_CHATS => load_view(ui, View::ActiveChats),
         ID_POKES => load_view(ui, View::Pokes),
         ID_POKE_BACK => poke_selected(ui),
+        ID_BIRTHDAYS => load_view(ui, View::Birthdays),
+        ID_BIRTHDAY_WISH => birthday_selected(ui),
         ID_ARCHIVE_CHAT => archive_selected(ui),
         ID_DELETE_CHAT => delete_chat_selected(ui),
         ID_REFRESH => refresh(ui),
@@ -7117,6 +7211,7 @@ fn handle_menu(ui: &Ui, id: i32) {
                 ("archived_chats", t("Archived chats")),
                 ("active_chats", t("Active contacts")),
                 ("pokes", t("Pokes")),
+                ("birthdays", t("Birthdays")),
             ]
             .into_iter()
             .filter_map(|(key, name)| {
@@ -7490,6 +7585,20 @@ fn show_item_menu(ui: &Ui) {
                 &[(
                     ID_POKE_BACK,
                     if back { t("Poke &back") } else { t("&Poke") },
+                )],
+            )
+        }
+        View::Birthdays => {
+            let wish = selected(ui).is_some_and(|(_, r)| r.field(3) == "wish");
+            add(
+                &menu,
+                &[(
+                    ID_BIRTHDAY_WISH,
+                    if wish {
+                        t("Wish &happy birthday")
+                    } else {
+                        t("&Open posts")
+                    },
                 )],
             )
         }
