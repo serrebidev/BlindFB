@@ -28,6 +28,8 @@ mod create_group_dialog;
 mod group_dialog;
 mod group_picker;
 mod invite_dialog;
+#[cfg(target_os = "linux")]
+mod linux_tray;
 mod media_post_dialog;
 mod photo_viewer;
 mod player;
@@ -997,7 +999,19 @@ fn run() {
     // menu owned by this stack frame was freed when run() returned and
     // opening the tray menu crashed the app (issue #26, Michal's report).
     let tray = Box::leak(Box::new(TaskBarIcon::builder().build()));
-    {
+    // Linux first choice: a StatusNotifierItem (see linux_tray.rs). wx's
+    // GtkStatusIcon is a nameless XEmbed plug to a screen reader there,
+    // so Enter and the context menu cannot open it; when an SNI host is
+    // running, it replaces the wx icon instead of doubling it.
+    #[cfg(target_os = "linux")]
+    let linux_tray: Option<Rc<linux_tray::LinuxTray>> =
+        linux_tray::spawn(t("Show / hide BlindFB").to_string(), t("Exit BlindFB").to_string())
+            .map(Rc::new);
+    #[cfg(target_os = "linux")]
+    let use_sni = linux_tray.is_some();
+    #[cfg(not(target_os = "linux"))]
+    let use_sni = false;
+    if !use_sni {
         let mut rgba = Vec::with_capacity(32 * 32 * 4);
         for _ in 0..32 * 32 {
             rgba.extend_from_slice(&[30, 100, 200, 255]);
@@ -1005,27 +1019,27 @@ fn run() {
         if let Some(bmp) = Bitmap::from_rgba(&rgba, 32, 32) {
             tray.set_icon(&bmp, "BlindFB");
         }
-    }
-    let tray_menu: &mut Menu = Box::leak(Box::new(
-        Menu::builder()
-            .append_item(ID_TRAY_MENU_TOGGLE, &t("Show / hide BlindFB"), "")
-            .append_separator()
-            .append_item(ID_TRAY_MENU_EXIT, &t("Exit BlindFB"), "")
-            .build(),
-    ));
-    tray.set_popup_menu(tray_menu);
-    {
-        let frame_tray = frame;
-        tray.on_menu(move |event| match event.get_id() {
-            ID_TRAY_MENU_TOGGLE => toggle_tray_window(&frame_tray),
-            ID_TRAY_MENU_EXIT => frame_tray.close(true),
-            _ => {}
-        });
-    }
-    #[cfg(any(target_os = "windows", target_os = "linux"))]
-    {
-        let frame_tray = frame;
-        tray.on_left_double_click(move |_| toggle_tray_window(&frame_tray));
+        let tray_menu: &mut Menu = Box::leak(Box::new(
+            Menu::builder()
+                .append_item(ID_TRAY_MENU_TOGGLE, &t("Show / hide BlindFB"), "")
+                .append_separator()
+                .append_item(ID_TRAY_MENU_EXIT, &t("Exit BlindFB"), "")
+                .build(),
+        ));
+        tray.set_popup_menu(tray_menu);
+        {
+            let frame_tray = frame;
+            tray.on_menu(move |event| match event.get_id() {
+                ID_TRAY_MENU_TOGGLE => toggle_tray_window(&frame_tray),
+                ID_TRAY_MENU_EXIT => frame_tray.close(true),
+                _ => {}
+            });
+        }
+        #[cfg(any(target_os = "windows", target_os = "linux"))]
+        {
+            let frame_tray = frame;
+            tray.on_left_double_click(move |_| toggle_tray_window(&frame_tray));
+        }
     }
     // Windows: the show/hide hotkey must also restore, and a menu accelerator cannot
     // reach a hidden window — register it system-wide (issue #26).
@@ -1275,6 +1289,8 @@ fn run() {
     // firing: run nested, the tick went on applying later results under the
     // dialog the screen reader was reading. They wait until it closes.
     let in_tick = std::rc::Rc::new(std::cell::Cell::new(false));
+    #[cfg(target_os = "linux")]
+    let linux_tray_tick = linux_tray.clone();
     timer.on_tick(move |_| {
         if in_tick.replace(true) {
             return;
@@ -1290,6 +1306,15 @@ fn run() {
         #[cfg(target_os = "windows")]
         if TRAY_HOTKEY_PENDING.swap(false, std::sync::atomic::Ordering::SeqCst) {
             toggle_tray_window(&ui_tick.frame);
+        }
+        #[cfg(target_os = "linux")]
+        if let Some(lt) = &linux_tray_tick {
+            while let Ok(command) = lt.commands.try_recv() {
+                match command {
+                    linux_tray::TrayCommand::Toggle => toggle_tray_window(&ui_tick.frame),
+                    linux_tray::TrayCommand::Exit => ui_tick.frame.close(true),
+                }
+            }
         }
         let due = {
             let state = ui_tick.state.borrow();
@@ -1333,6 +1358,8 @@ fn run() {
         event.skip(true);
     });
     let tray_destroy: &TaskBarIcon = tray;
+    #[cfg(target_os = "linux")]
+    let linux_tray_destroy = linux_tray.clone();
     frame.on_destroy(move |_| {
         startup_log("window: stopping timers before destruction");
         timer.stop();
@@ -1340,6 +1367,10 @@ fn run() {
         // Take the tray icon down with the window; a leaked icon whose
         // app has exited lingers in the tray as a ghost (issue #26).
         tray_destroy.remove_icon();
+        #[cfg(target_os = "linux")]
+        if let Some(lt) = &linux_tray_destroy {
+            lt.shutdown();
+        }
         // The tray icon's hidden window counts as an open window, so wx can keep running
         // with nothing on screen: a closed BlindFB lingered as a process, holding
         // blindfb.exe so the updater could not replace it. End the loop outright.
@@ -9071,7 +9102,7 @@ mod tests {
         // clean exit leaves no ghost in the tray.
         // Normalize line endings: a Windows checkout is CRLF.
         let source = include_str!("main.rs").replace("\r\n", "\n");
-        assert!(source.contains("Box::leak(Box::new(\n        Menu::builder()"));
+        assert!(source.contains("Box::leak(Box::new(\n            Menu::builder()"));
         assert!(source.contains("tray_destroy.remove_icon()"));
     }
 

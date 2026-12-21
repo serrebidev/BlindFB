@@ -20,5 +20,11 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 serde_json = "1"
 patois = { version = "0.3", features = ["wx"] }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# The Linux tray icon is a StatusNotifierItem (see src/linux_tray.rs):
+# panels expose wx's GtkStatusIcon to screen readers as a nameless icon
+# with no action, so it cannot be opened from the keyboard there.
+ksni = { version = "*", features = ["blocking"] }
+
 [build-dependencies]
 shipfitter = { version = "0.2.5", features = ["windows-resources"] }
