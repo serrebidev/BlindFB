@@ -419,7 +419,10 @@ impl ChatWindow {
     /// text of its display line when no raw text was kept for it.
     fn raw_text(&self, index: usize) -> String {
         let state = self.state.lock().unwrap();
-        if let Some(text) = state.texts.get(index).filter(|text| !text.is_empty()) {
+        // A shared link's own words are on the row; its text is Facebook's placeholder.
+        if let Some(text) =
+            state.texts.get(index).filter(|text| !text.is_empty() && !rich_placeholder(text))
+        {
             return text.clone();
         }
         drop(state);
@@ -1227,8 +1230,9 @@ pub(super) fn deliver_members(ui: &Ui, session: u64, result: Result<String, Stri
             dialog.set_sizer(root, true);
             let d = dialog;
             close.on_click(move |_| d.end_modal(ID_CANCEL));
-            window.note(&tf!("{count} members.", count = records.len()));
+            window.note(&ntf!("{n} member", "{n} members", records.len()));
             dialog.show_modal();
+            dialog.destroy();
         }
         Err(e) => {
             window.note(&tf!("Members could not load: {error}", error = e));

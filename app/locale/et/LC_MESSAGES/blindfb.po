@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BlindFB\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 01:55-0700\n"
+"POT-Creation-Date: 2026-12-22 16:05-0700\n"
 "PO-Revision-Date: 2026-11-15 00:00-0800\n"
 "Last-Translator: BlindFB\n"
 "Language-Team: Estonian\n"
@@ -55,12 +55,12 @@ msgstr "Autor: serrebidev."
 msgid "Copyright (c) 2026 Brandon Bracey. MIT licence."
 msgstr "Autoriõigus (c) 2026 Brandon Bracey. MIT-litsents."
 
-#: app/src\about_dialog.rs:42 app/src\photo_viewer.rs:330
+#: app/src\about_dialog.rs:42 app/src\photo_viewer.rs:331
 msgid "Close"
 msgstr "Sulge"
 
 #: app/src\birthday_dialog.rs:23 app/src\birthday_dialog.rs:35
-#: app/src\birthday_dialog.rs:67 app/src\main.rs:6803 app/src\main.rs:6815
+#: app/src\birthday_dialog.rs:67 app/src\main.rs:6904 app/src\main.rs:6917
 msgid "Birthday wish"
 msgstr "Sünnipäevasoov"
 
@@ -83,9 +83,9 @@ msgstr "&Saada soov"
 
 #: app/src\birthday_dialog.rs:49 app/src\comment_identity_dialog.rs:110
 #: app/src\create_group_dialog.rs:50 app/src\group_picker.rs:185
-#: app/src\invite_dialog.rs:48 app/src\main.rs:8234 app/src\main.rs:8236
+#: app/src\invite_dialog.rs:48 app/src\main.rs:8376 app/src\main.rs:8378
 #: app/src\media_post_dialog.rs:156 app/src\participation_dialog.rs:88
-#: app/src\settings_dialog.rs:206 app/src\shortcuts_dialog.rs:485
+#: app/src\settings_dialog.rs:206 app/src\shortcuts_dialog.rs:496
 #: app/src\update.rs:100
 msgid "Cancel"
 msgstr "Tühista"
@@ -94,216 +94,217 @@ msgstr "Tühista"
 msgid "Write a birthday wish first."
 msgstr "Kirjuta kõigepealt sünnipäevasoov."
 
-#: app/src\categories_dialog.rs:162 app/src\categories_dialog.rs:694
-#: app/src\group_dialog.rs:673 app/src\main.rs:3220
+#: app/src\categories_dialog.rs:164 app/src\categories_dialog.rs:697
+#: app/src\group_dialog.rs:653 app/src\main.rs:3249
 msgid "Items are already loading…"
 msgstr "Üksused juba laadivad…"
 
-#: app/src\categories_dialog.rs:191 app/src\categories_dialog.rs:213
-#: app/src\categories_dialog.rs:739
+#: app/src\categories_dialog.rs:193 app/src\categories_dialog.rs:215
+#: app/src\categories_dialog.rs:742
 msgid "This row has no link to open."
 msgstr "Sellel real pole avatavat linki."
 
-#: app/src\categories_dialog.rs:225 app/src\group_dialog.rs:727
-#: app/src\group_dialog.rs:814
+#: app/src\categories_dialog.rs:227 app/src\group_dialog.rs:707
+#: app/src\group_dialog.rs:794
 msgid "This post row has no link, so it cannot be opened."
 msgstr "Sellel postituse real pole linki, nii et seda ei saa avada."
 
-#: app/src\categories_dialog.rs:239 app/src\group_dialog.rs:742
-#: app/src\main.rs:6055
+#: app/src\categories_dialog.rs:241 app/src\group_dialog.rs:722
+#: app/src\main.rs:6112
 msgid "BlindFB cannot read this kind of item yet (for example a photo album). Open it in your web browser?"
 msgstr "BlindFB ei oska seda tüüpi üksust veel lugeda (näiteks fotoalbumit). Kas avada see brauseris?"
 
-#: app/src\categories_dialog.rs:240 app/src\group_dialog.rs:743
-#: app/src\main.rs:6023 app/src\main.rs:6056 app/src\main.rs:7912
+#: app/src\categories_dialog.rs:242 app/src\group_dialog.rs:723
+#: app/src\main.rs:6080 app/src\main.rs:6113 app/src\main.rs:8024
 msgid "Open post"
 msgstr "Ava postitus"
 
-#: app/src\categories_dialog.rs:247
+#: app/src\categories_dialog.rs:249
 msgid "BlindFB cannot open this kind of item in the reader, so it cannot be reacted to, commented on or shared here."
 msgstr "BlindFB ei saa seda tüüpi üksust lugejas avada, seega ei saa sellele siin reageerida, seda kommenteerida ega jagada."
 
-#: app/src\categories_dialog.rs:315
+#: app/src\categories_dialog.rs:317
 #, rust-format
 msgid "{label}: {n} so far"
 msgstr "{label}: seni {n}"
 
-#: app/src\categories_dialog.rs:316
+#: app/src\categories_dialog.rs:318
 #, rust-format
 msgid "{label}: {n}"
 msgstr "{label}: {n}"
 
-#: app/src\categories_dialog.rs:317
+#: app/src\categories_dialog.rs:319
 #, rust-format
 msgid "{label}: loading"
 msgstr "{label}: laadimine"
 
-#: app/src\categories_dialog.rs:328
+#: app/src\categories_dialog.rs:331
 msgid "Featured"
 msgstr "Esiletõstetud"
 
-#: app/src\categories_dialog.rs:329
+#: app/src\categories_dialog.rs:332
 msgid "Featured posts in this group. Enter opens the selected post. Applications or Shift+F10 for post actions, including react"
 msgstr "Selle grupi esiletõstetud postitused. Enter avab valitud postituse. Rakendusklahv või Shift+F10 avab postituse toimingud, sh reageerimise"
 
-#: app/src\categories_dialog.rs:330 app/src\group_dialog.rs:621
-#: app/src\main.rs:4495
+#: app/src\categories_dialog.rs:333 app/src\group_dialog.rs:613
+#: app/src\main.rs:4525
 msgid "Load more posts"
 msgstr "Laadi veel postitusi"
 
-#: app/src\categories_dialog.rs:335 app/src\main.rs:8171
+#: app/src\categories_dialog.rs:338 app/src\main.rs:8313
 msgid "Videos"
 msgstr "Videod"
 
-#: app/src\categories_dialog.rs:336
+#: app/src\categories_dialog.rs:339
 msgid "Videos in this group. Enter opens the selected video. Applications or Shift+F10 for post actions, including react"
 msgstr "Selle grupi videod. Enter avab valitud video. Rakendusklahv või Shift+F10 avab postituse toimingud, sh reageerimise"
 
-#: app/src\categories_dialog.rs:337
+#: app/src\categories_dialog.rs:340
 msgid "Load more videos"
 msgstr "Laadi rohkem videoid"
 
-#: app/src\categories_dialog.rs:342
+#: app/src\categories_dialog.rs:345
 msgid "Files"
 msgstr "Failid"
 
-#: app/src\categories_dialog.rs:344
+#: app/src\categories_dialog.rs:347
 msgid "Files in this group. Enter opens the post that shared the selected file. Applications or Shift+F10 for post actions, including react"
 msgstr "Selle grupi failid. Enter avab postituse, mis valitud faili jagas. Rakendusklahv või Shift+F10 avab postituse toimingud, sh reageerimise"
 
-#: app/src\categories_dialog.rs:346
+#: app/src\categories_dialog.rs:349
 msgid "Load more files"
 msgstr "Laadi rohkem faile"
 
-#: app/src\categories_dialog.rs:351 app/src\main.rs:362 app/src\main.rs:883
-#: app/src\main.rs:7268 app/src\main.rs:8175
+#: app/src\categories_dialog.rs:354 app/src\main.rs:362 app/src\main.rs:889
+#: app/src\main.rs:7374 app/src\main.rs:8317
 msgid "Events"
 msgstr "Sündmused"
 
-#: app/src\categories_dialog.rs:352
+#: app/src\categories_dialog.rs:355
 msgid "Events in this group. Enter opens the selected event in your web browser"
 msgstr "Selle grupi sündmused. Enter avab valitud sündmuse veebibrauseris"
 
-#: app/src\categories_dialog.rs:353
+#: app/src\categories_dialog.rs:356 app/src\main.rs:4532
 msgid "Load more events"
 msgstr "Laadi rohkem sündmusi"
 
-#: app/src\categories_dialog.rs:358 app/src\categories_dialog.rs:770
+#: app/src\categories_dialog.rs:361 app/src\categories_dialog.rs:773
 msgid "About"
 msgstr "Teave"
 
-#: app/src\categories_dialog.rs:359
+#: app/src\categories_dialog.rs:362
 msgid "About this group, one row per section"
 msgstr "Teave selle grupi kohta, iga jaotis eraldi real"
 
-#: app/src\categories_dialog.rs:360 app/src\categories_dialog.rs:649
+#: app/src\categories_dialog.rs:363 app/src\categories_dialog.rs:656
+#: app/src\main.rs:4533
 msgid "Load more"
 msgstr "Laadi rohkem"
 
-#: app/src\categories_dialog.rs:367
+#: app/src\categories_dialog.rs:370
 #, rust-format
 msgid "Categories for {name}"
 msgstr "Kategooriad: {name}"
 
-#: app/src\categories_dialog.rs:375 app/src\categories_dialog.rs:753
+#: app/src\categories_dialog.rs:378 app/src\categories_dialog.rs:756
 msgid "A categories window is already open. Close it to open another."
 msgstr "Kategooriate aken on juba avatud. Sulge see, et avada teine."
 
-#: app/src\categories_dialog.rs:394 app/src\categories_dialog.rs:398
-#: app/src\categories_dialog.rs:784 app/src\categories_dialog.rs:788
+#: app/src\categories_dialog.rs:397 app/src\categories_dialog.rs:401
+#: app/src\categories_dialog.rs:787 app/src\categories_dialog.rs:791
 msgid "Status"
 msgstr "Olek"
 
-#: app/src\categories_dialog.rs:400 app/src\categories_dialog.rs:701
+#: app/src\categories_dialog.rs:403 app/src\categories_dialog.rs:704
 msgid "Loading…"
 msgstr "Laadimine…"
 
-#: app/src\categories_dialog.rs:403 app/src\categories_dialog.rs:793
-#: app/src\chat_dialog.rs:591 app/src\chat_dialog.rs:1223
-#: app/src\group_dialog.rs:287 app/src\main.rs:6919 app/src\post_dialog.rs:1135
-#: app/src\shortcuts_dialog.rs:289
+#: app/src\categories_dialog.rs:406 app/src\categories_dialog.rs:796
+#: app/src\chat_dialog.rs:594 app/src\chat_dialog.rs:1226
+#: app/src\group_dialog.rs:276 app/src\main.rs:7021 app/src\post_dialog.rs:1135
+#: app/src\shortcuts_dialog.rs:306
 msgid "C&lose"
 msgstr "&Sulge"
 
-#: app/src\categories_dialog.rs:457 app/src\group_dialog.rs:465
-#: app/src\main.rs:7548
+#: app/src\categories_dialog.rs:460 app/src\group_dialog.rs:454
+#: app/src\main.rs:7660
 msgid "&Open post and comments"
 msgstr "&Ava postitus ja kommentaarid"
 
-#: app/src\categories_dialog.rs:458 app/src\group_dialog.rs:466
-#: app/src\main.rs:2238 app/src\main.rs:7527 app/src\main.rs:7550
-#: app/src\main.rs:7604 app/src\post_dialog.rs:1126 app/src\post_dialog.rs:1510
+#: app/src\categories_dialog.rs:461 app/src\group_dialog.rs:455
+#: app/src\main.rs:2247 app/src\main.rs:7639 app/src\main.rs:7662
+#: app/src\main.rs:7716 app/src\post_dialog.rs:1126 app/src\post_dialog.rs:1512
 msgid "S&hare…"
 msgstr "&Jaga…"
 
-#: app/src\categories_dialog.rs:459 app/src\group_dialog.rs:467
-#: app/src\main.rs:2239 app/src\main.rs:7528 app/src\main.rs:7551
-#: app/src\post_dialog.rs:1505
+#: app/src\categories_dialog.rs:462 app/src\group_dialog.rs:456
+#: app/src\main.rs:2248 app/src\main.rs:7640 app/src\main.rs:7663
+#: app/src\post_dialog.rs:1507
 msgid "&Comment…"
 msgstr "&Kommenteeri…"
 
-#: app/src\categories_dialog.rs:596
+#: app/src\categories_dialog.rs:603
 #, rust-format
 msgid "{label} could not load: {error}"
 msgstr "{label} ei laadinud: {error}"
 
-#: app/src\categories_dialog.rs:757
+#: app/src\categories_dialog.rs:760
 #, rust-format
 msgid "Categories for {who}"
 msgstr "Kategooriad: {who}"
 
-#: app/src\categories_dialog.rs:763
+#: app/src\categories_dialog.rs:766
 msgid "Cate&gories"
 msgstr "&Kategooriad"
 
-#: app/src\categories_dialog.rs:766
+#: app/src\categories_dialog.rs:769
 msgid "Categories for this profile. Enter on Posts, About or Friends opens that view; Enter on Photos, Albums or Reels loads the list below"
 msgstr "Selle profiili kategooriad. Enter postitustel, teabel või sõpradel avab selle vaate; Enter fotodel, albumitel või reelsidel laadib allolevasse loendisse"
 
-#: app/src\categories_dialog.rs:769 app/src\main.rs:923 app/src\main.rs:8167
+#: app/src\categories_dialog.rs:772 app/src\main.rs:929 app/src\main.rs:8309
 msgid "Posts"
 msgstr "Postitused"
 
-#: app/src\categories_dialog.rs:771 app/src\main.rs:353 app/src\main.rs:876
-#: app/src\main.rs:7261 app/src\main.rs:7857 app/src\main.rs:8169
+#: app/src\categories_dialog.rs:774 app/src\main.rs:353 app/src\main.rs:882
+#: app/src\main.rs:7367 app/src\main.rs:7969 app/src\main.rs:8311
 msgid "Friends"
 msgstr "Sõbrad"
 
-#: app/src\categories_dialog.rs:772
+#: app/src\categories_dialog.rs:775
 msgid "Photos of you"
 msgstr "Fotod sinust"
 
-#: app/src\categories_dialog.rs:773
+#: app/src\categories_dialog.rs:776
 msgid "Your photos"
 msgstr "Sinu fotod"
 
-#: app/src\categories_dialog.rs:774
+#: app/src\categories_dialog.rs:777
 msgid "Albums"
 msgstr "Albumid"
 
-#: app/src\categories_dialog.rs:775 app/src\main.rs:881 app/src\main.rs:7266
+#: app/src\categories_dialog.rs:778 app/src\main.rs:887 app/src\main.rs:7372
 #: crates/core/src\reels.rs:25
 msgid "Reels"
 msgstr "Reels"
 
-#: app/src\categories_dialog.rs:781
+#: app/src\categories_dialog.rs:784
 msgid "&Results"
 msgstr "&Tulemused"
 
-#: app/src\categories_dialog.rs:783
+#: app/src\categories_dialog.rs:786
 msgid "Results for the chosen category. Enter opens the selected item"
 msgstr "Valitud kategooria tulemused. Enter avab valitud üksuse"
 
-#: app/src\categories_dialog.rs:790
+#: app/src\categories_dialog.rs:793
 msgid "Choose a category."
 msgstr "Vali kategooria."
 
-#: app/src\categories_dialog.rs:922
+#: app/src\categories_dialog.rs:925
 #, rust-format
 msgid "{n} items"
 msgstr "{n} üksust"
 
-#: app/src\categories_dialog.rs:928
+#: app/src\categories_dialog.rs:930
 #, rust-format
 msgid "This category could not load: {error}"
 msgstr "Seda kategooriat ei õnnestunud laadida: {error}"
@@ -354,7 +355,7 @@ msgstr "Häälkõne alustamine…"
 msgid "Stop recordin&g"
 msgstr "Peata salvesta&mine"
 
-#: app/src\chat_dialog.rs:339 app/src\chat_dialog.rs:578
+#: app/src\chat_dialog.rs:339 app/src\chat_dialog.rs:581
 msgid "Record voice messa&ge"
 msgstr "Salvesta &häälsõnum"
 
@@ -366,7 +367,7 @@ msgstr "Vali esmalt sõnumite loendist häälsõnum."
 msgid "Loading members…"
 msgstr "Liikmete laadimine…"
 
-#: app/src\chat_dialog.rs:389 app/src\main.rs:7080
+#: app/src\chat_dialog.rs:389 app/src\main.rs:7184
 msgid "Wait for your message to finish sending."
 msgstr "Oota, kuni sõnum on saadetud."
 
@@ -374,363 +375,365 @@ msgstr "Oota, kuni sõnum on saadetud."
 msgid "Sending…"
 msgstr "Saatmine…"
 
-#: app/src\chat_dialog.rs:448 app/src\post_dialog.rs:390
+#: app/src\chat_dialog.rs:451 app/src\post_dialog.rs:390
 #: app/src\post_dialog.rs:428
 msgid "Could not copy."
 msgstr "Kopeerimine ebaõnnestus."
 
-#: app/src\chat_dialog.rs:448
+#: app/src\chat_dialog.rs:451
 msgid "Message copied."
 msgstr "Sõnum kopeeritud."
 
-#: app/src\chat_dialog.rs:455 app/src\main.rs:7238
+#: app/src\chat_dialog.rs:458 app/src\main.rs:7344
 msgid "Remove your newest message in this chat for everyone?"
 msgstr "Kas eemaldada sinu uusim sõnum sellest vestlusest kõigi jaoks?"
 
-#: app/src\chat_dialog.rs:456 app/src\main.rs:7239 app/src\main.rs:7247
+#: app/src\chat_dialog.rs:459 app/src\main.rs:7345 app/src\main.rs:7353
 msgid "Unsend"
 msgstr "Võta tagasi"
 
-#: app/src\chat_dialog.rs:459
+#: app/src\chat_dialog.rs:462
 msgid "Removing your newest message…"
 msgstr "Uusima sõnumi eemaldamine…"
 
-#: app/src\chat_dialog.rs:469 app/src\main.rs:7025
+#: app/src\chat_dialog.rs:472 app/src\main.rs:7127
 msgid "Reply cancelled. Your next message sends normally."
 msgstr "Vastamine tühistatud. Järgmine sõnum saadetakse tavaliselt."
 
-#: app/src\chat_dialog.rs:481 app/src\main.rs:7029
+#: app/src\chat_dialog.rs:484 app/src\main.rs:7131
 msgid "Messenger did not identify this message. Refresh the chat and try again."
 msgstr "Messenger ei tuvastanud seda sõnumit. Värskenda vestlust ja proovi uuesti."
 
-#: app/src\chat_dialog.rs:492
+#: app/src\chat_dialog.rs:495
 #, rust-format
 msgid "Replying to: {text}. Write your reply and send as usual."
 msgstr "Vastus sõnumile: {text}. Kirjuta vastus ja saada nagu tavaliselt."
 
-#: app/src\chat_dialog.rs:508 app/src\chat_dialog.rs:512 app/src\main.rs:7046
+#: app/src\chat_dialog.rs:511 app/src\chat_dialog.rs:515 app/src\main.rs:7148
 msgid "That message has no text to react to."
 msgstr "Selles sõnumis pole teksti, millele reageerida."
 
-#: app/src\chat_dialog.rs:522 app/src\main.rs:7054
+#: app/src\chat_dialog.rs:525 app/src\main.rs:7156
 #, rust-format
 msgid "Reacting {reaction} to: {text}"
 msgstr "Reaktsioon {reaction} sõnumile: {text}"
 
-#: app/src\chat_dialog.rs:534
+#: app/src\chat_dialog.rs:537
 msgid "This chat row has no name or link, so its window cannot open."
 msgstr "Sellel vestluse real pole nime ega linki, nii et akent ei saa avada."
 
-#: app/src\chat_dialog.rs:544
+#: app/src\chat_dialog.rs:547
 msgid "A chat window is already open. Close it to open another chat."
 msgstr "Vestlusaken on juba avatud. Sulge see, et avada teine vestlus."
 
-#: app/src\chat_dialog.rs:549
+#: app/src\chat_dialog.rs:552
 #, rust-format
 msgid "Group chat: {name}"
 msgstr "Grupivestlus: {name}"
 
-#: app/src\chat_dialog.rs:551
+#: app/src\chat_dialog.rs:554
 #, rust-format
 msgid "Chat: {name}"
 msgstr "Vestlus: {name}"
 
-#: app/src\chat_dialog.rs:559
+#: app/src\chat_dialog.rs:562
 msgid "&Messages"
 msgstr "&Sõnumid"
 
-#: app/src\chat_dialog.rs:561
+#: app/src\chat_dialog.rs:564
 msgid "Messages in this chat, oldest first"
 msgstr "Selle vestluse sõnumid, vanimad enne"
 
-#: app/src\chat_dialog.rs:562
+#: app/src\chat_dialog.rs:565
 msgid "Load &more"
 msgstr "Laadi &veel"
 
-#: app/src\chat_dialog.rs:563
+#: app/src\chat_dialog.rs:566
 msgid "Load &all messages"
 msgstr "Laadi &kõik sõnumid"
 
-#: app/src\chat_dialog.rs:564 app/src\main.rs:2177 app/src\post_dialog.rs:1130
+#: app/src\chat_dialog.rs:567 app/src\main.rs:2186 app/src\post_dialog.rs:1130
 msgid "&Refresh"
 msgstr "&Värskenda"
 
-#: app/src\chat_dialog.rs:565
+#: app/src\chat_dialog.rs:568
 msgid "&Members…"
 msgstr "&Liikmed…"
 
-#: app/src\chat_dialog.rs:566
+#: app/src\chat_dialog.rs:569
 msgid "Members. Show who is in this group chat"
 msgstr "Liikmed. Näita, kes on selles grupivestluses"
 
-#: app/src\chat_dialog.rs:568
+#: app/src\chat_dialog.rs:571
 msgid "Me&ssage"
 msgstr "Sõ&num"
 
-#: app/src\chat_dialog.rs:570
+#: app/src\chat_dialog.rs:573
 #, rust-format
 msgid "Message to {name}. Enter sends"
 msgstr "Sõnum kasutajale {name}. Enter saadab"
 
-#: app/src\chat_dialog.rs:571
+#: app/src\chat_dialog.rs:574
 msgid "Attach &files"
 msgstr "Lisa &failid"
 
-#: app/src\chat_dialog.rs:572
+#: app/src\chat_dialog.rs:575
 msgid "A&ttachments…"
 msgstr "&Manused…"
 
-#: app/src\chat_dialog.rs:573
+#: app/src\chat_dialog.rs:576
 msgid "Attachments. Review or remove attached files"
 msgstr "Manused. Vaata üle või eemalda lisatud failid"
 
-#: app/src\chat_dialog.rs:574
+#: app/src\chat_dialog.rs:577
 msgid "&Send"
 msgstr "&Saada"
 
-#: app/src\chat_dialog.rs:576
+#: app/src\chat_dialog.rs:579
 msgid "&Play selected voice message"
 msgstr "Esita valitud häälsõnu&m"
 
-#: app/src\chat_dialog.rs:577
+#: app/src\chat_dialog.rs:580
 msgid "Stop voice playbac&k"
 msgstr "Peata hääle esita&mine"
 
-#: app/src\chat_dialog.rs:579
+#: app/src\chat_dialog.rs:582
 msgid "Send &voice message"
 msgstr "Saada &häälsõnum"
 
-#: app/src\chat_dialog.rs:580
+#: app/src\chat_dialog.rs:583
 msgid "&Discard recording"
 msgstr "&Loobu salvestisest"
 
-#: app/src\chat_dialog.rs:581
+#: app/src\chat_dialog.rs:584
 msgid "Voice &call"
 msgstr "Häälkõn&e"
 
-#: app/src\chat_dialog.rs:582
+#: app/src\chat_dialog.rs:585
 msgid "V&ideo call"
 msgstr "V&ideokõne"
 
-#: app/src\chat_dialog.rs:583
+#: app/src\chat_dialog.rs:586
 msgid "&Hang up"
 msgstr "Lõpe&ta kõne"
 
-#: app/src\chat_dialog.rs:584
+#: app/src\chat_dialog.rs:587
 msgid "Ans&wer call"
 msgstr "Võta kõne v&astu"
 
-#: app/src\chat_dialog.rs:585
+#: app/src\chat_dialog.rs:588
 msgid "Decli&ne call"
 msgstr "Lükka kõne ta&gasi"
 
-#: app/src\chat_dialog.rs:586 app/src\chat_dialog.rs:588
+#: app/src\chat_dialog.rs:589 app/src\chat_dialog.rs:591
 msgid "Chat status"
 msgstr "Vestluse olek"
 
-#: app/src\chat_dialog.rs:590
+#: app/src\chat_dialog.rs:593
 msgid "Loading messages…"
 msgstr "Sõnumite laadimine…"
 
-#: app/src\chat_dialog.rs:709 app/src\main.rs:7673 app/src\post_dialog.rs:1437
+#: app/src\chat_dialog.rs:712 app/src\main.rs:7785 app/src\post_dialog.rs:1439
 msgid "&Reply"
 msgstr "&Vasta"
 
-#: app/src\chat_dialog.rs:709 app/src\main.rs:7673
+#: app/src\chat_dialog.rs:712 app/src\main.rs:7785
 msgid "Cancel &reply"
 msgstr "Tühista &vastus"
 
-#: app/src\chat_dialog.rs:710
+#: app/src\chat_dialog.rs:713
 msgid "Quote this message in your next send"
 msgstr "Tsiteeri seda sõnumit järgmises saadetises"
 
-#: app/src\chat_dialog.rs:714 app/src\main.rs:7688
+#: app/src\chat_dialog.rs:717 app/src\main.rs:7800
 msgid "Cop&y message"
 msgstr "&Kopeeri sõnum"
 
-#: app/src\chat_dialog.rs:714
+#: app/src\chat_dialog.rs:717
 msgid "Copy the message text"
 msgstr "Kopeeri sõnumi tekst"
 
-#: app/src\chat_dialog.rs:717 app/src\main.rs:2267 app/src\main.rs:7691
+#: app/src\chat_dialog.rs:720 app/src\main.rs:2276 app/src\main.rs:7803
 msgid "&Unsend my last message…"
 msgstr "&Võta viimane sõnum tagasi…"
 
-#: app/src\chat_dialog.rs:718
+#: app/src\chat_dialog.rs:721
 msgid "Remove your newest message in this chat for everyone"
 msgstr "Eemalda oma uusim sõnum selles vestluses kõigi jaoks"
 
-#: app/src\chat_dialog.rs:730 app/src\main.rs:7684
+#: app/src\chat_dialog.rs:733 app/src\main.rs:7796
 msgid "Re&act"
 msgstr "Re&ageeri"
 
-#: app/src\chat_dialog.rs:730 app/src\main.rs:7684
+#: app/src\chat_dialog.rs:733 app/src\main.rs:7796
 msgid "React to this message"
 msgstr "Reageeri sellele sõnumile"
 
-#: app/src\chat_dialog.rs:757
+#: app/src\chat_dialog.rs:760
 msgid "Refreshing…"
 msgstr "Värskendamine…"
 
-#: app/src\chat_dialog.rs:768
+#: app/src\chat_dialog.rs:771
 msgid "Loading more…"
 msgstr "Laadin veel…"
 
-#: app/src\chat_dialog.rs:774
+#: app/src\chat_dialog.rs:777
 msgid "Loading all messages…"
 msgstr "Kõigi sõnumite laadimine…"
 
-#: app/src\chat_dialog.rs:782 app/src\main.rs:6960
+#: app/src\chat_dialog.rs:785 app/src\main.rs:7062
 msgid "No files are attached."
 msgstr "Faile pole lisatud."
 
-#: app/src\chat_dialog.rs:794 app/src\chat_dialog.rs:805 app/src\main.rs:6874
-#: app/src\main.rs:6967
+#: app/src\chat_dialog.rs:797 app/src\chat_dialog.rs:808 app/src\main.rs:6976
+#: app/src\main.rs:7069
 #, rust-format
 msgid "{n} file attached"
 msgid_plural "{n} files attached"
 msgstr[0] "{n} fail lisatud"
 msgstr[1] "{n} faili lisatud"
 
-#: app/src\chat_dialog.rs:847
+#: app/src\chat_dialog.rs:850
 msgid "Voice message"
 msgstr "Häälsõnum"
 
-#: app/src\chat_dialog.rs:917 crates/core/src\chat_voice.rs:173
+#: app/src\chat_dialog.rs:920 crates/core/src\chat_voice.rs:173
 msgid "Messenger returned an unreadable response. Refresh the chat to reconnect."
 msgstr "Messenger andis loetamatu vastuse. Uuesti ühendamiseks värskenda vestlust."
 
-#: app/src\chat_dialog.rs:980
+#: app/src\chat_dialog.rs:983
 msgid "Recording. Activate Stop recording when finished."
 msgstr "Salvestamine. Kui oled valmis, vajuta Peata salvestamine."
 
-#: app/src\chat_dialog.rs:984
+#: app/src\chat_dialog.rs:987
 msgid "Recording ready. Activate Send voice message or Discard recording."
 msgstr "Salvestis on valmis. Vajuta Saada häälsõnum või Loobu salvestisest."
 
-#: app/src\chat_dialog.rs:991
+#: app/src\chat_dialog.rs:994
 msgid "Recording discarded."
 msgstr "Salvestisest loobuti."
 
-#: app/src\chat_dialog.rs:997
+#: app/src\chat_dialog.rs:1000
 msgid "Voice message sent."
 msgstr "Häälsõnum saadetud."
 
-#: app/src\chat_dialog.rs:1087
+#: app/src\chat_dialog.rs:1090
 #, rust-format
 msgid "{name}: {n} message."
 msgid_plural "{name}: {n} messages."
 msgstr[0] "{name}: {n} sõnum."
 msgstr[1] "{name}: {n} sõnumit."
 
-#: app/src\chat_dialog.rs:1093
+#: app/src\chat_dialog.rs:1096
 msgid "All messages are loaded."
 msgstr "Kõik sõnumid on laaditud."
 
-#: app/src\chat_dialog.rs:1096
+#: app/src\chat_dialog.rs:1099
 msgid "Loading stopped before the start of the conversation."
 msgstr "Laadimine peatus enne vestluse algust."
 
-#: app/src\chat_dialog.rs:1111 crates/core/src\chat_voice.rs:365
+#: app/src\chat_dialog.rs:1114 crates/core/src\chat_voice.rs:365
 msgid "Messenger is locked. Close this window and use Chat, Unlock encrypted chats, then reopen the chat."
 msgstr "Messenger on lukus. Sulge see aken, vali Vestlus, Ava krüptitud vestlused, seejärel ava vestlus uuesti."
 
-#: app/src\chat_dialog.rs:1114
+#: app/src\chat_dialog.rs:1117
 #, rust-format
 msgid "Messages could not load: {error}"
 msgstr "Sõnumeid ei õnnestunud laadida: {error}"
 
-#: app/src\chat_dialog.rs:1131
+#: app/src\chat_dialog.rs:1134
 msgid "Calling. Activate Hang up to end the call."
 msgstr "Helistan. Kõne lõpetamiseks vali Lõpeta kõne."
 
-#: app/src\chat_dialog.rs:1135
+#: app/src\chat_dialog.rs:1138
 msgid "Call declined."
 msgstr "Kõne lükati tagasi."
 
-#: app/src\chat_dialog.rs:1139 app/src\chat_dialog.rs:1147
+#: app/src\chat_dialog.rs:1142 app/src\chat_dialog.rs:1150
 msgid "Call ended."
 msgstr "Kõne lõppes."
 
-#: app/src\chat_dialog.rs:1155
+#: app/src\chat_dialog.rs:1158
 msgid "Call connected."
 msgstr "Kõne on ühendatud."
 
-#: app/src\chat_dialog.rs:1170
+#: app/src\chat_dialog.rs:1173
 #, rust-format
 msgid "Incoming video call. {text}"
 msgstr "Sissetulev videokõne. {text}"
 
-#: app/src\chat_dialog.rs:1172
+#: app/src\chat_dialog.rs:1175
 #, rust-format
 msgid "Incoming call. {text}"
 msgstr "Sissetulev kõne. {text}"
 
-#: app/src\chat_dialog.rs:1179
+#: app/src\chat_dialog.rs:1182
 msgid "Activate Answer call or Decline call."
 msgstr "Vali Võta kõne vastu või Lükka kõne tagasi."
 
-#: app/src\chat_dialog.rs:1183
+#: app/src\chat_dialog.rs:1186
 msgid "The call stopped ringing."
 msgstr "Kõne enam ei helise."
 
-#: app/src\chat_dialog.rs:1193
+#: app/src\chat_dialog.rs:1196
 #, rust-format
 msgid "{name} (admin)"
 msgstr "{name} (administraator)"
 
-#: app/src\chat_dialog.rs:1207
+#: app/src\chat_dialog.rs:1210
 #, rust-format
 msgid "Members of {name}"
 msgstr "Vestluse {name} liikmed"
 
-#: app/src\chat_dialog.rs:1213 app/src\group_dialog.rs:261
+#: app/src\chat_dialog.rs:1216 app/src\group_dialog.rs:250
 msgid "&Members"
 msgstr "&Liikmed"
 
-#: app/src\chat_dialog.rs:1215
+#: app/src\chat_dialog.rs:1218
 msgid "Members of this group chat"
 msgstr "Selle grupivestluse liikmed"
 
-#: app/src\chat_dialog.rs:1230
+#: app/src\chat_dialog.rs:1233 app/src\group_dialog.rs:860
 #, rust-format
-msgid "{count} members."
-msgstr "{count} liiget."
+msgid "{n} member"
+msgid_plural "{n} members"
+msgstr[0] "{n} liige"
+msgstr[1] "{n} liiget"
 
-#: app/src\chat_dialog.rs:1234 app/src\group_dialog.rs:1102
+#: app/src\chat_dialog.rs:1238 app/src\group_dialog.rs:1089
 #, rust-format
 msgid "Members could not load: {error}"
 msgstr "Liikmeid ei õnnestunud laadida: {error}"
 
-#: app/src\chat_dialog.rs:1253
+#: app/src\chat_dialog.rs:1257
 msgid "Message sent."
 msgstr "Sõnum saadetud."
 
-#: app/src\chat_dialog.rs:1260
+#: app/src\chat_dialog.rs:1264
 #, rust-format
 msgid "Could not send: {error} Your attachments are kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit."
 msgstr "Saatmine ebaõnnestus: {error} Manused jäid alles. Nupuga Manused saad faili eemaldada, näiteks üle Messengeri 25 MB piiri."
 
-#: app/src\chat_dialog.rs:1264
+#: app/src\chat_dialog.rs:1268
 #, rust-format
 msgid "Could not send: {error}"
 msgstr "Saatmine ebaõnnestus: {error}"
 
-#: app/src\chat_dialog.rs:1277
+#: app/src\chat_dialog.rs:1281
 msgid "Message removed."
 msgstr "Sõnum eemaldati."
 
-#: app/src\chat_dialog.rs:1281
+#: app/src\chat_dialog.rs:1285
 #, rust-format
 msgid "Could not unsend: {error}"
 msgstr "Sõnumit ei saanud tagasi võtta: {error}"
 
-#: app/src\chat_dialog.rs:1295 app/src\main.rs:5046 app/src\main.rs:5343
-#: app/src\post_dialog.rs:1833
+#: app/src\chat_dialog.rs:1299 app/src\main.rs:5080 app/src\main.rs:5378
+#: app/src\post_dialog.rs:1838
 msgid "Reaction set."
 msgstr "Reaktsioon pandud."
 
-#: app/src\chat_dialog.rs:1296
+#: app/src\chat_dialog.rs:1300
 #, rust-format
 msgid "Reaction could not be set: {error}"
 msgstr "Reaktsiooni ei saanud lisada: {error}"
@@ -756,8 +759,8 @@ msgstr "Identiteet või &toiming"
 msgid "Identity or action"
 msgstr "Identiteet või toiming"
 
-#: app/src\comment_identity_dialog.rs:51 app/src\main.rs:6523
-#: app/src\main.rs:6574
+#: app/src\comment_identity_dialog.rs:51 app/src\main.rs:6615
+#: app/src\main.rs:6666
 msgid "Choose an action"
 msgstr "Vali tegevus"
 
@@ -788,7 +791,7 @@ msgid "Choose an action before continuing."
 msgstr "Enne jätkamist vali toiming."
 
 #: app/src\create_group_dialog.rs:22 app/src\create_group_dialog.rs:76
-#: app/src\main.rs:5524 app/src\main.rs:5532 app/src\main.rs:5534
+#: app/src\main.rs:5564 app/src\main.rs:5572 app/src\main.rs:5574
 msgid "New group"
 msgstr "Uus grupp"
 
@@ -808,7 +811,7 @@ msgstr "Grupi &privaatsus"
 msgid "Group privacy"
 msgstr "Grupi privaatsus"
 
-#: app/src\create_group_dialog.rs:35 app/src\main.rs:7857
+#: app/src\create_group_dialog.rs:35 app/src\main.rs:7969
 msgid "Public"
 msgstr "Avalik"
 
@@ -844,319 +847,312 @@ msgstr "&Loo grupp"
 msgid "Enter a group name of up to 75 characters and choose its privacy."
 msgstr "Sisesta kuni 75 tähemärgiga grupi nimi ja vali privaatsus."
 
-#: app/src\group_dialog.rs:188 app/src\group_dialog.rs:409
+#: app/src\group_dialog.rs:177 app/src\group_dialog.rs:398
 msgid "This member row has no profile link."
 msgstr "Sellel liikme real pole profiili linki."
 
-#: app/src\group_dialog.rs:190
+#: app/src\group_dialog.rs:179
 msgid "This member row has no name, so its chat cannot open."
 msgstr "Sellel liikme real pole nime, nii et vestlust ei saa avada."
 
-#: app/src\group_dialog.rs:196
+#: app/src\group_dialog.rs:185
 msgid "This member row has no profile link, so a friend request cannot be sent."
 msgstr "Sellel liikme real pole profiili linki, nii et sõbrakutset ei saa saata."
 
-#: app/src\group_dialog.rs:199 app/src\main.rs:6303
+#: app/src\group_dialog.rs:188 app/src\main.rs:6394
 #, rust-format
 msgid "Sending a friend request to {name}…"
 msgstr "Sõbrakutse saatmine kasutajale {name}…"
 
-#: app/src\group_dialog.rs:208
+#: app/src\group_dialog.rs:197
 msgid "This member row has no link to open."
 msgstr "Sellel liikme real pole linki, mida avada."
 
-#: app/src\group_dialog.rs:214
+#: app/src\group_dialog.rs:203
 msgid "This member row has no name, so its actions cannot open."
 msgstr "Sellel liikmereal pole nime, seega selle toiminguid ei saa avada."
 
-#: app/src\group_dialog.rs:220
+#: app/src\group_dialog.rs:209
 #, rust-format
 msgid "Manage member: {name}"
 msgstr "Halda liiget: {name}"
 
-#: app/src\group_dialog.rs:242
+#: app/src\group_dialog.rs:231
 msgid "A group window is already open. Close it to open another group."
 msgstr "Grupi aken on juba avatud. Sulge see, et avada teine grupp."
 
-#: app/src\group_dialog.rs:248
+#: app/src\group_dialog.rs:237
 msgid "This group row has no link, so its window cannot open."
 msgstr "Sellel grupi real pole linki, nii et akent ei saa avada."
 
-#: app/src\group_dialog.rs:252
+#: app/src\group_dialog.rs:241
 #, rust-format
 msgid "Group: {name}"
 msgstr "Grupp: {name}"
 
-#: app/src\group_dialog.rs:258
+#: app/src\group_dialog.rs:247
 msgid "&Posts"
 msgstr "&Postitused"
 
-#: app/src\group_dialog.rs:260
+#: app/src\group_dialog.rs:249
 msgid "Posts in this group. Enter opens the selected post"
 msgstr "Selle grupi postitused. Enter avab valitud postituse"
 
-#: app/src\group_dialog.rs:264
+#: app/src\group_dialog.rs:253
 msgid "Members of this group. Applications or Shift+F10 for profile, message, friend and admin actions"
 msgstr "Selle grupi liikmed. Applications või Shift+F10 profiili, sõnumi, sõbraks lisamise ja haldamise jaoks"
 
-#: app/src\group_dialog.rs:266
+#: app/src\group_dialog.rs:255
 msgid "&Photos"
 msgstr "&Fotod"
 
-#: app/src\group_dialog.rs:268
+#: app/src\group_dialog.rs:257
 msgid "Photos in this group. Enter opens the selected photo"
 msgstr "Selle grupi fotod. Enter avab valitud foto"
 
-#: app/src\group_dialog.rs:270 app/src\group_dialog.rs:275
+#: app/src\group_dialog.rs:259 app/src\group_dialog.rs:264
 msgid "Group status"
 msgstr "Grupi olek"
 
-#: app/src\group_dialog.rs:277
+#: app/src\group_dialog.rs:266
 msgid "Loading posts and members…"
 msgstr "Postituste ja liikmete laadimine…"
 
-#: app/src\group_dialog.rs:278
+#: app/src\group_dialog.rs:267
 msgid "&New post"
 msgstr "&Uus postitus"
 
-#: app/src\group_dialog.rs:279
+#: app/src\group_dialog.rs:268
 msgid "Copy photo &link"
 msgstr "Kopeeri foto &link"
 
-#: app/src\group_dialog.rs:282 app/src\main.rs:7725
+#: app/src\group_dialog.rs:271 app/src\main.rs:7837
 #: app/src\shortcuts_dialog.rs:186
 msgid "Cate&gories…"
 msgstr "&Kategooriad…"
 
-#: app/src\group_dialog.rs:284
+#: app/src\group_dialog.rs:273
 msgid "Man&age group…"
 msgstr "&Halda gruppi…"
 
-#: app/src\group_dialog.rs:426 app/src\post_dialog.rs:1457
+#: app/src\group_dialog.rs:415 app/src\post_dialog.rs:1459
 msgid "View &profile"
 msgstr "Vaata &profiili"
 
-#: app/src\group_dialog.rs:427
+#: app/src\group_dialog.rs:416
 msgid "Open this member's profile"
 msgstr "Ava selle liikme profiil"
 
-#: app/src\group_dialog.rs:431 app/src\main.rs:7499 app/src\main.rs:7616
-#: app/src\main.rs:7727
+#: app/src\group_dialog.rs:420 app/src\main.rs:7611 app/src\main.rs:7728
+#: app/src\main.rs:7839
 msgid "&Message"
 msgstr "&Sõnum"
 
-#: app/src\group_dialog.rs:432
+#: app/src\group_dialog.rs:421
 msgid "Chat with this member"
 msgstr "Vestle selle liikmega"
 
-#: app/src\group_dialog.rs:434 app/src\main.rs:7500 app/src\main.rs:7617
-#: app/src\main.rs:7728
+#: app/src\group_dialog.rs:423 app/src\main.rs:7612 app/src\main.rs:7729
+#: app/src\main.rs:7840
 msgid "Chat wit&h this person"
 msgstr "&Vestle selle inimesega"
 
-#: app/src\group_dialog.rs:434
+#: app/src\group_dialog.rs:423
 msgid "Open a chat window with this member"
 msgstr "Ava selle liikmega vestlusaken"
 
-#: app/src\group_dialog.rs:435 app/src\main.rs:7501 app/src\main.rs:7618
-#: app/src\main.rs:7627 app/src\main.rs:7638 app/src\main.rs:7689
-#: app/src\main.rs:7729
+#: app/src\group_dialog.rs:424 app/src\main.rs:7613 app/src\main.rs:7730
+#: app/src\main.rs:7739 app/src\main.rs:7750 app/src\main.rs:7801
+#: app/src\main.rs:7841
 msgid "&Voice call"
 msgstr "&Häälkõne"
 
-#: app/src\group_dialog.rs:435
+#: app/src\group_dialog.rs:424
 msgid "Call this member"
 msgstr "Helista sellele liikmele"
 
-#: app/src\group_dialog.rs:436 app/src\main.rs:7502 app/src\main.rs:7619
-#: app/src\main.rs:7628 app/src\main.rs:7639 app/src\main.rs:7690
-#: app/src\main.rs:7730
+#: app/src\group_dialog.rs:425 app/src\main.rs:7614 app/src\main.rs:7731
+#: app/src\main.rs:7740 app/src\main.rs:7751 app/src\main.rs:7802
+#: app/src\main.rs:7842
 msgid "Vid&eo call"
 msgstr "Vi&deokõne"
 
-#: app/src\group_dialog.rs:436
+#: app/src\group_dialog.rs:425
 msgid "Video call this member"
 msgstr "Videokõne sellele liikmele"
 
-#: app/src\group_dialog.rs:439 app/src\main.rs:7505 app/src\main.rs:7700
-#: app/src\main.rs:7731 app/src\post_dialog.rs:1465
+#: app/src\group_dialog.rs:428 app/src\main.rs:7617 app/src\main.rs:7812
+#: app/src\main.rs:7843 app/src\post_dialog.rs:1467
 msgid "Add &friend"
 msgstr "Lisa &sõbraks"
 
-#: app/src\group_dialog.rs:440
+#: app/src\group_dialog.rs:429
 msgid "Send this member a friend request"
 msgstr "Saada sellele liikmele sõbrakutse"
 
-#: app/src\group_dialog.rs:444
+#: app/src\group_dialog.rs:433
 msgid "Open on &Facebook"
 msgstr "Ava &Facebookis"
 
-#: app/src\group_dialog.rs:445
+#: app/src\group_dialog.rs:434
 msgid "Open this member's profile on the web"
 msgstr "Ava selle liikme profiil veebis"
 
-#: app/src\group_dialog.rs:449
+#: app/src\group_dialog.rs:438
 msgid "Mana&ge member…"
 msgstr "Halda &liiget…"
 
-#: app/src\group_dialog.rs:450
+#: app/src\group_dialog.rs:439
 msgid "Facebook's own actions for this member: make or remove admin or moderator, remove, mute or block"
 msgstr "Facebooki enda toimingud selle liikme jaoks: määra või eemalda administraator või moderaator, eemalda, vaigista või blokeeri"
 
-#: app/src\group_dialog.rs:478 app/src\main.rs:2241 app/src\main.rs:7576
+#: app/src\group_dialog.rs:467 app/src\main.rs:2250 app/src\main.rs:7688
 msgid "Author &profile"
 msgstr "Autori &profiil"
 
-#: app/src\group_dialog.rs:479 app/src\main.rs:2242 app/src\main.rs:7577
+#: app/src\group_dialog.rs:468 app/src\main.rs:2251 app/src\main.rs:7689
 msgid "Author's p&osts"
 msgstr "Autori p&ostitused"
 
-#: app/src\group_dialog.rs:480 app/src\main.rs:7578
+#: app/src\group_dialog.rs:469 app/src\main.rs:7690
 msgid "&Message author"
 msgstr "&Saada sõnum autorile"
 
-#: app/src\group_dialog.rs:481 app/src\main.rs:7579
+#: app/src\group_dialog.rs:470 app/src\main.rs:7691
 msgid "Chat with au&thor"
 msgstr "Vestle a&utoriga"
 
-#: app/src\group_dialog.rs:482 app/src\main.rs:7580
+#: app/src\group_dialog.rs:471 app/src\main.rs:7692
 msgid "&Voice call author"
 msgstr "&Häälkõne autorile"
 
-#: app/src\group_dialog.rs:483 app/src\main.rs:7581
+#: app/src\group_dialog.rs:472 app/src\main.rs:7693
 msgid "Vid&eo call author"
 msgstr "Vi&deokõne autorile"
 
-#: app/src\group_dialog.rs:485 app/src\main.rs:7490 app/src\main.rs:7508
-#: app/src\main.rs:7518 app/src\main.rs:7530 app/src\main.rs:7583
-#: app/src\main.rs:7606 app/src\main.rs:7707 app/src\main.rs:7735
-#: app/src\main.rs:7748 app/src\main.rs:7756
+#: app/src\group_dialog.rs:474 app/src\main.rs:7602 app/src\main.rs:7620
+#: app/src\main.rs:7630 app/src\main.rs:7642 app/src\main.rs:7695
+#: app/src\main.rs:7718 app/src\main.rs:7819 app/src\main.rs:7847
+#: app/src\main.rs:7860 app/src\main.rs:7868
 msgid "Cop&y text"
 msgstr "&Kopeeri tekst"
 
-#: app/src\group_dialog.rs:486 app/src\main.rs:7516 app/src\main.rs:7531
-#: app/src\main.rs:7584 app/src\main.rs:7607 app/src\main.rs:7715
-#: app/src\main.rs:7746 app/src\post_dialog.rs:1534
+#: app/src\group_dialog.rs:475 app/src\main.rs:7628 app/src\main.rs:7643
+#: app/src\main.rs:7696 app/src\main.rs:7719 app/src\main.rs:7827
+#: app/src\main.rs:7858 app/src\post_dialog.rs:1536
 msgid "Copy &link"
 msgstr "Kopeeri &link"
 
-#: app/src\group_dialog.rs:487 app/src\main.rs:2245 app/src\main.rs:7585
+#: app/src\group_dialog.rs:476 app/src\main.rs:2254 app/src\main.rs:7697
 msgid "Open post on &Facebook (web)"
 msgstr "Ava postitus &Facebookis (veebis)"
 
-#: app/src\group_dialog.rs:523 app/src\main.rs:5327 app/src\main.rs:7849
+#: app/src\group_dialog.rs:512 app/src\main.rs:5362 app/src\main.rs:7961
 msgid "New post"
 msgstr "Uus postitus"
 
-#: app/src\group_dialog.rs:523 app/src\main.rs:7849
+#: app/src\group_dialog.rs:512 app/src\main.rs:7961
 msgid "Post text:"
 msgstr "Postituse tekst:"
 
-#: app/src\group_dialog.rs:551 app/src\main.rs:8005
+#: app/src\group_dialog.rs:543 app/src\main.rs:8119
 #, rust-format
 msgid "Manage group: {name}"
 msgstr "Halda gruppi: {name}"
 
-#: app/src\group_dialog.rs:558 app/src\group_dialog.rs:805 app/src\main.rs:7167
+#: app/src\group_dialog.rs:550 app/src\group_dialog.rs:785 app/src\main.rs:7273
 #: app/src\post_dialog.rs:769 app/src\post_dialog.rs:1378
 msgid "Link copied."
 msgstr "Link kopeeritud."
 
-#: app/src\group_dialog.rs:560 app/src\group_dialog.rs:807 app/src\main.rs:7168
-#: app/src\post_dialog.rs:1381
+#: app/src\group_dialog.rs:552 app/src\group_dialog.rs:787 app/src\main.rs:7274
+#: app/src\post_dialog.rs:1383
 msgid "This item has no link to copy."
 msgstr "Sellel üksusel pole linki, mida kopeerida."
 
-#: app/src\group_dialog.rs:622
+#: app/src\group_dialog.rs:614
 msgid "Load more members"
 msgstr "Laadi veel liikmeid"
 
-#: app/src\group_dialog.rs:623
+#: app/src\group_dialog.rs:615
 msgid "Load more photos"
 msgstr "Laadi rohkem fotosid"
 
-#: app/src\group_dialog.rs:702
+#: app/src\group_dialog.rs:682
 msgid "This photo row has no link, so it cannot be opened."
 msgstr "Sellel fotoreal pole linki, nii et seda ei saa avada."
 
-#: app/src\group_dialog.rs:799 app/src\main.rs:7163
+#: app/src\group_dialog.rs:779 app/src\main.rs:7269
 msgid "Text copied."
 msgstr "Tekst kopeeritud."
 
-#: app/src\group_dialog.rs:859
+#: app/src\group_dialog.rs:848
 #, rust-format
 msgid "{n} post so far"
 msgid_plural "{n} posts so far"
 msgstr[0] "Seni {n} postitus"
 msgstr[1] "Seni {n} postitust"
 
-#: app/src\group_dialog.rs:861
+#: app/src\group_dialog.rs:850
 #, rust-format
 msgid "{n} post"
 msgid_plural "{n} posts"
 msgstr[0] "{n} postitus"
 msgstr[1] "{n} postitust"
 
-#: app/src\group_dialog.rs:864
+#: app/src\group_dialog.rs:853
 msgid "posts loading"
 msgstr "postitused laadivad"
 
-#: app/src\group_dialog.rs:869
+#: app/src\group_dialog.rs:858
 #, rust-format
 msgid "{n} member so far"
 msgid_plural "{n} members so far"
 msgstr[0] "Seni {n} liige"
 msgstr[1] "Seni {n} liiget"
 
-#: app/src\group_dialog.rs:871
-#, rust-format
-msgid "{n} member"
-msgid_plural "{n} members"
-msgstr[0] "{n} liige"
-msgstr[1] "{n} liiget"
-
-#: app/src\group_dialog.rs:874
+#: app/src\group_dialog.rs:863
 msgid "members loading"
 msgstr "liikmed laadivad"
 
-#: app/src\group_dialog.rs:879
+#: app/src\group_dialog.rs:868
 #, rust-format
 msgid "{n} photo so far"
 msgid_plural "{n} photos so far"
 msgstr[0] "{n} foto siiani"
 msgstr[1] "{n} fotot siiani"
 
-#: app/src\group_dialog.rs:881
+#: app/src\group_dialog.rs:870
 #, rust-format
 msgid "{n} photo"
 msgid_plural "{n} photos"
 msgstr[0] "{n} foto"
 msgstr[1] "{n} fotot"
 
-#: app/src\group_dialog.rs:884
+#: app/src\group_dialog.rs:873
 msgid "photos loading"
 msgstr "fotod laadivad"
 
-#: app/src\group_dialog.rs:888
+#: app/src\group_dialog.rs:877
 #, rust-format
 msgid "{group}: {posts} · {members} · {photos}."
 msgstr "{group}: {posts} · {members} · {photos}."
 
-#: app/src\group_dialog.rs:962
+#: app/src\group_dialog.rs:950
 #, rust-format
 msgid "Photos could not load: {error}"
 msgstr "Fotosid ei saanud laadida: {error}"
 
-#: app/src\group_dialog.rs:1077
+#: app/src\group_dialog.rs:1065
 #, rust-format
 msgid "Posts could not load: {error}"
 msgstr "Postitusi ei õnnestunud laadida: {error}"
 
-#: app/src\group_dialog.rs:1116 app/src\main.rs:5110
+#: app/src\group_dialog.rs:1103 app/src\main.rs:5144
 msgid "Friend request sent."
 msgstr "Sõbrakutse saadeti."
 
-#: app/src\group_dialog.rs:1118
+#: app/src\group_dialog.rs:1105
 #, rust-format
 msgid "Friend request could not be sent: {error}"
 msgstr "Sõbrakutset ei saanud saata: {error}"
@@ -1219,7 +1215,7 @@ msgid "The Facebook backend is not installed."
 msgstr "Facebooki taustaprogramm pole paigaldatud."
 
 #: app/src\invite_dialog.rs:22 app/src\invite_dialog.rs:68
-#: app/src\invite_dialog.rs:77 app/src\main.rs:5552 app/src\main.rs:5557
+#: app/src\invite_dialog.rs:77 app/src\main.rs:5592 app/src\main.rs:5597
 msgid "Invite friends"
 msgstr "Kutsu sõpru"
 
@@ -1327,39 +1323,39 @@ msgstr "&Reageeri"
 msgid "Remove reaction"
 msgstr "Eemalda reaktsioon"
 
-#: app/src\main.rs:349 app/src\main.rs:874 app/src\main.rs:7259
+#: app/src\main.rs:349 app/src\main.rs:880 app/src\main.rs:7365
 msgid "News feed"
 msgstr "Uudisvoog"
 
-#: app/src\main.rs:350 app/src\main.rs:880 app/src\main.rs:7265
+#: app/src\main.rs:350 app/src\main.rs:886 app/src\main.rs:7371
 msgid "Feeds (most recent)"
 msgstr "Vood (uusimad)"
 
-#: app/src\main.rs:352 app/src\main.rs:875 app/src\main.rs:7260
+#: app/src\main.rs:352 app/src\main.rs:881 app/src\main.rs:7366
 msgid "Notifications"
 msgstr "Märguanded"
 
-#: app/src\main.rs:354 app/src\main.rs:877 app/src\main.rs:7262
+#: app/src\main.rs:354 app/src\main.rs:883 app/src\main.rs:7368
 msgid "My posts"
 msgstr "Minu postitused"
 
-#: app/src\main.rs:355 app/src\main.rs:878 app/src\main.rs:7263
+#: app/src\main.rs:355 app/src\main.rs:884 app/src\main.rs:7369
 msgid "Chats"
 msgstr "Vestlused"
 
-#: app/src\main.rs:356 app/src\main.rs:7273
+#: app/src\main.rs:356 app/src\main.rs:7379
 msgid "Archived chats"
 msgstr "Arhiveeritud vestlused"
 
-#: app/src\main.rs:357 app/src\main.rs:7274
+#: app/src\main.rs:357 app/src\main.rs:7380
 msgid "Active contacts"
 msgstr "Aktiivsed kontaktid"
 
-#: app/src\main.rs:358 app/src\main.rs:7275
+#: app/src\main.rs:358 app/src\main.rs:7381
 msgid "Pokes"
 msgstr "Torked"
 
-#: app/src\main.rs:359 app/src\main.rs:7276
+#: app/src\main.rs:359 app/src\main.rs:7382
 msgid "Birthdays"
 msgstr "Sünnipäevad"
 
@@ -1367,22 +1363,22 @@ msgstr "Sünnipäevad"
 msgid "My groups"
 msgstr "Minu grupid"
 
-#: app/src\main.rs:361 app/src\main.rs:882 app/src\main.rs:7267
-#: app/src\main.rs:8176
+#: app/src\main.rs:361 app/src\main.rs:888 app/src\main.rs:7373
+#: app/src\main.rs:8318
 msgid "Marketplace"
 msgstr "Marketplace"
 
-#: app/src\main.rs:363 app/src\main.rs:884 app/src\main.rs:7269
-#: app/src\main.rs:8172
+#: app/src\main.rs:363 app/src\main.rs:890 app/src\main.rs:7375
+#: app/src\main.rs:8314
 msgid "Pages"
 msgstr "Lehed"
 
-#: app/src\main.rs:364 app/src\main.rs:885 app/src\main.rs:7270
-#: app/src\main.rs:8173
+#: app/src\main.rs:364 app/src\main.rs:891 app/src\main.rs:7376
+#: app/src\main.rs:8315
 msgid "Places"
 msgstr "Kohad"
 
-#: app/src\main.rs:365 app/src\main.rs:886 app/src\main.rs:7271
+#: app/src\main.rs:365 app/src\main.rs:892 app/src\main.rs:7377
 msgid "Saved posts"
 msgstr "Salvestatud postitused"
 
@@ -1419,959 +1415,959 @@ msgstr "Profiil: {who}"
 msgid "Chat with {name}"
 msgstr "Vestlus kasutajaga {name}"
 
-#: app/src\main.rs:861
+#: app/src\main.rs:867
 msgid "Ready. Pick a view to start."
 msgstr "Valmis. Alustamiseks vali vaade."
 
-#: app/src\main.rs:863
+#: app/src\main.rs:869
 msgid "Setting up the Facebook backend…"
 msgstr "Facebooki mooduli seadistamine…"
 
-#: app/src\main.rs:871
+#: app/src\main.rs:877
 msgid "Views"
 msgstr "Vaated"
 
-#: app/src\main.rs:879 app/src\main.rs:7264 app/src\main.rs:7857
-#: app/src\main.rs:8174
+#: app/src\main.rs:885 app/src\main.rs:7370 app/src\main.rs:7969
+#: app/src\main.rs:8316
 msgid "Groups"
 msgstr "Grupid"
 
-#: app/src\main.rs:892
+#: app/src\main.rs:898
 msgid "Items"
 msgstr "Üksused"
 
-#: app/src\main.rs:898
+#: app/src\main.rs:904
 msgid "Lin&ks in selected item"
 msgstr "Valitud üksuse lin&gid"
 
-#: app/src\main.rs:903
+#: app/src\main.rs:909
 msgid "Links in selected item. Enter opens the selected link in your browser"
 msgstr "Valitud üksuse lingid. Enter avab valitud lingi brauseris"
 
-#: app/src\main.rs:905
+#: app/src\main.rs:911
 msgid "Open selected &link"
 msgstr "Ava valitud &link"
 
-#: app/src\main.rs:909
+#: app/src\main.rs:915
 msgid "Details"
 msgstr "Üksikasjad"
 
-#: app/src\main.rs:916
+#: app/src\main.rs:922
 msgid "Refresh (F5)"
 msgstr "Värskenda (F5)"
 
-#: app/src\main.rs:918
+#: app/src\main.rs:924
 msgid "Open / read full post and links"
 msgstr "Ava / loe kogu postitus ja lingid"
 
-#: app/src\main.rs:920 app/src\main.rs:5350 app/src\main.rs:6155
-#: app/src\main.rs:6161 app/src\main.rs:7390 app/src\post_dialog.rs:1127
+#: app/src\main.rs:926 app/src\main.rs:5386 app/src\main.rs:6212
+#: app/src\main.rs:6218 app/src\main.rs:7496 app/src\post_dialog.rs:1127
 #: crates/core/src\fb.rs:104
 msgid "React"
 msgstr "Reageeri"
 
-#: app/src\main.rs:921 app/src\main.rs:6212 app/src\main.rs:6219
+#: app/src\main.rs:927 app/src\main.rs:6269 app/src\main.rs:6276
 msgid "Comment"
 msgstr "Kommenteeri"
 
-#: app/src\main.rs:922
+#: app/src\main.rs:928
 msgid "Profile"
 msgstr "Profiil"
 
-#: app/src\main.rs:924 app/src\main.rs:940
+#: app/src\main.rs:930 app/src\main.rs:946
 msgid "Message"
 msgstr "Sõnum"
 
-#: app/src\main.rs:925 app/src\main.rs:6842 app/src\main.rs:6848
+#: app/src\main.rs:931 app/src\main.rs:6944 app/src\main.rs:6950
 msgid "Delete post"
 msgstr "Kustuta postitus"
 
-#: app/src\main.rs:944
+#: app/src\main.rs:950
 msgid "Attach files"
 msgstr "Lisa failid"
 
-#: app/src\main.rs:946 app/src\main.rs:6973
+#: app/src\main.rs:952 app/src\main.rs:7075
 #, rust-format
 msgid "Attachments ({count})"
 msgstr "Manused ({count})"
 
-#: app/src\main.rs:948 app/src\main.rs:6975
+#: app/src\main.rs:954 app/src\main.rs:7077
 #, rust-format
 msgid "Attachments, {n} attached"
 msgid_plural "Attachments, {n} attached"
 msgstr[0] "Manused, {n} lisatud"
 msgstr[1] "Manused, {n} lisatud"
 
-#: app/src\main.rs:949 app/src\main.rs:7063
+#: app/src\main.rs:955 app/src\main.rs:7165
 msgid "Send"
 msgstr "Saada"
 
-#: app/src\main.rs:1014 app/src\main.rs:1032
+#: app/src\main.rs:1020 app/src\main.rs:1038
 msgid "Exit BlindFB"
 msgstr "Välju BlindFB-st"
 
-#: app/src\main.rs:1014 app/src\main.rs:1030
+#: app/src\main.rs:1020 app/src\main.rs:1036
 msgid "Show / hide BlindFB"
 msgstr "Näita / peida BlindFB"
 
-#: app/src\main.rs:1121
+#: app/src\main.rs:1128
 msgid "Checking the Facebook backend…"
 msgstr "Facebooki mooduli kontrollimine…"
 
-#: app/src\main.rs:1441
+#: app/src\main.rs:1449
 msgid "Working…"
 msgstr "Töötan…"
 
-#: app/src\main.rs:1615 app/src\main.rs:1627 app/src\main.rs:1702
-#: app/src\main.rs:1715 app/src\main.rs:1776 app/src\main.rs:1782
-#: app/src\main.rs:1791 app/src\main.rs:1796 app/src\main.rs:1800
-#: app/src\main.rs:1806 app/src\main.rs:1810 app/src\main.rs:1814
-#: app/src\main.rs:1818 app/src\main.rs:1822 app/src\main.rs:1826
-#: app/src\main.rs:1830 app/src\main.rs:1834 app/src\main.rs:1846
-#: app/src\main.rs:1850
+#: app/src\main.rs:1623 app/src\main.rs:1635 app/src\main.rs:1710
+#: app/src\main.rs:1723 app/src\main.rs:1784 app/src\main.rs:1790
+#: app/src\main.rs:1799 app/src\main.rs:1804 app/src\main.rs:1808
+#: app/src\main.rs:1814 app/src\main.rs:1818 app/src\main.rs:1822
+#: app/src\main.rs:1826 app/src\main.rs:1830 app/src\main.rs:1834
+#: app/src\main.rs:1838 app/src\main.rs:1842 app/src\main.rs:1854
+#: app/src\main.rs:1858
 msgid "The Facebook backend is not installed"
 msgstr "Facebooki moodul pole paigaldatud"
 
-#: app/src\main.rs:1650 app/src\main.rs:1681
+#: app/src\main.rs:1658 app/src\main.rs:1689
 msgid "The Facebook backend is unavailable."
 msgstr "Facebooki taustateenus pole saadaval."
 
-#: app/src\main.rs:1651 app/src\main.rs:4316 app/src\photo_viewer.rs:275
+#: app/src\main.rs:1659 app/src\main.rs:4345 app/src\photo_viewer.rs:276
 msgid "To describe a photo, first add your OpenRouter API key under File, Settings."
 msgstr "Foto kirjeldamiseks lisa esmalt oma OpenRouteri API-võti menüüs Fail, Seaded."
 
-#: app/src\main.rs:1736
+#: app/src\main.rs:1744
 msgid "the backend is not installed yet"
 msgstr "moodul pole veel paigaldatud"
 
-#: app/src\main.rs:1753
+#: app/src\main.rs:1761
 msgid "the fb backend is not installed — use Backend → Install or update backend"
 msgstr "fb moodul pole paigaldatud — vali Moodul → Paigalda või uuenda moodulit"
 
-#: app/src\main.rs:1888
+#: app/src\main.rs:1896
 msgid "install the browser first"
 msgstr "paigalda esmalt brauser"
 
-#: app/src\main.rs:2006 app/src\main.rs:2007
+#: app/src\main.rs:2014 app/src\main.rs:2015
 msgid "Hide to system &tray"
 msgstr "Peida süsteemsesse &salve"
 
-#: app/src\main.rs:2020 app/src\main.rs:2044
+#: app/src\main.rs:2028 app/src\main.rs:2052
 msgid "Show/hide hotkey"
 msgstr "Näita/peida kiirklahvi"
 
-#: app/src\main.rs:2021 app/src\main.rs:2110
+#: app/src\main.rs:2029 app/src\main.rs:2119
 msgid "Pick the shortcut that hides and restores BlindFB, or turn it off"
 msgstr "Vali kiirklahv, mis peidab ja taastab BlindFB, või lülita see välja"
 
-#: app/src\main.rs:2039
+#: app/src\main.rs:2047
 #, rust-format
 msgid "Show/hide hotkey: {label}"
 msgstr "Näita/peida klahv: {label}"
 
-#: app/src\main.rs:2040
+#: app/src\main.rs:2048
 msgid "Show/hide hotkey off."
 msgstr "Näita/peida klahv on väljas."
 
-#: app/src\main.rs:2067
+#: app/src\main.rs:2076
 msgid "Open Facebook &link…"
 msgstr "Ava Facebooki &link…"
 
-#: app/src\main.rs:2068
+#: app/src\main.rs:2077
 msgid "Open a Facebook post, video or reel link"
 msgstr "Ava Facebooki postituse, video või reeli link"
 
-#: app/src\main.rs:2070
+#: app/src\main.rs:2079
 msgid "&New post…"
 msgstr "&Uus postitus…"
 
-#: app/src\main.rs:2070
+#: app/src\main.rs:2079
 msgid "Write a new post"
 msgstr "Kirjuta uus postitus"
 
-#: app/src\main.rs:2073
+#: app/src\main.rs:2082
 msgid "New post with &media…"
 msgstr "Uus postitus &meediaga…"
 
-#: app/src\main.rs:2074
+#: app/src\main.rs:2083
 msgid "Write a post with photos and videos attached"
 msgstr "Kirjuta postitus koos fotode ja videotega"
 
-#: app/src\main.rs:2078
+#: app/src\main.rs:2087
 msgid "New &group…"
 msgstr "Uus &grupp…"
 
-#: app/src\main.rs:2079
+#: app/src\main.rs:2088
 msgid "Create a Facebook group"
 msgstr "Loo Facebooki grupp"
 
-#: app/src\main.rs:2083
+#: app/src\main.rs:2092
 msgid "Sell on &Marketplace…"
 msgstr "Müü &Marketplace'is…"
 
-#: app/src\main.rs:2084
+#: app/src\main.rs:2093
 msgid "Create a Marketplace listing with photos or video"
 msgstr "Loo Marketplace'i kuulutus fotode või videoga"
 
-#: app/src\main.rs:2088
+#: app/src\main.rs:2097
 msgid "&Search Facebook…"
 msgstr "&Otsi Facebookist…"
 
-#: app/src\main.rs:2089
+#: app/src\main.rs:2098
 msgid "Search everything: posts, people, friends, photos, videos, pages, places, groups, events and Marketplace"
 msgstr "Otsi kõike: postitusi, inimesi, sõpru, fotosid, videoid, lehti, kohti, gruppe, sündmusi ja Marketplace'i"
 
-#: app/src\main.rs:2093
+#: app/src\main.rs:2102
 msgid "&OCR an image…"
 msgstr "&Tuvasta pildilt tekst…"
 
-#: app/src\main.rs:2094
+#: app/src\main.rs:2103
 msgid "Read the text in an image file with the operating system's OCR engine"
 msgstr "Loe pildifailist tekst operatsioonisüsteemi tekstituvastusega"
 
-#: app/src\main.rs:2098
+#: app/src\main.rs:2107
 msgid "Check for &updates…"
 msgstr "Otsi &uuendusi…"
 
-#: app/src\main.rs:2099
+#: app/src\main.rs:2108
 msgid "Check for a newer BlindFB"
 msgstr "Kontrolli, kas BlindFB uuem versioon on olemas"
 
-#: app/src\main.rs:2105
+#: app/src\main.rs:2114
 msgid "Hide BlindFB to the system tray; the tray icon or its menu brings it back"
 msgstr "Peidab BlindFB süsteemsele salve; salve ikoon või selle menüü toob selle tagasi"
 
-#: app/src\main.rs:2109
+#: app/src\main.rs:2118
 msgid "Show/hide &hotkey…"
 msgstr "Näita/peida &kiirklahv…"
 
-#: app/src\main.rs:2114
+#: app/src\main.rs:2123
 msgid "&Keyboard shortcuts…"
 msgstr "&Kiirklahvid…"
 
-#: app/src\main.rs:2115
+#: app/src\main.rs:2124
 msgid "Give any command a shortcut, or change or remove one"
 msgstr "Anna igale käsule kiirklahv või muuda või eemalda see"
 
-#: app/src\main.rs:2119
+#: app/src\main.rs:2128
 msgid "&Settings…"
 msgstr "&Seaded…"
 
-#: app/src\main.rs:2120
+#: app/src\main.rs:2129
 msgid "Your own OpenRouter API key and the model for image descriptions"
 msgstr "Sinu OpenRouteri API-võti ja pildikirjelduste mudel"
 
-#: app/src\main.rs:2122
+#: app/src\main.rs:2131
 msgid "Close BlindFB"
 msgstr "Sulge BlindFB"
 
-#: app/src\main.rs:2122
+#: app/src\main.rs:2131
 msgid "E&xit"
 msgstr "&Välju"
 
-#: app/src\main.rs:2126
+#: app/src\main.rs:2135
 msgid "News &feed"
 msgstr "&Uudisvoog"
 
-#: app/src\main.rs:2126
+#: app/src\main.rs:2135
 msgid "Your news feed"
 msgstr "Sinu uudisvoog"
 
-#: app/src\main.rs:2127
+#: app/src\main.rs:2136
 msgid "&Notifications"
 msgstr "&Märguanded"
 
-#: app/src\main.rs:2127
+#: app/src\main.rs:2136
 msgid "Your notifications"
 msgstr "Sinu märguanded"
 
-#: app/src\main.rs:2128
+#: app/src\main.rs:2137
 msgid "Fr&iends"
 msgstr "&Sõbrad"
 
-#: app/src\main.rs:2128
+#: app/src\main.rs:2137
 msgid "Your friends list"
 msgstr "Sõprade loend"
 
-#: app/src\main.rs:2129
+#: app/src\main.rs:2138
 msgid "&My posts"
 msgstr "&Minu postitused"
 
-#: app/src\main.rs:2129
+#: app/src\main.rs:2138
 msgid "Posts on your own profile"
 msgstr "Postitused sinu enda profiilil"
 
-#: app/src\main.rs:2130
+#: app/src\main.rs:2139
 msgid "&Chats"
 msgstr "&Vestlused"
 
-#: app/src\main.rs:2130
+#: app/src\main.rs:2139
 msgid "Messenger chats"
 msgstr "Messengeri vestlused"
 
-#: app/src\main.rs:2131
+#: app/src\main.rs:2140
 msgid "&Groups"
 msgstr "&Grupid"
 
-#: app/src\main.rs:2131
+#: app/src\main.rs:2140
 msgid "Groups you belong to"
 msgstr "Grupid, kuhu kuulute"
 
-#: app/src\main.rs:2134
+#: app/src\main.rs:2143
 msgid "Feeds (most &recent)"
 msgstr "Vood (&uusimad)"
 
-#: app/src\main.rs:2135
+#: app/src\main.rs:2144
 msgid "Newest posts from followed friends, pages and groups"
 msgstr "Jälgitavate sõprade, lehtede ja gruppide uusimad postitused"
 
-#: app/src\main.rs:2139
+#: app/src\main.rs:2148
 msgid "Re&els"
 msgstr "&Reels"
 
-#: app/src\main.rs:2140
+#: app/src\main.rs:2149
 msgid "Browse reels with the accessible player"
 msgstr "Sirvi reelse ligipääsetava mängijaga"
 
-#: app/src\main.rs:2144
+#: app/src\main.rs:2153
 msgid "&Marketplace"
 msgstr "Mar&ketplace"
 
-#: app/src\main.rs:2145
+#: app/src\main.rs:2154
 msgid "Browse Marketplace listings"
 msgstr "Sirvi Marketplace'i kuulutusi"
 
-#: app/src\main.rs:2147
+#: app/src\main.rs:2156
 msgid "&Events"
 msgstr "&Sündmused"
 
-#: app/src\main.rs:2147
+#: app/src\main.rs:2156
 msgid "Events from your events page"
 msgstr "Sündmused sinu sündmuste lehelt"
 
-#: app/src\main.rs:2148
+#: app/src\main.rs:2157
 msgid "Pa&ges"
 msgstr "&Lehed"
 
-#: app/src\main.rs:2148
+#: app/src\main.rs:2157
 msgid "Pages from your pages page"
 msgstr "Lehed sinu lehtede lehelt"
 
-#: app/src\main.rs:2149
+#: app/src\main.rs:2158
 msgid "P&laces"
 msgstr "K&ohad"
 
-#: app/src\main.rs:2149
+#: app/src\main.rs:2158
 msgid "Places from the places page"
 msgstr "Kohad kohtade lehelt"
 
-#: app/src\main.rs:2150
+#: app/src\main.rs:2159
 msgid "Posts you saved on Facebook"
 msgstr "Facebookis salvestatud postitused"
 
-#: app/src\main.rs:2150
+#: app/src\main.rs:2159
 msgid "Sa&ved posts"
 msgstr "Sa&lvestatud postitused"
 
-#: app/src\main.rs:2153
+#: app/src\main.rs:2162
 msgid "&Unread chats only"
 msgstr "&Ainult lugemata vestlused"
 
-#: app/src\main.rs:2154
+#: app/src\main.rs:2163
 msgid "Chats with unread messages"
 msgstr "Lugemata sõnumitega vestlused"
 
-#: app/src\main.rs:2158
+#: app/src\main.rs:2167
 msgid "Archived c&hats"
 msgstr "Arhiveeritud &vestlused"
 
-#: app/src\main.rs:2159
+#: app/src\main.rs:2168
 msgid "Chats you archived in Messenger"
 msgstr "Vestlused, mille arhiveerisid Messengeris"
 
-#: app/src\main.rs:2163
+#: app/src\main.rs:2172
 msgid "&Active contacts"
 msgstr "&Aktiivsed kontaktid"
 
-#: app/src\main.rs:2164
+#: app/src\main.rs:2173
 msgid "Contacts Facebook shows as active now or recently"
 msgstr "Kontaktid, keda Facebook näitab praegu või hiljuti aktiivsena"
 
-#: app/src\main.rs:2168
+#: app/src\main.rs:2177
 msgid "Po&kes"
 msgstr "T&orked"
 
-#: app/src\main.rs:2169
+#: app/src\main.rs:2178
 msgid "People who poked you, and suggested pokes"
 msgstr "Inimesed, kes sind torkasid, ja soovitatud torked"
 
-#: app/src\main.rs:2173
+#: app/src\main.rs:2182
 msgid "&Birthdays"
 msgstr "&Sünnipäevad"
 
-#: app/src\main.rs:2174
+#: app/src\main.rs:2183
 msgid "Friends with birthdays today and coming up"
 msgstr "Sõbrad, kelle sünnipäev on täna või peagi"
 
-#: app/src\main.rs:2177
+#: app/src\main.rs:2186
 msgid "Reload the current view"
 msgstr "Laadi praegune vaade uuesti"
 
-#: app/src\main.rs:2180
+#: app/src\main.rs:2189
 msgid "&Load more"
 msgstr "&Laadi veel"
 
-#: app/src\main.rs:2181
+#: app/src\main.rs:2190
 msgid "Append more items and keep your reading position"
 msgstr "Lisa veel üksusi ja hoia lugemiskohta"
 
-#: app/src\main.rs:2186
+#: app/src\main.rs:2195
 msgid "&Voice alerts"
 msgstr "&Häälteated"
 
-#: app/src\main.rs:2187
+#: app/src\main.rs:2196
 msgid "Say new notifications, unread chats and published posts aloud"
 msgstr "Loe uued teated, lugemata vestlused ja avaldatud postitused ette"
 
-#: app/src\main.rs:2191
+#: app/src\main.rs:2200
 msgid "&Sound alerts"
 msgstr "&Heliteated"
 
-#: app/src\main.rs:2192
+#: app/src\main.rs:2201
 msgid "Play a sound for new notifications, unread chats and published posts"
 msgstr "Esita heli uute teadete, lugemata vestluste ja avaldatud postituste puhul"
 
-#: app/src\main.rs:2196
+#: app/src\main.rs:2205
 msgid "Voice alert when a &list loads"
 msgstr "Häälteade, kui &loend laadib"
 
-#: app/src\main.rs:2197
+#: app/src\main.rs:2206
 msgid "Say the name and size of a list when it finishes loading"
 msgstr "Ütle loendi nimi ja suurus, kui see laadimise lõpetab"
 
-#: app/src\main.rs:2201
+#: app/src\main.rs:2210
 msgid "Sound alert when a list &loads"
 msgstr "Heliteade, kui loend &laadib"
 
-#: app/src\main.rs:2202
+#: app/src\main.rs:2211
 msgid "Play a sound when a list finishes loading"
 msgstr "Esita heli, kui loend laadimise lõpetab"
 
-#: app/src\main.rs:2206
+#: app/src\main.rs:2215
 msgid "Voice alert when a &post loads"
 msgstr "Häälteade postituse laadimisel (&p)"
 
-#: app/src\main.rs:2207
+#: app/src\main.rs:2216
 msgid "Say that a post and its comments have loaded when a post opens"
 msgstr "Teata postituse avamisel, et postitus ja kommentaarid on laaditud"
 
-#: app/src\main.rs:2211
+#: app/src\main.rs:2220
 msgid "Sound alert when a post &loads"
 msgstr "Helimärguanne postituse &laadimisel"
 
-#: app/src\main.rs:2212
+#: app/src\main.rs:2221
 msgid "Play a sound when a post and its comments have loaded"
 msgstr "Esita heli, kui postitus ja kommentaarid on laaditud"
 
-#: app/src\main.rs:2216
+#: app/src\main.rs:2225
 msgid "Voice alert when &chats load"
 msgstr "Häälteade vestluste laadimisel (&c)"
 
-#: app/src\main.rs:2217
+#: app/src\main.rs:2226
 msgid "Say that your chats have loaded when you open Chats"
 msgstr "Teata Vestluste avamisel, et vestlused on laaditud"
 
-#: app/src\main.rs:2221
+#: app/src\main.rs:2230
 msgid "Sound alert when chats &load"
 msgstr "Helimärguanne vestluste laadimisel (&l)"
 
-#: app/src\main.rs:2222
+#: app/src\main.rs:2231
 msgid "Play a sound when your chats have loaded"
 msgstr "Esita heli, kui vestlused on laaditud"
 
-#: app/src\main.rs:2226
+#: app/src\main.rs:2235
 msgid "Voice alert when &notifications load"
 msgstr "Häälteade märguannete laadimisel (&n)"
 
-#: app/src\main.rs:2227
+#: app/src\main.rs:2236
 msgid "Say that your notifications have loaded when you open Notifications"
 msgstr "Teata, et märguanded on laaditud, kui avad Märguanded"
 
-#: app/src\main.rs:2231
+#: app/src\main.rs:2240
 msgid "Sound alert when notifications &load"
 msgstr "Helimärguanne märguannete laadimisel (&l)"
 
-#: app/src\main.rs:2232
+#: app/src\main.rs:2241
 msgid "Play a sound when your notifications have loaded"
 msgstr "Esita heli, kui märguanded on laaditud"
 
-#: app/src\main.rs:2237
+#: app/src\main.rs:2246
 msgid "&Open post / comments"
 msgstr "&Ava postitus / kommentaarid"
 
-#: app/src\main.rs:2237
+#: app/src\main.rs:2246
 msgid "Open the selected item; Enter in the items list"
 msgstr "Ava valitud üksus; Enter üksuste loendis"
 
-#: app/src\main.rs:2238
+#: app/src\main.rs:2247
 msgid "Share the selected post"
 msgstr "Jaga valitud postitust"
 
-#: app/src\main.rs:2239
+#: app/src\main.rs:2248
 msgid "Comment on the selected post"
 msgstr "Kommenteeri valitud postitust"
 
-#: app/src\main.rs:2240 app/src\main.rs:7553
+#: app/src\main.rs:2249 app/src\main.rs:7665
 msgid "Facebook post &menu…"
 msgstr "Facebooki postituse &menüü…"
 
-#: app/src\main.rs:2240
+#: app/src\main.rs:2249
 msgid "Facebook's own menu for the selected post: Not interested, Save, Snooze, Hide, Report and more"
 msgstr "Facebooki enda menüü valitud postituse jaoks: Pole huvitatud, Salvesta, Peata ajutiselt, Peida, Teata ja muu"
 
-#: app/src\main.rs:2241
+#: app/src\main.rs:2250
 msgid "Show the profile of the selected item's author or owner"
 msgstr "Näita valitud üksuse autori või omaniku profiili"
 
-#: app/src\main.rs:2242
+#: app/src\main.rs:2251
 msgid "Posts by the selected item's author"
 msgstr "Valitud üksuse autori postitused"
 
-#: app/src\main.rs:2243 app/src\main.rs:7560
+#: app/src\main.rs:2252 app/src\main.rs:7672
 msgid "Group's p&osts"
 msgstr "Grupi p&ostitused"
 
-#: app/src\main.rs:2243
+#: app/src\main.rs:2252
 msgid "Posts in the group the selected post belongs to"
 msgstr "Postitused grupis, kuhu valitud postitus kuulub"
 
-#: app/src\main.rs:2244
+#: app/src\main.rs:2253
 msgid "&Message author / friend"
 msgstr "&Saada sõnum autorile / sõbrale"
 
-#: app/src\main.rs:2244
+#: app/src\main.rs:2253
 msgid "Open a Messenger chat with this person"
 msgstr "Ava selle inimesega Messengeri vestlus"
 
-#: app/src\main.rs:2245
+#: app/src\main.rs:2254
 msgid "Open the selected post in your browser"
 msgstr "Ava valitud postitus brauseris"
 
-#: app/src\main.rs:2246
+#: app/src\main.rs:2255
 msgid "Open person or group on Fa&cebook (web)"
 msgstr "Ava inimene või grupp Fa&cebookis (veebis)"
 
-#: app/src\main.rs:2246
+#: app/src\main.rs:2255
 msgid "Open the selected person's profile (or the group) in your browser, where friend management lives"
 msgstr "Ava valitud inimese profiil (või grupp) brauseris, kus sõpru hallatakse"
 
-#: app/src\main.rs:2248 app/src\main.rs:7590
+#: app/src\main.rs:2257 app/src\main.rs:7702
 msgid "&Delete post…"
 msgstr "&Kustuta postitus…"
 
-#: app/src\main.rs:2248
+#: app/src\main.rs:2257
 msgid "Delete the selected post (your own posts only)"
 msgstr "Kustuta valitud postitus (ainult oma postitused)"
 
-#: app/src\main.rs:2253
+#: app/src\main.rs:2262
 msgid "Set this reaction on the selected post"
 msgstr "Pane valitud postitusele see reaktsioon"
 
-#: app/src\main.rs:2259 app/src\main.rs:7626 app/src\main.rs:7637
+#: app/src\main.rs:2268 app/src\main.rs:7738 app/src\main.rs:7749
 msgid "&Open chat"
 msgstr "&Ava vestlus"
 
-#: app/src\main.rs:2259
+#: app/src\main.rs:2268
 msgid "Open the selected chat"
 msgstr "Ava valitud vestlus"
 
-#: app/src\main.rs:2262
+#: app/src\main.rs:2271
 msgid "Open chat in &Messenger (web)"
 msgstr "Ava vestlus &Messengeris (veebis)"
 
-#: app/src\main.rs:2263
+#: app/src\main.rs:2272
 msgid "Open this chat in your browser"
 msgstr "Ava see vestlus brauseris"
 
-#: app/src\main.rs:2268
+#: app/src\main.rs:2277
 msgid "Remove your newest message in the open chat for everyone"
 msgstr "Eemalda oma uusim sõnum avatud vestlusest kõigi jaoks"
 
-#: app/src\main.rs:2272
+#: app/src\main.rs:2281
 msgid "Unloc&k encrypted chats…"
 msgstr "Ava &krüptitud vestlused…"
 
-#: app/src\main.rs:2273
+#: app/src\main.rs:2282
 msgid "Enter your Messenger PIN to read end-to-end encrypted chats"
 msgstr "Sisesta Messengeri PIN, et lugeda otspunktkrüptitud vestlusi"
 
-#: app/src\main.rs:2280
+#: app/src\main.rs:2289
 msgid "&Install or update backend…"
 msgstr "&Paigalda või uuenda moodulit…"
 
-#: app/src\main.rs:2281
+#: app/src\main.rs:2290
 msgid "Download BlindFB's supported facebook-cli backend from Forgejo"
 msgstr "Laadi Forgejost alla BlindFB toetatud facebook-cli moodul"
 
-#: app/src\main.rs:2283
+#: app/src\main.rs:2292
 msgid "Backend &status"
 msgstr "Mooduli &olek"
 
-#: app/src\main.rs:2283
+#: app/src\main.rs:2292
 msgid "Show fb daemon status"
 msgstr "Näita fb teenuse olekut"
 
-#: app/src\main.rs:2284
+#: app/src\main.rs:2293
 msgid "&Sign in…"
 msgstr "&Logi sisse…"
 
-#: app/src\main.rs:2284
+#: app/src\main.rs:2293
 msgid "Sign in through your browser"
 msgstr "Logi sisse brauseri kaudu"
 
-#: app/src\main.rs:2287
+#: app/src\main.rs:2296
 msgid "Install a &browser…"
 msgstr "Paigalda &brauser…"
 
-#: app/src\main.rs:2288
+#: app/src\main.rs:2297
 msgid "Download a browser BlindFB can use (Chrome, Brave, Edge, Firefox)"
 msgstr "Laadi alla brauser, mida BlindFB kasutada saab (Chrome, Brave, Edge, Firefox)"
 
-#: app/src\main.rs:2290
+#: app/src\main.rs:2299
 msgid "S&top daemon"
 msgstr "&Peata teenus"
 
-#: app/src\main.rs:2290
+#: app/src\main.rs:2299
 msgid "Stop the fb daemon"
 msgstr "Peata fb teenus"
 
-#: app/src\main.rs:2293
+#: app/src\main.rs:2302
 msgid "&Quit daemon and Chrome"
 msgstr "&Lõpeta teenus ja Chrome"
 
-#: app/src\main.rs:2294
+#: app/src\main.rs:2303
 msgid "Stop the daemon and close its hidden Chrome"
 msgstr "Peata teenus ja sulge selle peidetud Chrome"
 
-#: app/src\main.rs:2301
+#: app/src\main.rs:2310
 msgid "&Keyboard commands"
 msgstr "&Klaviatuurikäsud"
 
-#: app/src\main.rs:2302
+#: app/src\main.rs:2311
 msgid "Keyboard commands and reader controls"
 msgstr "Klaviatuurikäsud ja lugeja juhtimine"
 
-#: app/src\main.rs:2306
+#: app/src\main.rs:2315
 msgid "BlindFB on &Forgejo"
 msgstr "BlindFB &Forgejos"
 
-#: app/src\main.rs:2307
+#: app/src\main.rs:2316
 msgid "Open the BlindFB repository"
 msgstr "Ava BlindFB hoidla"
 
-#: app/src\main.rs:2311
+#: app/src\main.rs:2320
 msgid "Report an &issue on GitHub…"
 msgstr "Teata probleemist GitHubis (&i)…"
 
-#: app/src\main.rs:2312
+#: app/src\main.rs:2321
 msgid "Describe a problem or an idea, then send it as a GitHub issue"
 msgstr "Kirjelda probleemi või ideed ja saada see GitHubi probleemina"
 
-#: app/src\main.rs:2317
+#: app/src\main.rs:2326
 msgid "&Debug logging"
 msgstr "&Silumislogi"
 
-#: app/src\main.rs:2318
+#: app/src\main.rs:2327
 msgid "Record what BlindFB runs and the errors it gets, for a bug report"
 msgstr "Salvesta, mida BlindFB käivitab ja milliseid vigu saab, veateate jaoks"
 
-#: app/src\main.rs:2322
+#: app/src\main.rs:2331
 msgid "Save debug &report…"
 msgstr "Salvesta silumis&aruanne…"
 
-#: app/src\main.rs:2323
+#: app/src\main.rs:2332
 msgid "Save a file you can send to the developer"
 msgstr "Salvesta fail, mille saad arendajale saata"
 
-#: app/src\main.rs:2329
+#: app/src\main.rs:2338
 msgid "Language: &system default"
 msgstr "Keel: &süsteemi vaikimisi"
 
-#: app/src\main.rs:2330
+#: app/src\main.rs:2339
 msgid "Use the system language when BlindFB has it, English otherwise"
 msgstr "Kasuta süsteemi keelt, kui BlindFB seda oskab, muidu inglise keelt"
 
-#: app/src\main.rs:2359
+#: app/src\main.rs:2368
 msgid "&About BlindFB"
 msgstr "&BlindFB teave"
 
-#: app/src\main.rs:2359
+#: app/src\main.rs:2368
 msgid "About this program"
 msgstr "Selle programmi teave"
 
-#: app/src\main.rs:2363 app/src\shortcuts_dialog.rs:165
+#: app/src\main.rs:2372 app/src\shortcuts_dialog.rs:165
 msgid "&File"
 msgstr "&Fail"
 
-#: app/src\main.rs:2364 app/src\shortcuts_dialog.rs:166
+#: app/src\main.rs:2373 app/src\shortcuts_dialog.rs:166
 msgid "&View"
 msgstr "&Vaade"
 
-#: app/src\main.rs:2365 app/src\shortcuts_dialog.rs:167
+#: app/src\main.rs:2374 app/src\shortcuts_dialog.rs:167
 msgid "&Post"
 msgstr "&Postitus"
 
-#: app/src\main.rs:2366 app/src\shortcuts_dialog.rs:168
+#: app/src\main.rs:2375 app/src\shortcuts_dialog.rs:168
 msgid "&Chat"
 msgstr "&Vestlus"
 
-#: app/src\main.rs:2367 app/src\shortcuts_dialog.rs:169
+#: app/src\main.rs:2376 app/src\shortcuts_dialog.rs:169
 msgid "&Backend"
 msgstr "&Moodul"
 
-#: app/src\main.rs:2368 app/src\shortcuts_dialog.rs:170
+#: app/src\main.rs:2377 app/src\shortcuts_dialog.rs:170
 msgid "&Help"
 msgstr "&Abi"
 
-#: app/src\main.rs:2546
+#: app/src\main.rs:2555
 msgid "Alerts"
 msgstr "Teated"
 
-#: app/src\main.rs:2558
+#: app/src\main.rs:2567
 msgid "Voice alerts on."
 msgstr "Häälteated sees."
 
-#: app/src\main.rs:2559
+#: app/src\main.rs:2568
 msgid "Voice alerts off."
 msgstr "Häälteated väljas."
 
-#: app/src\main.rs:2560
+#: app/src\main.rs:2569
 msgid "Sound alerts on."
 msgstr "Heliteated sees."
 
-#: app/src\main.rs:2561
+#: app/src\main.rs:2570
 msgid "Sound alerts off."
 msgstr "Heliteated väljas."
 
-#: app/src\main.rs:2562
+#: app/src\main.rs:2571
 msgid "List voice alerts on."
 msgstr "Loendite häälteated sees."
 
-#: app/src\main.rs:2563
+#: app/src\main.rs:2572
 msgid "List voice alerts off."
 msgstr "Loendite häälteated väljas."
 
-#: app/src\main.rs:2564
+#: app/src\main.rs:2573
 msgid "List sound alerts on."
 msgstr "Loendite heliteated sees."
 
-#: app/src\main.rs:2565
+#: app/src\main.rs:2574
 msgid "List sound alerts off."
 msgstr "Loendite heliteated väljas."
 
-#: app/src\main.rs:2566
+#: app/src\main.rs:2575
 msgid "Post voice alerts on."
 msgstr "Postituste häälteated sees."
 
-#: app/src\main.rs:2567
+#: app/src\main.rs:2576
 msgid "Post voice alerts off."
 msgstr "Postituste häälteated väljas."
 
-#: app/src\main.rs:2568
+#: app/src\main.rs:2577
 msgid "Post sound alerts on."
 msgstr "Postituste helimärguanded sees."
 
-#: app/src\main.rs:2569
+#: app/src\main.rs:2578
 msgid "Post sound alerts off."
 msgstr "Postituste helimärguanded väljas."
 
-#: app/src\main.rs:2570
+#: app/src\main.rs:2579
 msgid "Chats voice alerts on."
 msgstr "Vestluste häälteated sees."
 
-#: app/src\main.rs:2571
+#: app/src\main.rs:2580
 msgid "Chats voice alerts off."
 msgstr "Vestluste häälteated väljas."
 
-#: app/src\main.rs:2572
+#: app/src\main.rs:2581
 msgid "Chats sound alerts on."
 msgstr "Vestluste helimärguanded sees."
 
-#: app/src\main.rs:2573
+#: app/src\main.rs:2582
 msgid "Chats sound alerts off."
 msgstr "Vestluste helimärguanded väljas."
 
-#: app/src\main.rs:2574
+#: app/src\main.rs:2583
 msgid "Notifications voice alerts on."
 msgstr "Märguannete häälteated sees."
 
-#: app/src\main.rs:2575
+#: app/src\main.rs:2584
 msgid "Notifications voice alerts off."
 msgstr "Märguannete häälteated väljas."
 
-#: app/src\main.rs:2576
+#: app/src\main.rs:2585
 msgid "Notifications sound alerts on."
 msgstr "Märguannete helimärguanded sees."
 
-#: app/src\main.rs:2577
+#: app/src\main.rs:2586
 msgid "Notifications sound alerts off."
 msgstr "Märguannete helimärguanded väljas."
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:2669 app/src\main.rs:2695 app/src\main.rs:2880
+#: app/src\main.rs:2696 app/src\main.rs:2724 app/src\main.rs:2909
 #, rust-format
 msgid "Loading {view}…"
 msgstr "Laadin: {view}…"
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:2766
+#: app/src\main.rs:2795
 #, rust-format
 msgid "Back to {view}"
 msgstr "Tagasi: {view}"
 
-#: app/src\main.rs:2769
+#: app/src\main.rs:2798
 msgid "No previous list to go back to."
 msgstr "Eelmist loendit, kuhu naasta, pole."
 
-#: app/src\main.rs:2896
+#: app/src\main.rs:2925
 msgid "BlindFB needs an installed Chromium browser (Chrome, Brave or Edge) to run its separate browser profile. Firefox can supply your Facebook session but cannot run the backend. Install Google Chrome now?"
 msgstr "BlindFB vajab oma eraldi brauseriprofiili jaoks paigaldatud Chromiumi-põhist brauserit (Chrome, Brave või Edge). Firefox saab anda sinu Facebooki seansi, kuid ei saa moodulit käivitada. Kas paigaldada Google Chrome kohe?"
 
-#: app/src\main.rs:2897 app/src\main.rs:2917 app/src\main.rs:2953
-#: app/src\main.rs:2965 app/src\main.rs:5746
+#: app/src\main.rs:2926 app/src\main.rs:2946 app/src\main.rs:2977
+#: app/src\main.rs:2989 app/src\main.rs:5803
 msgid "Sign in"
 msgstr "Logi sisse"
 
-#: app/src\main.rs:2907
+#: app/src\main.rs:2936
 #, rust-format
 msgid "{browser} (your default browser)"
 msgstr "{browser} (sinu vaikebrauser)"
 
-#: app/src\main.rs:2913
+#: app/src\main.rs:2942
 msgid "Sign in in a new browser window"
 msgstr "Logi sisse uues brauseriaknas"
 
-#: app/src\main.rs:2919
+#: app/src\main.rs:2948
 msgid "Copy your Facebook session from which browser? You must be signed in to Facebook in that browser. Close the browser first if its cookie database is locked. In Chrome, Brave and Edge, tick \"Allow remote debugging\" if the browser asks. Or choose a new browser window to sign in directly."
 msgstr "Millisest brauserist Facebooki seanss kopeerida? Selles brauseris peab olema Facebooki sisse logitud. Kui brauseri küpsiste andmebaas on lukus, sulge esmalt brauser. Chrome'is, Brave'is ja Edge'is märgi „Luba kaugsilumine”, kui brauser küsib. Või vali otse sisselogimiseks uus brauseriaken."
 
-#: app/src\main.rs:2921
+#: app/src\main.rs:2950
 msgid "Copy your Facebook session from which browser? You must be signed in to Facebook in that browser. In Chrome, Brave and Edge, tick \"Allow remote debugging\" if the browser asks."
 msgstr "Millisest brauserist Facebooki seanss kopeerida? Selles brauseris peab olema Facebooki sisse logitud. Chrome'is, Brave'is ja Edge'is märgi „Luba kaugsilumine”, kui brauser küsib."
 
-#: app/src\main.rs:2954 app/src\main.rs:5747
+#: app/src\main.rs:2978 app/src\main.rs:5804
 msgid "Sign-in failed. Use Backend → Sign in to retry."
 msgstr "Sisselogimine ebaõnnestus. Uuesti proovimiseks vali Moodul → Logi sisse."
 
-#: app/src\main.rs:2962
+#: app/src\main.rs:2986
 #, rust-format
 msgid "{browser} is open. To copy your Facebook sign-in, BlindFB has to restart {browser} with remote debugging turned on. Close every {browser} window now, then press OK. When {browser} opens again and asks whether to allow remote debugging, choose Allow."
 msgstr "{browser} on avatud. Facebooki sisselogimise kopeerimiseks peab BlindFB {browser} kaugsilumisega uuesti käivitama. Sulge nüüd kõik {browser} aknad ja vajuta OK. Kui {browser} avaneb uuesti ja küsib, kas lubada kaugsilumine, vali Luba."
 
-#: app/src\main.rs:3000 app/src\main.rs:3077
+#: app/src\main.rs:3028 app/src\main.rs:3105
 #, rust-format
 msgid "Installing {browser}…"
 msgstr "{browser} paigaldamine…"
 
-#: app/src\main.rs:3012
+#: app/src\main.rs:3040
 msgid "Signing in through your browser…"
 msgstr "Sisselogimine brauseri kaudu…"
 
-#: app/src\main.rs:3040
+#: app/src\main.rs:3068
 #, rust-format
 msgid "{browser} (installed)"
 msgstr "{browser} (paigaldatud)"
 
-#: app/src\main.rs:3048
+#: app/src\main.rs:3076
 msgid "Install which browser? On Linux BlindFB cannot download a browser itself, so pick a browser to see the package to install with your package manager. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session."
 msgstr "Millise brauseri paigaldada? Linuxis ei saa BlindFB ise brauserit alla laadida, seega vali brauser, et näha paketti, mille saad paigaldada oma paketihalduriga. Chrome, Chromium, Brave ja Edge saavad käitada BlindFB eraldi brauseriprofiili. Firefox saab anda Facebooki seansi."
 
-#: app/src\main.rs:3050
+#: app/src\main.rs:3078
 msgid "Install which browser? Downloads come from the vendor. Chrome, Chromium, Brave and Edge can run BlindFB's separate browser profile. Firefox can supply a Facebook session."
 msgstr "Millise brauseri paigaldada? Allalaadimine tuleb tootjalt. Chrome, Chromium, Brave ja Edge saavad käitada BlindFB eraldi brauseriprofiili. Firefox saab anda Facebooki seansi."
 
-#: app/src\main.rs:3054 app/src\main.rs:3071
+#: app/src\main.rs:3082 app/src\main.rs:3099
 msgid "Install a browser"
 msgstr "Paigalda brauser"
 
-#: app/src\main.rs:3092
+#: app/src\main.rs:3121
 msgid "Wait for this section to finish loading before refreshing."
 msgstr "Oota, kuni see jaotis laadimise lõpetab, enne kui värskendad."
 
-#: app/src\main.rs:3184
+#: app/src\main.rs:3213
 msgid "Reels are already loading…"
 msgstr "Reels juba laadivad…"
 
-#: app/src\main.rs:3186
+#: app/src\main.rs:3215
 msgid "Load the reels list first, or refresh it to retry."
 msgstr "Laadi esmalt reelsi loend või värskenda seda, et uuesti proovida."
 
-#: app/src\main.rs:3195
+#: app/src\main.rs:3224
 msgid "Wait for this section to load before requesting more items."
 msgstr "Oota, kuni see jaotis laadib, enne kui küsid rohkem üksusi."
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:3209 app/src\main.rs:3241
+#: app/src\main.rs:3238 app/src\main.rs:3270
 #, rust-format
 msgid "Loading more {view}…"
 msgstr "Laadin veel: {view}…"
 
-#: app/src\main.rs:3222
+#: app/src\main.rs:3251
 msgid "Load more is available for feeds, posts, search results, notifications, friends and chat lists."
 msgstr "Laadi veel töötab voogudes, postitustes, otsingutulemustes, märguannetes, sõprades ja vestlusloendites."
 
 #. TRANSLATORS: {action} is a "Load more…" row label such as "Load more posts".
-#: app/src\main.rs:3259
+#: app/src\main.rs:3288
 #, rust-format
 msgid "{action}: loading…"
 msgstr "{action}: laadimine…"
 
 #. TRANSLATORS: {item} is a list row (a post); the mark says it has no link to open.
-#: app/src\main.rs:3385
+#: app/src\main.rs:3414
 #, rust-format
 msgid "{item} (no link)"
 msgstr "{item} (lingita)"
 
-#: app/src\main.rs:3410
+#: app/src\main.rs:3439
 #, rust-format
 msgid "Actions: {actions}"
 msgstr "Toimingud: {actions}"
 
-#: app/src\main.rs:3432 app/src\main.rs:3865
+#: app/src\main.rs:3461 app/src\main.rs:3894
 #, rust-format
 msgid "Image description: {description}"
 msgstr "Pildi kirjeldus: {description}"
 
-#: app/src\main.rs:3435
+#: app/src\main.rs:3464
 #, rust-format
 msgid "{label}. Image description: {description}"
 msgstr "{label}. Pildi kirjeldus: {description}"
 
 #. TRANSLATORS: {notification} is a notification's text and time.
-#: app/src\main.rs:3492
+#: app/src\main.rs:3521
 #, rust-format
 msgid "Unread. {notification}"
 msgstr "Lugemata. {notification}"
 
 #. TRANSLATORS: {name} is a chat's name in the Chats list.
-#: app/src\main.rs:3531
+#: app/src\main.rs:3560
 #, rust-format
 msgid "{name} (unread) (group)"
 msgstr "{name} (lugemata) (grupp)"
 
 #. TRANSLATORS: {name} is a chat's name in the Chats list.
-#: app/src\main.rs:3533
+#: app/src\main.rs:3562
 #, rust-format
 msgid "{name} (unread)"
 msgstr "{name} (lugemata)"
 
 #. TRANSLATORS: {name} is a chat's name in the Chats list.
-#: app/src\main.rs:3535
+#: app/src\main.rs:3564
 #, rust-format
 msgid "{name} (group)"
 msgstr "{name} (grupp)"
 
-#: app/src\main.rs:3591
+#: app/src\main.rs:3620
 #, rust-format
 msgid ""
 "Author: {author}\n"
@@ -2386,7 +2382,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src\main.rs:3602
+#: app/src\main.rs:3631
 #, rust-format
 msgid ""
 "Name: {name}\n"
@@ -2397,7 +2393,7 @@ msgstr ""
 "Viide: {reference}\n"
 "{info}"
 
-#: app/src\main.rs:3608
+#: app/src\main.rs:3637
 #, rust-format
 msgid ""
 "Name: {name}\n"
@@ -2406,7 +2402,7 @@ msgstr ""
 "Nimi: {name}\n"
 "{info}"
 
-#: app/src\main.rs:3617
+#: app/src\main.rs:3646
 #, rust-format
 msgid ""
 "Chat: {name}\n"
@@ -2421,7 +2417,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src\main.rs:3625
+#: app/src\main.rs:3654
 #, rust-format
 msgid ""
 "Chat: {name}\n"
@@ -2438,7 +2434,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src\main.rs:3640
+#: app/src\main.rs:3669
 #, rust-format
 msgid ""
 "{name}\n"
@@ -2447,7 +2443,7 @@ msgstr ""
 "{name}\n"
 "{info}Veebis: {url}"
 
-#: app/src\main.rs:3654
+#: app/src\main.rs:3683
 #, rust-format
 msgid ""
 "Group: {name}\n"
@@ -2460,71 +2456,71 @@ msgstr ""
 "\n"
 "Ava grupp, et näha selle akent: postitusi ja täielikku liikmete loendit. Grupis postitamine ja grupi seaded on veebilehel."
 
-#: app/src\main.rs:3745 app/src\post_dialog.rs:1882 crates/core/src\posts.rs:69
+#: app/src\main.rs:3774 app/src\post_dialog.rs:1887 crates/core/src\posts.rs:69
 msgid "Full post on Facebook"
 msgstr "Täielik postitus Facebookis"
 
-#: app/src\main.rs:3959
+#: app/src\main.rs:3988
 msgid "&Links"
 msgstr "&Lingid"
 
-#: app/src\main.rs:3959
+#: app/src\main.rs:3988
 msgid "Open a link in your browser"
 msgstr "Ava link brauseris"
 
-#: app/src\main.rs:3992
+#: app/src\main.rs:4021
 msgid "View photo f&ull screen"
 msgstr "Näita fotot täisekraanil (&u)"
 
-#: app/src\main.rs:3993
+#: app/src\main.rs:4022
 msgid "Show a photo full screen, for Be My Eyes or other picture description"
 msgstr "Näita fotot täisekraanil, et Be My Eyes või muu pildikirjeldus seda kirjeldaks"
 
-#: app/src\main.rs:4154 app/src\photo_viewer.rs:129 app/src\photo_viewer.rs:226
-#: app/src\post_dialog.rs:304 app/src\post_dialog.rs:1882
-#: app/src\post_dialog.rs:1886 app/src\post_dialog.rs:1914
-#: app/src\post_dialog.rs:1920 app/src\post_dialog.rs:1922
+#: app/src\main.rs:4183 app/src\photo_viewer.rs:130 app/src\photo_viewer.rs:227
+#: app/src\post_dialog.rs:304 app/src\post_dialog.rs:1887
+#: app/src\post_dialog.rs:1891 app/src\post_dialog.rs:1919
+#: app/src\post_dialog.rs:1925 app/src\post_dialog.rs:1927
 msgid "Photo"
 msgstr "Foto"
 
-#: app/src\main.rs:4155 app/src\photo_viewer.rs:129
+#: app/src\main.rs:4184 app/src\photo_viewer.rs:130
 #, rust-format
 msgid "Photo: {description}"
 msgstr "Foto: {description}"
 
-#: app/src\main.rs:4304 app/src\main.rs:5358 app/src\main.rs:5368
-#: app/src\main.rs:5457 app/src\main.rs:5466 app/src\main.rs:5502
-#: app/src\main.rs:5570 app/src\main.rs:5585 app/src\main.rs:5600
-#: app/src\main.rs:5620 app/src\main.rs:7969 app/src\photo_viewer.rs:122
-#: app/src\photo_viewer.rs:311
+#: app/src\main.rs:4333 app/src\main.rs:5394 app/src\main.rs:5404
+#: app/src\main.rs:5493 app/src\main.rs:5502 app/src\main.rs:5507
+#: app/src\main.rs:5542 app/src\main.rs:5610 app/src\main.rs:5625
+#: app/src\main.rs:5640 app/src\main.rs:5660 app/src\main.rs:8081
+#: app/src\photo_viewer.rs:123 app/src\photo_viewer.rs:312
 msgid "Done"
 msgstr "Valmis"
 
-#: app/src\main.rs:4310
+#: app/src\main.rs:4339
 msgid "This item cannot be described."
 msgstr "Seda üksust ei saa kirjeldada."
 
-#: app/src\main.rs:4317 app/src\main.rs:5473 app/src\main.rs:5477
-#: app/src\photo_viewer.rs:276 app/src\photo_viewer.rs:306
-#: app/src\post_dialog.rs:1524
+#: app/src\main.rs:4346 app/src\main.rs:5511 app/src\main.rs:5516
+#: app/src\photo_viewer.rs:277 app/src\photo_viewer.rs:307
+#: app/src\post_dialog.rs:1526
 msgid "Describe photo"
 msgstr "Kirjelda fotot"
 
-#: app/src\main.rs:4321 app/src\post_dialog.rs:233
+#: app/src\main.rs:4350 app/src\post_dialog.rs:233
 msgid "Describing…"
 msgstr "Kirjeldamine…"
 
 #. TRANSLATORS: {action} is a "Load more…" row label such as "Load more posts".
-#: app/src\main.rs:4423
+#: app/src\main.rs:4452
 #, rust-format
 msgid "{action}. Press Enter to load the next batch."
 msgstr "{action}. Vajuta Enter, et laadida järgmine osa."
 
-#: app/src\main.rs:4477
+#: app/src\main.rs:4506
 msgid "BlindFB could not find the screen where Messenger asks for your PIN. Your PIN was not checked. Open Messenger in the browser you use with BlindFB. If Messenger offers to restore your chat history, follow its prompts, then try again in BlindFB."
 msgstr "BlindFB ei leidnud kuva, kus Messenger küsib PIN-koodi. Sinu PIN-koodi ei kontrollitud. Ava Messenger brauseris, mida kasutad koos BlindFB-ga. Kui Messenger pakub vestlusajaloo taastamist, järgi juhiseid ja proovi siis BlindFB-s uuesti."
 
-#: app/src\main.rs:4480
+#: app/src\main.rs:4509
 #, rust-format
 msgid ""
 "Messenger could not restore your history. Check the PIN, or restore history in Messenger and retry.\n"
@@ -2535,165 +2531,165 @@ msgstr ""
 "\n"
 "{error}"
 
-#: app/src\main.rs:4496
+#: app/src\main.rs:4526
 msgid "Load more reels"
 msgstr "Laadi veel reelse"
 
-#: app/src\main.rs:4497
+#: app/src\main.rs:4527
 msgid "Load more notifications"
 msgstr "Laadi veel märguandeid"
 
-#: app/src\main.rs:4498
+#: app/src\main.rs:4528
 msgid "Load more friends"
 msgstr "Laadi veel sõpru"
 
-#: app/src\main.rs:4499
+#: app/src\main.rs:4529
 msgid "Load more groups"
 msgstr "Laadi veel gruppe"
 
-#: app/src\main.rs:4500
+#: app/src\main.rs:4530
 msgid "Load more listings"
 msgstr "Laadi veel kuulutusi"
 
-#: app/src\main.rs:4501
+#: app/src\main.rs:4531
 msgid "Load more conversations"
 msgstr "Laadi veel vestlusi"
 
-#: app/src\main.rs:4523
+#: app/src\main.rs:4555
 #, rust-format
 msgid "Reactions: {reactions}, comments: {comments}, shares: {shares}"
 msgstr "Reaktsioonid: {reactions}, kommentaarid: {comments}, jagamised: {shares}"
 
-#: app/src\main.rs:4529
+#: app/src\main.rs:4561
 #, rust-format
 msgid "Reactions / comments / shares: {counts}"
 msgstr "Reaktsioonid / kommentaarid / jagamised: {counts}"
 
-#: app/src\main.rs:4680
+#: app/src\main.rs:4712
 msgid "(nothing here)"
 msgstr "(siin pole midagi)"
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:4683
+#: app/src\main.rs:4715
 #, rust-format
 msgid "{view} — {n} item"
 msgid_plural "{view} — {n} items"
 msgstr[0] "{view} — {n} üksus"
 msgstr[1] "{view} — {n} üksust"
 
-#: app/src\main.rs:4845
+#: app/src\main.rs:4878
 msgid "Preparing image descriptions…"
 msgstr "Pildikirjelduste ettevalmistamine…"
 
 #. TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
-#: app/src\main.rs:4968 crates/core/src\alerts.rs:121
+#: app/src\main.rs:5002 crates/core/src\alerts.rs:121
 #, rust-format
 msgid "{view}: no items to show."
 msgstr "{view}: üksusi pole."
 
-#: app/src\main.rs:4974
+#: app/src\main.rs:5008
 #, rust-format
 msgid "{n} new item loaded."
 msgid_plural "{n} new items loaded."
 msgstr[0] "Laaditi {n} uus üksus."
 msgstr[1] "Laaditi {n} uut üksust."
 
-#: app/src\main.rs:4975 crates/core/src\alerts.rs:118
+#: app/src\main.rs:5009 crates/core/src\alerts.rs:118
 #, rust-format
 msgid "{n} item total."
 msgid_plural "{n} items total."
 msgstr[0] "Kokku {n} üksus."
 msgstr[1] "Kokku {n} üksust."
 
-#: app/src\main.rs:5015
+#: app/src\main.rs:5049
 msgid "Messenger needs its history restored. Enter your PIN in the unlock dialog."
 msgstr "Messenger vajab ajaloo taastamist. Sisesta avamisaknas oma PIN."
 
-#: app/src\main.rs:5018
+#: app/src\main.rs:5052
 msgid "Messenger history is still locked. Use Chat → Unlock encrypted chats to retry."
 msgstr "Messengeri ajalugu on endiselt lukus. Uuesti proovimiseks vali Vestlus → Ava krüptitud vestlused."
 
-#: app/src\main.rs:5022
+#: app/src\main.rs:5056
 msgid "Messenger still blocks input after unlocking. Check your PIN or restore message history in Messenger, then retry."
 msgstr "Messenger blokeerib pärast avamist endiselt sisestust. Kontrolli PIN-i või taasta sõnumite ajalugu Messengeris, seejärel proovi uuesti."
 
-#: app/src\main.rs:5023
+#: app/src\main.rs:5057
 msgid "Messenger history"
 msgstr "Messengeri ajalugu"
 
-#: app/src\main.rs:5032
+#: app/src\main.rs:5066
 #, rust-format
 msgid "Could not update {view}. Showing earlier results."
 msgstr "{view} värskendamine ebaõnnestus. Näitan varasemaid tulemusi."
 
-#: app/src\main.rs:5037 app/src\main.rs:5255 app/src\main.rs:5263
-#: app/src\main.rs:5271 app/src\main.rs:5293 app/src\main.rs:5306
-#: app/src\main.rs:5321 app/src\main.rs:5361 app/src\main.rs:5375
-#: app/src\main.rs:5401 app/src\main.rs:5457 app/src\main.rs:5476
-#: app/src\main.rs:5491 app/src\main.rs:5506 app/src\main.rs:5578
-#: app/src\main.rs:5593 app/src\main.rs:5613 app/src\main.rs:5627
-#: app/src\main.rs:5685 app/src\photo_viewer.rs:99 app/src\photo_viewer.rs:305
-#: app/src\update.rs:105
+#: app/src\main.rs:5071 app/src\main.rs:5289 app/src\main.rs:5297
+#: app/src\main.rs:5305 app/src\main.rs:5327 app/src\main.rs:5340
+#: app/src\main.rs:5356 app/src\main.rs:5385 app/src\main.rs:5397
+#: app/src\main.rs:5411 app/src\main.rs:5437 app/src\main.rs:5493
+#: app/src\main.rs:5515 app/src\main.rs:5530 app/src\main.rs:5546
+#: app/src\main.rs:5618 app/src\main.rs:5633 app/src\main.rs:5653
+#: app/src\main.rs:5667 app/src\main.rs:5736 app/src\photo_viewer.rs:99
+#: app/src\photo_viewer.rs:306 app/src\update.rs:105
 msgid "Error"
 msgstr "Viga"
 
-#: app/src\main.rs:5093
+#: app/src\main.rs:5127
 msgid "Post ready."
 msgstr "Postitus valmis."
 
-#: app/src\main.rs:5096 app/src\main.rs:5484
+#: app/src\main.rs:5130 app/src\main.rs:5523
 msgid "Comment sent."
 msgstr "Kommentaar saadetud."
 
-#: app/src\main.rs:5105
+#: app/src\main.rs:5139
 msgid "Like changed."
 msgstr "Meeldimine muudetud."
 
-#: app/src\main.rs:5117
+#: app/src\main.rs:5151
 msgid "Facebook's translation switched. Press Translate again for the original."
 msgstr "Facebooki tõlge vahetatud. Originaali jaoks vajuta uuesti Tõlgi."
 
-#: app/src\main.rs:5125
+#: app/src\main.rs:5159
 msgid "Shared to your feed."
 msgstr "Jagatud sinu voos."
 
-#: app/src\main.rs:5132 app/src\post_dialog.rs:727
+#: app/src\main.rs:5166 app/src\post_dialog.rs:727
 msgid "Share cancelled. Nothing was shared."
 msgstr "Jagamine tühistatud. Midagi ei jagatud."
 
-#: app/src\main.rs:5147
+#: app/src\main.rs:5181
 msgid "Your encrypted chats are already open in BlindFB, so Messenger did not ask for your PIN. There is nothing to unlock. If older messages are missing from a chat, open Messenger on your phone to see them."
 msgstr "Sinu krüpteeritud vestlused on BlindFB-s juba avatud, seega Messenger ei küsinud PIN-koodi. Midagi pole vaja avada. Kui mõnest vestlusest on vanemad sõnumid puudu, vaata neid telefonis Messengerist."
 
-#: app/src\main.rs:5148 app/src\main.rs:5184 app/src\main.rs:5869
+#: app/src\main.rs:5182 app/src\main.rs:5218 app/src\main.rs:5926
 msgid "Unlock encrypted chats"
 msgstr "Ava krüptitud vestlused"
 
-#: app/src\main.rs:5168
+#: app/src\main.rs:5202
 msgid "PIN accepted. Facebook is still restoring your chat history — loading your chats…"
 msgstr "PIN vastu võetud. Facebook taastab veel vestluste ajalugu — vestluste laadimine…"
 
-#: app/src\main.rs:5170
+#: app/src\main.rs:5204
 msgid "Messenger unlocked. Loading your chats…"
 msgstr "Messenger avatud. Vestluste laadimine…"
 
-#: app/src\main.rs:5176
+#: app/src\main.rs:5210
 msgid "PIN accepted. Facebook is still restoring your chat history; chats unlock as it finishes."
 msgstr "PIN vastu võetud. Facebook taastab veel vestluste ajalugu; vestlused avanevad, kui see lõpetab."
 
-#: app/src\main.rs:5178
+#: app/src\main.rs:5212
 msgid "Messenger unlocked."
 msgstr "Messenger avatud."
 
-#: app/src\main.rs:5183
+#: app/src\main.rs:5217
 msgid "Messenger could not be unlocked."
 msgstr "Messengeri avamine ebaõnnestus."
 
-#: app/src\main.rs:5209
+#: app/src\main.rs:5243
 msgid "No login request is waiting."
 msgstr "Ükski sisselogimistaotlus ei oota."
 
-#: app/src\main.rs:5211
+#: app/src\main.rs:5245
 #, rust-format
 msgid ""
 "This login request is no longer waiting for an answer. It may have expired or been answered already.\n"
@@ -2704,127 +2700,127 @@ msgstr ""
 "\n"
 "{page}"
 
-#: app/src\main.rs:5214 app/src\main.rs:5217 app/src\main.rs:5222
-#: app/src\main.rs:5256 app/src\main.rs:5288 app/src\main.rs:5294
+#: app/src\main.rs:5248 app/src\main.rs:5251 app/src\main.rs:5256
+#: app/src\main.rs:5290 app/src\main.rs:5322 app/src\main.rs:5328
 msgid "Login request"
 msgstr "Sisselogimistaotlus"
 
-#: app/src\main.rs:5234
+#: app/src\main.rs:5268
 #, rust-format
 msgid "Answering: {answer}…"
 msgstr "Vastan: {answer}…"
 
-#: app/src\main.rs:5250
+#: app/src\main.rs:5284
 msgid "Login request left unanswered."
 msgstr "Sisselogimistaotlus jäi vastuseta."
 
-#: app/src\main.rs:5264 app/src\main.rs:6446 app/src\main.rs:6489
+#: app/src\main.rs:5298 app/src\main.rs:6538 app/src\main.rs:6581
 msgid "Facebook post menu"
 msgstr "Facebooki postituse menüü"
 
-#: app/src\main.rs:5281
+#: app/src\main.rs:5315
 msgid "Facebook took your answer."
 msgstr "Facebook võttis vastuse vastu."
 
-#: app/src\main.rs:5283
+#: app/src\main.rs:5317
 msgid "Your answer was pressed, but Facebook's login request is still showing. Open the notification again to check."
 msgstr "Vastus vajutati, kuid Facebooki sisselogimistaotlus on endiselt näha. Kontrollimiseks ava teavitus uuesti."
 
-#: app/src\main.rs:5300
+#: app/src\main.rs:5334
 msgid "Debug report saved."
 msgstr "Silumisaruanne salvestatud."
 
-#: app/src\main.rs:5301 app/src\main.rs:5307
+#: app/src\main.rs:5335 app/src\main.rs:5341
 msgid "Debug report"
 msgstr "Silumisaruanne"
 
-#: app/src\main.rs:5398
+#: app/src\main.rs:5434
 msgid "Removed from saved."
 msgstr "Salvestatutest eemaldatud."
 
-#: app/src\main.rs:5472 crates/core/src\describe.rs:732
+#: app/src\main.rs:5510 crates/core/src\describe.rs:732
 msgid "This post has no photo to describe."
 msgstr "Selles postituses pole kirjeldatavat fotot."
 
-#: app/src\main.rs:5507
+#: app/src\main.rs:5547
 msgid "Join group"
 msgstr "Liitu grupiga"
 
-#: app/src\main.rs:5514
+#: app/src\main.rs:5554
 #, rust-format
 msgid "Created group {name}."
 msgstr "Loodud grupp {name}."
 
-#: app/src\main.rs:5523
+#: app/src\main.rs:5563
 msgid "Group creation could not be confirmed."
 msgstr "Grupi loomist ei saanud kinnitada."
 
-#: app/src\main.rs:5528
+#: app/src\main.rs:5568
 msgid "Group could not be created."
 msgstr "Gruppi ei saanud luua."
 
-#: app/src\main.rs:5531
+#: app/src\main.rs:5571
 msgid "Facebook may have created your group, but BlindFB could not confirm it. Check your groups before trying again."
 msgstr "Facebook võis grupi luua, aga BlindFB ei saanud seda kinnitada. Enne uuesti proovimist kontrolli oma gruppe."
 
-#: app/src\main.rs:5542
+#: app/src\main.rs:5582
 #, rust-format
 msgid "Invited {count} friend(s) to {group}."
 msgstr "Kutsutud {count} sõpra gruppi {group}."
 
-#: app/src\main.rs:5551
+#: app/src\main.rs:5591
 msgid "Invitations could not be confirmed."
 msgstr "Kutseid ei saanud kinnitada."
 
-#: app/src\main.rs:5556
+#: app/src\main.rs:5596
 msgid "Invitations could not be sent."
 msgstr "Kutseid ei saanud saata."
 
-#: app/src\main.rs:5628 app/src\main.rs:8033
+#: app/src\main.rs:5668 app/src\main.rs:8147
 msgid "Leave group"
 msgstr "Lahku grupist"
 
-#: app/src\main.rs:5654
+#: app/src\main.rs:5705
 msgid "Sent"
 msgstr "Saadetud"
 
-#: app/src\main.rs:5665
+#: app/src\main.rs:5716
 msgid "Message could not be sent. Your draft and attachments have been kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit."
 msgstr "Sõnumit ei saadetud. Mustand ja manused jäid alles. Nupuga Manused saad faili eemaldada, näiteks üle Messengeri 25 MB piiri."
 
-#: app/src\main.rs:5667
+#: app/src\main.rs:5718
 msgid "Message could not be sent. Your draft has been kept."
 msgstr "Sõnumit ei saadetud. Mustand jäi alles."
 
-#: app/src\main.rs:5669
+#: app/src\main.rs:5720
 msgid "Send message"
 msgstr "Saada sõnum"
 
-#: app/src\main.rs:5679
+#: app/src\main.rs:5730
 msgid "Message removed"
 msgstr "Sõnum eemaldatud"
 
-#: app/src\main.rs:5698
+#: app/src\main.rs:5749
 msgid "The backend is installed but not signed in."
 msgstr "Moodul on paigaldatud, kuid sisse pole logitud."
 
-#: app/src\main.rs:5700 app/src\main.rs:5721 app/src\main.rs:5754
+#: app/src\main.rs:5751 app/src\main.rs:5772 app/src\main.rs:5811
 msgid "Signed out. Use Backend → Sign in when ready."
 msgstr "Välja logitud. Kui oled valmis, vali Moodul → Logi sisse."
 
-#: app/src\main.rs:5705
+#: app/src\main.rs:5756
 msgid "Installing the Facebook backend…"
 msgstr "Facebooki mooduli paigaldamine…"
 
-#: app/src\main.rs:5712
+#: app/src\main.rs:5763
 msgid "The Facebook backend could not start."
 msgstr "Facebooki moodulit ei õnnestunud käivitada."
 
-#: app/src\main.rs:5713
+#: app/src\main.rs:5764
 msgid "Backend startup"
 msgstr "Mooduli käivitamine"
 
-#: app/src\main.rs:5728
+#: app/src\main.rs:5779
 #, rust-format
 msgid ""
 "The backend could not be installed automatically: {error}\n"
@@ -2833,364 +2829,368 @@ msgstr ""
 "Moodulit ei õnnestunud automaatselt paigaldada: {error}\n"
 "Uuesti saad proovida menüüst Moodul → Paigalda või uuenda moodulit."
 
-#: app/src\main.rs:5731
+#: app/src\main.rs:5782
 msgid "Backend install failed"
 msgstr "Mooduli paigaldamine ebaõnnestus"
 
-#: app/src\main.rs:5737
+#: app/src\main.rs:5794
 msgid "Signed in."
 msgstr "Sisse logitud."
 
-#: app/src\main.rs:5742
+#: app/src\main.rs:5799
 msgid "Sign-in did not finish — see the details, or try Backend → Sign in."
 msgstr "Sisselogimine ei lõppenud — vaata üksikasju või proovi Moodul → Logi sisse."
 
-#: app/src\main.rs:5743
+#: app/src\main.rs:5800
 msgid "Sign-in did not finish"
 msgstr "Sisselogimine ei lõppenud"
 
-#: app/src\main.rs:5758 app/src\main.rs:5764
+#: app/src\main.rs:5815 app/src\main.rs:5821
 msgid "Browser install"
 msgstr "Brauseri paigaldamine"
 
-#: app/src\main.rs:5759
+#: app/src\main.rs:5816
 msgid "Browser installation failed."
 msgstr "Brauseri paigaldamine ebaõnnestus."
 
-#: app/src\main.rs:5869
+#: app/src\main.rs:5926
 msgid "Messenger PIN:"
 msgstr "Messengeri PIN:"
 
-#: app/src\main.rs:5878
+#: app/src\main.rs:5935
 msgid "Unlock cancelled."
 msgstr "Avamine tühistatud."
 
-#: app/src\main.rs:5901
+#: app/src\main.rs:5958
 msgid "Unlocking Messenger…"
 msgstr "Messengeri avamine…"
 
-#: app/src\main.rs:5916
+#: app/src\main.rs:5973
 msgid "Facebook post, video or reel link (full https:// URL):"
 msgstr "Facebooki postituse, video või reeli link (täielik https:// aadress):"
 
-#: app/src\main.rs:5917 app/src\main.rs:5931
+#: app/src\main.rs:5974 app/src\main.rs:5988
 msgid "Open Facebook link"
 msgstr "Ava Facebooki link"
 
-#: app/src\main.rs:5930
+#: app/src\main.rs:5987
 msgid "Paste a full https:// Facebook post, video or reel link. This link is invalid or unsupported."
 msgstr "Kleebi täielik https:// Facebooki postituse, video või reeli link. See link on vigane või ei ole toetatud."
 
-#: app/src\main.rs:5967
+#: app/src\main.rs:6024
 msgid "Reading the login request…"
 msgstr "Sisselogimistaotluse lugemine…"
 
-#: app/src\main.rs:6022
+#: app/src\main.rs:6079
 msgid "This row has no link, so there is no post to open. Sponsored and suggested rows usually have none."
 msgstr "Sellel real pole linki, nii et avada pole midagi. Sponsitud ja soovitatud ridadel seda tavaliselt pole."
 
-#: app/src\main.rs:6049
+#: app/src\main.rs:6106
 msgid "Opened notification on Facebook."
 msgstr "Märguanne avati Facebookis."
 
-#: app/src\main.rs:6074
+#: app/src\main.rs:6131
 msgid "This page has no link, so there is nothing to open."
 msgstr "Sellel lehel pole linki, nii et avada pole midagi."
 
-#: app/src\main.rs:6075
+#: app/src\main.rs:6132
 msgid "Open page"
 msgstr "Ava leht"
 
-#: app/src\main.rs:6088
+#: app/src\main.rs:6145
 msgid "This row has no link, so there is nothing to open."
 msgstr "Sellel real pole linki, nii et avada pole midagi."
 
-#: app/src\main.rs:6089 app/src\main.rs:7923 app/src\main.rs:7933
+#: app/src\main.rs:6146 app/src\main.rs:8035 app/src\main.rs:8045
 msgid "Open"
 msgstr "Ava"
 
-#: app/src\main.rs:6093 app/src\main.rs:6107
+#: app/src\main.rs:6150 app/src\main.rs:6164
 msgid "Opened on Facebook in your browser."
 msgstr "Avati brauseris Facebookis."
 
-#: app/src\main.rs:6104
+#: app/src\main.rs:6161
 msgid "This profile row has no link to open."
 msgstr "Sellel profiili real pole linki, mida avada."
 
-#: app/src\main.rs:6112
+#: app/src\main.rs:6169
 msgid "Information only. Applications or Shift+F10 opens this person's actions."
 msgstr "Ainult teave. Applications või Shift+F10 avab selle inimese toimingud."
 
-#: app/src\main.rs:6124
+#: app/src\main.rs:6181
 msgid "This row has no link, so BlindFB cannot open, react to or comment on it. Sponsored and suggested rows usually have none."
 msgstr "Sellel real pole linki, nii et BlindFB ei saa seda avada, sellele reageerida ega seda kommenteerida. Sponsitud ja soovitatud ridadel seda tavaliselt pole."
 
-#: app/src\main.rs:6126
+#: app/src\main.rs:6183
 msgid "Select a post first."
 msgstr "Vali esmalt postitus."
 
-#: app/src\main.rs:6149
+#: app/src\main.rs:6206
 msgid "Share"
 msgstr "Jaga"
 
-#: app/src\main.rs:6161
+#: app/src\main.rs:6218
 msgid "Reaction"
 msgstr "Reaktsioon"
 
-#: app/src\main.rs:6219
+#: app/src\main.rs:6276
 msgid "Your comment:"
 msgstr "Sinu kommentaar:"
 
-#: app/src\main.rs:6326
+#: app/src\main.rs:6356
+msgid "This row has no person or Page to open."
+msgstr "Sellel real pole avatavat inimest ega lehte."
+
+#: app/src\main.rs:6417
 #, rust-format
 msgid "Unfollowing {name}…"
 msgstr "Lõpetan {name} jälgimise…"
 
-#: app/src\main.rs:6328
+#: app/src\main.rs:6419
 #, rust-format
 msgid "Following {name}…"
 msgstr "Hakkan jälgima: {name}…"
 
-#: app/src\main.rs:6445
+#: app/src\main.rs:6537
 msgid "This row has no link, so there is no post menu to open."
 msgstr "Sellel real pole linki, seega pole postituse menüüd, mida avada."
 
-#: app/src\main.rs:6454
+#: app/src\main.rs:6546
 msgid "Opening Facebook's post menu…"
 msgstr "Facebooki postituse menüü avamine…"
 
-#: app/src\main.rs:6469 app/src\main.rs:6564
+#: app/src\main.rs:6561 app/src\main.rs:6656
 #, rust-format
 msgid "Done: {choice}."
 msgstr "Valmis: {choice}."
 
-#: app/src\main.rs:6470 app/src\main.rs:6479
+#: app/src\main.rs:6562 app/src\main.rs:6571
 msgid "Facebook showed no menu for this post."
 msgstr "Facebook ei näidanud selle postituse jaoks menüüd."
 
-#: app/src\main.rs:6478
+#: app/src\main.rs:6570
 #, rust-format
 msgid "Facebook shows no actions to choose after {choice}."
 msgstr "Pärast valikut „{choice}” ei paku Facebook valimiseks toiminguid."
 
-#: app/src\main.rs:6500
+#: app/src\main.rs:6592
 msgid "This is the post's own menu. Interested and Not interested exist only on the post's card in the News feed."
 msgstr "See on postituse enda menüü. Huvitatud ja Pole huvitatud on olemas ainult postituse kaardil uudistevoos."
 
 #. TRANSLATORS: {choice} is a menu item Facebook shows as switched on.
-#: app/src\main.rs:6514 crates/core/src\manage.rs:179
+#: app/src\main.rs:6606 crates/core/src\manage.rs:179
 #, rust-format
 msgid "{choice} (on)"
 msgstr "{choice} (sees)"
 
-#: app/src\main.rs:6533
+#: app/src\main.rs:6625
 msgid "Facebook post menu closed."
 msgstr "Facebooki postituse menüü suleti."
 
-#: app/src\main.rs:6539
+#: app/src\main.rs:6631
 msgid "Reading Facebook's admin screen…"
 msgstr "Facebooki halduskuva lugemine…"
 
-#: app/src\main.rs:6584
+#: app/src\main.rs:6676
 msgid "Text:"
 msgstr "Tekst:"
 
-#: app/src\main.rs:6584
+#: app/src\main.rs:6676
 #, rust-format
 msgid "{field}:"
 msgstr "{field}:"
 
-#: app/src\main.rs:6592
+#: app/src\main.rs:6684
 #, rust-format
 msgid "{caption} closed."
 msgstr "{caption}: suletud."
 
-#: app/src\main.rs:6614
+#: app/src\main.rs:6702
 msgid "This row has no web link (it is a suggestion or ad row)."
 msgstr "Sellel real pole veebilinki (see on soovituse või reklaami rida)."
 
-#: app/src\main.rs:6615
+#: app/src\main.rs:6703
 msgid "Open on Facebook"
 msgstr "Ava Facebookis"
 
-#: app/src\main.rs:6701
+#: app/src\main.rs:6801
 msgid "Select or open a chat first."
 msgstr "Vali või ava esmalt vestlus."
 
-#: app/src\main.rs:6702
+#: app/src\main.rs:6802
 msgid "Open in Messenger"
 msgstr "Ava Messengeris"
 
-#: app/src\main.rs:6711
+#: app/src\main.rs:6811
 #, rust-format
 msgid "Opening {name} in Messenger…"
 msgstr "Avan {name} Messengeris…"
 
-#: app/src\main.rs:6725
+#: app/src\main.rs:6825
 msgid "Archive chat"
 msgstr "Arhiveeri vestlus"
 
-#: app/src\main.rs:6725 app/src\main.rs:6743
+#: app/src\main.rs:6825 app/src\main.rs:6843
 msgid "Select a chat first."
 msgstr "Vali esmalt vestlus."
 
-#: app/src\main.rs:6729
+#: app/src\main.rs:6829
 #, rust-format
 msgid "Archiving {name}…"
 msgstr "Vestluse {name} arhiveerimine…"
 
-#: app/src\main.rs:6743 app/src\main.rs:6752
+#: app/src\main.rs:6843 app/src\main.rs:6852
 msgid "Delete chat"
 msgstr "Kustuta vestlus"
 
-#: app/src\main.rs:6749
+#: app/src\main.rs:6849
 #, rust-format
 msgid "Delete the chat with {name} permanently? This cannot be undone."
 msgstr "Kas kustutada vestlus kasutajaga {name} jäädavalt? Seda ei saa tagasi võtta."
 
-#: app/src\main.rs:6757
+#: app/src\main.rs:6857
 #, rust-format
 msgid "Deleting {name}…"
 msgstr "Vestluse {name} kustutamine…"
 
-#: app/src\main.rs:6773
+#: app/src\main.rs:6873
 msgid "Poke"
 msgstr "Torka"
 
-#: app/src\main.rs:6773 app/src\main.rs:6802
+#: app/src\main.rs:6873 app/src\main.rs:6903
 msgid "Select a person first."
 msgstr "Vali kõigepealt inimene."
 
-#: app/src\main.rs:6782
+#: app/src\main.rs:6883
 #, rust-format
 msgid "Poking {name}…"
 msgstr "Torkan kasutajat {name}…"
 
-#: app/src\main.rs:6814
+#: app/src\main.rs:6916
 msgid "This birthday cannot be wished from here yet, and the row has no link to the person's posts."
 msgstr "Sellele sünnipäevale ei saa siit veel soovi saata ja real pole linki selle inimese postitustele."
 
-#: app/src\main.rs:6831
+#: app/src\main.rs:6933
 #, rust-format
 msgid "Sending birthday wish to {name}…"
 msgstr "Sünnipäevasoovi saatmine kasutajale {name}…"
 
-#: app/src\main.rs:6842
+#: app/src\main.rs:6944
 msgid "Select one of your posts first."
 msgstr "Vali esmalt üks oma postitustest."
 
-#: app/src\main.rs:6847
+#: app/src\main.rs:6949
 msgid "Delete this post? Facebook moves it to the trash (permanent removal after 30 days)."
 msgstr "Kas kustutada see postitus? Facebook viib selle prügikasti (lõplik eemaldamine 30 päeva pärast)."
 
-#: app/src\main.rs:6861
+#: app/src\main.rs:6963
 msgid "Removing from saved…"
 msgstr "Salvestatutest eemaldamine…"
 
-#: app/src\main.rs:6888 app/src\main.rs:6898
+#: app/src\main.rs:6990 app/src\main.rs:7000
 msgid "Attached files"
 msgstr "Lisatud failid"
 
-#: app/src\main.rs:6895
+#: app/src\main.rs:6997
 msgid "Attached &files"
 msgstr "Lisatud &failid"
 
-#: app/src\main.rs:6914
+#: app/src\main.rs:7016
 msgid "&Remove selected"
 msgstr "&Eemalda valitud"
 
-#: app/src\main.rs:6916
+#: app/src\main.rs:7018
 msgid "Remove &all"
 msgstr "Eemalda &kõik"
 
-#: app/src\main.rs:7035
+#: app/src\main.rs:7137
 #, rust-format
 msgid "Replying to: {text}. Write your reply in the message box and send as usual."
 msgstr "Vastus sõnumile: {text}. Kirjuta vastus sõnumikasti ja saada nagu tavaliselt."
 
-#: app/src\main.rs:7063
+#: app/src\main.rs:7165
 msgid "Open a chat first, then write and send."
 msgstr "Ava esmalt vestlus, siis kirjuta ja saada."
 
-#: app/src\main.rs:7142
+#: app/src\main.rs:7248
 msgid "BlindFB cannot share this kind of item yet. Open it on Facebook to share it."
 msgstr "BlindFB ei oska seda tüüpi üksust veel jagada. Jagamiseks ava see Facebookis."
 
-#: app/src\main.rs:7143 app/src\post_dialog.rs:708
+#: app/src\main.rs:7249 app/src\post_dialog.rs:708
 msgid "Share post"
 msgstr "Jaga postitust"
 
-#: app/src\main.rs:7168
+#: app/src\main.rs:7274
 msgid "Copy link"
 msgstr "Kopeeri link"
 
-#: app/src\main.rs:7173
+#: app/src\main.rs:7279
 msgid "Opened Facebook's share page in your browser."
 msgstr "Brauseris avati Facebooki jagamisleht."
 
-#: app/src\main.rs:7177
+#: app/src\main.rs:7283
 msgid "This item has no link to share."
 msgstr "Sellel üksusel pole linki, mida jagada."
 
-#: app/src\main.rs:7178
+#: app/src\main.rs:7284
 msgid "Share on Facebook"
 msgstr "Jaga Facebookis"
 
-#: app/src\main.rs:7195 app/src\main.rs:7902
+#: app/src\main.rs:7301 app/src\main.rs:8014
 msgid "Opened the listing in your browser."
 msgstr "Kuulutus avati brauseris."
 
-#: app/src\main.rs:7220
+#: app/src\main.rs:7326
 msgid "Downloading the Facebook backend…"
 msgstr "Facebooki mooduli allalaadimine…"
 
-#: app/src\main.rs:7247
+#: app/src\main.rs:7353
 msgid "Open a chat first."
 msgstr "Ava esmalt vestlus."
 
-#: app/src\main.rs:7254 app/src\post_dialog.rs:1095
-#: app/src\shortcuts_dialog.rs:253 app/src\shortcuts_dialog.rs:470
+#: app/src\main.rs:7360 app/src\post_dialog.rs:1095
+#: app/src\shortcuts_dialog.rs:253 app/src\shortcuts_dialog.rs:481
 msgid "no shortcut"
 msgstr "kiirklahv puudub"
 
-#: app/src\main.rs:7272
+#: app/src\main.rs:7378
 msgid "Unread chats only"
 msgstr "Ainult lugemata vestlused"
 
-#: app/src\main.rs:7284
+#: app/src\main.rs:7390
 msgid "No view has a shortcut; switch views from the View menu."
 msgstr "Ühelgi vaatel pole kiirklahvi; vaheta vaateid menüüst Vaade."
 
-#: app/src\main.rs:7286
+#: app/src\main.rs:7392
 #, rust-format
 msgid "Switch views: {list}."
 msgstr "Vaadete vahetamine: {list}."
 
-#: app/src\main.rs:7290
+#: app/src\main.rs:7396
 #, rust-format
 msgid "{label}: hide BlindFB to the system tray. Bring it back with the same shortcut, from the tray icon (double-click it, or its Show / hide menu item). Change the hotkey in File, Show/hide hotkey."
 msgstr "{label}: peida BlindFB teavitusalale. Too see tagasi sama kiirklahviga või teavitusala ikoonilt (topeltklõps või selle menüükäsk Näita / peida). Kiirklahvi saab muuta menüüs Fail, Näita/peida kiirklahvi."
 
-#: app/src\main.rs:7293
+#: app/src\main.rs:7399
 msgid "The show/hide hotkey is off: bring BlindFB back from the tray icon (double-click it, or its Show / hide menu item), or turn the hotkey on in File, Show/hide hotkey."
 msgstr "Näita/peida kiirklahv on väljas: too BlindFB tagasi teavitusala ikoonilt (topeltklõps või selle menüükäsk Näita / peida) või lülita kiirklahv sisse menüüs Fail, Näita/peida kiirklahvi."
 
-#: app/src\main.rs:7299
+#: app/src\main.rs:7405
 #, rust-format
 msgid "{key}: open a Facebook post, video or reel link."
 msgstr "{key}: ava Facebooki postituse, video või reeli link."
 
-#: app/src\main.rs:7301
+#: app/src\main.rs:7407
 #, rust-format
 msgid "{key}: refresh."
 msgstr "{key}: värskenda."
 
-#: app/src\main.rs:7302
+#: app/src\main.rs:7408
 #, rust-format
 msgid "{key}: load more."
 msgstr "{key}: laadi veel."
 
-#: app/src\main.rs:7304
+#: app/src\main.rs:7410
 msgid ""
 "Enter on an item: open it. Applications or Shift+F10: item actions.\n"
 "End then Enter on Load more posts or Load more reels loads the next batch.\n"
@@ -3218,430 +3218,430 @@ msgstr ""
 "Tab väljale Kommenteerimise identiteet näitab sinu praegust identiteeti grupis ja piiranguid. Muuda kommenteerimise identiteeti avab Facebooki pakutavad valikud ja hüüdnime seadistuse. Jätka rakendab valiku; Loobu säilitab mustandi ja vastuse sihi.\n"
 "Ctrl+Enter kommentaariväljal saadab. Escape sulgeb lugeja ja peatab esituse."
 
-#: app/src\main.rs:7316
+#: app/src\main.rs:7422
 msgid "File, New group: choose a group name, privacy and visibility, then Create group. Tab moves between fields; Escape cancels."
 msgstr "Fail, Uus grupp: vali grupi nimi, privaatsus ja nähtavus, seejärel Loo grupp. Tab liigub väljalt väljale; Escape tühistab."
 
-#: app/src\main.rs:7317
+#: app/src\main.rs:7423
 msgid "Groups list, Invite friends: enter each friend's full name on its own line; names must match exactly or no invitations are sent."
 msgstr "Gruppide nimekiri, Kutsu sõpru: sisesta iga sõbra täisnimi oma reale; nimed peab sobima täpselt või kutseid ei saadetud."
 
-#: app/src\main.rs:7318
+#: app/src\main.rs:7424
 msgid "File, Keyboard shortcuts: change any of these shortcuts, or give any menu command one."
 msgstr "Fail, Kiirklahvid: muuda ükskõik millist neist kiirklahvidest või anna kiirklahv mis tahes menüükäsule."
 
-#: app/src\main.rs:7320
+#: app/src\main.rs:7426
 msgid "Keyboard commands"
 msgstr "Klaviatuurikäsud"
 
-#: app/src\main.rs:7352
+#: app/src\main.rs:7458
 msgid "Language saved. Restart BlindFB to use it."
 msgstr "Keel salvestatud. Taaskäivita BlindFB."
 
-#: app/src\main.rs:7353
+#: app/src\main.rs:7459
 msgid "Language"
 msgstr "Keel"
 
-#: app/src\main.rs:7360
+#: app/src\main.rs:7466
 msgid "Debug logging on. Repeat what failed, then use Help, Save debug report."
 msgstr "Silumislogi sees. Korda seda, mis ebaõnnestus, seejärel vali Abi, Salvesta silumisaruanne."
 
-#: app/src\main.rs:7362
+#: app/src\main.rs:7468
 msgid "Debug logging off."
 msgstr "Silumislogi väljas."
 
-#: app/src\main.rs:7363
+#: app/src\main.rs:7469
 msgid "Debug logging"
 msgstr "Silumislogi"
 
-#: app/src\main.rs:7368
+#: app/src\main.rs:7474
 msgid "Save debug report"
 msgstr "Salvesta silumisaruanne"
 
 #. TRANSLATORS: a file-type filter; translate "Text files" only, keep "(*.txt)|*.txt".
-#: app/src\main.rs:7371
+#: app/src\main.rs:7477
 msgid "Text files (*.txt)|*.txt"
 msgstr "Tekstifailid (*.txt)|*.txt"
 
-#: app/src\main.rs:7376
+#: app/src\main.rs:7482
 msgid "Saving the debug report…"
 msgstr "Silumisaruande salvestamine…"
 
-#: app/src\main.rs:7421
+#: app/src\main.rs:7527
 msgid "Copy"
 msgstr "Kopeeri"
 
-#: app/src\main.rs:7421 app/src\photo_viewer.rs:179
+#: app/src\main.rs:7527 app/src\photo_viewer.rs:180
 msgid "Could not copy to the clipboard."
 msgstr "Lõikelauale kopeerimine ebaõnnestus."
 
-#: app/src\main.rs:7486 app/src\main.rs:7713
+#: app/src\main.rs:7598 app/src\main.rs:7825
 msgid "&Open group"
 msgstr "&Ava grupp"
 
-#: app/src\main.rs:7487
+#: app/src\main.rs:7599
 msgid "&Join group"
 msgstr "&Liitu grupiga"
 
-#: app/src\main.rs:7488 app/src\main.rs:7714
+#: app/src\main.rs:7600 app/src\main.rs:7826
 msgid "&Invite friends…"
 msgstr "&Kutsu sõpru…"
 
-#: app/src\main.rs:7489 app/src\main.rs:7716
+#: app/src\main.rs:7601 app/src\main.rs:7828
 msgid "Open group on &Facebook (web)"
 msgstr "Ava grupp &Facebookis (veebis)"
 
-#: app/src\main.rs:7497 app/src\main.rs:7614
+#: app/src\main.rs:7609 app/src\main.rs:7726
 msgid "&Profile"
 msgstr "&Profiil"
 
-#: app/src\main.rs:7498 app/src\main.rs:7615 app/src\main.rs:7726
+#: app/src\main.rs:7610 app/src\main.rs:7727 app/src\main.rs:7838
 msgid "P&osts"
 msgstr "P&ostitused"
 
-#: app/src\main.rs:7507 app/src\main.rs:7532 app/src\main.rs:7608
-#: app/src\main.rs:7620 app/src\main.rs:7734 app/src\post_dialog.rs:1537
+#: app/src\main.rs:7619 app/src\main.rs:7644 app/src\main.rs:7720
+#: app/src\main.rs:7732 app/src\main.rs:7846 app/src\post_dialog.rs:1539
 msgid "Open on &Facebook (web)"
 msgstr "Ava &Facebookis (veebis)"
 
-#: app/src\main.rs:7514
+#: app/src\main.rs:7626
 msgid "&Open listing in browser"
 msgstr "&Ava kuulutus brauseris"
 
-#: app/src\main.rs:7515
+#: app/src\main.rs:7627
 msgid "&Message seller…"
 msgstr "&Saada sõnum müüjale…"
 
-#: app/src\main.rs:7517
+#: app/src\main.rs:7629
 msgid "Share on &Facebook…"
 msgstr "Jaga &Facebookis…"
 
-#: app/src\main.rs:7525 app/src\main.rs:7602 app/src\main.rs:7741
-#: app/src\main.rs:7755
+#: app/src\main.rs:7637 app/src\main.rs:7714 app/src\main.rs:7853
+#: app/src\main.rs:7867
 msgid "&Open"
 msgstr "&Ava"
 
-#: app/src\main.rs:7586
+#: app/src\main.rs:7698
 msgid "Open author on Fa&cebook (web)"
 msgstr "Ava autor Fa&cebookis (veebis)"
 
-#: app/src\main.rs:7594
+#: app/src\main.rs:7706
 msgid "&Remove from saved"
 msgstr "&Eemalda salvestatutest"
 
-#: app/src\main.rs:7629 app/src\shortcuts_dialog.rs:184
+#: app/src\main.rs:7741 app/src\shortcuts_dialog.rs:184
 msgid "&Archive chat"
 msgstr "&Arhiveeri vestlus"
 
-#: app/src\main.rs:7630 app/src\shortcuts_dialog.rs:185
+#: app/src\main.rs:7742 app/src\shortcuts_dialog.rs:185
 msgid "&Delete chat"
 msgstr "&Kustuta vestlus"
 
-#: app/src\main.rs:7631 app/src\main.rs:7640 app/src\main.rs:7692
+#: app/src\main.rs:7743 app/src\main.rs:7752 app/src\main.rs:7804
 msgid "Open in &Messenger (web)"
 msgstr "Ava &Messengeris (veebis)"
 
-#: app/src\main.rs:7649
+#: app/src\main.rs:7761
 msgid "&Poke"
 msgstr "&Torka"
 
-#: app/src\main.rs:7649
+#: app/src\main.rs:7761
 msgid "Poke &back"
 msgstr "Torka &vastu"
 
-#: app/src\main.rs:7660
+#: app/src\main.rs:7772
 msgid "Wish &happy birthday"
 msgstr "Soovi &palju õnne"
 
-#: app/src\main.rs:7662
+#: app/src\main.rs:7774
 msgid "&Open posts"
 msgstr "&Ava postitused"
 
-#: app/src\main.rs:7699
+#: app/src\main.rs:7811
 msgid "Commenter &profile"
 msgstr "Kommenteerija &profiil"
 
-#: app/src\main.rs:7701 app/src\main.rs:7732 app/src\main.rs:7744
+#: app/src\main.rs:7813 app/src\main.rs:7844 app/src\main.rs:7856
 msgid "Follo&w"
 msgstr "Jä&lgi"
 
-#: app/src\main.rs:7702 app/src\main.rs:7733 app/src\main.rs:7745
+#: app/src\main.rs:7814 app/src\main.rs:7845 app/src\main.rs:7857
 msgid "U&nfollow"
 msgstr "Lõpeta jälgi&mine"
 
-#: app/src\main.rs:7703
+#: app/src\main.rs:7815
 msgid "&Message commenter"
 msgstr "&Saada sõnum kommenteerijale"
 
-#: app/src\main.rs:7704 app/src\post_dialog.rs:1460
+#: app/src\main.rs:7816 app/src\post_dialog.rs:1462
 msgid "Chat wit&h commenter"
 msgstr "Vestle kommenteeri&jaga"
 
-#: app/src\main.rs:7705 app/src\post_dialog.rs:1461
+#: app/src\main.rs:7817 app/src\post_dialog.rs:1463
 msgid "&Voice call commenter"
 msgstr "&Häälkõne kommenteerijale"
 
-#: app/src\main.rs:7706 app/src\post_dialog.rs:1462
+#: app/src\main.rs:7818 app/src\post_dialog.rs:1464
 msgid "Vid&eo call commenter"
 msgstr "Vi&deokõne kommenteerijale"
 
-#: app/src\main.rs:7717
+#: app/src\main.rs:7829
 msgid "&Manage group…"
 msgstr "&Halda gruppi…"
 
-#: app/src\main.rs:7719
+#: app/src\main.rs:7831
 msgid "&Leave group…"
 msgstr "&Lahku grupist…"
 
-#: app/src\main.rs:7742
+#: app/src\main.rs:7854
 msgid "Page &profile"
 msgstr "Lehe &profiil"
 
-#: app/src\main.rs:7743
+#: app/src\main.rs:7855
 msgid "&Message Page"
 msgstr "Saada lehele &sõnum"
 
-#: app/src\main.rs:7747
+#: app/src\main.rs:7859
 msgid "Open Page on &Facebook (web)"
 msgstr "Ava leht &Facebookis (veebis)"
 
-#: app/src\main.rs:7749
+#: app/src\main.rs:7861
 msgid "Manage Page &access…"
 msgstr "Halda lehe &juurdepääsu…"
 
-#: app/src\main.rs:7809
+#: app/src\main.rs:7921
 msgid "This group row has no link, so nobody can be invited."
 msgstr "Sellel grupireal pole linki, nii et kedagi ei saa kutsuda."
 
-#: app/src\main.rs:7815
+#: app/src\main.rs:7927
 #, rust-format
 msgid "Inviting {n} friend(s) to {name}…"
 msgstr "Kutsutakse {n} sõpra gruppi {name}…"
 
-#: app/src\main.rs:7827
+#: app/src\main.rs:7939
 msgid "Anonymously"
 msgstr "Anonüümselt"
 
-#: app/src\main.rs:7827
+#: app/src\main.rs:7939
 msgid "With my name"
 msgstr "Minu nimega"
 
-#: app/src\main.rs:7830
+#: app/src\main.rs:7942
 #, rust-format
 msgid "How do you want to post in {group}? Anonymous posts hide your name from group members, but group admins, moderators and Facebook can still see who you are."
 msgstr "Kuidas soovid grupis {group} postitada? Anonüümsed postitused peidavad sinu nime grupi liikmete eest, kuid grupi administraatorid, moderaatorid ja Facebook näevad siiski, kes sa oled."
 
-#: app/src\main.rs:7833
+#: app/src\main.rs:7945
 msgid "Post as"
 msgstr "Postita kui"
 
-#: app/src\main.rs:7857
+#: app/src\main.rs:7969
 msgid "Only me"
 msgstr "Ainult mina"
 
-#: app/src\main.rs:7860
+#: app/src\main.rs:7972
 msgid "Audience"
 msgstr "Sihtrühm"
 
-#: app/src\main.rs:7860
+#: app/src\main.rs:7972
 msgid "Who can see this?"
 msgstr "Kes seda näeb?"
 
-#: app/src\main.rs:7904
+#: app/src\main.rs:8016
 msgid "This listing row has no link to open."
 msgstr "Sellel kuulutuse real pole linki, mida avada."
 
-#: app/src\main.rs:7911
+#: app/src\main.rs:8023
 msgid "This row has no link, so there is no post to open."
 msgstr "Sellel real pole linki, nii et postitust ei saa avada."
 
-#: app/src\main.rs:7922
+#: app/src\main.rs:8034
 msgid "This row has no link, so it cannot be opened."
 msgstr "Sellel real pole linki, nii et seda ei saa avada."
 
-#: app/src\main.rs:7932
+#: app/src\main.rs:8044
 msgid "BlindFB cannot read this kind of item yet. Open it in your web browser?"
 msgstr "BlindFB ei oska seda tüüpi üksust veel lugeda. Kas avada see brauseris?"
 
-#: app/src\main.rs:7949
+#: app/src\main.rs:8061
 msgid "This group row has no link, so it cannot be joined."
 msgstr "Sellel grupi real pole linki, nii et sellega ei saa liituda."
 
-#: app/src\main.rs:7952
+#: app/src\main.rs:8064
 #, rust-format
 msgid "Joining {group}…"
 msgstr "Liitumine grupiga {group}…"
 
-#: app/src\main.rs:7976
+#: app/src\main.rs:8088
 msgid "Membership questions"
 msgstr "Liikmeks saamise küsimused"
 
 #. TRANSLATORS: {question} is a group's membership question, asked in a text box.
-#: app/src\main.rs:7976
+#: app/src\main.rs:8088
 #, rust-format
 msgid "{question}:"
 msgstr "{question}:"
 
-#: app/src\main.rs:7978
+#: app/src\main.rs:8090
 msgid "Join cancelled: the membership questions were not answered."
 msgstr "Liitumine tühistatud: liikmeks saamise küsimustele ei vastatud."
 
-#: app/src\main.rs:7983
+#: app/src\main.rs:8097
 msgid "Submitting your answers…"
 msgstr "Vastuste saatmine…"
 
-#: app/src\main.rs:7998
+#: app/src\main.rs:8112
 msgid "This row has no link, so there is nothing to manage."
 msgstr "Sellel real pole linki, seega pole midagi hallata."
 
-#: app/src\main.rs:8010
+#: app/src\main.rs:8124
 #, rust-format
 msgid "Manage Page: {name}"
 msgstr "Halda lehte: {name}"
 
-#: app/src\main.rs:8023
+#: app/src\main.rs:8137
 msgid "This group row has no link, so it cannot be left."
 msgstr "Sellel grupi real pole linki, nii et sellest ei saa lahkuda."
 
-#: app/src\main.rs:8030
+#: app/src\main.rs:8144
 #, rust-format
 msgid "Leave the group {name}? You can rejoin later, but private groups will need approval again."
 msgstr "Kas lahkuda grupist {name}? Hiljem saad uuesti liituda, kuid privaatsed grupid vajavad taas heakskiitu."
 
-#: app/src\main.rs:8037
+#: app/src\main.rs:8151
 #, rust-format
 msgid "Leaving {name}…"
 msgstr "Lahkumine grupist {name}…"
 
-#: app/src\main.rs:8050
+#: app/src\main.rs:8164
 msgid "This listing row has no link, so its seller cannot be messaged."
 msgstr "Sellel kuulutuse real pole linki, nii et müüjale ei saa sõnumit saata."
 
-#: app/src\main.rs:8055
+#: app/src\main.rs:8169
 #, rust-format
 msgid "Message to the seller of {listing}:"
 msgstr "Sõnum kuulutuse {listing} müüjale:"
 
-#: app/src\main.rs:8056
+#: app/src\main.rs:8170
 msgid "Message seller"
 msgstr "Saada sõnum müüjale"
 
-#: app/src\main.rs:8063
+#: app/src\main.rs:8177
 msgid "Messaging the seller…"
 msgstr "Sõnumi saatmine müüjale…"
 
-#: app/src\main.rs:8073
+#: app/src\main.rs:8187
 msgid "Listing title:"
 msgstr "Kuulutuse pealkiri:"
 
-#: app/src\main.rs:8073 app/src\main.rs:8082 app/src\main.rs:8092
-#: app/src\main.rs:8106 app/src\main.rs:8123 app/src\main.rs:8129
-#: app/src\main.rs:8139
+#: app/src\main.rs:8187 app/src\main.rs:8196 app/src\main.rs:8204
+#: app/src\main.rs:8218 app/src\main.rs:8235 app/src\main.rs:8241
+#: app/src\main.rs:8251
 msgid "Sell on Marketplace"
 msgstr "Müü Marketplace'is"
 
-#: app/src\main.rs:8081
+#: app/src\main.rs:8195
 msgid "Price (0 lists it as free):"
 msgstr "Hind (0 tähendab tasuta):"
 
-#: app/src\main.rs:8091
+#: app/src\main.rs:8203
 msgid "Enter the price as a number, for example 40 or 12.50. Use 0 for a free listing."
 msgstr "Sisesta hind arvuna, näiteks 40 või 12.50. Tasuta kuulutuse jaoks kasuta 0."
 
-#: app/src\main.rs:8097
+#: app/src\main.rs:8209
 msgid "New"
 msgstr "Uus"
 
-#: app/src\main.rs:8098
+#: app/src\main.rs:8210
 msgid "Used - like new"
 msgstr "Kasutatud - nagu uus"
 
-#: app/src\main.rs:8099
+#: app/src\main.rs:8211
 msgid "Used - good"
 msgstr "Kasutatud - hea"
 
-#: app/src\main.rs:8100
+#: app/src\main.rs:8212
 msgid "Used - fair"
 msgstr "Kasutatud - rahuldav"
 
-#: app/src\main.rs:8105
+#: app/src\main.rs:8217
 msgid "Condition:"
 msgstr "Seisukord:"
 
-#: app/src\main.rs:8122
+#: app/src\main.rs:8234
 msgid "Category (leave empty to skip):"
 msgstr "Kategooria (vahelejätmiseks jäta tühjaks):"
 
-#: app/src\main.rs:8128
+#: app/src\main.rs:8240
 msgid "Description (leave empty to skip):"
 msgstr "Kirjeldus (vahelejätmiseks jäta tühjaks):"
 
-#: app/src\main.rs:8138
+#: app/src\main.rs:8250
 msgid "Marketplace allows at most 10 photos and videos per listing."
 msgstr "Marketplace lubab kuulutuses kuni 10 fotot ja videot."
 
-#: app/src\main.rs:8143
+#: app/src\main.rs:8255
 #, rust-format
 msgid "Listing {title} on Marketplace…"
 msgstr "Kuulutuse {title} lisamine Marketplace'i…"
 
-#: app/src\main.rs:8166
+#: app/src\main.rs:8308
 msgid "Everything"
 msgstr "Kõik"
 
-#: app/src\main.rs:8168
+#: app/src\main.rs:8310
 msgid "People"
 msgstr "Inimesed"
 
-#: app/src\main.rs:8170
+#: app/src\main.rs:8312
 msgid "Photos"
 msgstr "Fotod"
 
-#: app/src\main.rs:8201
+#: app/src\main.rs:8343
 msgid "Search Facebook"
 msgstr "Otsi Facebookist"
 
-#: app/src\main.rs:8208
+#: app/src\main.rs:8350
 msgid "Search &for:"
 msgstr "&Otsi:"
 
-#: app/src\main.rs:8213
+#: app/src\main.rs:8355
 msgid "Search for"
 msgstr "Otsi"
 
-#: app/src\main.rs:8215
+#: app/src\main.rs:8357
 msgid "Search &in:"
 msgstr "Otsi &kohast:"
 
-#: app/src\main.rs:8223
+#: app/src\main.rs:8365
 msgid "Search in"
 msgstr "Otsi kohast"
 
-#: app/src\main.rs:8228
+#: app/src\main.rs:8370
 msgid "&Search"
 msgstr "&Otsi"
 
-#: app/src\main.rs:8230
+#: app/src\main.rs:8372
 msgid "Search"
 msgstr "Otsing"
 
-#: app/src\main.rs:8238
+#: app/src\main.rs:8380
 msgid "C&lear field"
 msgstr "&Tühjenda väli"
 
-#: app/src\main.rs:8240
+#: app/src\main.rs:8382
 msgid "Clear field"
 msgstr "Tühjenda väli"
 
-#: app/src\main.rs:8273
+#: app/src\main.rs:8427
 msgid "Report an issue"
 msgstr "Teata probleemist"
 
-#: app/src\main.rs:8276
+#: app/src\main.rs:8430
 msgid "Issue title: one line saying what went wrong or what you would like"
 msgstr "Probleemi pealkiri: üks rida selle kohta, mis läks valesti või mida sooviksid"
 
-#: app/src\main.rs:8285
+#: app/src\main.rs:8439
 msgid ""
 "Describe what you did, what happened, and what you expected.\n"
 "Your browser then opens GitHub with this filled in. Sign in, attach a debug report if you have one, and press Create."
@@ -3649,40 +3649,40 @@ msgstr ""
 "Kirjelda, mida tegid, mis juhtus ja mida ootasid.\n"
 "Seejärel avab brauser GitHubi, kus see on juba täidetud. Logi sisse, lisa silumisaruanne, kui see on olemas, ja vajuta Create."
 
-#: app/src\main.rs:8328
+#: app/src\main.rs:8482
 msgid "Enter starts a new line. Tab to OK when done."
 msgstr "Enter alustab uut rida. Kui oled valmis, liigu Tab-klahviga nupule OK."
 
-#: app/src\main.rs:8343
+#: app/src\main.rs:8497
 msgid "No OCR engine is available on this system. On Linux, install tesseract-ocr."
 msgstr "Selles süsteemis pole tekstituvastust. Linuxis paigalda tesseract-ocr."
 
-#: app/src\main.rs:8344
+#: app/src\main.rs:8498
 msgid "OCR an image"
 msgstr "Tuvasta pildilt tekst"
 
-#: app/src\main.rs:8350
+#: app/src\main.rs:8504
 msgid "Choose a picture file (a screenshot or a saved photo) to read the text written in it"
 msgstr "Vali pildifail (ekraanipilt või salvestatud foto), et lugeda sellele kirjutatud teksti"
 
-#: app/src\main.rs:8354
+#: app/src\main.rs:8508
 msgid "Pictures"
 msgstr "Pildid"
 
-#: app/src\main.rs:8355
+#: app/src\main.rs:8509
 msgid "All files"
 msgstr "Kõik failid"
 
-#: app/src\main.rs:8365
+#: app/src\main.rs:8519
 msgid "Reading image text…"
 msgstr "Pildi teksti lugemine…"
 
-#: app/src\main.rs:8377
+#: app/src\main.rs:8531
 #, rust-format
 msgid "could not open image: {error}"
 msgstr "pilti ei õnnestunud avada: {error}"
 
-#: app/src\main.rs:8381
+#: app/src\main.rs:8535
 #, rust-format
 msgid "OCR failed: {error}"
 msgstr "Tekstituvastus ebaõnnestus: {error}"
@@ -3773,44 +3773,44 @@ msgstr "Fotot ei saanud avada: {error}"
 msgid "The photo could not be opened."
 msgstr "Fotot ei saanud avada."
 
-#: app/src\photo_viewer.rs:105 app/src\photo_viewer.rs:116
-#: app/src\photo_viewer.rs:177 app/src\photo_viewer.rs:179
+#: app/src\photo_viewer.rs:108 app/src\photo_viewer.rs:117
+#: app/src\photo_viewer.rs:178 app/src\photo_viewer.rs:180
 msgid "View photo"
 msgstr "Foto vaatamine"
 
-#: app/src\photo_viewer.rs:131
+#: app/src\photo_viewer.rs:132
 #, rust-format
 msgid "{description}. Right and Left arrows: next and previous photo. Escape closes, Ctrl+C copies the photo, Ctrl+S saves it, Ctrl+D describes the photo."
 msgstr "{description}. Parem- ja vasaknool avavad järgmise ja eelmise foto. Escape sulgeb, Ctrl+C kopeerib, Ctrl+S salvestab ja Ctrl+D kirjeldab fotot."
 
-#: app/src\photo_viewer.rs:135
+#: app/src\photo_viewer.rs:136
 #, rust-format
 msgid "Back at the first photo you opened. {title}"
 msgstr "Tagasi esimese avatud foto juures. {title}"
 
-#: app/src\photo_viewer.rs:177
+#: app/src\photo_viewer.rs:178
 msgid "Photo copied."
 msgstr "Foto kopeeritud."
 
 #. TRANSLATORS: a file-type filter; translate "JPEG pictures" only, keep "(*.jpg)|*.jpg".
-#: app/src\photo_viewer.rs:229
+#: app/src\photo_viewer.rs:230
 msgid "JPEG pictures (*.jpg)|*.jpg"
 msgstr "JPEG-pildid (*.jpg)|*.jpg"
 
-#: app/src\photo_viewer.rs:232 app/src\photo_viewer.rs:245
+#: app/src\photo_viewer.rs:233 app/src\photo_viewer.rs:246
 msgid "Save photo"
 msgstr "Salvesta foto"
 
-#: app/src\photo_viewer.rs:244 crates/core/src\posts.rs:550
+#: app/src\photo_viewer.rs:245 crates/core/src\posts.rs:550
 #, rust-format
 msgid "The photo could not be saved: {error}"
 msgstr "Fotot ei saanud salvestada: {error}"
 
-#: app/src\photo_viewer.rs:258
+#: app/src\photo_viewer.rs:259
 msgid "Describing the photo…"
 msgstr "Foto kirjeldamine…"
 
-#: app/src\photo_viewer.rs:317 app/src\photo_viewer.rs:326
+#: app/src\photo_viewer.rs:318 app/src\photo_viewer.rs:327
 msgid "Image description"
 msgstr "Pildi kirjeldus"
 
@@ -3955,7 +3955,7 @@ msgstr[1] "Video asukoht: {n} sekundit."
 msgid "Video finished."
 msgstr "Video lõppes."
 
-#: app/src\post_dialog.rs:658 app/src\post_dialog.rs:1731
+#: app/src\post_dialog.rs:658 app/src\post_dialog.rs:1736
 #, rust-format
 msgid "{error} Press Play to retry."
 msgstr "{error} Uuesti proovimiseks vajuta Esita."
@@ -3989,7 +3989,7 @@ msgstr "Postitus kopeeritud."
 msgid "Could not copy the post."
 msgstr "Postitust ei õnnestunud kopeerida."
 
-#: app/src\post_dialog.rs:771
+#: app/src\post_dialog.rs:771 app/src\post_dialog.rs:1380
 msgid "Could not copy the link."
 msgstr "Linki ei õnnestunud kopeerida."
 
@@ -4167,143 +4167,143 @@ msgstr "Video kiirust ei saanud määrata."
 msgid "Playback speed: {rate}"
 msgstr "Esituse kiirus: {rate}"
 
-#: app/src\post_dialog.rs:1410
+#: app/src\post_dialog.rs:1412
 msgid "Loading more comments…"
 msgstr "Kommentaaride laadimine…"
 
-#: app/src\post_dialog.rs:1410
+#: app/src\post_dialog.rs:1412
 msgid "Refreshing comments…"
 msgstr "Kommentaaride värskendamine…"
 
-#: app/src\post_dialog.rs:1437
+#: app/src\post_dialog.rs:1439
 msgid "Reply to this exact comment"
 msgstr "Vasta just sellele kommentaarile"
 
-#: app/src\post_dialog.rs:1441
+#: app/src\post_dialog.rs:1443
 msgid "Like this comment, or remove your Like"
 msgstr "Märgi kommentaar meeldivaks või eemalda meeldimine"
 
-#: app/src\post_dialog.rs:1443
+#: app/src\post_dialog.rs:1445
 msgid "&Copy comment"
 msgstr "&Kopeeri kommentaar"
 
-#: app/src\post_dialog.rs:1443
+#: app/src\post_dialog.rs:1445
 msgid "Copy the full comment"
 msgstr "Kopeeri kogu kommentaar"
 
-#: app/src\post_dialog.rs:1446 app/src\post_dialog.rs:1533
+#: app/src\post_dialog.rs:1448 app/src\post_dialog.rs:1535
 msgid "Copy &all comments"
 msgstr "Kopeeri &kõik kommentaarid"
 
-#: app/src\post_dialog.rs:1447
+#: app/src\post_dialog.rs:1449
 msgid "Copy the post and every comment"
 msgstr "Kopeeri postitus ja kõik kommentaarid"
 
-#: app/src\post_dialog.rs:1451
+#: app/src\post_dialog.rs:1453
 msgid "Open comment on &Facebook"
 msgstr "Ava kommentaar &Facebookis"
 
-#: app/src\post_dialog.rs:1452
+#: app/src\post_dialog.rs:1454
 msgid "Open the comment permalink"
 msgstr "Ava kommentaari püsilink"
 
-#: app/src\post_dialog.rs:1458
+#: app/src\post_dialog.rs:1460
 msgid "Open the commenter's profile"
 msgstr "Ava kommenteerija profiil"
 
-#: app/src\post_dialog.rs:1466
+#: app/src\post_dialog.rs:1468
 msgid "Send the commenter a friend request"
 msgstr "Saada kommenteerijale sõbrakutse"
 
-#: app/src\post_dialog.rs:1471
+#: app/src\post_dialog.rs:1473
 msgid "Comment on the &post"
 msgstr "Kommenteeri &postitust"
 
-#: app/src\post_dialog.rs:1472
+#: app/src\post_dialog.rs:1474
 msgid "Write a new top-level comment"
 msgstr "Kirjuta uus ülemise taseme kommentaar"
 
-#: app/src\post_dialog.rs:1506
+#: app/src\post_dialog.rs:1508
 msgid "Write a comment on this post"
 msgstr "Kirjuta sellele postitusele kommentaar"
 
-#: app/src\post_dialog.rs:1511
+#: app/src\post_dialog.rs:1513
 msgid "Share with Facebook's own share dialog"
 msgstr "Jaga Facebooki enda jagamisaknaga"
 
-#: app/src\post_dialog.rs:1528
+#: app/src\post_dialog.rs:1530
 msgid "&Translate post and comments (Facebook)"
 msgstr "&Tõlgi postitus ja kommentaarid (Facebook)"
 
-#: app/src\post_dialog.rs:1532
+#: app/src\post_dialog.rs:1534
 msgid "Cop&y post text"
 msgstr "&Kopeeri postituse tekst"
 
-#: app/src\post_dialog.rs:1598
+#: app/src\post_dialog.rs:1600
 msgid "Video loading timed out. Press Play to retry."
 msgstr "Video laadimise aeg sai läbi. Uuesti proovimiseks vajuta Esita."
 
-#: app/src\post_dialog.rs:1649
+#: app/src\post_dialog.rs:1651
 msgid "Cancelling identity selection…"
 msgstr "Identiteedi valiku tühistamine…"
 
-#: app/src\post_dialog.rs:1650
+#: app/src\post_dialog.rs:1652
 msgid "Updating comment identity…"
 msgstr "Kommenteerimise identiteedi uuendamine…"
 
-#: app/src\post_dialog.rs:1741
+#: app/src\post_dialog.rs:1746
 #, rust-format
 msgid "Saved to {path}"
 msgstr "Salvestatud: {path}"
 
 #. TRANSLATORS: a reply in the comments list: who wrote it, then
 #. whose comment it answers ("Bob to Ann: text — 2h")
-#: app/src\post_dialog.rs:1784
+#: app/src\post_dialog.rs:1789
 #, rust-format
 msgid "{author} to {parent}"
 msgstr "{author} vastab kasutajale {parent}"
 
-#: app/src\post_dialog.rs:1899
+#: app/src\post_dialog.rs:1904
 msgid "This group requires participation answers. Your comment draft has been kept."
 msgstr "Selles grupis osalemiseks tuleb küsimustele vastata. Kommentaari mustand on alles."
 
-#: app/src\post_dialog.rs:1907 app/src\post_dialog.rs:2078
+#: app/src\post_dialog.rs:1912 app/src\post_dialog.rs:2083
 #, rust-format
 msgid "{error} Your draft has been kept."
 msgstr "{error} Mustand jäi alles."
 
-#: app/src\post_dialog.rs:2000
+#: app/src\post_dialog.rs:2005
 msgid "Facebook did not expose a comment identity for this post."
 msgstr "Facebook ei näidanud selle postituse kommenteerimise identiteeti."
 
-#: app/src\post_dialog.rs:2021 crates/core/src\alerts.rs:94
+#: app/src\post_dialog.rs:2026 crates/core/src\alerts.rs:94
 #, rust-format
 msgid "{n} comment loaded."
 msgid_plural "{n} comments loaded."
 msgstr[0] "Laaditi {n} kommentaar."
 msgstr[1] "Laaditi {n} kommentaari."
 
-#: app/src\post_dialog.rs:2023
+#: app/src\post_dialog.rs:2028
 msgid "More comments may be available. Use Load more comments."
 msgstr "Kommentaare võib olla veel. Kasuta nuppu Laadi veel kommentaare."
 
-#: app/src\post_dialog.rs:2049
+#: app/src\post_dialog.rs:2054
 msgid "Answers submitted. Refresh to check whether your comment posted. Your draft has been kept."
 msgstr "Vastused saadetud. Värskenda, et kontrollida, kas kommentaar avaldati. Mustand on alles."
 
-#: app/src\post_dialog.rs:2051
+#: app/src\post_dialog.rs:2056
 msgid "Participation review cancelled. Your comment draft has been kept."
 msgstr "Osalemisküsimustele vastamine tühistatud. Kommentaari mustand on alles."
 
-#: app/src\post_dialog.rs:2059
+#: app/src\post_dialog.rs:2064
 msgid "Choose your comment identity. Your draft has been kept."
 msgstr "Vali kommenteerimise identiteet. Mustand on säilitatud."
 
-#: app/src\post_dialog.rs:2071
+#: app/src\post_dialog.rs:2076
 msgid "Identity selection cancelled. Your draft has been kept."
 msgstr "Identiteedi valik tühistati. Mustand on säilitatud."
 
-#: app/src\post_dialog.rs:2072
+#: app/src\post_dialog.rs:2077
 msgid "Comment identity refreshed. Your draft has been kept."
 msgstr "Kommenteerimise identiteet uuendati. Mustand on säilitatud."
 
@@ -4427,86 +4427,86 @@ msgstr "kopeeri postitus ja kõik kommentaarid"
 msgid "open the comment's first link"
 msgstr "ava kommentaari esimene link"
 
-#: app/src\shortcuts_dialog.rs:264 app/src\shortcuts_dialog.rs:302
-#: app/src\shortcuts_dialog.rs:313 app/src\shortcuts_dialog.rs:333
-#: app/src\shortcuts_dialog.rs:345 app/src\shortcuts_dialog.rs:364
-#: app/src\shortcuts_dialog.rs:422 app/src\shortcuts_dialog.rs:437
-msgid "Keyboard shortcuts"
-msgstr "Kiirklahvid"
-
 #: app/src\shortcuts_dialog.rs:270
-msgid "&Commands"
-msgstr "&Käsud"
-
-#: app/src\shortcuts_dialog.rs:272
-msgid "Commands and their shortcuts"
-msgstr "Käsud ja nende kiirklahvid"
-
-#: app/src\shortcuts_dialog.rs:285
-msgid "C&hange shortcut…"
-msgstr "&Muuda kiirklahvi…"
-
-#: app/src\shortcuts_dialog.rs:286
-msgid "&Remove shortcut"
-msgstr "&Eemalda kiirklahv"
-
-#: app/src\shortcuts_dialog.rs:287
-msgid "Reset to &default"
-msgstr "Taasta &vaikimisi"
-
-#: app/src\shortcuts_dialog.rs:288
-msgid "Reset &all"
-msgstr "Taasta &kõik"
-
-#: app/src\shortcuts_dialog.rs:330
-#, rust-format
-msgid "{key} copies, pastes and edits text, so a menu cannot use it."
-msgstr "{key} kopeerib, kleebib ja muudab teksti, nii et menüü ei saa seda kasutada."
-
-#: app/src\shortcuts_dialog.rs:342
 #, rust-format
 msgid "{key} is the show/hide hotkey. Pick another, or change the hotkey first."
 msgstr "{key} on näita/peida kiirklahv. Vali teine või muuda esmalt seda kiirklahvi."
 
-#: app/src\shortcuts_dialog.rs:359 app/src\shortcuts_dialog.rs:417
+#: app/src\shortcuts_dialog.rs:273 app/src\shortcuts_dialog.rs:281
+#: app/src\shortcuts_dialog.rs:319 app/src\shortcuts_dialog.rs:330
+#: app/src\shortcuts_dialog.rs:350 app/src\shortcuts_dialog.rs:372
+#: app/src\shortcuts_dialog.rs:433 app/src\shortcuts_dialog.rs:448
+msgid "Keyboard shortcuts"
+msgstr "Kiirklahvid"
+
+#: app/src\shortcuts_dialog.rs:287
+msgid "&Commands"
+msgstr "&Käsud"
+
+#: app/src\shortcuts_dialog.rs:289
+msgid "Commands and their shortcuts"
+msgstr "Käsud ja nende kiirklahvid"
+
+#: app/src\shortcuts_dialog.rs:302
+msgid "C&hange shortcut…"
+msgstr "&Muuda kiirklahvi…"
+
+#: app/src\shortcuts_dialog.rs:303
+msgid "&Remove shortcut"
+msgstr "&Eemalda kiirklahv"
+
+#: app/src\shortcuts_dialog.rs:304
+msgid "Reset to &default"
+msgstr "Taasta &vaikimisi"
+
+#: app/src\shortcuts_dialog.rs:305
+msgid "Reset &all"
+msgstr "Taasta &kõik"
+
+#: app/src\shortcuts_dialog.rs:347
+#, rust-format
+msgid "{key} copies, pastes and edits text, so a menu cannot use it."
+msgstr "{key} kopeerib, kleebib ja muudab teksti, nii et menüü ei saa seda kasutada."
+
+#: app/src\shortcuts_dialog.rs:367 app/src\shortcuts_dialog.rs:428
 #, rust-format
 msgid "{key} already runs \"{other}\". Move it to \"{this}\"?"
 msgstr "{key} käivitab juba käsu „{other}”. Kas tõsta see käsule „{this}”?"
 
-#: app/src\shortcuts_dialog.rs:437
+#: app/src\shortcuts_dialog.rs:448
 msgid "Put every shortcut back to its default?"
 msgstr "Kas taastada kõik kiirklahvid vaikimisi?"
 
-#: app/src\shortcuts_dialog.rs:459 app/src\shortcuts_dialog.rs:518
+#: app/src\shortcuts_dialog.rs:470 app/src\shortcuts_dialog.rs:529
 msgid "Change shortcut"
 msgstr "Muuda kiirklahvi"
 
-#: app/src\shortcuts_dialog.rs:463
+#: app/src\shortcuts_dialog.rs:474
 #, rust-format
 msgid "Shortcut for {command}"
 msgstr "Kiirklahv käsule {command}"
 
-#: app/src\shortcuts_dialog.rs:465
+#: app/src\shortcuts_dialog.rs:476
 msgid "&Ctrl"
 msgstr "&Ctrl"
 
-#: app/src\shortcuts_dialog.rs:466
+#: app/src\shortcuts_dialog.rs:477
 msgid "&Alt"
 msgstr "&Alt"
 
-#: app/src\shortcuts_dialog.rs:467
+#: app/src\shortcuts_dialog.rs:478
 msgid "&Shift"
 msgstr "&Shift"
 
-#: app/src\shortcuts_dialog.rs:468
+#: app/src\shortcuts_dialog.rs:479
 msgid "&Key"
 msgstr "&Klahv"
 
-#: app/src\shortcuts_dialog.rs:484
+#: app/src\shortcuts_dialog.rs:495
 msgid "OK"
 msgstr "OK"
 
-#: app/src\shortcuts_dialog.rs:517
+#: app/src\shortcuts_dialog.rs:528
 msgid "A letter, digit, space or punctuation key needs Ctrl or Alt, or it would type text."
 msgstr "Täht, number, tühik või kirjavahemärk vajab Ctrl- või Alt-klahvi, muidu kirjutaks see teksti."
 
@@ -4661,8 +4661,8 @@ msgstr[1] "{view} laaditud. {n} üksust."
 #: crates/core/src\describe.rs:89 crates/core/src\describe.rs:145
 #: crates/core/src\describe.rs:270 crates/core/src\i18n.rs:90
 #: crates/core/src\media.rs:41 crates/core/src\media.rs:474
-#: crates/core/src\mpv.rs:48 crates/core/src\speech.rs:72
-#: crates/core/src\tray_hotkey.rs:123
+#: crates/core/src\mpv.rs:48 crates/core/src\shortcuts.rs:79
+#: crates/core/src\speech.rs:72 crates/core/src\tray_hotkey.rs:123
 msgid "could not find BlindFB's data folder"
 msgstr "BlindFB andmekausta ei leitud"
 
@@ -4896,124 +4896,124 @@ msgstr "Firefoxi küpsiste andmebaasi ei saa pärida: {error}"
 msgid "cannot read the Firefox cookies: {error}"
 msgstr "Firefoxi küpsiseid ei saa lugeda: {error}"
 
-#: crates/core/src\browsers.rs:1476
+#: crates/core/src\browsers.rs:1480
 msgid "Firefox is not signed in to Facebook — sign in there first, then try again"
 msgstr "Firefox pole Facebooki sisse logitud — logi esmalt seal sisse ja proovi uuesti"
 
-#: crates/core/src\browsers.rs:1526
+#: crates/core/src\browsers.rs:1530
 #, rust-format
 msgid "cannot reach the backend browser: {error}"
 msgstr "mooduli brauserini ei jõua: {error}"
 
-#: crates/core/src\browsers.rs:1533
+#: crates/core/src\browsers.rs:1537
 #, rust-format
 msgid "cannot talk to the backend browser: {error}"
 msgstr "mooduli brauseriga ei saa suhelda: {error}"
 
-#: crates/core/src\browsers.rs:1537
+#: crates/core/src\browsers.rs:1541
 #, rust-format
 msgid "the backend browser did not answer: {error}"
 msgstr "mooduli brauser ei vastanud: {error}"
 
-#: crates/core/src\browsers.rs:1555
+#: crates/core/src\browsers.rs:1559
 #, rust-format
 msgid "the backend browser refused {method}: {error}"
 msgstr "mooduli brauser keeldus käsust {method}: {error}"
 
-#: crates/core/src\browsers.rs:1581
+#: crates/core/src\browsers.rs:1585
 msgid "Firefox has not run yet — open it once, sign in to Facebook there, then try again"
 msgstr "Firefox pole veel käivitatud — ava see korra, logi seal Facebooki sisse ja proovi uuesti"
 
-#: crates/core/src\browsers.rs:1592
+#: crates/core/src\browsers.rs:1596
 msgid "no Firefox profile found — sign in to Facebook in Firefox first"
 msgstr "Firefoxi profiili ei leitud — logi esmalt Firefoxis Facebooki sisse"
 
-#: crates/core/src\browsers.rs:1607
+#: crates/core/src\browsers.rs:1611
 msgid "Several Firefox profiles are signed in to Facebook. Choose a new browser window to sign in directly."
 msgstr "Facebooki on sisse logitud mitmes Firefoxi profiilis. Otse sisselogimiseks vali uus brauseriaken."
 
-#: crates/core/src\browsers.rs:1635 crates/core/src\browsers.rs:1637
+#: crates/core/src\browsers.rs:1639 crates/core/src\browsers.rs:1641
 #, rust-format
 msgid "download of {url} failed: {error}"
 msgstr "{url} allalaadimine ebaõnnestus: {error}"
 
-#: crates/core/src\browsers.rs:1657
+#: crates/core/src\browsers.rs:1664
 #, rust-format
 msgid "cannot run winget: {error}"
 msgstr "winget käivitamine ebaõnnestus: {error}"
 
-#: crates/core/src\browsers.rs:1659
+#: crates/core/src\browsers.rs:1666
 #, rust-format
 msgid "installed via winget ({id})"
 msgstr "paigaldatud wingeti kaudu ({id})"
 
-#: crates/core/src\browsers.rs:1662
+#: crates/core/src\browsers.rs:1669
 #, rust-format
 msgid "winget could not install {id} (it may have asked for administrator approval)"
 msgstr "winget ei suutnud paigaldada {id} (võib-olla küsis administraatori luba)"
 
-#: crates/core/src\browsers.rs:1687 crates/core/src\browsers.rs:1699
+#: crates/core/src\browsers.rs:1694 crates/core/src\browsers.rs:1706
 #, rust-format
 msgid "cannot save the installer: {error}"
 msgstr "paigaldajat ei saa salvestada: {error}"
 
-#: crates/core/src\browsers.rs:1691
+#: crates/core/src\browsers.rs:1698
 msgid "installer downloaded and started — follow its prompts, then try again"
 msgstr "paigaldaja laaditi alla ja käivitati — järgi selle juhiseid ja proovi siis uuesti"
 
-#: crates/core/src\browsers.rs:1692
+#: crates/core/src\browsers.rs:1699
 #, rust-format
 msgid "cannot start the installer: {error}"
 msgstr "paigaldajat ei saa käivitada: {error}"
 
-#: crates/core/src\browsers.rs:1707
+#: crates/core/src\browsers.rs:1714
 #, rust-format
 msgid "cannot open the installer image: {error}"
 msgstr "paigaldaja tõmmist ei saa avada: {error}"
 
-#: crates/core/src\browsers.rs:1709
+#: crates/core/src\browsers.rs:1716
 msgid "the installer image did not open"
 msgstr "paigaldaja tõmmis ei avanenud"
 
-#: crates/core/src\browsers.rs:1724
+#: crates/core/src\browsers.rs:1731
 #, rust-format
 msgid "{browser} installed to your Applications folder"
 msgstr "{browser} paigaldati kausta Rakendused"
 
-#: crates/core/src\browsers.rs:1728
+#: crates/core/src\browsers.rs:1735
 #, rust-format
 msgid "could not copy {browser} into your Applications folder"
 msgstr "{browser} kopeerimine kausta Rakendused ebaõnnestus"
 
-#: crates/core/src\browsers.rs:1747
+#: crates/core/src\browsers.rs:1754
 #, rust-format
 msgid "{package} (from Google's download page)"
 msgstr "{package} (Google'i allalaadimislehelt)"
 
-#: crates/core/src\browsers.rs:1752
+#: crates/core/src\browsers.rs:1759
 #, rust-format
 msgid "{package} (from Brave's download page)"
 msgstr "{package} (Brave'i allalaadimislehelt)"
 
-#: crates/core/src\browsers.rs:1755
+#: crates/core/src\browsers.rs:1762
 #, rust-format
 msgid "{package} (from Microsoft's download page)"
 msgstr "{package} (Microsofti allalaadimislehelt)"
 
-#: crates/core/src\browsers.rs:1761
+#: crates/core/src\browsers.rs:1768
 #, rust-format
 msgid "installing a browser on Linux needs the administrator — run your package manager to install {package}, then try again"
 msgstr "brauseri paigaldamine Linuxis vajab administraatorit — paigalda {package} paketihalduriga ja proovi uuesti"
 
-#: crates/core/src\browsers.rs:1792
+#: crates/core/src\browsers.rs:1799
 msgid "Chromium has no official Windows installer — install Google Chrome instead"
 msgstr "Chromiumil pole ametlikku Windowsi paigaldajat — paigalda selle asemel Google Chrome"
 
-#: crates/core/src\browsers.rs:1822
+#: crates/core/src\browsers.rs:1829
 msgid "Chromium has no official macOS installer — install Google Chrome instead"
 msgstr "Chromiumil pole ametlikku macOS-i paigaldajat — paigalda selle asemel Google Chrome"
 
-#: crates/core/src\browsers.rs:1833
+#: crates/core/src\browsers.rs:1840
 msgid "browser installs are not supported on this system"
 msgstr "brauserite paigaldamine pole selles süsteemis toetatud"
 
@@ -5203,105 +5203,105 @@ msgstr "Märgitud meeldivaks"
 msgid "React: {reaction}"
 msgstr "Reaktsioon: {reaction}"
 
-#: crates/core/src\fb.rs:261
+#: crates/core/src\fb.rs:262
 msgid "Sponsored"
 msgstr "Sponsitud"
 
-#: crates/core/src\fb.rs:296
+#: crates/core/src\fb.rs:305
 msgid "The backend returned unreadable notifications. Refresh to retry."
 msgstr "Moodul tagastas loetamatud märguanded. Uuesti proovimiseks värskenda."
 
-#: crates/core/src\fb.rs:303
+#: crates/core/src\fb.rs:312
 msgid "The backend returned no notification list"
 msgstr "Moodul ei tagastanud märguannete loendit"
 
-#: crates/core/src\fb.rs:337
+#: crates/core/src\fb.rs:346
 msgid "The backend returned no readable notifications. Refresh to retry."
 msgstr "Moodul ei tagastanud loetavaid märguandeid. Uuesti proovimiseks värskenda."
 
-#: crates/core/src\fb.rs:454
+#: crates/core/src\fb.rs:463
 msgid "Cookie import is unavailable with a custom FB_CDP browser. Sign in directly in that browser instead."
 msgstr "Küpsiste importimine pole kohandatud FB_CDP brauseriga võimalik. Logi selle asemel otse selles brauseris sisse."
 
-#: crates/core/src\fb.rs:461
+#: crates/core/src\fb.rs:470
 msgid "the backend browser is not running"
 msgstr "mooduli brauser ei tööta"
 
-#: crates/core/src\fb.rs:507 crates/core/src\fb.rs:629
-#: crates/core/src\fb.rs:641
+#: crates/core/src\fb.rs:516 crates/core/src\fb.rs:638
+#: crates/core/src\fb.rs:650
 #, rust-format
 msgid "could not run {program}: {error}"
 msgstr "{program} käivitamine ebaõnnestus: {error}"
 
-#: crates/core/src\fb.rs:548
+#: crates/core/src\fb.rs:557
 msgid "no dedicated browser selected"
 msgstr "eraldi brauserit pole valitud"
 
-#: crates/core/src\fb.rs:579
+#: crates/core/src\fb.rs:588
 msgid "Sign-in was cancelled: the browser window was closed"
 msgstr "Sisselogimine tühistati: brauseriaken suleti"
 
 #. TRANSLATORS: "Backend → Sign in" is a menu path; {error} is the backend's last error.
-#: crates/core/src\fb.rs:605
+#: crates/core/src\fb.rs:614
 #, rust-format
 msgid "Sign-in did not finish within 15 minutes. Use Backend → Sign in to retry. {error}"
 msgstr "Sisselogimine ei lõppenud 15 minutiga. Uuesti proovimiseks vali Moodul → Logi sisse. {error}"
 
-#: crates/core/src\fb.rs:659
+#: crates/core/src\fb.rs:668
 msgid "Invalid backend page name."
 msgstr "Vigane taustateenuse lehe nimi."
 
-#: crates/core/src\fb.rs:674
+#: crates/core/src\fb.rs:683
 msgid "The backend returned an invalid reply."
 msgstr "Taustateenus tagastas vigase vastuse."
 
-#: crates/core/src\fb.rs:695
+#: crates/core/src\fb.rs:704
 #, rust-format
 msgid "fb exited with {status}"
 msgstr "fb lõpetas koodiga {status}"
 
-#: crates/core/src\fb.rs:1014
+#: crates/core/src\fb.rs:1032
 msgid "This group does not offer anonymous posts. Nothing was posted."
 msgstr "See grupp ei paku anonüümseid postitusi. Midagi ei postitatud."
 
-#: crates/core/src\fb.rs:1018
+#: crates/core/src\fb.rs:1036
 msgid "Facebook did not turn on anonymous posting. Nothing was posted."
 msgstr "Facebook ei lülitanud anonüümset postitamist sisse. Midagi ei postitatud."
 
-#: crates/core/src\fb.rs:1026
+#: crates/core/src\fb.rs:1044
 #, rust-format
 msgid "Facebook accepted your post for {group}. It may still be publishing or waiting for admin approval. Check the group before posting it again."
 msgstr "Facebook võttis sinu postituse gruppi {group} vastu. Avaldamine võib veel käia või postitus võib oodata administraatori heakskiitu. Enne uuesti postitamist kontrolli gruppi."
 
-#: crates/core/src\fb.rs:1028
+#: crates/core/src\fb.rs:1046
 #, rust-format
 msgid "Your post is published in {group}."
 msgstr "Sinu postitus on grupis {group} avaldatud."
 
-#: crates/core/src\fb.rs:1034
+#: crates/core/src\fb.rs:1052
 #, rust-format
 msgid "Facebook may have published your post, but BlindFB could not confirm it. Check {group} before posting it again."
 msgstr "Facebook võis sinu postituse avaldada, kuid BlindFB ei saanud seda kinnitada. Enne uuesti postitamist kontrolli gruppi {group}."
 
 #. TRANSLATORS: "My posts" is a view name in BlindFB.
-#: crates/core/src\fb.rs:1041
+#: crates/core/src\fb.rs:1059
 msgid "Facebook accepted your post and is still publishing it. It should appear in My posts soon. You do not need to post it again."
 msgstr "Facebook võttis sinu postituse vastu ja avaldab seda veel. See peaks peagi ilmuma jaotisse Minu postitused. Seda pole vaja uuesti postitada."
 
-#: crates/core/src\fb.rs:1044
+#: crates/core/src\fb.rs:1062
 msgid "Your post is published."
 msgstr "Sinu postitus on avaldatud."
 
 #. TRANSLATORS: "My posts" is a view name in BlindFB.
-#: crates/core/src\fb.rs:1054
+#: crates/core/src\fb.rs:1072
 msgid "Facebook may have published your post, but BlindFB could not confirm it. Check My posts before posting it again."
 msgstr "Facebook võis sinu postituse avaldada, kuid BlindFB ei saanud seda kinnitada. Enne uuesti postitamist kontrolli jaotist Minu postitused."
 
-#: crates/core/src\fb.rs:1085
+#: crates/core/src\fb.rs:1103
 msgid "Facebook did not confirm that the group was created. Check your groups before trying again."
 msgstr "Facebook ei kinnitanud grupi loomist. Enne uuesti proovimist kontrolli oma gruppe."
 
-#: crates/core/src\fb.rs:1147
+#: crates/core/src\fb.rs:1165
 msgid "Facebook did not confirm that the invitations were sent."
 msgstr "Facebook ei kinnitanud kutsete saatmist."
 
@@ -5312,11 +5312,11 @@ msgid_plural "{n} items"
 msgstr[0] "{n} üksus"
 msgstr[1] "{n} üksust"
 
-#: crates/core/src\login_approval.rs:55
+#: crates/core/src\login_approval.rs:60
 msgid "Facebook's login request page could not be read."
 msgstr "Facebooki sisselogimistaotluse lehte ei õnnestunud lugeda."
 
-#: crates/core/src\login_approval.rs:58
+#: crates/core/src\login_approval.rs:63
 msgid "The answer button is gone from Facebook's login request. Open the notification again."
 msgstr "Vastusenupp on Facebooki sisselogimistaotlusest kadunud. Ava teavitus uuesti."
 
@@ -5433,7 +5433,7 @@ msgstr "See video pole Facebookis ega saidil, mida BlindFB esitada oskab."
 msgid "Videos from other sites play in BlindFB's own player, which this build does not have."
 msgstr "Teiste saitide videod mängivad BlindFB oma mängijas, mida selles järgus pole."
 
-#: crates/core/src\media.rs:452 crates/core/src\media.rs:561
+#: crates/core/src\media.rs:452 crates/core/src\media.rs:564
 msgid "no video found"
 msgstr "videot ei leitud"
 
@@ -5447,20 +5447,20 @@ msgstr "Facebook ei andnud esitatavat videot. {reason}"
 msgid "could not read your Facebook session for the video helper"
 msgstr "videoabilise jaoks ei õnnestunud lugeda sinu Facebooki seanssi"
 
-#: crates/core/src\media.rs:534
+#: crates/core/src\media.rs:537
 msgid "This video is not on Facebook or a video site BlindFB can download."
 msgstr "See video pole Facebookis ega videosaidil, millelt BlindFB saab alla laadida."
 
-#: crates/core/src\media.rs:537
+#: crates/core/src\media.rs:540
 msgid "could not find your Downloads folder"
 msgstr "allalaadimiste kausta ei leitud"
 
-#: crates/core/src\media.rs:539
+#: crates/core/src\media.rs:542
 #, rust-format
 msgid "could not create the downloads folder: {error}"
 msgstr "allalaadimiste kausta ei saanud luua: {error}"
 
-#: crates/core/src\media.rs:564
+#: crates/core/src\media.rs:567
 #, rust-format
 msgid "The download failed. {reason}"
 msgstr "Allalaadimine ebaõnnestus. {reason}"
@@ -5540,181 +5540,355 @@ msgstr "mpv faili ei õnnestunud luua: {error}"
 msgid "could not unpack mpv: {error}"
 msgstr "mpv lahtipakkimine ebaõnnestus: {error}"
 
-#: crates/core/src\page_errors.rs:27
+#: crates/core/src\page_errors.rs:23
+#, rust-format
+msgid "Check your answer for: {question}"
+msgstr "Kontrolli oma vastust küsimusele: {question}"
+
+#: crates/core/src\page_errors.rs:29
+#, rust-format
+msgid "Facebook no longer shows \"{label}\" here. Open it again."
+msgstr "Facebook ei näita siin enam valikut „{label}”. Ava see uuesti."
+
+#: crates/core/src\page_errors.rs:36
 msgid "Facebook does not offer identity switching on this post."
 msgstr "Facebook ei paku selle postituse juures identiteedi vahetamist."
 
-#: crates/core/src\page_errors.rs:28
+#: crates/core/src\page_errors.rs:37
 msgid "Facebook offers a comment identity choice here, but BlindFB could not find it. Please send a debug report."
 msgstr "Facebook pakub siin kommenteerija identiteedi valikut, kuid BlindFB ei leidnud seda. Palun saada silumisaruanne."
 
-#: crates/core/src\page_errors.rs:29
+#: crates/core/src\page_errors.rs:38
 msgid "This group allows anonymous comments, but Facebook's website does not offer your account a choice on this post. Facebook's phone app may still offer it."
 msgstr "See grupp lubab anonüümseid kommentaare, kuid Facebooki veebileht ei paku sinu kontole selle postituse juures valikut. Facebooki telefonirakenduses võib see olla saadaval."
 
-#: crates/core/src\page_errors.rs:30
+#: crates/core/src\page_errors.rs:39
 msgid "Ambiguous comment permalink; refresh the post."
 msgstr "Kommentaari püsilink on mitmetähenduslik; värskenda postitust."
 
-#: crates/core/src\page_errors.rs:31
+#: crates/core/src\page_errors.rs:40
 msgid "Duplicate comment identity; refresh the post."
 msgstr "Kommentaari identiteet kordub; värskenda postitust."
 
-#: crates/core/src\page_errors.rs:32
+#: crates/core/src\page_errors.rs:41
 msgid "Facebook did not confirm the Like. Refresh to check."
 msgstr "Facebook ei kinnitanud meeldimist. Kontrollimiseks värskenda."
 
-#: crates/core/src\page_errors.rs:33
+#: crates/core/src\page_errors.rs:42
 msgid "Facebook did not confirm the reaction. Refresh to check."
 msgstr "Facebook ei kinnitanud reaktsiooni. Kontrollimiseks värskenda."
 
-#: crates/core/src\page_errors.rs:34
+#: crates/core/src\page_errors.rs:43
 msgid "Facebook did not confirm the share. Check your profile before trying again; do not share again automatically."
 msgstr "Facebook ei kinnitanud jagamist. Enne uuesti proovimist kontrolli oma profiili; ära jaga automaatselt uuesti."
 
-#: crates/core/src\page_errors.rs:35
+#: crates/core/src\page_errors.rs:44
 msgid "Facebook did not open its share dialog. Nothing was shared."
 msgstr "Facebook ei avanud jagamisakent. Midagi ei jagatud."
 
-#: crates/core/src\page_errors.rs:36
+#: crates/core/src\page_errors.rs:45
 msgid "Facebook did not show its reactions. Nothing was changed."
 msgstr "Facebook ei näidanud reaktsioone. Midagi ei muudetud."
 
-#: crates/core/src\page_errors.rs:37
+#: crates/core/src\page_errors.rs:46
 msgid "Facebook has not expanded all text. Refresh the reader to retry."
 msgstr "Facebook pole kogu teksti avanud. Uuesti proovimiseks värskenda lugejat."
 
-#: crates/core/src\page_errors.rs:38
+#: crates/core/src\page_errors.rs:47
 msgid "Facebook has not expanded the reel caption. Refresh the reader to retry."
 msgstr "Facebook pole reeli pealdist avanud. Uuesti proovimiseks värskenda lugejat."
 
-#: crates/core/src\page_errors.rs:39
+#: crates/core/src\page_errors.rs:48
 msgid "Facebook has not expanded the reel caption. Refresh to retry."
 msgstr "Facebook pole reeli pealdist avanud. Uuesti proovimiseks värskenda."
 
-#: crates/core/src\page_errors.rs:40
+#: crates/core/src\page_errors.rs:49
 msgid "More than one post dialog is open."
 msgstr "Avatud on rohkem kui üks postituse aken."
 
-#: crates/core/src\page_errors.rs:41
+#: crates/core/src\page_errors.rs:50
 msgid "More than one post is visible. Open the individual post permalink."
 msgstr "Nähtav on rohkem kui üks postitus. Ava postituse enda püsilink."
 
-#: crates/core/src\page_errors.rs:42
+#: crates/core/src\page_errors.rs:51
 msgid "No unique comment box on this post. Nothing was sent."
 msgstr "Selle postituse juures pole ühtainsat kommentaarikasti. Midagi ei saadetud."
 
-#: crates/core/src\page_errors.rs:43
+#: crates/core/src\page_errors.rs:52
 msgid "No unique editor inside the selected comment thread. Nothing was sent."
 msgstr "Valitud kommentaarilõimes pole ühtainsat sisestuskasti. Midagi ei saadetud."
 
-#: crates/core/src\page_errors.rs:44
+#: crates/core/src\page_errors.rs:53
 msgid "Post changed or reader expired. Refresh or reopen the post."
 msgstr "Postitus muutus või lugeja aegus. Värskenda või ava postitus uuesti."
 
-#: crates/core/src\page_errors.rs:45
+#: crates/core/src\page_errors.rs:54
 msgid "Selected comment changed or disappeared. Refresh and select it again."
 msgstr "Valitud kommentaar muutus või kadus. Värskenda ja vali see uuesti."
 
-#: crates/core/src\page_errors.rs:46
+#: crates/core/src\page_errors.rs:55
 msgid "Selected comment is ambiguous or stale."
 msgstr "Valitud kommentaar on mitmetähenduslik või aegunud."
 
-#: crates/core/src\page_errors.rs:47
+#: crates/core/src\page_errors.rs:56
 msgid "Submission was not confirmed in the selected thread. Refresh before trying again; do not resend automatically."
 msgstr "Saatmist ei kinnitatud valitud lõimes. Enne uuesti proovimist värskenda; ära saada automaatselt uuesti."
 
-#: crates/core/src\page_errors.rs:48
+#: crates/core/src\page_errors.rs:57
 msgid "The Facebook editor already contains a draft. Nothing was overwritten."
 msgstr "Facebooki sisestuskastis on juba mustand. Midagi ei kirjutatud üle."
 
-#: crates/core/src\page_errors.rs:49
+#: crates/core/src\page_errors.rs:58
 msgid "The Share now button is missing. Nothing was shared."
 msgstr "Nupp „Jaga kohe” puudub. Midagi ei jagatud."
 
-#: crates/core/src\page_errors.rs:50
+#: crates/core/src\page_errors.rs:59
 msgid "The comment editor has no reliable accessible name. Nothing was sent."
 msgstr "Kommentaarikastil pole usaldusväärset ligipääsetavat nime. Midagi ei saadetud."
 
-#: crates/core/src\page_errors.rs:51
+#: crates/core/src\page_errors.rs:60
 msgid "The comment editor is ambiguous. Nothing was sent."
 msgstr "Kommentaarikast on mitmetähenduslik. Midagi ei saadetud."
 
-#: crates/core/src\page_errors.rs:52
+#: crates/core/src\page_errors.rs:61
 msgid "The post could not be read."
 msgstr "Postitust ei õnnestunud lugeda."
 
-#: crates/core/src\page_errors.rs:53
+#: crates/core/src\page_errors.rs:62
 msgid "The reel could not be read."
 msgstr "Reeli ei õnnestunud lugeda."
 
-#: crates/core/src\page_errors.rs:54
+#: crates/core/src\page_errors.rs:63
 msgid "The reel's comments could not be opened."
 msgstr "Reeli kommentaare ei õnnestunud avada."
 
-#: crates/core/src\page_errors.rs:55
+#: crates/core/src\page_errors.rs:64
 msgid "The selected comment editor changed. Nothing was sent."
 msgstr "Valitud kommentaarikast muutus. Midagi ei saadetud."
 
-#: crates/core/src\page_errors.rs:56
+#: crates/core/src\page_errors.rs:65
 msgid "The selected comment has no unique Like button. Nothing was changed."
 msgstr "Valitud kommentaaril pole ühtainsat meeldimise nuppu. Midagi ei muudetud."
 
-#: crates/core/src\page_errors.rs:57
+#: crates/core/src\page_errors.rs:66
 msgid "The selected comment has no unique Reply action. Nothing was sent."
 msgstr "Valitud kommentaaril pole ühtainsat vastamise toimingut. Midagi ei saadetud."
 
-#: crates/core/src\page_errors.rs:58
+#: crates/core/src\page_errors.rs:67
 msgid "The share dialog closed. Nothing was shared."
 msgstr "Jagamisaken sulgus. Midagi ei jagatud."
 
-#: crates/core/src\page_errors.rs:59
+#: crates/core/src\page_errors.rs:68
 msgid "The share dialog has no unique text box. Nothing was shared."
 msgstr "Jagamisaknas pole ühtainsat tekstikasti. Midagi ei jagatud."
 
-#: crates/core/src\page_errors.rs:60
+#: crates/core/src\page_errors.rs:69
 msgid "The share text box already contains text. Nothing was shared."
 msgstr "Jagamise tekstikastis on juba tekst. Midagi ei jagatud."
 
-#: crates/core/src\page_errors.rs:61
+#: crates/core/src\page_errors.rs:70
 msgid "The share text box is ambiguous. Nothing was shared."
 msgstr "Jagamise tekstikast on mitmetähenduslik. Midagi ei jagatud."
 
-#: crates/core/src\page_errors.rs:62
+#: crates/core/src\page_errors.rs:71
 msgid "The share text did not match. Nothing was shared."
 msgstr "Jagamise tekst ei klappinud. Midagi ei jagatud."
 
-#: crates/core/src\page_errors.rs:63
+#: crates/core/src\page_errors.rs:72
 msgid "The video comments could not be opened."
 msgstr "Video kommentaare ei õnnestunud avada."
 
-#: crates/core/src\page_errors.rs:64
+#: crates/core/src\page_errors.rs:73
 msgid "There is no pending submission."
 msgstr "Ootel saatmist pole."
 
-#: crates/core/src\page_errors.rs:65
+#: crates/core/src\page_errors.rs:74
 msgid "This post has no unique Share button. Nothing was shared."
 msgstr "Sellel postitusel pole ühtainsat jagamisnuppu. Midagi ei jagatud."
 
-#: crates/core/src\page_errors.rs:66
+#: crates/core/src\page_errors.rs:75
 msgid "This reel has no Like button. Nothing was changed."
 msgstr "Sellel reelil pole meeldimise nuppu. Midagi ei muudetud."
 
-#: crates/core/src\page_errors.rs:67
+#: crates/core/src\page_errors.rs:76
 msgid "This reel has no unique Comment button."
 msgstr "Sellel reelil pole ühtainsat kommenteerimise nuppu."
 
-#: crates/core/src\page_errors.rs:68
+#: crates/core/src\page_errors.rs:77
 msgid "This reel has no unique React button. Nothing was changed."
 msgstr "Sellel reelil pole ühtainsat reageerimise nuppu. Midagi ei muudetud."
 
-#: crates/core/src\page_errors.rs:69
+#: crates/core/src\page_errors.rs:78
+msgid "All reels from this notification are already listed."
+msgstr "Kõik selle teavituse Reelsi videod on juba loendis."
+
+#: crates/core/src\page_errors.rs:79
 msgid "This reels list expired. Refresh it to continue."
 msgstr "See reelsi loend aegus. Jätkamiseks värskenda seda."
 
-#: crates/core/src\page_errors.rs:70
+#: crates/core/src\page_errors.rs:80
 msgid "Unknown reaction. Nothing was changed."
 msgstr "Tundmatu reaktsioon. Midagi ei muudetud."
+
+#: crates/core/src\page_errors.rs:81
+msgid "Facebook has disabled this identity action."
+msgstr "Facebook on selle identiteeditoimingu keelanud."
+
+#: crates/core/src\page_errors.rs:82
+msgid "Finish or cancel the Facebook identity dialog before sending your comment."
+msgstr "Enne kommentaari saatmist lõpeta või tühista Facebooki identiteedidialoog."
+
+#: crates/core/src\page_errors.rs:83
+msgid "Your commenting identity changed. Refresh and choose who to comment as before sending."
+msgstr "Sinu kommenteerimise identiteet muutus. Enne saatmist värskenda ja vali, kellena kommenteerid."
+
+#: crates/core/src\page_errors.rs:84
+msgid "Your commenting identity changed. Nothing was sent. Refresh before trying again."
+msgstr "Sinu kommenteerimise identiteet muutus. Midagi ei saadetud. Enne uuesti proovimist värskenda."
+
+#: crates/core/src\page_errors.rs:85
+msgid "Facebook opened more than one identity panel. Close them and try again."
+msgstr "Facebook avas mitu identiteedipaneeli. Sulge need ja proovi uuesti."
+
+#: crates/core/src\page_errors.rs:86
+msgid "Facebook requested an unsupported identity field. Nothing was submitted."
+msgstr "Facebook küsis identiteedivälja, mida ei toetata. Midagi ei saadetud."
+
+#: crates/core/src\page_errors.rs:87
+msgid "Facebook did not identify its identity choices."
+msgstr "Facebook ei nimetanud oma identiteedivalikuid."
+
+#: crates/core/src\page_errors.rs:88
+msgid "Facebook did not clearly label its identity form. Nothing was submitted."
+msgstr "Facebook ei nimetanud oma identiteedivormi selgelt. Midagi ei saadetud."
+
+#: crates/core/src\page_errors.rs:89
+msgid "Facebook opened an unsupported identity form. Nothing was submitted."
+msgstr "Facebook avas identiteedivormi, mida ei toetata. Midagi ei saadetud."
+
+#: crates/core/src\page_errors.rs:90
+msgid "Facebook exposed too many identity actions. Nothing was submitted."
+msgstr "Facebook näitas liiga palju identiteeditoiminguid. Midagi ei saadetud."
+
+#: crates/core/src\page_errors.rs:91
+msgid "Facebook exposed ambiguous identity actions. Nothing was submitted."
+msgstr "Facebook näitas mitmeti mõistetavaid identiteeditoiminguid. Midagi ei saadetud."
+
+#: crates/core/src\page_errors.rs:92
+msgid "The Facebook identity panel changed or expired. Open Comment as again."
+msgstr "Facebooki identiteedipaneel muutus või aegus. Ava identiteedi valik uuesti."
+
+#: crates/core/src\page_errors.rs:93
+msgid "The Facebook identity panel changed. Open Comment as again."
+msgstr "Facebooki identiteedipaneel muutus. Ava identiteedi valik uuesti."
+
+#: crates/core/src\page_errors.rs:94
+msgid "Finish or cancel the open identity panel first."
+msgstr "Lõpeta või tühista kõigepealt avatud identiteedipaneel."
+
+#: crates/core/src\page_errors.rs:95
+msgid "Facebook does not offer an available identity selector on this post."
+msgstr "Facebook ei paku selle postituse juures saadaolevat identiteedi valikut."
+
+#: crates/core/src\page_errors.rs:96
+msgid "Facebook did not open the identity selector. Your comment was not sent."
+msgstr "Facebook ei avanud identiteedi valikut. Sinu kommentaari ei saadetud."
+
+#: crates/core/src\page_errors.rs:97
+msgid "Complete the identity form before continuing."
+msgstr "Enne jätkamist täida identiteedivorm."
+
+#: crates/core/src\page_errors.rs:98
+msgid "Facebook has disabled an identity field. Nothing was submitted."
+msgstr "Facebook on ühe identiteedivälja keelanud. Midagi ei saadetud."
+
+#: crates/core/src\page_errors.rs:99
+msgid "Facebook requested an unsupported nickname editor. Nothing was submitted."
+msgstr "Facebook küsis hüüdnime redaktorit, mida ei toetata. Midagi ei saadetud."
+
+#: crates/core/src\page_errors.rs:100
+msgid "This identity action is unavailable. Nothing was submitted."
+msgstr "See identiteeditoiming pole saadaval. Midagi ei saadetud."
+
+#: crates/core/src\page_errors.rs:101
+msgid "Facebook has not enabled this action. Check the form and try again."
+msgstr "Facebook pole seda toimingut lubanud. Kontrolli vormi ja proovi uuesti."
+
+#: crates/core/src\page_errors.rs:102
+msgid "Facebook did not confirm the selected commenting identity. Refresh before sending a comment."
+msgstr "Facebook ei kinnitanud valitud kommenteerimise identiteeti. Enne kommentaari saatmist värskenda."
+
+#: crates/core/src\page_errors.rs:103
+msgid "Facebook has not completed this identity action. Check the information below."
+msgstr "Facebook pole seda identiteeditoimingut lõpetanud. Kontrolli allolevat teavet."
+
+#: crates/core/src\page_errors.rs:104
+msgid "Close the Facebook identity menu before continuing."
+msgstr "Enne jätkamist sulge Facebooki identiteedimenüü."
+
+#: crates/core/src\page_errors.rs:105
+msgid "Facebook did not expose a unique Close action. Close its identity dialog before continuing."
+msgstr "Facebook ei näidanud ühest sulgemisnuppu. Enne jätkamist sulge selle identiteedidialoog."
+
+#: crates/core/src\page_errors.rs:106
+msgid "Facebook has not closed its identity dialog. No comment was sent."
+msgstr "Facebook pole oma identiteedidialoogi sulgenud. Kommentaari ei saadetud."
+
+#: crates/core/src\page_errors.rs:107
+msgid "Facebook did not label a participation question. Open the group on Facebook to answer it."
+msgstr "Facebook ei nimetanud osalemisküsimust. Vastamiseks ava grupp Facebookis."
+
+#: crates/core/src\page_errors.rs:108
+msgid "Facebook did not identify a question’s choices."
+msgstr "Facebook ei nimetanud küsimuse valikuid."
+
+#: crates/core/src\page_errors.rs:109
+msgid "Facebook’s answer choices are ambiguous."
+msgstr "Facebooki vastusevalikud on mitmeti mõistetavad."
+
+#: crates/core/src\page_errors.rs:110
+msgid "Facebook did not expose its participation questions."
+msgstr "Facebook ei näidanud oma osalemisküsimusi."
+
+#: crates/core/src\page_errors.rs:111
+msgid "The participation questions changed. Refresh before trying again."
+msgstr "Osalemisküsimused muutusid. Enne uuesti proovimist värskenda."
+
+#: crates/core/src\page_errors.rs:112
+msgid "Answer every participation question."
+msgstr "Vasta igale osalemisküsimusele."
+
+#: crates/core/src\page_errors.rs:113
+msgid "Facebook has not enabled Submit. Check your answers and agreement to the group rules."
+msgstr "Facebook pole saatmist lubanud. Kontrolli oma vastuseid ja nõusolekut grupi reeglitega."
+
+#: crates/core/src\page_errors.rs:114
+msgid "Facebook did not confirm your answers. Check the group before submitting again."
+msgstr "Facebook ei kinnitanud sinu vastuseid. Enne uuesti saatmist kontrolli gruppi."
+
+#: crates/core/src\page_errors.rs:115
+msgid "Close the participation review on Facebook before trying again."
+msgstr "Enne uuesti proovimist sulge Facebookis osalemise ülevaatus."
+
+#: crates/core/src\page_errors.rs:116
+msgid "Facebook offers no translation for this post or its comments."
+msgstr "Facebook ei paku sellele postitusele ega selle kommentaaridele tõlget."
+
+#: crates/core/src\page_errors.rs:117
+msgid "The post links could not be read."
+msgstr "Postituse linke ei saanud lugeda."
+
+#: crates/core/src\page_errors.rs:118
+msgid "The story could not be read."
+msgstr "Lugu ei saanud lugeda."
+
+#: crates/core/src\page_errors.rs:119
+msgid "This page shows nothing to manage. You may not be an admin here, or Facebook did not load it."
+msgstr "Sellel lehel pole midagi hallata. Võib-olla pole sa siin administraator või Facebook ei laadinud lehte."
+
+#: crates/core/src\page_errors.rs:120
+msgid "There is no text field here to type into."
+msgstr "Siin pole tekstivälja, kuhu kirjutada."
 
 #: crates/core/src\posts.rs:115
 #, rust-format
@@ -5726,8 +5900,8 @@ msgstr "Vigased postituse andmed: {field} peab olema tekst"
 msgid "Invalid post detail: {field}"
 msgstr "Vigased postituse andmed: {field}"
 
-#: crates/core/src\posts.rs:159 crates/core/src\posts.rs:799
-#: crates/core/src\posts.rs:880
+#: crates/core/src\posts.rs:159 crates/core/src\posts.rs:805
+#: crates/core/src\posts.rs:886
 msgid "The post reader returned invalid JSON"
 msgstr "Postituse lugeja tagastas vigase JSON-i"
 
@@ -5747,8 +5921,8 @@ msgstr "Vigased postituse andmed: tsükliline kommentaarilõim"
 msgid "Invalid post detail: missing parent comment"
 msgstr "Vigased postituse andmed: ülemkommentaar puudub"
 
-#: crates/core/src\posts.rs:229 crates/core/src\posts.rs:794
-#: crates/core/src\posts.rs:801
+#: crates/core/src\posts.rs:229 crates/core/src\posts.rs:800
+#: crates/core/src\posts.rs:807
 msgid "Invalid comment identity"
 msgstr "Vigane kommenteerimise identiteet"
 
@@ -5768,44 +5942,44 @@ msgstr "See link pole Facebooki foto."
 msgid "Facebook did not show this photo. It may have been removed."
 msgstr "Facebook ei näidanud seda fotot. See võib olla eemaldatud."
 
-#: crates/core/src\posts.rs:721
+#: crates/core/src\posts.rs:727
 msgid "Enter a comment before sending"
 msgstr "Sisesta enne saatmist kommentaar"
 
-#: crates/core/src\posts.rs:735
+#: crates/core/src\posts.rs:741
 msgid "Could not identify the selected comment editor"
 msgstr "Valitud kommentaarikasti ei õnnestunud tuvastada"
 
-#: crates/core/src\posts.rs:742
+#: crates/core/src\posts.rs:748
 msgid "Submission could not be confirmed. Refresh before trying again; do not resend automatically."
 msgstr "Saatmist ei õnnestunud kinnitada. Enne uuesti proovimist värskenda; ära saada automaatselt uuesti."
 
-#: crates/core/src\posts.rs:746
+#: crates/core/src\posts.rs:752
 #, rust-format
 msgid "Submission could not be confirmed. Refresh before trying again; do not resend automatically. {error}"
 msgstr "Saatmist ei õnnestunud kinnitada. Enne uuesti proovimist värskenda; ära saada automaatselt uuesti. {error}"
 
-#: crates/core/src\posts.rs:884 crates/core/src\posts.rs:902
+#: crates/core/src\posts.rs:890 crates/core/src\posts.rs:908
 msgid "Invalid participation questions"
 msgstr "Vigased osalemisküsimused"
 
-#: crates/core/src\posts.rs:890
+#: crates/core/src\posts.rs:896
 msgid "Invalid participation question"
 msgstr "Vigane osalemisküsimus"
 
-#: crates/core/src\posts.rs:893 crates/core/src\posts.rs:897
+#: crates/core/src\posts.rs:899 crates/core/src\posts.rs:903
 msgid "Invalid participation choices"
 msgstr "Vigased vastusevariandid"
 
-#: crates/core/src\posts.rs:895
+#: crates/core/src\posts.rs:901
 msgid "Invalid participation choice"
 msgstr "Vigane vastusevariant"
 
-#: crates/core/src\posts.rs:959 crates/core/src\posts.rs:963
+#: crates/core/src\posts.rs:965 crates/core/src\posts.rs:969
 msgid "Could not read Facebook's share audience. Nothing was shared."
 msgstr "Facebooki jagamise sihtrühma ei õnnestunud lugeda. Midagi ei jagatud."
 
-#: crates/core/src\posts.rs:976
+#: crates/core/src\posts.rs:982
 msgid "Could not identify the share text box. Nothing was shared."
 msgstr "Jagamise tekstikasti ei õnnestunud tuvastada. Midagi ei jagatud."
 
@@ -5872,6 +6046,10 @@ msgstr "Facebook ei näidanud täpset komplekti. Näitan hoopis kasutaja {author
 #: crates/core/src\tray_hotkey.rs:82
 msgid "Off (no hotkey)"
 msgstr "Väljas (ilma klahvita)"
+
+#, rust-format
+#~ msgid "{count} members."
+#~ msgstr "{count} liiget."
 
 #~ msgid "Members of this group. Applications or Shift+F10 for profile, message and friend actions"
 #~ msgstr "Selle grupi liikmed. Applications või Shift+F10 profiili, sõnumi ja sõbraks lisamise jaoks"

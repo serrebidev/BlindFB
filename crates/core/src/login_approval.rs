@@ -39,8 +39,13 @@ pub fn read(fb: &Fb, target: &str) -> Result<String, String> {
     } else {
         target.to_owned()
     };
-    fb.run(&["page", PAGE, "open", &url])?;
-    fb.run(&["page", PAGE, "eval", &script(None)])
+    let result = fb
+        .run(&["page", PAGE, "open", &url])
+        .and_then(|_| fb.run(&["page", PAGE, "eval", &script(None)]));
+    if result.is_err() {
+        let _ = fb.run(&["page", PAGE, "close"]);
+    }
+    result
 }
 
 /// Press the answer labelled `choice` on the open request, then close its tab.

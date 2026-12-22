@@ -492,6 +492,9 @@ fn download_command(program: &Path, video: &str, cookies: Option<&Path>, dir: &P
         "--no-playlist",
         "--no-warnings",
         "--no-progress",
+        // Windows would otherwise print the saved path in its own code page.
+        "--encoding",
+        "utf-8",
         "--socket-timeout",
         "15",
         "-f",
@@ -500,7 +503,7 @@ fn download_command(program: &Path, video: &str, cookies: Option<&Path>, dir: &P
         if audio_only { "bestaudio/best" } else { FORMAT },
         "-o",
     ]);
-    command.arg(dir.join("%(title).100s [%(id)s].%(ext)s"));
+    command.arg(dir.join("%(title).150B [%(id)s].%(ext)s"));
     command.args(["--print", "after_move:filepath"]);
     if let Some(cookies) = cookies {
         command.arg("--cookies").arg(cookies);
@@ -580,6 +583,7 @@ mod tests {
         let video = args(false);
         assert!(video.windows(2).any(|pair| pair == ["-f", FORMAT]));
         assert!(video.iter().any(|arg| arg == "after_move:filepath"));
+        assert!(video.windows(2).any(|pair| pair == ["--encoding", "utf-8"]));
         assert!(video.iter().any(|arg| arg.contains("BlindFB") || arg.starts_with("/tmp/downloads")));
         let audio = args(true);
         assert!(audio.windows(2).any(|pair| pair == ["-f", "bestaudio/best"]));

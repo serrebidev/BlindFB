@@ -97,7 +97,7 @@ pub fn parse(output: &str) -> Result<(Vec<Record>, Option<String>), String> {
     let notice = value["notice"]
         .as_str()
         .filter(|text| !text.is_empty())
-        .map(str::to_owned);
+        .map(crate::page_errors::script_message);
     Ok((records, notice))
 }
 

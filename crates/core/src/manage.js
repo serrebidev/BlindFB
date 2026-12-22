@@ -95,7 +95,7 @@
       const fields = [...l.querySelectorAll(FIELD)].filter(shown);
       // A named field that is gone is never swapped for another: that text could land in the wrong setting.
       const box = field
-        ? fields.find((f) => fieldLabel(f) === field) || (fields.length === 1 ? fields[0] : null)
+        ? fields.find((f) => fieldLabel(f) === field)
         : fields.find((f) => f === document.activeElement) || fields[0];
       if (!box) return JSON.stringify({ err: 'There is no text field here to type into.' });
       box.focus();

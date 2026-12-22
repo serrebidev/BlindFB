@@ -100,7 +100,7 @@ pub fn sanitize_args(args: &[&str]) -> String {
                 return (*arg).to_owned();
             }
             if let Some((option, value)) = arg.split_once('=').filter(|(option, _)| {
-                matches!(*option, "--image-alt" | "--file" | "--match" | "--message-id")
+                matches!(*option, "--image-alt" | "--file" | "--match" | "--message-id" | "--desc" | "--category")
             }) {
                 return format!("{option}=<{} characters>", value.chars().count());
             }
@@ -285,6 +285,10 @@ mod tests {
         assert_eq!(
             sanitize_args(&["post", "", "--image-alt=private"]),
             "post  --image-alt=<7 characters>"
+        );
+        assert_eq!(
+            sanitize_args(&["sell", "--category=x", "--desc=Oak", "--", "Chair"]),
+            "sell --category=<1 characters> --desc=<3 characters> -- <5 characters>"
         );
         let line = sanitize_args(&["comment", "p3k9a", "hello"]);
         assert_eq!(line, "comment <5 characters> <5 characters>");

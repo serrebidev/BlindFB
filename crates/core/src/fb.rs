@@ -187,10 +187,11 @@ pub fn parse_feed(output: &str) -> Vec<Record> {
         record.reaction = pending_reaction.take();
         if record.fields.len() >= 5 {
             let mut text = record.fields[4..].join(" ");
-            // Text repeated back to back: keep the first half.
+            // Text repeated back to back: keep the first half. Only for text long enough to be
+            // Facebook's own repeat; "haha" and "bye bye" are what the person wrote.
             let flat = squash(&text);
             let half = flat.len() / 2;
-            if half > 0 && flat.is_char_boundary(half) && flat[..half] == flat[half..] {
+            if half > 10 && flat.is_char_boundary(half) && flat[..half] == flat[half..] {
                 let mut kept = 0;
                 let cut = text
                     .char_indices()
@@ -228,7 +229,7 @@ pub fn parse_feed(output: &str) -> Vec<Record> {
             for part in candidates.iter().copied() {
                 let spelled_out = candidates
                     .iter()
-                    .any(|other| other.len() > part.len() && other.contains(part));
+                    .any(|other| other.len() > part.len() && contains_words(other, part));
                 let noise = part.is_empty()
                     || crate::labels::feed_noise(part)
                     || part.bytes().all(|b| b.is_ascii_digit())
@@ -271,6 +272,14 @@ pub fn parse_feed(output: &str) -> Vec<Record> {
         }
     }
     rows
+}
+
+/// Whether `text` holds `part` as whole words: "Andrew" does not hold "and".
+fn contains_words(text: &str, part: &str) -> bool {
+    text.match_indices(part).any(|(at, _)| {
+        !text[..at].ends_with(char::is_alphanumeric)
+            && !text[at + part.len()..].starts_with(char::is_alphanumeric)
+    })
 }
 
 /// Stable identity for a normalized feed row, including alternate photo links.
@@ -809,13 +818,15 @@ pub fn friends_args(who: Option<&str>, count: u32) -> Vec<String> {
 }
 
 pub fn search_args(query: &str, kind: Option<&str>, count: u32) -> Vec<String> {
-    let mut args = vec!["search".to_owned(), query.to_owned()];
+    let mut args = vec!["search".to_owned()];
     if let Some(kind) = kind {
         args.push("--type".to_owned());
         args.push(kind.to_owned());
     }
     args.push("-n".to_owned());
     args.push(count.to_string());
+    // After `--`: words such as "-5 degrees" are not options.
+    args.extend(["--".to_owned(), query.to_owned()]);
     args
 }
 
@@ -883,7 +894,7 @@ pub fn birthdays_args(count: u32) -> Vec<String> {
 /// one, else the name; the message travels as one argument, like a
 /// comment's text.
 pub fn birthday_wish_args(who: &str, message: &str) -> Vec<String> {
-    vec!["birthday-wish".to_owned(), who.to_owned(), message.to_owned()]
+    vec!["birthday-wish".to_owned(), "--".to_owned(), who.to_owned(), message.to_owned()]
 }
 
 pub fn archived_chats_args(count: u32) -> Vec<String> {
@@ -969,7 +980,7 @@ pub fn post_args(
     images: &[String],
     videos: &[String],
 ) -> Vec<String> {
-    let mut args = vec!["post".to_owned(), text.to_owned()];
+    let mut args = vec!["post".to_owned()];
     for image in images {
         args.push("--img".to_owned());
         args.push(image.clone());
@@ -982,6 +993,8 @@ pub fn post_args(
         args.push("--to".to_owned());
         args.push(audience.to_owned());
     }
+    // The text goes last, after `--`: a post that says "--dry" is not an option.
+    args.extend(["--".to_owned(), text.to_owned()]);
     args
 }
 
@@ -992,20 +1005,25 @@ pub fn group_post_args(
     videos: &[String],
     anonymous: bool,
 ) -> Vec<String> {
-    let mut args = post_args(text, None, images, videos);
-    args.extend(["--group".to_owned(), group.to_owned()]);
+    let mut options = vec!["--group".to_owned(), group.to_owned()];
     if anonymous {
-        args.push("--anonymous".to_owned());
+        options.push("--anonymous".to_owned());
     }
+    with_options(post_args(text, None, images, videos), options)
+}
+
+/// Adds options to a built command: right after its name, before the `--` that ends them.
+fn with_options(mut args: Vec<String>, options: impl IntoIterator<Item = String>) -> Vec<String> {
+    args.splice(1..1, options);
     args
 }
 
 /// The backend expects one value per photo, preserving skipped photos as empty entries.
-pub fn with_image_alt_text(mut args: Vec<String>, alts: &[String]) -> Vec<String> {
-    if alts.iter().any(|alt| !alt.is_empty()) {
-        args.extend(alts.iter().map(|alt| format!("--image-alt={alt}")));
+pub fn with_image_alt_text(args: Vec<String>, alts: &[String]) -> Vec<String> {
+    if alts.iter().all(|alt| alt.is_empty()) {
+        return args;
     }
-    args
+    with_options(args, alts.iter().map(|alt| format!("--image-alt={alt}")))
 }
 
 /// Why an anonymous group post stopped before Post was pressed, in the user's language.
@@ -1061,7 +1079,7 @@ pub fn group_join_args(group: &str) -> Vec<String> {
 }
 
 pub fn group_apply_args(group: &str, answers: &[String]) -> Vec<String> {
-    let mut args = vec!["group-apply".to_owned(), group.to_owned()];
+    let mut args = vec!["group-apply".to_owned(), group.to_owned(), "--".to_owned()];
     args.extend(answers.iter().cloned());
     args
 }
@@ -1130,7 +1148,7 @@ pub fn profile_reels_args(who: &str, n: u32) -> Vec<String> {
 }
 
 pub fn group_invite_args(group: &str, names: &[String]) -> Vec<String> {
-    let mut args = vec!["group-invite".to_owned(), group.to_owned()];
+    let mut args = vec!["group-invite".to_owned(), group.to_owned(), "--".to_owned()];
     args.extend(names.iter().cloned());
     args
 }
@@ -1160,7 +1178,6 @@ pub fn sell_args(
 ) -> Vec<String> {
     let mut args = vec![
         "sell".to_owned(),
-        title.to_owned(),
         "--price".to_owned(),
         price.to_owned(),
     ];
@@ -1169,12 +1186,10 @@ pub fn sell_args(
         args.push(condition.to_owned());
     }
     if let Some(category) = category {
-        args.push("--category".to_owned());
-        args.push(category.to_owned());
+        args.push(format!("--category={category}"));
     }
     if let Some(description) = description {
-        args.push("--desc".to_owned());
-        args.push(description.to_owned());
+        args.push(format!("--desc={description}"));
     }
     for image in images {
         args.push("--img".to_owned());
@@ -1184,6 +1199,7 @@ pub fn sell_args(
         args.push("--video".to_owned());
         args.push(video.clone());
     }
+    args.extend(["--".to_owned(), title.to_owned()]);
     args
 }
 
@@ -1191,12 +1207,13 @@ pub fn listing_message_args(listing: &str, text: &str) -> Vec<String> {
     vec![
         "listing-message".to_owned(),
         listing.to_owned(),
+        "--".to_owned(),
         text.to_owned(),
     ]
 }
 
 pub fn comment_args(post: &str, text: &str) -> Vec<String> {
-    vec!["comment".to_owned(), post.to_owned(), text.to_owned()]
+    vec!["comment".to_owned(), post.to_owned(), "--".to_owned(), text.to_owned()]
 }
 
 pub fn react_args(post: &str, reaction: &str) -> Vec<String> {
@@ -1266,16 +1283,23 @@ pub fn facebook_share_url(target: &str) -> Option<String> {
     ))
 }
 
+/// First path segments of Facebook pages that name no person.
+const NOT_A_PERSON: &[&str] = &[
+    "events", "groups", "hashtag", "marketplace", "media", "messages", "pages", "people",
+    "permalink.php", "photo", "photo.php", "photos", "profile.php", "reel", "reels", "share",
+    "stories", "story.php", "video.php", "videos", "watch",
+];
+
 /// The profile URL of a post's author, derived from the post URL that
 /// `feed --urls` / `posts --urls` print. Group posts return None (their
 /// first path segment is the group, not the author).
 pub fn profile_url_from_post_url(post_url: &str) -> Option<String> {
     let url = web_url(post_url);
     let rest = url.strip_prefix("https://www.facebook.com/")?;
-    if rest.starts_with("groups/") {
-        return None;
-    }
-    if let Some(query) = rest.strip_prefix("permalink.php?") {
+    let rest = rest.split('#').next()?;
+    if let Some(query) =
+        rest.strip_prefix("permalink.php?").or_else(|| rest.strip_prefix("story.php?"))
+    {
         for pair in query.split('&') {
             if let Some(id) = pair.strip_prefix("id=") {
                 return Some(format!("https://www.facebook.com/profile.php?id={id}"));
@@ -1291,8 +1315,8 @@ pub fn profile_url_from_post_url(post_url: &str) -> Option<String> {
         }
         return None;
     }
-    let vanity = rest.split('/').next()?;
-    if vanity.is_empty() {
+    let vanity = rest.split(['/', '?']).next()?;
+    if vanity.is_empty() || NOT_A_PERSON.contains(&vanity) {
         return None;
     }
     Some(format!("https://www.facebook.com/{vanity}"))
@@ -1318,7 +1342,8 @@ pub fn thread_path_from_profile_url(profile_url: &str) -> Option<String> {
         }
         return None;
     }
-    let mut segments = rest.split('/').filter(|segment| !segment.is_empty());
+    let path = rest.split(['?', '#']).next()?;
+    let mut segments = path.split('/').filter(|segment| !segment.is_empty());
     match segments.next()? {
         "people" => {
             // /people/<name>/<id>: the name is decoration, the id the person.
@@ -1339,7 +1364,7 @@ pub fn thread_path_from_profile_url(profile_url: &str) -> Option<String> {
                 .all(|b| b.is_ascii_digit())
                 .then(|| format!("/messages/t/{id}"))
         }
-        "messages" => None,
+        other if NOT_A_PERSON.contains(&other) => None,
         vanity => Some(format!("/messages/t/{vanity}")),
     }
 }
@@ -1459,11 +1484,11 @@ mod tests {
         assert_eq!(birthdays_args(50), ["birthdays", "-n", "50"]);
         assert_eq!(
             birthday_wish_args("https://www.facebook.com/danielle.foulds/", "Happy birthday!"),
-            ["birthday-wish", "https://www.facebook.com/danielle.foulds/", "Happy birthday!"]
+            ["birthday-wish", "--", "https://www.facebook.com/danielle.foulds/", "Happy birthday!"]
         );
         assert_eq!(
             birthday_wish_args("Wendy Bracey", "Many happy returns"),
-            ["birthday-wish", "Wendy Bracey", "Many happy returns"]
+            ["birthday-wish", "--", "Wendy Bracey", "Many happy returns"]
         );
     }
 
@@ -1767,6 +1792,39 @@ mod tests {
     }
 
     #[test]
+    fn feed_keeps_names_and_short_text_that_only_look_repeated() {
+        let rows = parse_feed(concat!(
+            "-\tAndrew / and / Sandra\t\t0/0/0\thaha\n",
+            "-\tSam / and / Samantha\t\t0/0/0\tbye bye"
+        ));
+        assert_eq!(rows[0].field(1), "Andrew and Sandra");
+        assert_eq!(rows[0].field(4), "haha");
+        assert_eq!(rows[1].field(1), "Sam and Samantha");
+        assert_eq!(rows[1].field(4), "bye bye");
+    }
+
+    #[test]
+    fn text_that_looks_like_an_option_stays_text() {
+        let dry = "--dry";
+        for args in [
+            post_args(dry, None, &[], &[]),
+            group_post_args(dry, "/groups/1", &[], &[], true),
+            with_image_alt_text(post_args(dry, None, &["a.jpg".to_owned()], &[]), &["x".to_owned()]),
+            comment_args("p3k9a", dry),
+            birthday_wish_args("Ann", dry),
+            listing_message_args("m1", dry),
+            group_apply_args("u1", &[dry.to_owned()]),
+            group_invite_args("u1", &[dry.to_owned()]),
+            sell_args(dry, "0", None, Some(dry), Some(dry), &[], &[]),
+            search_args(dry, Some("posts"), 5),
+        ] {
+            let end = args.iter().position(|arg| arg == "--").expect("an end of options");
+            assert!(!args[..end].iter().any(|arg| arg == dry), "{args:?}");
+            assert_eq!(args.last().map(String::as_str), Some(dry), "{args:?}");
+        }
+    }
+
+    #[test]
     fn feed_au_line_gives_the_post_its_author_ref() {
         // A group post: the author name carries the group name, so only the
         // `au` profile path identifies the poster (issues #12 and #13).
@@ -1832,7 +1890,25 @@ mod tests {
             profile_url_from_post_url("/permalink.php?story_fbid=9&id=42").as_deref(),
             Some("https://www.facebook.com/profile.php?id=42")
         );
-        assert_eq!(profile_url_from_post_url("/groups/777/posts/1"), None);
+        for not_a_person in [
+            "/groups/777/posts/1", "/photo/?fbid=1&set=a.9", "/reel/12", "/watch/?v=1", "/watch?v=1",
+            "/permalink.php",
+        ] {
+            assert_eq!(profile_url_from_post_url(not_a_person), None, "{not_a_person}");
+            assert_eq!(thread_path_from_profile_url(not_a_person), None, "{not_a_person}");
+        }
+        assert_eq!(
+            profile_url_from_post_url("/story.php?story_fbid=9&id=42").as_deref(),
+            Some("https://www.facebook.com/profile.php?id=42")
+        );
+        assert_eq!(
+            profile_url_from_post_url("/jane.doe?story_fbid=9#c").as_deref(),
+            Some("https://www.facebook.com/jane.doe")
+        );
+        assert_eq!(
+            thread_path_from_profile_url("/jane.doe?comment_id=9").as_deref(),
+            Some("/messages/t/jane.doe")
+        );
         assert_eq!(
             thread_url_from_profile_url("https://www.facebook.com/jane.doe").as_deref(),
             Some("https://www.facebook.com/messages/t/jane.doe")
@@ -1942,7 +2018,7 @@ mod tests {
         assert_eq!(group_leave_args("u1abc"), ["group-leave", "u1abc"]);
         assert_eq!(
             group_apply_args("u1abc", &["because chairs".to_owned(), "Yes".to_owned()]),
-            ["group-apply", "u1abc", "because chairs", "Yes"]
+            ["group-apply", "u1abc", "--", "because chairs", "Yes"]
         );
     }
 
@@ -2033,7 +2109,12 @@ mod tests {
         );
         assert_eq!(
             args,
-            ["post", "hello", "--img", "a.jpg", "--video", "b.mp4", "--to", "friends"]
+            ["post", "--img", "a.jpg", "--video", "b.mp4", "--to", "friends", "--", "hello"]
+        );
+        assert_eq!(
+            with_image_alt_text(args, &["A cat".to_owned()]),
+            ["post", "--image-alt=A cat", "--img", "a.jpg", "--video", "b.mp4", "--to", "friends",
+                "--", "hello"]
         );
     }
 
@@ -2041,14 +2122,14 @@ mod tests {
     fn group_post_args_keep_destination_separate_from_profile_audience() {
         assert_eq!(group_post_args("hello", "https://www.facebook.com/groups/123",
             &["a.jpg".into()], &["b.mp4".into()], false),
-            ["post", "hello", "--img", "a.jpg", "--video", "b.mp4",
-                "--group", "https://www.facebook.com/groups/123"]);
+            ["post", "--group", "https://www.facebook.com/groups/123",
+                "--img", "a.jpg", "--video", "b.mp4", "--", "hello"]);
     }
 
     #[test]
     fn anonymous_group_posts_ask_the_backend_and_explain_a_refusal() {
         assert_eq!(group_post_args("hello", "/groups/123", &[], &[], true),
-            ["post", "hello", "--group", "/groups/123", "--anonymous"]);
+            ["post", "--group", "/groups/123", "--anonymous", "--", "hello"]);
         for error in [
             "error: this group does not offer anonymous posts; nothing was posted",
             "error: Facebook did not turn on anonymous posting; nothing was posted",
@@ -2101,7 +2182,7 @@ mod tests {
     fn invite_args_and_receipt_stay_exact() {
         let names = ["Alice Friend".to_owned(), "Bob Friend".to_owned()];
         assert_eq!(group_invite_args("https://www.facebook.com/groups/123", &names),
-            ["group-invite", "https://www.facebook.com/groups/123", "Alice Friend", "Bob Friend"]);
+            ["group-invite", "https://www.facebook.com/groups/123", "--", "Alice Friend", "Bob Friend"]);
         assert_eq!(parse_invited("invited\t2\n").unwrap(), 2);
         assert_eq!(parse_invited("invited\t1").unwrap(), 1);
         for output in ["", "invited", "invited\t", "invited\ttwo", "invited\t-1",
@@ -2125,19 +2206,18 @@ mod tests {
             args,
             [
                 "sell",
-                "Wooden chair",
                 "--price",
                 "40",
                 "--condition",
                 "good",
-                "--category",
-                "Furniture",
-                "--desc",
-                "Solid oak",
+                "--category=Furniture",
+                "--desc=Solid oak",
                 "--img",
                 "chair.jpg",
                 "--video",
-                "tour.mp4"
+                "tour.mp4",
+                "--",
+                "Wooden chair"
             ]
         );
         assert_eq!(
@@ -2145,6 +2225,7 @@ mod tests {
             [
                 "listing-message",
                 "https://www.facebook.com/marketplace/item/5/",
+                "--",
                 "Hi"
             ]
         );

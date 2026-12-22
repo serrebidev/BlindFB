@@ -1439,7 +1439,11 @@ fn read_cookie_db(db: &Path) -> Result<Vec<FfCookie>, BrowserDataError> {
                     value: row.get(1)?,
                     host: row.get(2)?,
                     path: row.get(3)?,
-                    expiry: row.get(4)?,
+                    // Newer Firefox versions store milliseconds; everything here counts seconds.
+                    expiry: match row.get::<_, i64>(4)? {
+                        expiry if expiry > 100_000_000_000 => expiry / 1000,
+                        expiry => expiry,
+                    },
                     secure: row.get::<_, i64>(5)? != 0,
                     http_only: row.get::<_, i64>(6)? != 0,
                 },
@@ -1644,7 +1648,10 @@ fn winget_available() -> bool {
 
 #[cfg(windows)]
 fn winget_install(id: &str) -> Result<String, String> {
+    use std::os::windows::process::CommandExt;
+
     let status = Command::new("winget")
+        .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
         .args([
             "install",
             "--exact",

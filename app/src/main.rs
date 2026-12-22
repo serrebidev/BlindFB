@@ -641,6 +641,9 @@ struct State {
     /// (Text, --nth) of the message the next send replies to (quotes),
     /// from the message context menu's Reply.
     reply_to: Option<String>,
+    /// Unsent text and files of the chats left meanwhile, so opening another
+    /// chat never carries them to the wrong person.
+    drafts: HashMap<String, (String, Vec<String>)>,
     /// A selection whose details pane update is waiting out the debounce:
     /// arrowing fast should not rebuild the details and links per row.
     pending_details: Option<(usize, Instant)>,
@@ -753,6 +756,8 @@ struct ChatSubmission {
     name: String,
     text: String,
     files: Vec<String>,
+    /// The message it quotes.
+    reply_to: Option<String>,
 }
 
 impl ChatSubmission {
@@ -764,12 +769,13 @@ impl ChatSubmission {
         true
     }
 
-    fn clear_sent(&self, view: &View, text: &str, files: &mut Vec<String>) -> bool {
+    /// Drop the sent files from this chat's draft; true when its text was sent too.
+    fn clear_sent(&self, text: &str, files: &mut Vec<String>) -> bool {
         // Files attached after Send belong to the next draft.
         if files.starts_with(&self.files) {
             files.drain(..self.files.len());
         }
-        matches!(view, View::ChatWith(id, _) if id == &self.chat) && text == self.text
+        text == self.text
     }
 
     fn finish(pending: &mut Option<Self>, account: u64) -> Option<Self> {
@@ -1064,6 +1070,7 @@ fn run() {
         records: Vec::new(),
         attachments: Vec::new(),
         reply_to: None,
+        drafts: HashMap::new(),
         pending_details: None,
         pending_links: None,
         cursor_describing: None,
@@ -1119,7 +1126,7 @@ fn run() {
     // but signed out, setup offers the browser sign-in. Signed in already:
     // straight to the feed.
     ui.status(&t("Checking the Facebook backend…"));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(vec!["status".into()], None),
         tag: Tag::SetupStatus,
     });
@@ -1437,6 +1444,7 @@ impl Ui {
     fn status(&self, text: &str) {
         self.frame.set_status_text(text, 0);
     }
+    /// A caller that already said what it is doing uses `jobs.send`: this would hide it.
     fn send(&self, job: Job) {
         self.status(&t("Working…"));
         let _ = self.jobs.send(job);
@@ -2051,7 +2059,8 @@ fn prompt_tray_hotkey(ui: &Ui) {
 /// restores a hidden window; elsewhere the tray icon's double-click or
 /// its Show / hide menu item is the restore side.
 fn toggle_tray_window(frame: &Frame) {
-    if frame.is_shown() {
+    // A minimized window still counts as shown: bring it back instead of hiding it.
+    if frame.is_shown() && !frame.is_iconized() {
         frame.show(false);
     } else {
         frame.iconize(false);
@@ -2628,8 +2637,26 @@ fn activate_view(ui: &Ui, view: &View) {
         // chat must not carry it over and quote the wrong thread.
         state.reply_to = None;
     }
+    let chat = |view: &View| match view {
+        View::ChatWith(id, _) => Some(id.clone()),
+        _ => None,
+    };
+    let (from, to) = (chat(&state.view), chat(view));
+    let draft = (from != to).then(|| {
+        if let Some(from) = from {
+            let kept = (ui.compose_box.get_value(), std::mem::take(&mut state.attachments));
+            state.drafts.insert(from, kept);
+        }
+        let (text, files) = to.and_then(|to| state.drafts.remove(&to)).unwrap_or_default();
+        state.attachments = files;
+        text
+    });
     state.view = view.clone();
     drop(state);
+    if let Some(text) = draft {
+        ui.compose_box.change_value(&text);
+        refresh_attachment_count(ui);
+    }
     if clear {
         ui.items.clear();
         set_details(ui, "", None);
@@ -2669,21 +2696,23 @@ fn load_args(ui: &Ui, view: View, args: Vec<String>) {
     ui.status(&tf!("Loading {view}…", view = view.title()));
 }
 
-fn load_view(ui: &Ui, view: View) {
-    {
-        let mut state = ui.state.borrow_mut();
-        // Any navigation supersedes a section still waiting out the Views debounce.
-        state.pending_view = None;
-        if state.back_nav {
-            state.back_nav = false;
-        } else if state.view != view && state.history.last() != Some(&state.view) {
-            let previous = state.view.clone();
-            state.history.push(previous);
-            if state.history.len() > 50 {
-                state.history.remove(0);
-            }
+/// The user is going to `view`: remember the list they leave, for Back.
+fn remember_place(state: &mut State, view: &View) {
+    // Any navigation supersedes a section still waiting out the Views debounce.
+    state.pending_view = None;
+    if state.back_nav {
+        state.back_nav = false;
+    } else if state.view != *view && state.history.last() != Some(&state.view) {
+        let previous = state.view.clone();
+        state.history.push(previous);
+        if state.history.len() > 50 {
+            state.history.remove(0);
         }
     }
+}
+
+fn load_view(ui: &Ui, view: View) {
+    remember_place(&mut ui.state.borrow_mut(), &view);
     let cached = ui.state.borrow().cache.get(&view).cloned();
     activate_view(ui, &view);
     if let Some((records, _, args)) = &cached {
@@ -2923,14 +2952,9 @@ fn choose_sign_in(ui: &Ui) -> Option<SignIn> {
         &label_refs,
     )
     .build();
-    if dialog.show_modal() != ID_OK {
-        return None;
-    }
-    let index = dialog.get_selection();
-    if index < 0 {
-        return None;
-    }
-    let index = index as usize;
+    let picked = (dialog.show_modal() == ID_OK).then(|| dialog.get_selection());
+    dialog.destroy();
+    let index = usize::try_from(picked?).ok()?;
     if index >= detected.len() {
         return Some(SignIn::Visible);
     }
@@ -2984,6 +3008,10 @@ fn offer_sign_in(ui: &Ui, tag: Tag) -> bool {
         state.pending_details = None;
         state.pending_links = None;
         state.reply_to = None;
+        state.drafts.clear();
+        state.selection_memory.clear();
+        state.post_preview = None;
+        state.pending_view = None;
         state.prefetched = false;
         state.background = None;
         state.author_urls.clear();
@@ -2998,7 +3026,7 @@ fn offer_sign_in(ui: &Ui, tag: Tag) -> bool {
     match sign {
         Some(SignIn::Install(kind)) => {
             ui.status(&tf!("Installing {browser}…", browser = kind.name()));
-            ui.send(Job {
+            let _ = ui.jobs.send(Job {
                 task: Task::InstallBrowser(kind),
                 tag: Tag::BrowserInstalled,
             });
@@ -3075,13 +3103,14 @@ fn install_browser_menu(ui: &Ui) {
             #[cfg(not(target_os = "linux"))]
             {
                 ui.status(&tf!("Installing {browser}…", browser = kind.name()));
-                ui.send(Job {
+                let _ = ui.jobs.send(Job {
                     task: Task::InstallBrowser(kind),
                     tag: Tag::BrowserInstalledMenu,
                 });
             }
         }
     }
+    dialog.destroy();
 }
 
 fn refresh(ui: &Ui) {
@@ -4492,6 +4521,7 @@ fn more_row_label(view: &View, count: usize) -> Option<String> {
         | View::MyPosts
         | View::PostsOf(_)
         | View::GroupPosts(_)
+        | View::Saved
         | View::SearchResults => Some(t("Load more posts")),
         View::Reels(_) => Some(t("Load more reels")),
         View::Notifications => Some(t("Load more notifications")),
@@ -4499,7 +4529,9 @@ fn more_row_label(view: &View, count: usize) -> Option<String> {
         View::Groups => Some(t("Load more groups")),
         View::Marketplace => Some(t("Load more listings")),
         View::Chats | View::ArchivedChats | View::ActiveChats => Some(t("Load more conversations")),
-        _ => None,
+        View::Events => Some(t("Load more events")),
+        View::Pages | View::Places | View::Pokes | View::Birthdays => Some(t("Load more")),
+        View::CommentsOf(_) | View::ProfileOf(_) | View::ChatWith(..) => None,
     }
 }
 
@@ -4712,8 +4744,9 @@ fn refresh_controls(ui: &Ui) {
     let openable = post_list
         || matches!(
             view,
-            View::Notifications | View::Friends | View::FriendsOf(_) | View::Chats | View::ArchivedChats | View::ActiveChats | View::Groups | View::Events | View::Pages | View::Places
+            View::Notifications | View::Friends | View::FriendsOf(_) | View::Chats | View::ArchivedChats | View::ActiveChats | View::Groups | View::Events | View::Pages | View::Places | View::Marketplace | View::Pokes | View::Birthdays | View::ProfileOf(_)
         );
+    let person = selected(ui).is_some_and(|(_, record)| names_person(&view, &record));
     ui.open_btn.enable(has && openable);
     ui.react_btn.enable(has && post_list);
     let reaction = selected(ui).and_then(|(_, record)| record.reaction);
@@ -4723,9 +4756,9 @@ fn refresh_controls(ui: &Ui) {
         ui.react_btn.set_name(&label);
     }
     ui.comment_btn.enable(has && post_list);
-    ui.profile_btn.enable(has && (people || comments));
-    ui.posts_btn.enable(has && people);
-    ui.message_btn.enable(has && (people || comments));
+    ui.profile_btn.enable(person && (people || comments));
+    ui.posts_btn.enable(person && people);
+    ui.message_btn.enable(person && (people || comments));
     ui.delete_btn.enable(has && matches!(view, View::MyPosts));
     ui.compose_box.set_editable(in_chat);
     ui.attach_btn.enable(in_chat);
@@ -4929,7 +4962,8 @@ fn apply_done(ui: &Ui, done: Done) {
                         let before = before.unwrap_or(previous.len());
                         (previous, before)
                     };
-                    let records = if append {
+                    // A longer chat read already holds the older messages, oldest first.
+                    let records = if append && !matches!(view, View::ChatWith(..)) {
                         merge_records(&view, previous, records)
                     } else {
                         records
@@ -5026,7 +5060,7 @@ fn apply_done(ui: &Ui, done: Done) {
                         }
                         return;
                     }
-                    if ui.state.borrow().background == Some(request) {
+                    if background_read {
                         // TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
                         ui.status(&tf!(
                             "Could not update {view}. Showing earlier results.",
@@ -5197,7 +5231,7 @@ fn apply_done(ui: &Ui, done: Done) {
             let request = done.result.and_then(|raw| blindfb_core::login_approval::parse(&raw));
             match request {
                 Ok(request) if request.choices.is_empty() => {
-                    ui.send(Job {
+                    let _ = ui.jobs.send(Job {
                         task: Task::Fb(
                             ["page", blindfb_core::login_approval::PAGE, "close"]
                                 .map(str::to_owned)
@@ -5232,13 +5266,13 @@ fn apply_done(ui: &Ui, done: Done) {
                     match choice {
                         Some(choice) => {
                             ui.status(&tf!("Answering: {answer}…", answer = choice));
-                            ui.send(Job {
+                            let _ = ui.jobs.send(Job {
                                 task: Task::LoginAnswer(choice),
                                 tag: Tag::LoginAnswered,
                             });
                         }
                         None => {
-                            ui.send(Job {
+                            let _ = ui.jobs.send(Job {
                                 task: Task::Fb(
                                     ["page", blindfb_core::login_approval::PAGE, "close"]
                                         .map(str::to_owned)
@@ -5258,7 +5292,7 @@ fn apply_done(ui: &Ui, done: Done) {
             }
         }
         Tag::PostMenu { post, path } => match done.result {
-            Ok(output) => post_menu_step(ui, post, path, &output),
+            Ok(output) => post_menu_step(ui, parent, post, path, &output),
             Err(e) => {
                 ui.status(&t("Error"));
                 show_error(parent, &e, &t("Facebook post menu"));
@@ -5315,6 +5349,7 @@ fn apply_done(ui: &Ui, done: Done) {
                 };
                 set_details(ui, &message, None);
                 ui.status(&message);
+                group_dialog::note(ui, &message);
                 alert_done(&message);
             }
             Err(e) => {
@@ -5347,6 +5382,7 @@ fn apply_done(ui: &Ui, done: Done) {
                     if let Some(session) = reader {
                         post_dialog::note(ui, session, Err(error), true);
                     } else {
+                        ui.status(&t("Error"));
                         show_error(parent, &error, &t("React"));
                     }
                 }
@@ -5467,11 +5503,14 @@ fn apply_done(ui: &Ui, done: Done) {
                     }
                     photo_viewer::show_description_text(parent, &text);
                 }
-                Ok(_) => show_info(
-                    parent,
-                    t("This post has no photo to describe."),
-                    &t("Describe photo"),
-                ),
+                Ok(_) => {
+                    ui.status(&t("Done"));
+                    show_info(
+                        parent,
+                        t("This post has no photo to describe."),
+                        &t("Describe photo"),
+                    );
+                }
                 Err(error) => {
                     ui.status(&t("Error"));
                     show_error(parent, &error, &t("Describe photo"));
@@ -5496,8 +5535,9 @@ fn apply_done(ui: &Ui, done: Done) {
             Ok(text) => {
                 let text = text.trim().to_owned();
                 if text.starts_with("questions\t") {
-                    answer_group_questions(ui, &group, &text);
+                    answer_group_questions(ui, parent, &group, &text);
                 } else {
+                    ui.state.borrow_mut().cache.remove(&View::Groups);
                     set_details(ui, &text, None);
                     ui.status(&t("Done"));
                 }
@@ -5635,22 +5675,33 @@ fn apply_done(ui: &Ui, done: Done) {
                 Ok(_) => {
                     let (clear, current) = {
                         let mut state = ui.state.borrow_mut();
-                        let view = state.view.clone();
-                        let clear = submitted.clear_sent(
-                            &view,
-                            &ui.compose_box.get_value(),
-                            &mut state.attachments,
-                        );
-                        (
-                            clear,
-                            matches!(&view, View::ChatWith(id, _) if id == &submitted.chat),
-                        )
+                        let current =
+                            matches!(&state.view, View::ChatWith(id, _) if id == &submitted.chat);
+                        let clear = current
+                            && submitted.clear_sent(
+                                &ui.compose_box.get_value(),
+                                &mut state.attachments,
+                            );
+                        if !current {
+                            if let Some((text, files)) = state.drafts.get_mut(&submitted.chat) {
+                                if submitted.clear_sent(text, files) {
+                                    text.clear();
+                                }
+                            }
+                        }
+                        (clear, current)
                     };
                     if clear {
                         ui.compose_box.clear();
                     }
                     refresh_attachment_count(ui);
-                    ui.state.borrow_mut().reply_to = None;
+                    {
+                        // A reply picked after Send belongs to the next message.
+                        let mut state = ui.state.borrow_mut();
+                        if state.reply_to == submitted.reply_to {
+                            state.reply_to = None;
+                        }
+                    }
                     ui.status(&t("Sent"));
                     if current {
                         load_view(
@@ -5660,7 +5711,7 @@ fn apply_done(ui: &Ui, done: Done) {
                     }
                 }
                 Err(e) => {
-                    let kept = ui.state.borrow().attachments.len();
+                    let kept = submitted.files.len();
                     ui.status(&if kept > 0 {
                         t("Message could not be sent. Your draft and attachments have been kept. Use the Attachments button to remove a file, for example one over Messenger's 25 MB limit.")
                     } else {
@@ -5703,7 +5754,7 @@ fn apply_done(ui: &Ui, done: Done) {
             Err(_) if Fb::discover().is_none() => {
                 startup_log("setup: backend missing — installing");
                 ui.status(&t("Installing the Facebook backend…"));
-                ui.send(Job {
+                let _ = ui.jobs.send(Job {
                     task: Task::InstallBackend,
                     tag: Tag::SetupInstall,
                 });
@@ -5734,6 +5785,12 @@ fn apply_done(ui: &Ui, done: Done) {
         },
         Tag::SetupLogin => match done.result {
             Ok(out) if out.contains("logged in") && !out.contains("not logged in") => {
+                {
+                    // What waits in this account is a backlog, not news.
+                    let mut state = ui.state.borrow_mut();
+                    state.alert_notifications = Default::default();
+                    state.alert_chats = Default::default();
+                }
                 ui.status(&t("Signed in."));
                 load_view(ui, View::Feed);
             }
@@ -5899,7 +5956,7 @@ fn unlock_messenger(ui: &Ui, retry: Option<RetryList>) {
     });
     ui.state.borrow_mut().unlocking = true;
     ui.status(&t("Unlocking Messenger…"));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(vec!["unlock".into(), "-".into()], Some(format!("{pin}\n"))),
         tag: Tag::UnlockRetry {
             view: retry.view,
@@ -5965,7 +6022,7 @@ fn open_selected(ui: &Ui) {
     if view == View::Notifications {
         if blindfb_core::login_approval::is_request(record.field(3)) {
             ui.status(&t("Reading the login request…"));
-            ui.send(Job {
+            let _ = ui.jobs.send(Job {
                 task: Task::LoginRead(record.field(3).to_owned()),
                 tag: Tag::LoginRequest,
             });
@@ -6267,6 +6324,40 @@ fn person_of(ui: &Ui, record: &Record) -> Option<String> {
     }
 }
 
+/// Whether a row stands for a person or Page. The menu bar offers the person
+/// commands everywhere, and other rows hold a flag, a group or a post where
+/// these keep the person: a notification's "!" would be looked up as a name.
+fn names_person(view: &View, record: &Record) -> bool {
+    match view {
+        View::Notifications
+        | View::Groups
+        | View::Marketplace
+        | View::Events
+        | View::Places
+        | View::ChatWith(..) => false,
+        View::SearchResults => {
+            matches!(record.field(3), "profile" | "page")
+                || record.author_ref.as_deref().is_some_and(|who| !who.is_empty())
+        }
+        View::Friends | View::FriendsOf(_) | View::Pages | View::Pokes | View::Birthdays => {
+            !matches!(record.field(1), "" | "-")
+        }
+        _ => true,
+    }
+}
+
+/// The selected row when it names a person, or a word saying it does not.
+fn selected_person(ui: &Ui) -> Option<(View, Record)> {
+    let (_, record) = selected(ui)?;
+    let view = ui.state.borrow().view.clone();
+    if names_person(&view, &record) {
+        Some((view, record))
+    } else {
+        ui.status(&t("This row has no person or Page to open."));
+        None
+    }
+}
+
 fn categories_selected(ui: &Ui) {
     let view = ui.state.borrow().view.clone();
     if let View::ProfileOf(who) = view {
@@ -6275,7 +6366,7 @@ fn categories_selected(ui: &Ui) {
 }
 
 fn profile_selected(ui: &Ui) {
-    let Some((_, record)) = selected(ui) else {
+    let Some((_, record)) = selected_person(ui) else {
         return;
     };
     if let Some(who) = person_of(ui, &record) {
@@ -6287,7 +6378,7 @@ fn profile_selected(ui: &Ui) {
 /// comment's author, from the comments menu). The backend reports existing
 /// friends and pending requests instead of re-sending.
 fn friend_selected(ui: &Ui) {
-    let Some((_, record)) = selected(ui) else {
+    let Some((_, record)) = selected_person(ui) else {
         return;
     };
     let Some(who) = person_of(ui, &record) else {
@@ -6301,7 +6392,7 @@ fn friend_selected(ui: &Ui) {
         _ => who.clone(),
     };
     ui.status(&tf!("Sending a friend request to {name}…", name = name));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(friend_add_args(&who), None),
         tag: Tag::Text,
     });
@@ -6311,7 +6402,7 @@ fn friend_selected(ui: &Ui) {
 /// friend request: their public posts reach the feed. The backend reports when
 /// nothing needs to change.
 fn follow_selected(ui: &Ui, undo: bool) {
-    let Some((_, record)) = selected(ui) else {
+    let Some((_, record)) = selected_person(ui) else {
         return;
     };
     let Some(who) = person_of(ui, &record).filter(|who| !who.is_empty()) else {
@@ -6327,7 +6418,7 @@ fn follow_selected(ui: &Ui, undo: bool) {
     } else {
         tf!("Following {name}…", name = name)
     });
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(follow_args(&who, undo), None),
         tag: Tag::Text,
     });
@@ -6346,7 +6437,7 @@ fn group_posts_selected(ui: &Ui) {
 }
 
 fn posts_selected(ui: &Ui) {
-    let Some((_, record)) = selected(ui) else {
+    let Some((_, record)) = selected_person(ui) else {
         return;
     };
     if let Some(who) = person_of(ui, &record) {
@@ -6375,15 +6466,17 @@ fn person_message_spec(spec: &str) -> String {
 fn message_target(view: &View, record: &Record) -> (String, String) {
     match view {
         View::ProfileOf(who) => (person_message_spec(who), who.clone()),
-        View::Friends | View::FriendsOf(_) | View::Pages => {
-            (record.field(1).to_owned(), record.field(0).to_owned())
-        }
-        View::SearchResults => (record.field(1).to_owned(), record.field(0).to_owned()),
+        View::Friends
+        | View::FriendsOf(_)
+        | View::Pages
+        | View::SearchResults
+        | View::Pokes
+        | View::Birthdays => (person_message_spec(record.field(1)), record.field(0).to_owned()),
         View::Chats | View::ArchivedChats | View::ActiveChats => (record.field(0).to_owned(), record.field(3).to_owned()),
         View::CommentsOf(_) => {
             let id = record.field(1);
             let id = if id.is_empty() { record.field(2) } else { id };
-            (id.to_owned(), record.field(2).to_owned())
+            (person_message_spec(id), record.field(2).to_owned())
         }
         _ => {
             let name = poster_name(record.field(1)).to_owned();
@@ -6408,7 +6501,7 @@ fn chat_window_selected(ui: &Ui, start_call: Option<bool>) {
     let (id, name, group) = match &view {
         View::ChatWith(id, name) => (id.clone(), name.clone(), false),
         _ => {
-            let Some((_, record)) = selected(ui) else {
+            let Some((_, record)) = selected_person(ui) else {
                 return;
             };
             let (id, name) = message_target(&view, &record);
@@ -6422,10 +6515,9 @@ fn chat_window_selected(ui: &Ui, start_call: Option<bool>) {
 }
 
 fn message_selected(ui: &Ui) {
-    let Some((_, record)) = selected(ui) else {
+    let Some((view, record)) = selected_person(ui) else {
         return;
     };
-    let view = ui.state.borrow().view.clone();
     let (id, name) = message_target(&view, &record);
     if !name.is_empty() {
         load_view(ui, View::ChatWith(id, name));
@@ -6452,7 +6544,7 @@ fn post_menu_selected(ui: &Ui) {
 
 fn send_post_menu(ui: &Ui, post: String, path: Vec<String>) {
     ui.status(&t("Opening Facebook's post menu…"));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(blindfb_core::post_menu::args(&post, &path), None),
         tag: Tag::PostMenu { post, path },
     });
@@ -6484,13 +6576,13 @@ fn post_menu_final_message(step: &blindfb_core::post_menu::Step, last: Option<&s
 }
 
 /// Show what Facebook's post menu shows now, and press the user's pick on the next step.
-fn post_menu_step(ui: &Ui, post: String, path: Vec<String>, output: &str) {
+fn post_menu_step(ui: &Ui, parent: &dyn WxWidget, post: String, path: Vec<String>, output: &str) {
     let step = blindfb_core::post_menu::parse(output);
     let caption = t("Facebook post menu");
     if step.done || step.choices.is_empty() {
         let message = post_menu_final_message(&step, path.last().map(String::as_str));
         ui.status(&message);
-        let dialog = MessageDialog::builder(&ui.frame, &message, &caption).build();
+        let dialog = MessageDialog::builder(parent, &message, &caption).build();
         dialog.show_modal();
         dialog.destroy();
         return;
@@ -6521,7 +6613,7 @@ fn post_menu_step(ui: &Ui, post: String, path: Vec<String>, output: &str) {
         .collect();
     let label_refs: Vec<&str> = labels.iter().map(String::as_str).collect();
     let text = if message.is_empty() { t("Choose an action") } else { message.join("\n") };
-    let dialog = SingleChoiceDialog::builder(&ui.frame, &text, &caption, &label_refs).build();
+    let dialog = SingleChoiceDialog::builder(parent, &text, &caption, &label_refs).build();
     let picked = (dialog.show_modal() == ID_OK).then(|| dialog.get_selection());
     dialog.destroy();
     match picked.and_then(|index| usize::try_from(index).ok()).and_then(|i| step.choices.get(i)) {
@@ -6537,14 +6629,14 @@ fn post_menu_step(ui: &Ui, post: String, path: Vec<String>, output: &str) {
 /// Run one manage request in the backend's manage tab; its answer comes back to `manage_step`.
 fn send_manage(ui: &Ui, caption: String, request: blindfb_core::manage::Request) {
     ui.status(&t("Reading Facebook's admin screen…"));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(Vec::new(), None),
         tag: Tag::Manage { caption, request },
     });
 }
 
 fn close_manage(ui: &Ui) {
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(blindfb_core::manage::close_args(), None),
         tag: Tag::Silent,
     });
@@ -6598,16 +6690,12 @@ fn manage_step(
 }
 
 fn open_post_web(ui: &Ui) {
-    let Some((_, record)) = selected(ui) else {
+    if selected(ui).is_none() {
         return;
-    };
-    let target = match ui.state.borrow().view {
-        View::Notifications => record.field(3),
-        View::SearchResults => search_web_target(&record),
-        _ => record.field(0),
-    };
+    }
+    let target = selected_target(ui).unwrap_or_default();
     if target.starts_with("http") || target.starts_with('/') {
-        open_url(&web_url(target));
+        open_url(&web_url(&target));
     } else {
         show_warning(
             &ui.frame,
@@ -6652,31 +6740,43 @@ fn open_person_web(ui: &Ui) {
         } else if let Some(url) = ui.state.borrow().author_urls.get(&who).cloned() {
             open_url(&url);
         } else {
-            let query = who.replace(' ', "%20");
-            open_url(&format!(
-                "https://www.facebook.com/search/people/?q={query}"
-            ));
+            open_url(&people_search_url(&who));
         }
         return;
     }
-    let name = match view {
-        View::Friends | View::FriendsOf(_) => record.field(0).to_owned(),
-        View::Chats | View::ArchivedChats | View::ActiveChats => record.field(3).to_owned(),
-        _ => record.field(1).to_owned(),
-    };
+    let (name, link) = person_name_and_link(&view, &record);
+    if let Some(link) = link {
+        open_url(&web_url(link));
+        return;
+    }
     if name.is_empty() {
         return;
     }
-    let known = ui.state.borrow().author_urls.get(&name).cloned();
-    match known {
-        Some(url) => open_url(&url),
-        None => {
-            let query = name.replace(' ', "%20");
-            open_url(&format!(
-                "https://www.facebook.com/search/people/?q={query}"
-            ));
+    let known = ui.state.borrow().author_urls.get(name).cloned();
+    open_url(&known.unwrap_or_else(|| people_search_url(poster_name(name))));
+}
+
+fn people_search_url(name: &str) -> String {
+    format!("https://www.facebook.com/search/people/?q={}", query_encode(name))
+}
+
+/// The person a row is about: the name it shows, and their web link when the row carries
+/// one. A daemon ref (`u1234`) is not a link.
+fn person_name_and_link<'a>(view: &View, record: &'a Record) -> (&'a str, Option<&'a str>) {
+    let (name, link) = match view {
+        View::Friends | View::FriendsOf(_) | View::Pokes | View::Birthdays => {
+            (record.field(0), record.field(1))
         }
-    }
+        // Only these rows link to the person; a post's or photo's link is the item itself.
+        View::SearchResults if matches!(record.field(3), "profile" | "page") => {
+            (record.field(0), search_web_target(record))
+        }
+        View::SearchResults => (record.field(0), ""),
+        View::CommentsOf(_) => (record.field(2), record.field(1)),
+        View::Chats | View::ArchivedChats | View::ActiveChats => (record.field(3), ""),
+        _ => (record.field(1), record.author_ref.as_deref().unwrap_or_default()),
+    };
+    (name, Some(link).filter(|link| link.starts_with("http") || link.starts_with('/')))
 }
 
 /// Link out to the selected chat in Messenger on the web (calls also run
@@ -6709,7 +6809,7 @@ fn open_chat_web(ui: &Ui) {
         return;
     }
     ui.status(&tf!("Opening {name} in Messenger…", name = name));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(resolve_args(&target), None),
         tag: Tag::OpenChatWeb,
     });
@@ -6727,7 +6827,7 @@ fn archive_selected(ui: &Ui) {
     };
     let target = record.field(0).to_owned();
     ui.status(&tf!("Archiving {name}…", name = record.field(3)));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(archive_args(&target), None),
         tag: Tag::ChatRemoved,
     });
@@ -6755,7 +6855,7 @@ fn delete_chat_selected(ui: &Ui) {
     }
     let target = record.field(0).to_owned();
     ui.status(&tf!("Deleting {name}…", name = record.field(3)));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(deletechat_args(&target), None),
         tag: Tag::ChatRemoved,
     });
@@ -6773,14 +6873,15 @@ fn poke_selected(ui: &Ui) {
         show_warning(&ui.frame, t("Select a person first."), &t("Poke"));
         return;
     };
-    let url = record.field(1);
+    // "-" stands for no link.
+    let url = Some(record.field(1)).filter(|url| *url != "-").unwrap_or_default();
     let target = if url.is_empty() {
         record.field(0).to_owned()
     } else {
         url.to_owned()
     };
     ui.status(&tf!("Poking {name}…", name = record.field(0)));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(poke_args(&target), None),
         tag: Tag::PokeDone,
     });
@@ -6804,7 +6905,8 @@ fn birthday_selected(ui: &Ui) {
         );
         return;
     };
-    let url = record.field(1);
+    // "-" stands for no link.
+    let url = Some(record.field(1)).filter(|url| *url != "-").unwrap_or_default();
     if record.field(3) != "wish" {
         // No wish box for this row (an upcoming birthday, or one already
         // wished): show the person's posts instead of doing nothing.
@@ -6831,7 +6933,7 @@ fn birthday_selected(ui: &Ui) {
         "Sending birthday wish to {name}…",
         name = record.field(0)
     ));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(birthday_wish_args(&target, &message), None),
         tag: Tag::BirthdayWishDone,
     });
@@ -6859,7 +6961,7 @@ fn unsave_selected(ui: &Ui) {
         return;
     };
     ui.status(&t("Removing from saved…"));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(unsave_args(&post), None),
         tag: Tag::Unsaved(post),
     });
@@ -7069,18 +7171,19 @@ fn send_composed(ui: &Ui) {
         return;
     }
     let account = ui.state.borrow().account;
+    let reply_to = ui.state.borrow().reply_to.clone();
     let submitted = ChatSubmission {
         account,
         chat: chat.clone(),
         name: name.clone(),
         text: text.clone(),
         files: files.clone(),
+        reply_to: reply_to.clone(),
     };
     if !ChatSubmission::begin(&mut ui.state.borrow_mut().sending, submitted) {
         ui.status(&t("Wait for your message to finish sending."));
         return;
     }
-    let reply_to = ui.state.borrow().reply_to.clone();
     let args = match reply_to.as_deref() {
         Some(target) => reply_args(&chat, &text, &files, target),
         None => send_args(&chat, &text, &files),
@@ -7118,7 +7221,10 @@ fn handle_menu(ui: &Ui, id: i32) {
         ID_POST_MENU => post_menu_selected(ui),
         ID_WEB_PERSON => open_person_web(ui),
         ID_WEB_CHAT => open_chat_web(ui),
-        ID_UNREAD_CHATS => load_args(ui, View::Chats, chats_args(PAGE, true)),
+        ID_UNREAD_CHATS => {
+            remember_place(&mut ui.state.borrow_mut(), &View::Chats);
+            load_args(ui, View::Chats, chats_args(PAGE, true));
+        }
         ID_ARCHIVED_CHATS => load_view(ui, View::ArchivedChats),
         ID_ACTIVE_CHATS => load_view(ui, View::ActiveChats),
         ID_POKES => load_view(ui, View::Pokes),
@@ -7218,7 +7324,7 @@ fn handle_menu(ui: &Ui, id: i32) {
         }),
         ID_INSTALL_BACKEND => {
             ui.status(&t("Downloading the Facebook backend…"));
-            ui.send(Job {
+            let _ = ui.jobs.send(Job {
                 task: Task::InstallBackend,
                 tag: Tag::Text,
             });
@@ -7374,7 +7480,7 @@ fn handle_menu(ui: &Ui, id: i32) {
             if dialog.show_modal() == ID_OK {
                 if let Some(path) = dialog.get_path() {
                     ui.status(&t("Saving the debug report…"));
-                    ui.send(Job {
+                    let _ = ui.jobs.send(Job {
                         task: Task::DebugReport(path),
                         tag: Tag::DebugReport,
                     });
@@ -7432,9 +7538,15 @@ fn item_link_target(view: &View, record: &Record) -> Option<String> {
         View::CommentsOf(_) => return None,
         View::ProfileOf(person) => person.as_str(),
         View::Notifications => record.field(3),
-        View::Marketplace | View::Friends | View::FriendsOf(_) | View::Groups | View::Pages => {
-            record.field(1)
-        }
+        View::Marketplace
+        | View::Friends
+        | View::FriendsOf(_)
+        | View::Groups
+        | View::Pages
+        | View::Events
+        | View::Places
+        | View::Pokes
+        | View::Birthdays => record.field(1),
         // A search row's link is its web address when the backend carries
         // one (the fifth field); its target is a daemon ref, not a link.
         View::SearchResults => search_web_target(record),
@@ -7816,7 +7928,7 @@ fn invite_selected(ui: &Ui) {
         n = names.len(),
         name = name
     ));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(group_invite_args(&group, &names), None),
         tag: Tag::GroupInvited { group: name },
     });
@@ -7950,7 +8062,7 @@ fn group_join_selected(ui: &Ui) {
         return;
     }
     ui.status(&tf!("Joining {group}…", group = record.field(0)));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(group_join_args(&group), None),
         tag: Tag::GroupJoin { group },
     });
@@ -7959,7 +8071,7 @@ fn group_join_selected(ui: &Ui) {
 /// The backend's questions output: a "questions<TAB>n" line, then one
 /// "q<TAB>question" line per question. Ask each in turn and submit the
 /// answers as one group-apply.
-fn answer_group_questions(ui: &Ui, group: &str, output: &str) {
+fn answer_group_questions(ui: &Ui, parent: &dyn WxWidget, group: &str, output: &str) {
     let questions: Vec<&str> = output
         .lines()
         .filter_map(|line| line.strip_prefix("q\t"))
@@ -7973,15 +8085,17 @@ fn answer_group_questions(ui: &Ui, group: &str, output: &str) {
     for question in &questions {
         let Some(answer) =
             // TRANSLATORS: {question} is a group's membership question, asked in a text box.
-            prompt_text(&ui.frame, tf!("{question}:", question = question), &t("Membership questions"))
+            prompt_text(parent, tf!("{question}:", question = question), &t("Membership questions"))
         else {
             ui.status(&t("Join cancelled: the membership questions were not answered."));
             return;
         };
         answers.push(answer);
     }
+    // Answering can make them a member at once.
+    ui.state.borrow_mut().cache.remove(&View::Groups);
     ui.status(&t("Submitting your answers…"));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(group_apply_args(group, &answers), None),
         tag: Tag::Text,
     });
@@ -8035,7 +8149,7 @@ fn group_leave_selected(ui: &Ui) {
         return;
     }
     ui.status(&tf!("Leaving {name}…", name = name));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(group_leave_args(&group), None),
         tag: Tag::GroupLeave,
     });
@@ -8061,7 +8175,7 @@ fn listing_message_selected(ui: &Ui) {
         return;
     }
     ui.status(&t("Messaging the seller…"));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(listing_message_args(&listing, &text), None),
         tag: Tag::Text,
     });
@@ -8083,16 +8197,14 @@ fn sell_dialog(ui: &Ui) {
     ) else {
         return;
     };
-    // A French price reads "12,50": the decimal comma becomes the point the backend expects.
-    let price = price.trim().replace(',', ".");
-    if price.is_empty() || !price.chars().all(|c| c.is_ascii_digit() || c == '.') {
+    let Some(price) = listing_price(&price) else {
         show_warning(
             &ui.frame,
             t("Enter the price as a number, for example 40 or 12.50. Use 0 for a free listing."),
             &t("Sell on Marketplace"),
         );
         return;
-    }
+    };
     let labels = [
         t("New"),
         t("Used - like new"),
@@ -8107,10 +8219,10 @@ fn sell_dialog(ui: &Ui) {
         &labels,
     )
     .build();
-    if dialog.show_modal() != ID_OK {
-        return;
-    }
-    let condition = match dialog.get_selection() {
+    let picked = (dialog.show_modal() == ID_OK).then(|| dialog.get_selection());
+    dialog.destroy();
+    let Some(picked) = picked else { return };
+    let condition = match picked {
         0 => Some("new"),
         1 => Some("like-new"),
         2 => Some("good"),
@@ -8141,7 +8253,7 @@ fn sell_dialog(ui: &Ui) {
         return;
     }
     ui.status(&tf!("Listing {title} on Marketplace…", title = title));
-    ui.send(Job {
+    let _ = ui.jobs.send(Job {
         task: Task::Fb(
             sell_args(
                 title.trim(),
@@ -8156,6 +8268,36 @@ fn sell_dialog(ui: &Ui) {
         ),
         tag: Tag::Text,
     });
+}
+
+/// A typed price as the plain number the backend expects. A last separator followed by
+/// one or two digits marks the cents ("12,50" in French); any other separates thousands
+/// ("1,250"). `None` when it is not clearly a price.
+fn listing_price(typed: &str) -> Option<String> {
+    let typed: String = typed.chars().filter(|c| !c.is_whitespace()).collect();
+    let is_separator = |c: char| matches!(c, ',' | '.');
+    let (whole, cents) = match typed.rfind(is_separator) {
+        Some(at) if matches!(typed.len() - at - 1, 1 | 2) => {
+            // The same sign cannot separate both thousands and cents.
+            if typed[..at].contains(&typed[at..=at]) {
+                return None;
+            }
+            (&typed[..at], Some(&typed[at + 1..]))
+        }
+        _ => (typed.as_str(), None),
+    };
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    let groups: Vec<&str> = whole.split(is_separator).collect();
+    let grouped = groups.len() == 1
+        || (groups[0].len() <= 3 && groups[1..].iter().all(|group| group.len() == 3));
+    if !grouped || !groups.iter().all(|group| digits(group)) || !cents.is_none_or(digits) {
+        return None;
+    }
+    let whole = groups.concat();
+    Some(match cents {
+        Some(cents) => format!("{whole}.{cents}"),
+        None => whole,
+    })
 }
 
 /// The search filters' display labels, in combo-box order; `search_kind`
@@ -8261,6 +8403,18 @@ fn search_dialog(ui: &Ui) {
     dialog.destroy();
     if text.trim().is_empty() {
         return;
+    }
+    {
+        let mut state = ui.state.borrow_mut();
+        remember_place(&mut state, &View::SearchResults);
+        // New results start at the top and never mix with the old search's.
+        state.cache.remove(&View::SearchResults);
+        state.selection_memory.remove(&View::SearchResults);
+        if state.records_view == View::SearchResults {
+            state.records.clear();
+            drop(state);
+            ui.items.clear();
+        }
     }
     load_args(ui, View::SearchResults, search_args(&text, kind, PAGE));
 }
@@ -9217,6 +9371,62 @@ mod tests {
     }
 
     #[test]
+    fn named_rows_link_to_their_address_and_people_to_their_profile() {
+        let row = |fields: &[&str]| Record {
+            author_ref: None,
+            reaction: None,
+            links: Vec::new(),
+            description: None,
+            fields: fields.iter().map(|s| (*s).to_owned()).collect(),
+            raw: String::new(),
+        };
+        let named = row(&["Tom & Ann", "https://www.facebook.com/tom", "", "wish"]);
+        for view in [View::Events, View::Places, View::Pokes, View::Birthdays] {
+            assert_eq!(
+                item_link_target(&view, &named).as_deref(),
+                Some("https://www.facebook.com/tom"),
+                "{view:?}"
+            );
+        }
+        assert_eq!(
+            person_name_and_link(&View::Birthdays, &named),
+            ("Tom & Ann", Some("https://www.facebook.com/tom"))
+        );
+        assert_eq!(
+            person_name_and_link(&View::CommentsOf("p1".into()), &row(&["c", "u12", "Ann"])),
+            ("Ann", None)
+        );
+        let mut post = row(&["/a/posts/1", "Ann / Bob"]);
+        post.author_ref = Some("/ann".into());
+        assert_eq!(person_name_and_link(&View::Feed, &post), ("Ann / Bob", Some("/ann")));
+        assert_eq!(
+            people_search_url("Tom & Ann"),
+            "https://www.facebook.com/search/people/?q=Tom%20%26%20Ann"
+        );
+    }
+
+    #[test]
+    fn listing_prices_keep_thousands_and_cents_apart() {
+        for (typed, price) in [
+            ("0", "0"),
+            (" 40 ", "40"),
+            ("12.50", "12.50"),
+            ("12,5", "12.5"),
+            ("1,250", "1250"),
+            ("1.250", "1250"),
+            ("1,250.50", "1250.50"),
+            ("1.250,50", "1250.50"),
+            ("1\u{202f}250,50", "1250.50"),
+            ("1,250,000", "1250000"),
+        ] {
+            assert_eq!(listing_price(typed).as_deref(), Some(price), "{typed}");
+        }
+        for typed in ["", ".", "40.", ".5", "1,25,50", "1.2.3", "12,3456", "$40", "-4"] {
+            assert_eq!(listing_price(typed), None, "{typed}");
+        }
+    }
+
+    #[test]
     fn comment_rows_carry_their_cl_links() {
         let raw = "by\tAlice\tnow\ncl\thttps://stray.example/\tStray\ncu\t/commenter\nc\tCommenter One\t2h\tGreat post, see example.com/story\ncl\thttps://example.com/story?a=1\texample.com/story\ncl\thttps://othersite.org/page\tOther Site\nc\tSecond\t3h\tNo links here\n";
         let (records, _) = parse_for(&View::CommentsOf("p1".into()), raw).unwrap();
@@ -9353,6 +9563,7 @@ mod tests {
             name: "Alice".into(),
             text: "Hi".into(),
             files: vec![],
+            reply_to: None,
         };
         let mut pending = None;
         assert!(ChatSubmission::begin(&mut pending, message.clone()));
@@ -9369,6 +9580,7 @@ mod tests {
             name: "Bob".into(),
             text: "New account draft".into(),
             files: vec![],
+            reply_to: None,
         });
         assert!(ChatSubmission::finish(&mut pending, 0).is_none());
         assert_eq!(pending.as_ref().unwrap().text, "New account draft");
@@ -9384,26 +9596,37 @@ mod tests {
             name: "Alice".into(),
             text: "First".into(),
             files: vec!["first.png".into()],
+            reply_to: None,
         };
         let mut files = vec!["first.png".into(), "next.png".into()];
-        assert!(!message.clear_sent(
-            &View::ChatWith("c1".into(), "Bob".into()),
-            "First",
-            &mut files
-        ));
+        assert!(!message.clear_sent("Next draft", &mut files));
         assert_eq!(files, ["next.png"]);
-        assert!(!message.clear_sent(
-            &View::ChatWith("c2".into(), "Alice".into()),
-            "Next draft",
-            &mut files
-        ));
+        assert!(message.clear_sent("First", &mut files));
         assert_eq!(files, ["next.png"]);
-        assert!(message.clear_sent(
-            &View::ChatWith("c2".into(), "Alice".into()),
-            "First",
-            &mut files
-        ));
-        assert_eq!(files, ["next.png"]);
+    }
+
+    #[test]
+    fn person_commands_need_a_row_that_names_a_person() {
+        let row = |fields: &[&str]| Record {
+            author_ref: None,
+            reaction: None,
+            links: Vec::new(),
+            description: None,
+            fields: fields.iter().map(|field| (*field).to_owned()).collect(),
+            raw: String::new(),
+        };
+        assert!(!names_person(&View::Notifications, &row(&["now", "!", "Ann liked your post", ""])));
+        assert!(!names_person(&View::Groups, &row(&["Cooks", "/groups/9/"])));
+        assert!(!names_person(&View::Friends, &row(&["Ann", "-"])));
+        assert!(names_person(&View::Friends, &row(&["Ann", "u1abc"])));
+        assert!(!names_person(&View::SearchResults, &row(&["Cooks", "u2", "", "group"])));
+        let page = row(&["Bakery", "/bakery", "", "page"]);
+        assert!(names_person(&View::SearchResults, &page));
+        // The backend refuses a bare profile path as a chat.
+        assert_eq!(
+            message_target(&View::SearchResults, &page),
+            ("/messages/t/bakery".to_owned(), "Bakery".to_owned())
+        );
     }
 
     #[test]

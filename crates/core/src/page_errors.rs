@@ -2,6 +2,7 @@
 //! user's language. The backend relays them as `js: Error: <message>` followed by a stack
 //! trace; the scripts stay in English and the message is translated here.
 
+use crate::tf;
 use patois::t;
 
 /// A page error as the user should read it: the message alone, translated when known.
@@ -13,13 +14,21 @@ pub fn page_error(raw: &str) -> String {
         return raw.to_owned();
     };
     let first = rest.lines().next().unwrap_or(rest).trim();
-    let message = first.strip_prefix("Error: ").unwrap_or(first);
-    translated(message).unwrap_or_else(|| message.to_owned())
+    script_message(first.strip_prefix("Error: ").unwrap_or(first))
 }
 
-/// Why a post offers no comment identity choice, in the user's language.
-pub fn identity_reason(reason: &str) -> String {
-    translated(reason).unwrap_or_else(|| reason.to_owned())
+/// A message a page script returned as data instead of throwing it, in the user's language.
+pub fn script_message(message: &str) -> String {
+    if let Some(question) = message.strip_prefix("Check your answer for: ") {
+        return tf!("Check your answer for: {question}", question = question);
+    }
+    if let Some(label) = message
+        .strip_prefix("Facebook no longer shows \"")
+        .and_then(|rest| rest.strip_suffix("\" here. Open it again."))
+    {
+        return tf!("Facebook no longer shows \"{label}\" here. Open it again.", label = label);
+    }
+    translated(message).unwrap_or_else(|| message.to_owned())
 }
 
 fn translated(message: &str) -> Option<String> {
@@ -66,8 +75,49 @@ fn translated(message: &str) -> Option<String> {
         "This reel has no Like button. Nothing was changed." => t("This reel has no Like button. Nothing was changed."),
         "This reel has no unique Comment button." => t("This reel has no unique Comment button."),
         "This reel has no unique React button. Nothing was changed." => t("This reel has no unique React button. Nothing was changed."),
+        "All reels from this notification are already listed." => t("All reels from this notification are already listed."),
         "This reels list expired. Refresh it to continue." => t("This reels list expired. Refresh it to continue."),
         "Unknown reaction. Nothing was changed." => t("Unknown reaction. Nothing was changed."),
+        "Facebook has disabled this identity action." => t("Facebook has disabled this identity action."),
+        "Finish or cancel the Facebook identity dialog before sending your comment." => t("Finish or cancel the Facebook identity dialog before sending your comment."),
+        "Your commenting identity changed. Refresh and choose who to comment as before sending." => t("Your commenting identity changed. Refresh and choose who to comment as before sending."),
+        "Your commenting identity changed. Nothing was sent. Refresh before trying again." => t("Your commenting identity changed. Nothing was sent. Refresh before trying again."),
+        "Facebook opened more than one identity panel. Close them and try again." => t("Facebook opened more than one identity panel. Close them and try again."),
+        "Facebook requested an unsupported identity field. Nothing was submitted." => t("Facebook requested an unsupported identity field. Nothing was submitted."),
+        "Facebook did not identify its identity choices." => t("Facebook did not identify its identity choices."),
+        "Facebook did not clearly label its identity form. Nothing was submitted." => t("Facebook did not clearly label its identity form. Nothing was submitted."),
+        "Facebook opened an unsupported identity form. Nothing was submitted." => t("Facebook opened an unsupported identity form. Nothing was submitted."),
+        "Facebook exposed too many identity actions. Nothing was submitted." => t("Facebook exposed too many identity actions. Nothing was submitted."),
+        "Facebook exposed ambiguous identity actions. Nothing was submitted." => t("Facebook exposed ambiguous identity actions. Nothing was submitted."),
+        "The Facebook identity panel changed or expired. Open Comment as again." => t("The Facebook identity panel changed or expired. Open Comment as again."),
+        "The Facebook identity panel changed. Open Comment as again." => t("The Facebook identity panel changed. Open Comment as again."),
+        "Finish or cancel the open identity panel first." => t("Finish or cancel the open identity panel first."),
+        "Facebook does not offer an available identity selector on this post." => t("Facebook does not offer an available identity selector on this post."),
+        "Facebook did not open the identity selector. Your comment was not sent." => t("Facebook did not open the identity selector. Your comment was not sent."),
+        "Complete the identity form before continuing." => t("Complete the identity form before continuing."),
+        "Facebook has disabled an identity field. Nothing was submitted." => t("Facebook has disabled an identity field. Nothing was submitted."),
+        "Facebook requested an unsupported nickname editor. Nothing was submitted." => t("Facebook requested an unsupported nickname editor. Nothing was submitted."),
+        "This identity action is unavailable. Nothing was submitted." => t("This identity action is unavailable. Nothing was submitted."),
+        "Facebook has not enabled this action. Check the form and try again." => t("Facebook has not enabled this action. Check the form and try again."),
+        "Facebook did not confirm the selected commenting identity. Refresh before sending a comment." => t("Facebook did not confirm the selected commenting identity. Refresh before sending a comment."),
+        "Facebook has not completed this identity action. Check the information below." => t("Facebook has not completed this identity action. Check the information below."),
+        "Close the Facebook identity menu before continuing." => t("Close the Facebook identity menu before continuing."),
+        "Facebook did not expose a unique Close action. Close its identity dialog before continuing." => t("Facebook did not expose a unique Close action. Close its identity dialog before continuing."),
+        "Facebook has not closed its identity dialog. No comment was sent." => t("Facebook has not closed its identity dialog. No comment was sent."),
+        "Facebook did not label a participation question. Open the group on Facebook to answer it." => t("Facebook did not label a participation question. Open the group on Facebook to answer it."),
+        "Facebook did not identify a question’s choices." => t("Facebook did not identify a question’s choices."),
+        "Facebook’s answer choices are ambiguous." => t("Facebook’s answer choices are ambiguous."),
+        "Facebook did not expose its participation questions." => t("Facebook did not expose its participation questions."),
+        "The participation questions changed. Refresh before trying again." => t("The participation questions changed. Refresh before trying again."),
+        "Answer every participation question." => t("Answer every participation question."),
+        "Facebook has not enabled Submit. Check your answers and agreement to the group rules." => t("Facebook has not enabled Submit. Check your answers and agreement to the group rules."),
+        "Facebook did not confirm your answers. Check the group before submitting again." => t("Facebook did not confirm your answers. Check the group before submitting again."),
+        "Close the participation review on Facebook before trying again." => t("Close the participation review on Facebook before trying again."),
+        "Facebook offers no translation for this post or its comments." => t("Facebook offers no translation for this post or its comments."),
+        "The post links could not be read." => t("The post links could not be read."),
+        "The story could not be read." => t("The story could not be read."),
+        "This page shows nothing to manage. You may not be an admin here, or Facebook did not load it." => t("This page shows nothing to manage. You may not be an admin here, or Facebook did not load it."),
+        "There is no text field here to type into." => t("There is no text field here to type into."),
         _ => return None,
     })
 }
@@ -75,6 +125,38 @@ fn translated(message: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Every message a page script can throw or return has an entry here, so none is
+    /// left in English for a user of another language.
+    #[test]
+    fn every_page_script_message_is_known() {
+        let scripts = [
+            include_str!("post_scripts/reader.js"),
+            include_str!("post_scripts/identities.js"),
+            include_str!("post_scripts/questions.js"),
+            include_str!("reels.js"),
+        ];
+        let mut checked = 0;
+        for script in scripts {
+            for rest in script.split("Error('").skip(1) {
+                let end = rest
+                    .char_indices()
+                    .find(|(i, c)| *c == '\'' && !rest[..*i].ends_with('\\'))
+                    .map_or(rest.len(), |(i, _)| i);
+                let message = rest[..end].replace("\\'", "'");
+                if message != "Check your answer for: " {
+                    assert!(translated(&message).is_some(), "{message}");
+                    checked += 1;
+                }
+            }
+        }
+        assert!(checked > 60, "only {checked} messages found");
+        assert_eq!(script_message("Check your answer for: Why?"), "Check your answer for: Why?");
+        assert_eq!(
+            script_message("Facebook no longer shows \"Remove\" here. Open it again."),
+            "Facebook no longer shows \"Remove\" here. Open it again."
+        );
+    }
 
     #[test]
     fn the_stack_trace_is_dropped_and_other_errors_pass_through() {

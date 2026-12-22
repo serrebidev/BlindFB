@@ -608,8 +608,10 @@ pub fn read_links(fb: &Fb, url: &str) -> Result<String, String> {
     static NEXT_PAGE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let id = NEXT_PAGE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let page = format!("blindfb-links-{}-{id}", std::process::id());
-    fb.run(&["page", &page, "open", url])?;
-    let result = eval(fb, &page, &format!("{READER_SCRIPT};window.__blindfbPost.readLinks()"));
+    let result = fb.run(&["page", &page, "open", url]).and_then(|_| {
+        eval(fb, &page, &format!("{READER_SCRIPT};window.__blindfbPost.readLinks()"))
+    });
+    // Also after a failed open: the name still holds one of the backend's few page slots.
     let _ = fb.run(&["page", &page, "close"]);
     result
 }
@@ -646,6 +648,14 @@ fn recover_eval(fb: &Fb, page: &str, script: &str) -> Result<String, String> {
 
 pub fn load(fb: &Fb, page: &str, target: &str) -> Result<String, String> {
     validate_target(target)?;
+    let result = open_and_read(fb, page, target);
+    if result.is_err() {
+        let _ = close(fb, page);
+    }
+    result
+}
+
+fn open_and_read(fb: &Fb, page: &str, target: &str) -> Result<String, String> {
     fb.run(&["page", page, "open", target])?;
     let mut target = target.to_owned();
     if target.split('?').next().is_some_and(|path| {
@@ -662,7 +672,7 @@ pub fn load(fb: &Fb, page: &str, target: &str) -> Result<String, String> {
     // Before the first script: a page lost during load reopens this post, not the last one.
     opened().lock().unwrap().insert(page.to_owned(), target.clone());
     let script = initialize_script(&target);
-    let result = recover_eval(fb, page, &script).and_then(|output| {
+    recover_eval(fb, page, &script).and_then(|output| {
         let detail = parse_detail(&output)?;
         if detail.text.trim().is_empty()
             && detail
@@ -683,11 +693,7 @@ pub fn load(fb: &Fb, page: &str, target: &str) -> Result<String, String> {
             }
         }
         Ok(output)
-    });
-    if result.is_err() {
-        let _ = close(fb, page);
-    }
-    result
+    })
 }
 
 /// Press Facebook's own translation on the post and its comments, or back to the
@@ -848,7 +854,7 @@ pub fn parse_identity(output: &str) -> Result<Option<IdentityPanel>, String> {
     }
     let error = match panel.get("error") {
         None => String::new(),
-        Some(_) => identity_text(&panel["error"], 100_000, false)?,
+        Some(_) => crate::page_errors::script_message(&identity_text(&panel["error"], 100_000, false)?),
     };
     Ok(Some(IdentityPanel { token: identity_text(&panel["token"], 256, true)?,
         text: identity_text(&panel["text"], 100_000, false)?, options, fields, answers, error }))
@@ -902,7 +908,7 @@ pub fn parse_participation(output: &str) -> Result<Option<Participation>, String
     if token.is_empty() { return Err(t("Invalid participation questions")); }
     let answers = form["answers"].as_array().filter(|a| a.len() == fields.len())
         .cloned().unwrap_or_default();
-    let error = form["error"].as_str().unwrap_or_default().to_owned();
+    let error = crate::page_errors::script_message(form["error"].as_str().unwrap_or_default());
     Ok(Some(Participation { token, text: string(form, "text")?, fields, answers, error }))
 }
 

@@ -83,8 +83,8 @@ fn package() -> Result<(), Box<dyn Error>> {
             executable: "blindfb",
             version,
             icon: None,
-            // Lets macOS draw its own panels (Save, Open) in French when BlindFB is.
-            extra: "\t<key>CFBundleDevelopmentRegion</key>\n\t<string>en</string>\n\t<key>CFBundleLocalizations</key>\n\t<array>\n\t\t<string>en</string>\n\t\t<string>fr</string>\n\t</array>\n",
+            // Lets macOS draw its own panels (Save, Open) in BlindFB's language.
+            extra: "\t<key>CFBundleDevelopmentRegion</key>\n\t<string>en</string>\n\t<key>CFBundleLocalizations</key>\n\t<array>\n\t\t<string>en</string>\n\t\t<string>fr</string>\n\t\t<string>et</string>\n\t\t<string>nl</string>\n\t\t<string>ru</string>\n\t\t<string>tr</string>\n\t</array>\n",
         };
         let bundle = app.bundle(&dist, &binary, &[], &[])?;
         // Ad-hoc: BlindFB is distributed unsigned, so the updater offers the image

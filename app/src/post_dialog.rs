@@ -1349,7 +1349,7 @@ fn open_requested(
         let mut menu = Menu::builder().build();
         for (i, reaction) in REACTIONS.iter().enumerate() {
             menu.append(ID_REACT + i as i32, &reaction_label(reaction), "", ItemKind::Check);
-            menu.check_item(ID_REACT + i as i32, r.state.borrow().reaction.as_deref() == Some(*reaction));
+            menu.check_item(ID_REACT + i as i32, *reaction != "none" && r.state.borrow().reaction.as_deref() == Some(*reaction));
         }
         r.react.popup_menu(&mut menu, None);
     });
@@ -1374,9 +1374,11 @@ fn open_requested(
         let link = r.links.get_selection()
             .and_then(|index| r.state.borrow().links.get(index as usize).cloned());
         if let Some(link) = link {
-            if crate::copy_to_clipboard(&link.url) {
-                r.message(&u, &t("Link copied."));
-            }
+            r.message(&u, &if crate::copy_to_clipboard(&link.url) {
+                t("Link copied.")
+            } else {
+                t("Could not copy the link.")
+            });
         } else {
             r.message(&u, &t("This item has no link to copy."));
         }
@@ -1683,11 +1685,14 @@ fn open_requested(
         super::load_view(ui, super::View::ProfileOf(who));
         return false;
     }
-    if let Some(target) = reader.state.borrow_mut().pending_post.take() {
-        open(ui, &target, false);
-        return false;
+    let next = reader.state.borrow_mut().pending_post.take();
+    if let Some(target) = next {
+        return open_requested(ui, &target, false, None, None);
     }
-    if let Some(index) = selection.filter(|i| *i < ui.items.get_count()) {
+    // Only when the row is no longer selected: a refresh behind this window may have moved it.
+    if let Some(index) =
+        selection.filter(|i| ui.items.get_selection().is_none() && *i < ui.items.get_count())
+    {
         ui.items.set_selection(index, true);
     }
     ui.items.set_focus();
@@ -1996,7 +2001,7 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
                 state.reaction = detail.reaction;
                 let identity = detail.comment_identity.as_ref().map(|identity| {
                     if identity.reason.is_empty() { identity.label.clone() }
-                    else { format!("{} — {}", identity.label, blindfb_core::page_errors::identity_reason(&identity.reason)) }
+                    else { format!("{} — {}", identity.label, blindfb_core::page_errors::script_message(&identity.reason)) }
                 }).unwrap_or_else(|| t("Facebook did not expose a comment identity for this post."));
                 if reader.identity_text.get_value() != identity {
                     reader.identity_text.change_value(&identity);

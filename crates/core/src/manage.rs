@@ -116,7 +116,7 @@ pub fn parse(output: &str) -> Result<Screen, String> {
     let value: serde_json::Value = serde_json::from_str(output.trim())
         .map_err(|_| t("Facebook's admin screen could not be read."))?;
     if let Some(error) = value["err"].as_str() {
-        return Err(error.to_owned());
+        return Err(crate::page_errors::script_message(error));
     }
     let strings = |key: &str| -> Vec<String> {
         value[key]

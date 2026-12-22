@@ -259,6 +259,23 @@ fn edits_text(parts: &Parts) -> bool {
     parts.ctrl && !parts.alt && ["A", "C", "V", "X", "Y", "Z"].contains(&parts.key.as_str())
 }
 
+/// Whether `parts` already shows and hides BlindFB system-wide, saying so.
+fn is_tray_hotkey(dialog: &Dialog, command: &Command, parts: &Parts) -> bool {
+    let tray = tray_hotkey::saved().label().and_then(Parts::parse);
+    let taken = command.scope == Scope::Menus && tray.as_ref() == Some(parts);
+    if taken {
+        show_warning(
+            dialog,
+            tf!(
+                "{key} is the show/hide hotkey. Pick another, or change the hotkey first.",
+                key = parts.label()
+            ),
+            &t("Keyboard shortcuts"),
+        );
+    }
+    taken
+}
+
 /// The File > Keyboard shortcuts window. Returns once it is closed.
 pub fn show(frame: &Frame) {
     let dialog = Dialog::builder(frame, &t("Keyboard shortcuts"))
@@ -334,16 +351,7 @@ pub fn show(frame: &Frame) {
                 );
                 return;
             }
-            let tray = tray_hotkey::saved().label().and_then(Parts::parse);
-            if command.scope == Scope::Menus && tray.as_ref() == Some(&parts) {
-                show_warning(
-                    &d,
-                    tf!(
-                        "{key} is the show/hide hotkey. Pick another, or change the hotkey first.",
-                        key = parts.label()
-                    ),
-                    &t("Keyboard shortcuts"),
-                );
+            if is_tray_hotkey(&d, command, &parts) {
                 return;
             }
             let clash = r.iter().enumerate().find(|(i, other)| {
@@ -404,6 +412,9 @@ pub fn show(frame: &Frame) {
             let target = Some(command.default).filter(|s| !s.is_empty());
             let mut displace: Option<&Command> = None;
             if let Some(parts) = target.and_then(Parts::parse) {
+                if is_tray_hotkey(&d, command, &parts) {
+                    return;
+                }
                 let clash = r.iter().enumerate().find(|(i, other)| {
                     *i != index
                         && other.scope == command.scope

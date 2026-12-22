@@ -8,7 +8,7 @@
 use super::post_dialog::Over;
 use super::{load_view, open_url, Job, Tag, Task, Ui, View, REACTIONS};
 use blindfb_core::fb::{
-    friend_add_args, group_photos_args, link_url, members_args, parse_records,
+    feed_record_key, friend_add_args, group_photos_args, link_url, members_args, parse_records,
     posts_args, thread_path_from_profile_url, web_url, Record,
 };
 use blindfb_core::{ntf, tf};
@@ -51,27 +51,16 @@ const POSTS_CAP: u32 = 50;
 /// The members request can gather up to 500 at a time.
 const MEMBERS_STEP: u32 = 500;
 
-/// The next "Load more" request size, or `None` once the cap is reached.
-fn next_posts_want(want: u32) -> Option<u32> {
-    if want >= POSTS_CAP {
-        None
-    } else {
-        Some(want.saturating_add(super::POSTS_MORE).min(POSTS_CAP))
-    }
+/// The next "Load more" request size. At the cap it stays there: the row is only still
+/// shown then because that last request failed, and pressing it tries again.
+fn next_posts_want(want: u32) -> u32 {
+    want.saturating_add(super::POSTS_MORE).min(POSTS_CAP)
 }
-fn next_members_want(want: u32) -> Option<u32> {
-    if want >= MEMBER_CAP {
-        None
-    } else {
-        Some(want.saturating_add(MEMBERS_STEP).min(MEMBER_CAP))
-    }
+fn next_members_want(want: u32) -> u32 {
+    want.saturating_add(MEMBERS_STEP).min(MEMBER_CAP)
 }
-fn next_photos_want(want: u32) -> Option<u32> {
-    if want >= PHOTOS_CAP {
-        None
-    } else {
-        Some(want.saturating_mul(2).min(PHOTOS_CAP))
-    }
+fn next_photos_want(want: u32) -> u32 {
+    want.saturating_mul(2).min(PHOTOS_CAP)
 }
 
 #[derive(Clone, Copy)]
@@ -538,7 +527,10 @@ pub(super) fn open(ui: &Ui, record: &Record) {
             let state = w.state.lock().unwrap();
             (state.name.clone(), state.url.clone())
         };
-        super::categories_dialog::open_group_categories(&u, &name, &url);
+        if !super::categories_dialog::open_group_categories(&u, &name, &url) {
+            // The reader left for a profile or chat: do not cover it with this window.
+            dialog.end_modal(ID_OK);
+        }
     });
     let (w, u) = (window.clone(), ui.clone());
     manage.on_click(move |_| {
@@ -632,39 +624,27 @@ impl GroupWindow {
             let url = state.url.clone();
             match which {
                 List::Posts if !state.posts_loading => {
-                    if let Some(next) = next_posts_want(state.posts_want) {
-                        state.posts_loading = true;
-                        state.posts_want = next;
-                        let mut args = posts_args(&url, state.posts_want, true);
-                        args.push("--continue".to_owned());
-                        Some((args, Tag::GroupPosts(self.session)))
-                    } else {
-                        None
-                    }
+                    state.posts_loading = true;
+                    state.posts_want = next_posts_want(state.posts_want);
+                    let mut args = posts_args(&url, state.posts_want, true);
+                    args.push("--continue".to_owned());
+                    Some((args, Tag::GroupPosts(self.session)))
                 }
                 List::Members if !state.members_loading => {
-                    if let Some(next) = next_members_want(state.members_want) {
-                        state.members_loading = true;
-                        state.members_want = next;
-                        Some((
-                            members_args(&url, state.members_want, true),
-                            Tag::GroupMembers(self.session),
-                        ))
-                    } else {
-                        None
-                    }
+                    state.members_loading = true;
+                    state.members_want = next_members_want(state.members_want);
+                    Some((
+                        members_args(&url, state.members_want, true),
+                        Tag::GroupMembers(self.session),
+                    ))
                 }
                 List::Photos if !state.photos_loading => {
-                    if let Some(next) = next_photos_want(state.photos_want) {
-                        state.photos_loading = true;
-                        state.photos_want = next;
-                        Some((
-                            group_photos_args(&url, state.photos_want),
-                            Tag::GroupPhotos(self.session),
-                        ))
-                    } else {
-                        None
-                    }
+                    state.photos_loading = true;
+                    state.photos_want = next_photos_want(state.photos_want);
+                    Some((
+                        group_photos_args(&url, state.photos_want),
+                        Tag::GroupPhotos(self.session),
+                    ))
                 }
                 _ => None,
             }
@@ -850,6 +830,15 @@ pub(super) fn reaction_changed(ui: &Ui, post: &str, reaction: Option<&str>) {
     }
 }
 
+/// Say `text` in the open group window: a post written there reports in it, not only in
+/// the main window behind.
+pub(super) fn note(ui: &Ui, text: &str) {
+    let window = ui.group_window.lock().unwrap().clone();
+    if let Some(window) = window {
+        window.note(text);
+    }
+}
+
 fn refresh_note(window: &GroupWindow) {
     let state = window.state.lock().unwrap();
     let posts = state
@@ -957,8 +946,7 @@ pub(super) fn deliver_photos(ui: &Ui, session: u64, result: Result<String, Strin
         }
         Err(e) => {
             window.state.lock().unwrap().photos_loading = false;
-            let shown = !window.state.lock().unwrap().photos.is_empty();
-            window.show_more(List::Photos, shown);
+            window.show_more(List::Photos, true);
             window.note(&tf!("Photos could not load: {error}", error = e));
         }
     }
@@ -999,11 +987,12 @@ fn fill_posts(window: &GroupWindow, records: Vec<Record>) {
             .unwrap()
             .posts
             .iter()
-            .map(|r| r.raw.clone())
+            .map(feed_record_key)
             .collect();
         let mut fresh = Vec::new();
         for record in records {
-            if !known.contains(&record.raw) {
+            // By post, not by whole row: its age and counts change between reads.
+            if !known.contains(&feed_record_key(&record)) {
                 window
                     .posts
                     .append(&super::display_for(&View::Feed, &record));
@@ -1072,8 +1061,7 @@ pub(super) fn deliver_posts(ui: &Ui, session: u64, result: Result<Vec<Record>, S
         }
         Err(e) => {
             window.state.lock().unwrap().posts_loading = false;
-            let want = window.state.lock().unwrap().posts_want;
-            window.show_more(List::Posts, want < POSTS_CAP);
+            window.show_more(List::Posts, true);
             window.note(&tf!("Posts could not load: {error}", error = e));
         }
     }
@@ -1097,8 +1085,7 @@ pub(super) fn deliver_members(ui: &Ui, session: u64, result: Result<String, Stri
         }
         Err(e) => {
             window.state.lock().unwrap().members_loading = false;
-            let shown = !window.state.lock().unwrap().members.is_empty();
-            window.show_more(List::Members, shown);
+            window.show_more(List::Members, true);
             window.note(&tf!("Members could not load: {error}", error = e));
         }
     }
@@ -1127,14 +1114,15 @@ mod tests {
 
     #[test]
     fn load_more_steps_stop_at_the_caps() {
-        assert_eq!(next_posts_want(POSTS_FIRST), Some(15));
-        assert_eq!(next_posts_want(POSTS_CAP - 2), Some(POSTS_CAP));
-        assert_eq!(next_posts_want(POSTS_CAP), None);
-        assert_eq!(next_members_want(MEMBERS_FIRST), Some(MEMBER_CAP));
-        assert_eq!(next_members_want(MEMBER_CAP), None);
-        assert_eq!(next_photos_want(PHOTOS_FIRST), Some(100));
-        assert_eq!(next_photos_want(100), Some(PHOTOS_CAP));
-        assert_eq!(next_photos_want(PHOTOS_CAP), None);
+        assert_eq!(next_posts_want(POSTS_FIRST), 15);
+        assert_eq!(next_posts_want(POSTS_CAP - 2), POSTS_CAP);
+        assert_eq!(next_members_want(MEMBERS_FIRST), MEMBER_CAP);
+        assert_eq!(next_photos_want(PHOTOS_FIRST), 100);
+        assert_eq!(next_photos_want(100), PHOTOS_CAP);
+        // A failed last request can be tried again.
+        assert_eq!(next_posts_want(POSTS_CAP), POSTS_CAP);
+        assert_eq!(next_members_want(MEMBER_CAP), MEMBER_CAP);
+        assert_eq!(next_photos_want(PHOTOS_CAP), PHOTOS_CAP);
     }
 
     #[test]

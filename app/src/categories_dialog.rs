@@ -10,6 +10,7 @@
 use super::post_dialog::Over;
 use super::{load_view, open_url, Job, Tag, Task, Ui, View, REACTIONS};
 use blindfb_core::fb::{
+    feed_record_key,
     group_about_args, group_events_args, group_files_args, group_videos_args, parse_feed,
     parse_records, posts_args, profile_albums_args, profile_photos_args, profile_reels_args,
     Record,
@@ -141,10 +142,11 @@ impl CategoriesWindow {
         let job = {
             let mut state = self.state.lock().unwrap();
             let data = &mut state.data[section];
-            if data.loading || data.want >= CAP {
+            if data.loading {
                 None
             } else {
                 data.loading = true;
+                // At the cap the row is only there because the last request failed.
                 data.want = (data.want * 2).min(CAP);
                 let want = data.want;
                 let args_fn = state.sections[section].args;
@@ -321,8 +323,9 @@ fn refresh_note(window: &CategoriesWindow) {
 }
 
 /// The group's category tabs, in Facebook's order after Discussion,
-/// Members and Photos (which the group window itself shows).
-pub(super) fn open_group_categories(ui: &Ui, name: &str, url: &str) {
+/// Members and Photos (which the group window itself shows). False when the reader
+/// opened from it left for another view, so the group window closes too.
+pub(super) fn open_group_categories(ui: &Ui, name: &str, url: &str) -> bool {
     let sections = vec![
         Section {
             label: t("Featured"),
@@ -367,13 +370,13 @@ pub(super) fn open_group_categories(ui: &Ui, name: &str, url: &str) {
         &tf!("Categories for {name}", name = name),
         url.to_owned(),
         sections,
-    );
+    )
 }
 
-fn open_categories(ui: &Ui, title: &str, spec: String, sections: Vec<Section>) {
+fn open_categories(ui: &Ui, title: &str, spec: String, sections: Vec<Section>) -> bool {
     if ui.categories_window.lock().unwrap().is_some() {
         ui.status(&t("A categories window is already open. Close it to open another."));
-        return;
+        return true;
     }
     let session = NEXT_SESSION.fetch_add(1, Ordering::Relaxed);
     let dialog = Dialog::builder(&ui.frame, title)
@@ -513,10 +516,13 @@ fn open_categories(ui: &Ui, title: &str, spec: String, sections: Vec<Section>) {
     if let Some(first) = lists.first() {
         first.set_focus();
     }
-    dialog.show_modal();
+    let left = dialog.show_modal() == ID_OK;
     ui.categories_window.lock().unwrap().take();
     dialog.destroy();
-    ui.items.set_focus();
+    if left {
+        ui.items.set_focus();
+    }
+    !left
 }
 
 fn fill_category(window: &CategoriesWindow, section: usize, raw: &str) {
@@ -547,14 +553,16 @@ fn fill_category(window: &CategoriesWindow, section: usize, raw: &str) {
         state.data[section].records = records;
     } else {
         window.show_more(section, false);
-        let known: std::collections::HashSet<String> = window.state.lock().unwrap().data[section]
-            .records
-            .iter()
-            .map(|r| r.raw.clone())
-            .collect();
+        // A post by itself, not by its whole row: its age and counts change between reads.
+        let key = |record: &Record| match kind {
+            Kind::Posts => feed_record_key(record),
+            _ => record.raw.clone(),
+        };
+        let known: std::collections::HashSet<String> =
+            window.state.lock().unwrap().data[section].records.iter().map(key).collect();
         let mut fresh = Vec::new();
         for record in records {
-            if !known.contains(&record.raw) {
+            if !known.contains(&key(&record)) {
                 window.lists[section].append(&label_of(&record));
                 fresh.push(record);
             }
@@ -590,8 +598,7 @@ pub(super) fn deliver_category(ui: &Ui, session: u64, section: usize, result: Re
         }
         Err(e) => {
             window.state.lock().unwrap().data[section].loading = false;
-            let shown = !window.state.lock().unwrap().data[section].records.is_empty();
-            window.show_more(section, shown);
+            window.show_more(section, true);
             let label = window.state.lock().unwrap().sections[section].label.clone();
             window.note(&tf!("{label} could not load: {error}", label = label, error = e));
         }
@@ -662,19 +669,15 @@ impl ProfileCategoriesWindow {
             if state.loading {
                 None
             } else if more {
-                if state.want >= CAP {
-                    None
-                } else {
-                    state.loading = true;
-                    state.want = (state.want * 2).min(CAP);
-                    let want = state.want;
-                    match &state.actions[action] {
-                        CatAction::Load { args, .. } => Some(Job {
-                            task: Task::Fb(args(&state.who.clone(), want), None),
-                            tag: Tag::ProfileCategory(self.session),
-                        }),
-                        CatAction::View(_) => None,
-                    }
+                state.loading = true;
+                state.want = (state.want * 2).min(CAP);
+                let want = state.want;
+                match &state.actions[action] {
+                    CatAction::Load { args, .. } => Some(Job {
+                        task: Task::Fb(args(&state.who.clone(), want), None),
+                        tag: Tag::ProfileCategory(self.session),
+                    }),
+                    CatAction::View(_) => None,
                 }
             } else {
                 state.loading = true;
@@ -923,8 +926,7 @@ pub(super) fn deliver_profile_category(ui: &Ui, session: u64, result: Result<Str
         }
         Err(e) => {
             window.state.lock().unwrap().loading = false;
-            let shown = !window.state.lock().unwrap().records.is_empty();
-            window.show_more(shown);
+            window.show_more(true);
             window.note(&tf!("This category could not load: {error}", error = e));
         }
     }

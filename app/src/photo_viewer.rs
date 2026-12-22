@@ -102,9 +102,10 @@ pub(super) fn show(ui: &Ui, modal: Option<Dialog>, step: i32, result: Result<Str
                 Some(mut open) if step != 0 => {
                     open.loading = false;
                     open.frame.set_title(&open.title);
-                    show_error(&open.frame, &error, &t("View photo"));
                     let frame = open.frame;
+                    // Before the message: a description arriving meanwhile must find the photo.
                     OPEN.with(|slot| *slot.borrow_mut() = Some(open));
+                    show_error(&frame, &error, &t("View photo"));
                     frame.set_focus();
                 }
                 previous => {

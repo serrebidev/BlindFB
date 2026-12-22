@@ -65,21 +65,25 @@ pub fn set(key: &str, default: &str, shortcut: Option<&str>) -> Result<(), Strin
 /// a partial save can never leave the key on both commands.
 pub fn set_many(changes: &[(&str, &str, Option<&str>)]) -> Result<(), String> {
     with_overrides(|map| {
+        let mut next = map.clone();
         for &(key, default, shortcut) in changes {
             let value = shortcut.unwrap_or("");
             if value == default {
-                map.remove(key);
+                next.remove(key);
             } else {
-                map.insert(key.to_owned(), value.to_owned());
+                next.insert(key.to_owned(), value.to_owned());
             }
         }
-        let mut lines: Vec<String> = map.iter().map(|(k, v)| format!("{k}={v}\n")).collect();
+        let mut lines: Vec<String> = next.iter().map(|(k, v)| format!("{k}={v}\n")).collect();
         lines.sort();
-        let path = path().ok_or_else(|| "no data folder".to_owned())?;
+        let path = path().ok_or_else(|| patois::t("could not find BlindFB's data folder"))?;
         if let Some(dir) = path.parent() {
             std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         }
-        std::fs::write(path, lines.concat()).map_err(|e| e.to_string())
+        std::fs::write(path, lines.concat()).map_err(|e| e.to_string())?;
+        // Only once saved: a failed save must not change the keys until the next start.
+        *map = next;
+        Ok(())
     })
 }
 
