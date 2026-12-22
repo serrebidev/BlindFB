@@ -4,6 +4,22 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.186 - 2026-12-22
+
+A full audit of the app for bugs. Fixed:
+
+- Chats: a message you were writing, and the files attached to it, no longer follow you into another person's chat in the main window. Each chat keeps its own draft. Load more puts older messages before the newer ones, a sent reply clears only the quote it used, and copying a shared link or post copies its words instead of Facebook's placeholder.
+- Text that starts with a dash, such as "-5 degrees", can be posted, commented, sent and searched for.
+- Lists: Back returns to the list you came from after a search or Unread chats. A new search starts at its first result. When Load more fails in a group or its categories, the row stays so you can try again, and posts no longer repeat after loading more. Saved, Events, Pages, Places, Pokes and Birthdays also have a Load more row.
+- Status messages such as "Archiving…" or "Joining…" are no longer replaced at once by "Working…".
+- Author profile, Author's posts and Message no longer look up a wrong name on rows that are not about a person, such as notifications and groups. BlindFB says there is no person or Page to open.
+- After you sign in with another account, its older notifications and chats are no longer all announced as new. A background refresh that fails no longer interrupts you with an error.
+- Opening a link inside a group post returns you to the group window when you close it, and posting from the group window reports the result there.
+- Show/hide also restores a minimized window. A shortcut can no longer be reset to one the show/hide hotkey uses, and a shortcut that could not be saved no longer looks changed.
+- Downloaded videos with long or non-English titles are saved and reported correctly. Signing in with cookies from recent Firefox versions reads their expiry dates correctly.
+- Error messages about comment identity, participation questions, reels and group management are now translated into Dutch, Estonian, French, Russian and Turkish.
+- Backend v0.1.5-blindfb.133.
+
 ## v0.7.185 - 2026-12-22
 
 - Fixed slow or empty lists on Windows. This started in 0.7.184: once your chats had been read, other sections could wait 5 extra seconds for each step, so notifications took over 20 seconds and friends, groups or chats could come back empty.
