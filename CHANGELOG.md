@@ -4,6 +4,15 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.185 - 2026-12-22
+
+- Fixed slow or empty lists on Windows. This started in 0.7.184: once your chats had been read, other sections could wait 5 extra seconds for each step, so notifications took over 20 seconds and friends, groups or chats could come back empty.
+- Notifications no longer start with a "See all" row. Facebook now also hides older notifications behind a button, which BlindFB presses for you, so the list is longer than the first few again.
+- Unread notifications are marked as unread again. Facebook changed how it shows them, and BlindFB had been reading them all as read.
+- Unlocking encrypted chats that are already open now says so, instead of reporting that the PIN screen could not be found.
+- The birthday messages are now translated into Dutch, Estonian, French, Russian and Turkish.
+- Backend v0.1.5-blindfb.133.
+
 ## v0.7.184 - 2026-12-22
 
 - BlindFB no longer keeps the computer busy in the background. Facebook pages it had set aside were supposed to sleep, but kept running and redrawing 60 times a second, for up to 15 minutes after BlindFB was closed. That could make a screen reader feel slow in every program. They now really sleep.

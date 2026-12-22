@@ -5140,6 +5140,14 @@ fn apply_done(ui: &Ui, done: Done) {
             append,
         } => {
             ui.state.borrow_mut().unlocking = false;
+            // A dialog, not the status bar: a screen reader does not announce that one.
+            if matches!(&done.result, Ok(text) if text.contains("nothing to unlock")) {
+                show_info(
+                    parent,
+                    t("Your encrypted chats are already open in BlindFB, so Messenger did not ask for your PIN. There is nothing to unlock. If older messages are missing from a chat, open Messenger on your phone to see them."),
+                    &t("Unlock encrypted chats"),
+                );
+            }
             match done.result {
                 Ok(text) if !args.is_empty() && current_list(ui, &view, request) => {
                     ui.latest_list.lock().unwrap().pending.insert(view.clone());
