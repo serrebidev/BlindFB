@@ -4,6 +4,12 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.184 - 2026-12-22
+
+- BlindFB no longer keeps the computer busy in the background. Facebook pages it had set aside were supposed to sleep, but kept running and redrawing 60 times a second, for up to 15 minutes after BlindFB was closed. That could make a screen reader feel slow in every program. They now really sleep.
+- Arrowing through posts and notifications no longer loads a whole Facebook page for each row you pause on briefly. A post's links are read once you have stayed on it for a second.
+- Backend v0.1.5-blindfb.132.
+
 ## v0.7.183 - 2026-12-21
 
 - Fix the Linux tray icon so it can be opened from the keyboard (Enter and the context menu now work, as with Telegram and Discord).

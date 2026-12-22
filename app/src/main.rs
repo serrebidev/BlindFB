@@ -282,6 +282,9 @@ const FRESH: Duration = Duration::from_secs(60);
 /// between and make Chats wait for them. Long enough for a held arrow key to
 /// run its course, short enough that a deliberate pick never feels late.
 const VIEW_REST: Duration = Duration::from_millis(400);
+
+/// How long the selection must rest on a post before its links are read.
+const LINKS_REST: Duration = Duration::from_millis(1000);
 /// How often alerts check Facebook while they are on. Each check opens two
 /// live pages, so this stays gentle; it never runs while alerts are off.
 const ALERT_EVERY: Duration = Duration::from_secs(120);
@@ -289,7 +292,7 @@ const ALERT_EVERY: Duration = Duration::from_secs(120);
 const ALERT_FIRST: Duration = Duration::from_secs(30);
 
 /// The section waiting out the Views-list debounce, once it has rested.
-fn rested_view(pending: Option<(View, Instant)>, rest: Duration) -> Option<View> {
+fn rested_view<T>(pending: Option<(T, Instant)>, rest: Duration) -> Option<T> {
     pending
         .filter(|(_, at)| at.elapsed() >= rest)
         .map(|(view, _)| view)
@@ -641,6 +644,9 @@ struct State {
     /// A selection whose details pane update is waiting out the debounce:
     /// arrowing fast should not rebuild the details and links per row.
     pending_details: Option<(usize, Instant)>,
+    /// A post whose links are wanted once the selection has stayed on it: reading
+    /// them loads the whole post page, which slowed the screen reader while arrowing.
+    pending_links: Option<(String, Instant)>,
     /// A section picked in the Views list whose read is waiting out the
     /// debounce: arrowing down the list passes over sections, and each one
     /// passed over used to start a read that the resting one waited behind.
@@ -1059,6 +1065,7 @@ fn run() {
         attachments: Vec::new(),
         reply_to: None,
         pending_details: None,
+        pending_links: None,
         cursor_describing: None,
         cursor_tried: HashSet::new(),
         pending_view: None,
@@ -1335,6 +1342,7 @@ fn run() {
             ui_tick.state.borrow_mut().pending_view = None;
             load_view(&ui_tick, view);
         }
+        read_rested_links(&ui_tick);
         check_alerts_when_due(&ui_tick);
     });
     timer.start(120, false);
@@ -2974,6 +2982,7 @@ fn offer_sign_in(ui: &Ui, tag: Tag) -> bool {
         state.cache.clear();
         state.history.clear();
         state.pending_details = None;
+        state.pending_links = None;
         state.reply_to = None;
         state.prefetched = false;
         state.background = None;
@@ -3991,7 +4000,11 @@ fn item_selected(ui: &Ui, sel: u32) {
     // list, which is real work per row and makes a screen reader
     // process a flood of changes while arrowing. The resting row
     // pays it once; rows passed over pay nothing.
-    ui.state.borrow_mut().pending_details = Some((sel as usize, Instant::now()));
+    {
+        let mut state = ui.state.borrow_mut();
+        state.pending_details = Some((sel as usize, Instant::now()));
+        state.pending_links = None;
+    }
     refresh_controls(ui);
     prepare_reels(ui);
     let ahead = {
@@ -4424,14 +4437,24 @@ fn show_details(ui: &Ui, index: usize) {
         if let Some(target) = reader_target {
             let mut state = ui.state.borrow_mut();
             if state.reading_post_links.is_none() && !state.post_links.contains_key(&target) {
-                state.reading_post_links = Some(target.clone());
-                let _ = ui.jobs.send(Job {
-                    task: Task::PostLinks(target.clone()),
-                    tag: Tag::PostLinks { target, account: state.account },
-                });
+                state.pending_links = Some((target, Instant::now()));
             }
         }
     }
+}
+
+fn read_rested_links(ui: &Ui) {
+    let mut state = ui.state.borrow_mut();
+    let Some(target) = rested_view(state.pending_links.clone(), LINKS_REST) else { return };
+    state.pending_links = None;
+    if state.view != state.records_view || state.reading_post_links.is_some() {
+        return;
+    }
+    state.reading_post_links = Some(target.clone());
+    let _ = ui.jobs.send(Job {
+        task: Task::PostLinks(target.clone()),
+        tag: Tag::PostLinks { target, account: state.account },
+    });
 }
 
 fn selected(ui: &Ui) -> Option<(usize, Record)> {
@@ -9027,7 +9050,7 @@ mod tests {
 
     #[test]
     fn a_section_is_read_once_the_views_selection_rests() {
-        assert_eq!(rested_view(None, VIEW_REST), None);
+        assert_eq!(rested_view::<View>(None, VIEW_REST), None);
         // the selection just moved: wait
         assert_eq!(
             rested_view(Some((View::Chats, Instant::now())), VIEW_REST),
