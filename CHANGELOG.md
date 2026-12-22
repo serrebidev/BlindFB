@@ -11,6 +11,9 @@ A full audit of the app for bugs. Fixed:
 - Chats: a message you were writing, and the files attached to it, no longer follow you into another person's chat in the main window. Each chat keeps its own draft. Load more puts older messages before the newer ones, a sent reply clears only the quote it used, and copying a shared link or post copies its words instead of Facebook's placeholder.
 - Text that starts with a dash, such as "-5 degrees", can be posted, commented, sent and searched for.
 - Lists: Back returns to the list you came from after a search or Unread chats. A new search starts at its first result. When Load more fails in a group or its categories, the row stays so you can try again, and posts no longer repeat after loading more. Saved, Events, Pages, Places, Pokes and Birthdays also have a Load more row.
+- Refreshing a post's comments or Marketplace keeps the cursor on the same comment or listing, instead of moving it to the first comment or to another listing with the same title. "Load more" no longer stays on "loading…" when you refresh while it works.
+- After you delete a post, join or create a group, or archive a chat, a list that was already loading no longer brings the old rows back. Joining a group while Groups is open shows it there.
+- Unlocking encrypted chats from Unread chats keeps showing only unread chats, and the Attachments button no longer keeps the count from the account you signed out of.
 - Status messages such as "Archiving…" or "Joining…" are no longer replaced at once by "Working…".
 - Author profile, Author's posts and Message no longer look up a wrong name on rows that are not about a person, such as notifications and groups. BlindFB says there is no person or Page to open.
 - After you sign in with another account, its older notifications and chats are no longer all announced as new. A background refresh that fails no longer interrupts you with an error.

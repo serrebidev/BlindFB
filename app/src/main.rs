@@ -734,6 +734,13 @@ impl ListRequests {
         true
     }
 
+    /// Drop the read under way for `view`: its answer is already out of date.
+    fn forget(&mut self, view: &View) {
+        self.latest.remove(view);
+        self.pending.remove(view);
+        self.background.remove(view);
+    }
+
     fn invalidate(&mut self) {
         self.generation = self.generation.wrapping_add(1);
         self.latest.clear();
@@ -3023,6 +3030,7 @@ fn offer_sign_in(ui: &Ui, tag: Tag) -> bool {
     ui.items.clear();
     set_details(ui, "", None);
     ui.compose_box.clear();
+    refresh_attachment_count(ui);
     match sign {
         Some(SignIn::Install(kind)) => {
             ui.status(&tf!("Installing {browser}…", browser = kind.name()));
@@ -3131,6 +3139,16 @@ fn refresh(ui: &Ui) {
                 load_args(ui, view, args);
             }
         }
+    }
+}
+
+/// An action changed what `view` holds: forget its rows and any read already
+/// under way, which can still hold the old ones, and reload it if it is showing.
+fn list_changed(ui: &Ui, view: &View) {
+    ui.state.borrow_mut().cache.remove(view);
+    ui.latest_list.lock().unwrap().forget(view);
+    if ui.state.borrow().view == *view {
+        refresh(ui);
     }
 }
 
@@ -3703,7 +3721,7 @@ fn post_target<'a>(view: &View, record: &'a Record) -> Option<&'a str> {
         // for posts, a full URL for photos and videos, and neither for the
         // kinds other actions handle (profiles, groups, listings).
         let value = record.field(1).trim();
-        if value.is_empty() {
+        if !search_row_openable(record) {
             return None;
         }
         return match record.field(3) {
@@ -3738,9 +3756,13 @@ fn post_target<'a>(view: &View, record: &'a Record) -> Option<&'a str> {
 }
 
 fn record_key(view: &View, record: &Record) -> String {
+    if matches!(view, View::CommentsOf(_)) && record.fields.len() >= 5 {
+        // Every comment row starts with "c", and its age changes between reads.
+        return format!("{}\t{}", record.field(2), record.fields[4..].join("\t"));
+    }
     post_target(view, record)
         .unwrap_or_else(|| match view {
-            View::Friends | View::FriendsOf(_) | View::Groups | View::Events | View::Pages | View::Places => {
+            View::Marketplace | View::Friends | View::FriendsOf(_) | View::Groups | View::Events | View::Pages | View::Places => {
                 record.field(1)
             }
             View::Feed
@@ -3750,7 +3772,8 @@ fn record_key(view: &View, record: &Record) -> String {
             | View::PostsOf(_)
             | View::GroupPosts(_)
             | View::Saved
-            | View::SearchResults => &record.raw,
+            | View::SearchResults
+            | View::ProfileOf(_) => &record.raw,
             View::ChatWith(..) if !record.field(1).is_empty() => record.field(1),
             _ => record.field(0),
         })
@@ -4932,7 +4955,8 @@ fn apply_done(ui: &Ui, done: Done) {
             if !ui.latest_list.lock().unwrap().finish(&view, request) {
                 return;
             }
-            if append && current {
+            // A refresh can replace the batch that marked the row as loading.
+            if current {
                 label_more_row(ui, &view, false);
             }
             let result = match prepared {
@@ -5402,10 +5426,7 @@ fn apply_done(ui: &Ui, done: Done) {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
                 ui.status(&t("Done"));
-                ui.state.borrow_mut().cache.remove(&View::MyPosts);
-                if ui.state.borrow().view == View::MyPosts {
-                    load_view(ui, View::MyPosts);
-                }
+                list_changed(ui, &View::MyPosts);
             }
             Err(e) => {
                 ui.status(&t("Error"));
@@ -5537,9 +5558,9 @@ fn apply_done(ui: &Ui, done: Done) {
                 if text.starts_with("questions\t") {
                     answer_group_questions(ui, parent, &group, &text);
                 } else {
-                    ui.state.borrow_mut().cache.remove(&View::Groups);
                     set_details(ui, &text, None);
                     ui.status(&t("Done"));
+                    list_changed(ui, &View::Groups);
                 }
             }
             Err(e) => {
@@ -5550,14 +5571,11 @@ fn apply_done(ui: &Ui, done: Done) {
         Tag::GroupCreated(name) => match done.result {
             Ok(output) => match blindfb_core::fb::parse_created_group(&output) {
                 Ok(url) => {
-                    ui.state.borrow_mut().cache.remove(&View::Groups);
                     let message = tf!("Created group {name}.", name = name);
                     set_details(ui, &format!("{message}\n{url}"), None);
                     ui.status(&message);
                     alert_done(&message);
-                    if ui.state.borrow().view == View::Groups {
-                        load_view(ui, View::Groups);
-                    }
+                    list_changed(ui, &View::Groups);
                 }
                 Err(error) => {
                     ui.status(&t("Group creation could not be confirmed."));
@@ -5608,11 +5626,7 @@ fn apply_done(ui: &Ui, done: Done) {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
                 ui.status(&t("Done"));
-                ui.state.borrow_mut().cache.remove(&View::Pokes);
-                let view = ui.state.borrow().view.clone();
-                if matches!(view, View::Pokes) {
-                    load_view(ui, view);
-                }
+                list_changed(ui, &View::Pokes);
             }
             Err(e) => {
                 ui.status(&t("Error"));
@@ -5623,11 +5637,7 @@ fn apply_done(ui: &Ui, done: Done) {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
                 ui.status(&t("Done"));
-                ui.state.borrow_mut().cache.remove(&View::Birthdays);
-                let view = ui.state.borrow().view.clone();
-                if matches!(view, View::Birthdays) {
-                    load_view(ui, view);
-                }
+                list_changed(ui, &View::Birthdays);
             }
             Err(e) => {
                 ui.status(&t("Error"));
@@ -5638,15 +5648,8 @@ fn apply_done(ui: &Ui, done: Done) {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
                 ui.status(&t("Done"));
-                {
-                    let mut state = ui.state.borrow_mut();
-                    state.cache.remove(&View::Chats);
-                    state.cache.remove(&View::ArchivedChats);
-                    state.cache.remove(&View::ActiveChats);
-                }
-                let view = ui.state.borrow().view.clone();
-                if matches!(view, View::Chats | View::ArchivedChats | View::ActiveChats) {
-                    load_view(ui, view);
+                for view in [View::Chats, View::ArchivedChats, View::ActiveChats] {
+                    list_changed(ui, &view);
                 }
             }
             Err(e) => {
@@ -5658,10 +5661,7 @@ fn apply_done(ui: &Ui, done: Done) {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
                 ui.status(&t("Done"));
-                ui.state.borrow_mut().cache.remove(&View::Groups);
-                if ui.state.borrow().view == View::Groups {
-                    load_view(ui, View::Groups);
-                }
+                list_changed(ui, &View::Groups);
             }
             Err(e) => {
                 ui.status(&t("Error"));
@@ -5941,7 +5941,8 @@ fn unlock_messenger(ui: &Ui, retry: Option<RetryList>) {
     // hint in a status bar a screen reader does not announce.
     let retry = retry.unwrap_or_else(|| {
         let view = ui.state.borrow().view.clone();
-        let args = default_args(&view).unwrap_or_default();
+        let previous = ui.state.borrow().last_args.clone();
+        let args = refresh_args(&view, &previous).unwrap_or_default();
         let request = if args.is_empty() {
             0
         } else {
@@ -7295,11 +7296,7 @@ fn handle_menu(ui: &Ui, id: i32) {
         ID_LISTING_MESSAGE => listing_message_selected(ui),
         ID_LISTING_OPEN => {
             if let Some((_, record)) = selected(ui) {
-                let url = record.field(1).to_owned();
-                if url.starts_with("http") {
-                    open_url(&url);
-                    ui.status(&t("Opened the listing in your browser."));
-                }
+                open_search_result(ui, &record);
             }
         }
         ID_SEARCH => search_dialog(ui),
@@ -8004,7 +8001,8 @@ fn new_post(ui: &Ui, with_media: bool) {
 /// video, event, place, listing).
 fn open_search_result(ui: &Ui, record: &Record) {
     let kind = record.field(3);
-    let target = record.field(1).to_owned();
+    // "-" stands for no link.
+    let target = if search_row_openable(record) { record.field(1).to_owned() } else { String::new() };
     match kind {
         "profile" | "page" => profile_selected(ui),
         "group" => group_dialog::open(ui, record),
@@ -9800,6 +9798,36 @@ mod tests {
         ];
         let merged = merge_records(&View::Chats, old, new);
         assert_eq!(merged.len(), 2);
+    }
+
+    #[test]
+    fn the_cursor_is_remembered_by_the_row_it_is_on() {
+        let comments = View::CommentsOf("post".to_owned());
+        let rows = |raw: &str| parse_for(&comments, raw).unwrap().0;
+        let old = rows("c\tAnn\t1h\tHi\nc\tBob\t1h\tHello");
+        assert_ne!(record_key(&comments, &old[0]), record_key(&comments, &old[1]));
+        // Its age moves on between reads; the comment is the same one.
+        assert_eq!(record_key(&comments, &old[1]), record_key(&comments, &rows("c\tBob\t2h\tHello")[0]));
+        let listings = parse_records("Bike\tl1\t$5\tlisting\nBike\tl2\t$9\tlisting");
+        assert_eq!(record_key(&View::Marketplace, &listings[1]), "l2");
+    }
+
+    #[test]
+    fn a_read_from_before_a_change_is_no_longer_current() {
+        let mut requests = ListRequests::default();
+        let old = requests.begin(&View::MyPosts);
+        requests.forget(&View::MyPosts);
+        assert!(!requests.finish(&View::MyPosts, old));
+        let new = requests.begin(&View::MyPosts);
+        assert!(!requests.current(&View::MyPosts, old));
+        assert!(requests.finish(&View::MyPosts, new));
+    }
+
+    #[test]
+    fn a_search_row_without_a_link_is_not_a_post_to_act_on() {
+        let rows = parse_records("Ann\t-\t\tpost\nBob\tp1234\t\tpost");
+        assert_eq!(post_target(&View::SearchResults, &rows[0]), None);
+        assert_eq!(post_target(&View::SearchResults, &rows[1]), Some("p1234"));
     }
 
     #[test]
