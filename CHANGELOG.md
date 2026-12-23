@@ -30,6 +30,7 @@ A second full audit of the app for bugs. Fixed:
 - Long lists of photos, videos, files, events, albums and reels are no longer lost when they take more than two and a half minutes.
 - A page no longer freezes when Facebook asks "Leave site?" after a busy moment.
 - The Windows installer also speaks Dutch and Turkish.
+- The cookie library is updated to 0.18.4, which fixes a security problem.
 - Backend v0.1.5-blindfb.134.
 
 ## v0.7.186 - 2026-12-22
