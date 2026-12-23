@@ -22,7 +22,15 @@ A second full audit of the app for bugs. Fixed:
 - A reel that took long to fail is no longer tried again at once.
 - Downloaded videos always go to your own Downloads folder on Windows, also when another program has set a different home folder.
 - The daily update check works again after the computer's clock was wrong.
-- Backend v0.1.5-blindfb.133.
+- Posts and Marketplace listings can have videos larger than about 75 MB. These always failed before. WebM, MKV, AVI, M4V and HEIC files are no longer sent as if they were JPEG photos.
+- Friend requests go only to the person whose profile you chose. On a profile without an Add friend button, the request could go to a suggested person further down the page.
+- A message is refused when its target is a post, a photo or a group instead of a chat or a person. It could have gone to another chat.
+- Deleting or archiving a chat presses the confirmation that is on screen. Facebook sometimes left an older, closed window in the page, and the chat stayed.
+- A news feed that is still loading after a minute says so, instead of showing an empty list.
+- Long lists of photos, videos, files, events, albums and reels are no longer lost when they take more than two and a half minutes.
+- A page no longer freezes when Facebook asks "Leave site?" after a busy moment.
+- The Windows installer also speaks Dutch and Turkish.
+- Backend v0.1.5-blindfb.134.
 
 ## v0.7.186 - 2026-12-22
 
