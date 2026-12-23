@@ -15,6 +15,6 @@ lto = "thin"
 # ntfs 0.4.0 on crates.io pulls binrw code rejected by newer Rust compilers.
 ntfs = { git = "https://github.com/ColinFinck/ntfs", rev = "47ae0168f6c607208b27c61ed89b4ffac9a3c99a" }
 # ship-shape fork: Forgejo API base URL, GitHub fallback source, sturdier Windows zip install (upstream: accessware/ship-shape).
-ship-shape = { git = "https://git.serrebiradio.com/serrebi/ship-shape", rev = "6dd1acb3df332b5bf3394db3eaaeda5e2f05cc8f" }
+ship-shape = { git = "https://github.com/serrebidev/ship-shape", rev = "6dd1acb3df332b5bf3394db3eaaeda5e2f05cc8f" }
 # Use diskutil to create disk images on macOS 27 (upstream: accessware/shipfitter).
-shipfitter = { git = "https://git.serrebiradio.com/serrebi/shipfitter", rev = "1f066041c99da09cfe1626733c0c41c8352832af" }
+shipfitter = { git = "https://github.com/serrebidev/shipfitter", rev = "1f066041c99da09cfe1626733c0c41c8352832af" }

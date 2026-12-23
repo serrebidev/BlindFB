@@ -757,7 +757,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -862,7 +862,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -2536,7 +2536,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -2593,7 +2593,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -2789,7 +2789,7 @@ dependencies = [
 [[package]]
 name = "ship-shape"
 version = "0.6.0"
-source = "git+https://git.serrebiradio.com/serrebi/ship-shape?rev=6dd1acb3df332b5bf3394db3eaaeda5e2f05cc8f#6dd1acb3df332b5bf3394db3eaaeda5e2f05cc8f"
+source = "git+https://github.com/serrebidev/ship-shape?rev=6dd1acb3df332b5bf3394db3eaaeda5e2f05cc8f#6dd1acb3df332b5bf3394db3eaaeda5e2f05cc8f"
 dependencies = [
  "homeport",
  "minisign-verify",
@@ -2806,7 +2806,7 @@ dependencies = [
 [[package]]
 name = "shipfitter"
 version = "0.2.5"
-source = "git+https://git.serrebiradio.com/serrebi/shipfitter?rev=1f066041c99da09cfe1626733c0c41c8352832af#1f066041c99da09cfe1626733c0c41c8352832af"
+source = "git+https://github.com/serrebidev/shipfitter?rev=1f066041c99da09cfe1626733c0c41c8352832af#1f066041c99da09cfe1626733c0c41c8352832af"
 dependencies = [
  "embed-manifest",
  "flate2",
@@ -2988,7 +2988,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -3525,7 +3525,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.48.0",
 ]
 
 [[package]]
