@@ -479,9 +479,9 @@ fn session_cookie_file(fb: &Fb, page: &str) -> Result<CookieFile, String> {
 /// user's Downloads folder, so the files stay theirs even if Facebook
 /// removes the post.
 pub fn download_dir() -> Option<PathBuf> {
-    let home = std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("USERPROFILE").map(PathBuf::from))?;
+    // Git and other Unix tools can set HOME on Windows, to a folder that is not the user's own.
+    let names = if cfg!(windows) { ["USERPROFILE", "HOME"] } else { ["HOME", "USERPROFILE"] };
+    let home = names.into_iter().find_map(std::env::var_os).map(PathBuf::from)?;
     Some(home.join("Downloads").join("BlindFB"))
 }
 

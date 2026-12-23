@@ -44,7 +44,6 @@ mod update;
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
@@ -54,7 +53,7 @@ use std::time::{Duration, Instant};
 use blindfb_core::alerts;
 use blindfb_core::browsers::{self, Browser, BrowserKind};
 use blindfb_core::fb::{
-    active_chats_args, archive_args, archived_chats_args, birthday_wish_args, birthdays_args, chats_args, comment_args, delete_args, deletechat_args,
+    active_chats_args, archive_args, archived_chats_args, birthday_wish_args, birthdays_args, chat_preview_status, chats_args, comment_args, delete_args, deletechat_args,
     events_args, facebook_share_url, feed_args,
     follow_args, friend_add_args, friends_args, group_apply_args, group_invite_args, group_join_args,
     group_leave_args,
@@ -376,7 +375,7 @@ impl View {
 
 enum Tag {
     Post,
-    GroupPost(String),
+    GroupPost { name: String, url: String },
     GroupCreated(String),
     GroupInvited { group: String },
     GroupPhotos(u64),
@@ -398,6 +397,7 @@ enum Tag {
     /// A post deletion finished: drop the cached My posts list so the
     /// deleted row does not linger in it (issue #75).
     PostDeleted,
+    GroupApplied,
     /// The given post left the saved items: drop its row from Saved.
     Unsaved(String),
     /// An image description finished for the given photo viewer.
@@ -408,7 +408,7 @@ enum Tag {
     /// A description the user asked for in a post list or the reader:
     /// the same pipeline as the automatic one, but the answer is shown
     /// (and a failure says why) instead of staying silent.
-    DescribePost { target: String, reader: Option<u64> },
+    DescribePost { target: String, reader: Option<u64>, account: u64 },
     /// The row under the cursor was described automatically (see `describe_under_cursor`).
     CursorDescribed { target: String, account: u64 },
     PostLinks { target: String, account: u64 },
@@ -420,8 +420,8 @@ enum Tag {
         post: String,
     },
     DebugReport,
-    AlertNotifications,
-    AlertChats,
+    AlertNotifications(u64),
+    AlertChats(u64),
     /// A group join finished: its output decides whether membership
     /// questions need answers (the output starts with a questions line).
     GroupJoin {
@@ -449,6 +449,7 @@ enum Tag {
     /// in that window, not the main one (issue #83).
     ChatReacted(u64),
     UnlockRetry {
+        account: u64,
         view: View,
         request: u64,
         args: Vec<String>,
@@ -638,7 +639,7 @@ struct State {
     unlocking: bool,
     records: Vec<Record>,
     attachments: Vec<String>,
-    /// (Text, --nth) of the message the next send replies to (quotes),
+    /// The ID of the message the next send replies to (quotes),
     /// from the message context menu's Reply.
     reply_to: Option<String>,
     /// Unsent text and files of the chats left meanwhile, so opening another
@@ -1127,6 +1128,7 @@ fn run() {
         chat_window: Arc::new(Mutex::new(None)),
         latest_list,
     };
+    refresh_controls(&ui);
 
     // First-run setup: check the backend status. If the backend is missing
     // entirely, the SetupStatus result sends the installer; if it is there
@@ -1579,8 +1581,8 @@ fn spawn_worker(
             let read = matches!(
                 job.tag,
                 Tag::List { .. }
-                    | Tag::AlertNotifications
-                    | Tag::AlertChats
+                    | Tag::AlertNotifications(_)
+                    | Tag::AlertChats(_)
                     | Tag::GroupPosts(_)
                     | Tag::GroupMembers(_)
                     | Tag::GroupPhotos(_)
@@ -1606,7 +1608,7 @@ fn spawn_worker(
                                 requests.lock().unwrap().background.contains(view)
                             }
                             // Nobody is waiting on an alert check.
-                            Tag::AlertNotifications | Tag::AlertChats => true,
+                            Tag::AlertNotifications(_) | Tag::AlertChats(_) => true,
                             _ => false,
                         });
                         if let Tag::List { view, request, .. } = &tag {
@@ -2443,13 +2445,14 @@ fn check_alerts_when_due(ui: &Ui) {
     if !alerts::any_enabled() {
         return;
     }
+    let account = ui.state.borrow().account;
     let _ = ui.jobs.send(Job {
         task: Task::Fb(notifs_args(PAGE), None),
-        tag: Tag::AlertNotifications,
+        tag: Tag::AlertNotifications(account),
     });
     let _ = ui.jobs.send(Job {
         task: Task::Fb(chats_args(PAGE, true), None),
-        tag: Tag::AlertChats,
+        tag: Tag::AlertChats(account),
     });
 }
 
@@ -2626,6 +2629,8 @@ fn activate_view(ui: &Ui, view: &View) {
     ui.latest_list.lock().unwrap().activate(&state.view, view);
     let clear = state.records_view != *view;
     if clear {
+        state.pending_details = None;
+        state.pending_links = None;
         // Remember the outgoing list's cursor before its records and the
         // list selection are cleared: show_records runs only once the
         // next list has loaded, when both are already gone, so the save
@@ -2658,6 +2663,10 @@ fn activate_view(ui: &Ui, view: &View) {
         state.attachments = files;
         text
     });
+    let changed = state.view != *view;
+    if changed {
+        state.last_args.clear();
+    }
     state.view = view.clone();
     drop(state);
     if let Some(text) = draft {
@@ -2667,6 +2676,9 @@ fn activate_view(ui: &Ui, view: &View) {
     if clear {
         ui.items.clear();
         set_details(ui, "", None);
+    }
+    if changed {
+        refresh_controls(ui);
     }
 }
 
@@ -2754,7 +2766,9 @@ fn load_view(ui: &Ui, view: View) {
         .map(|(_, _, args)| {
             // A stale section reloads fresh, not from its old scan.
             let mut args = args.clone();
-            args.retain(|arg| arg != "--continue");
+            if args.first().is_some_and(|cmd| cmd == "posts") {
+                args.retain(|arg| arg != "--continue");
+            }
             args
         })
         .or_else(|| default_args(&view))
@@ -2869,7 +2883,7 @@ fn cacheable(view: &View, args: &[String]) -> bool {
             // cache is the only way Back can restore the results; without
             // it Back landed on an empty list (issue #24).
             | View::SearchResults
-    ) && !args.iter().any(|a| a == "--unread")
+    ) && !(*view == View::Chats && args.iter().any(|a| a == "--unread"))
 }
 
 fn default_args(view: &View) -> Option<Vec<String>> {
@@ -2971,11 +2985,18 @@ fn choose_sign_in(ui: &Ui) -> Option<SignIn> {
 /// Present the sign-in choice and start what the user picked. Returns
 /// whether a job was sent (setup callers load the feed when it was not).
 fn offer_sign_in(ui: &Ui, tag: Tag) -> bool {
-    let sign = choose_sign_in(ui);
-    if sign.is_none() {
+    let Some(sign) = choose_sign_in(ui) else {
         return false;
+    };
+    if let SignIn::Install(kind) = sign {
+        ui.status(&tf!("Installing {browser}…", browser = kind.name()));
+        let _ = ui.jobs.send(Job {
+            task: Task::InstallBrowser(kind),
+            tag: Tag::BrowserInstalled,
+        });
+        return true;
     }
-    if let Some(SignIn::Browser(browser)) = &sign {
+    if let SignIn::Browser(browser) = &sign {
         // An open Chromium browser cannot be switched over to share its
         // session (it shows a blank tab instead of its inspect page).
         let must_close = match browsers::must_close_first(browser) {
@@ -3003,6 +3024,11 @@ fn offer_sign_in(ui: &Ui, tag: Tag) -> bool {
     {
         let mut state = ui.state.borrow_mut();
         state.account = state.account.wrapping_add(1);
+        state.descriptions.clear();
+        state.cursor_describing = None;
+        state.cursor_tried.clear();
+        state.alert_notifications = Default::default();
+        state.alert_chats = Default::default();
         state.post_links.clear();
         state.reading_post_links = None;
         state.reel_cache = reel_cache::ReelCache::default();
@@ -3031,25 +3057,13 @@ fn offer_sign_in(ui: &Ui, tag: Tag) -> bool {
     set_details(ui, "", None);
     ui.compose_box.clear();
     refresh_attachment_count(ui);
-    match sign {
-        Some(SignIn::Install(kind)) => {
-            ui.status(&tf!("Installing {browser}…", browser = kind.name()));
-            let _ = ui.jobs.send(Job {
-                task: Task::InstallBrowser(kind),
-                tag: Tag::BrowserInstalled,
-            });
-            true
-        }
-        Some(sign) => {
-            ui.send(Job {
-                task: Task::LoginFlow(sign),
-                tag,
-            });
-            ui.status(&t("Signing in through your browser…"));
-            true
-        }
-        None => false,
-    }
+    refresh_controls(ui);
+    ui.send(Job {
+        task: Task::LoginFlow(sign),
+        tag,
+    });
+    ui.status(&t("Signing in through your browser…"));
+    true
 }
 
 /// Menu entry point for the same guided sign-in.
@@ -3154,7 +3168,7 @@ fn list_changed(ui: &Ui, view: &View) {
 
 fn refresh_args(view: &View, previous: &[String]) -> Option<Vec<String>> {
     if *view == View::SearchResults {
-        (!previous.is_empty()).then(|| previous.to_vec())
+        previous.first().is_some_and(|cmd| cmd == "search").then(|| previous.to_vec())
     } else if *view == View::Chats {
         // Unread-only chats share View::Chats (the menu loads them with
         // --unread), so rebuilding from defaults dropped the filter and
@@ -3351,23 +3365,7 @@ fn send_ahead(ui: &Ui, view: View, args: Vec<String>) {
 fn merge_records(view: &View, mut existing: Vec<Record>, incoming: Vec<Record>) -> Vec<Record> {
     // Rows without a ref share the placeholder ("-" or empty); keying on it
     // would collapse every ref-less row into the first one on Load more.
-    let id_or_raw = |value: &str, record: &Record| {
-        if value.is_empty() || value == "-" {
-            record.raw.clone()
-        } else {
-            value.to_owned()
-        }
-    };
-    let key = |record: &Record| match view {
-        View::Friends | View::FriendsOf(_) | View::Groups | View::Events | View::Pages | View::Places => {
-            id_or_raw(record.field(1), record)
-        }
-        View::Chats | View::ArchivedChats | View::ActiveChats => id_or_raw(record.field(0), record),
-        View::Notifications => format!("{}\t{}", record.field(2), record.field(3)),
-        _ => post_target(view, record)
-            .map(str::to_owned)
-            .unwrap_or_else(|| record.raw.clone()),
-    };
+    let key = |record: &Record| record_key(view, record);
     let mut seen: HashSet<String> = existing.iter().map(&key).collect();
     let feed = matches!(
         view,
@@ -3391,20 +3389,6 @@ fn merge_records(view: &View, mut existing: Vec<Record>, incoming: Vec<Record>) 
 
 /// A row's list label, marked when the row has no link to open. Without the
 /// marker the only way to find out is pressing Enter and getting a dialog.
-/// A chat record's preview and activity status. Backend .97 appends the
-/// status (Facebook's own text: "Active now", "Active 5m ago") as a sixth
-/// field; older backends end at the preview and the status reads empty.
-fn chat_preview_status(record: &Record) -> (String, &str) {
-    if record.fields.len() >= 6 {
-        (
-            record.fields[4..record.fields.len() - 1].join(" "),
-            record.field(record.fields.len() - 1),
-        )
-    } else {
-        (record.fields[4..].join(" "), "")
-    }
-}
-
 fn list_label(view: &View, record: &Record) -> String {
     let label = display_for(view, record);
     let has_posts = matches!(
@@ -3760,9 +3744,13 @@ fn record_key(view: &View, record: &Record) -> String {
         // Every comment row starts with "c", and its age changes between reads.
         return format!("{}\t{}", record.field(2), record.fields[4..].join("\t"));
     }
-    post_target(view, record)
+    if *view == View::Notifications {
+        return format!("{}\t{}", record.field(2), record.field(3));
+    }
+    let key = post_target(view, record)
         .unwrap_or_else(|| match view {
-            View::Marketplace | View::Friends | View::FriendsOf(_) | View::Groups | View::Events | View::Pages | View::Places => {
+            View::Marketplace | View::Friends | View::FriendsOf(_) | View::Groups
+            | View::Events | View::Pages | View::Places | View::Pokes | View::Birthdays => {
                 record.field(1)
             }
             View::Feed
@@ -3776,8 +3764,12 @@ fn record_key(view: &View, record: &Record) -> String {
             | View::ProfileOf(_) => &record.raw,
             View::ChatWith(..) if !record.field(1).is_empty() => record.field(1),
             _ => record.field(0),
-        })
-        .to_owned()
+        });
+    if key.is_empty() || key == "-" {
+        record.raw.clone()
+    } else {
+        key.to_owned()
+    }
 }
 
 /// The identity of the record at `selected`, for selection memory: a row
@@ -4419,7 +4411,7 @@ fn describe_under_cursor(ui: &Ui) {
 fn request_description(ui: &Ui, target: String, reader: Option<u64>) {
     let _ = ui.jobs.send(Job {
         task: Task::DescribePost { target: target.clone(), cursor: false },
-        tag: Tag::DescribePost { target, reader },
+        tag: Tag::DescribePost { target, reader, account: ui.state.borrow().account },
     });
 }
 
@@ -4665,7 +4657,8 @@ fn show_records(ui: &Ui, view: &View, mut records: Vec<Record>, body: Option<Str
                 state.selection_memory.insert(outgoing, key.clone());
             }
         }
-        let remembered = if state.records_view != *view {
+        // Back can return before the intervening view has produced any rows.
+        let remembered = if state.records_view != *view || state.records.is_empty() {
             state.selection_memory.get(view).cloned()
         } else {
             None
@@ -4769,20 +4762,22 @@ fn refresh_controls(ui: &Ui) {
             view,
             View::Notifications | View::Friends | View::FriendsOf(_) | View::Chats | View::ArchivedChats | View::ActiveChats | View::Groups | View::Events | View::Pages | View::Places | View::Marketplace | View::Pokes | View::Birthdays | View::ProfileOf(_)
         );
-    let person = selected(ui).is_some_and(|(_, record)| names_person(&view, &record));
+    let row = selected(ui);
+    let person = row.as_ref().is_some_and(|(_, record)| names_person(&view, record));
+    let post = post_list && row.as_ref().is_some_and(|(_, record)| post_target(&view, record).is_some());
     ui.open_btn.enable(has && openable);
-    ui.react_btn.enable(has && post_list);
-    let reaction = selected(ui).and_then(|(_, record)| record.reaction);
+    ui.react_btn.enable(post);
+    let reaction = row.and_then(|(_, record)| record.reaction);
     let label = blindfb_core::fb::reaction_button_label(reaction.as_deref());
     if ui.react_btn.get_label() != label {
         ui.react_btn.set_label(&label);
         ui.react_btn.set_name(&label);
     }
-    ui.comment_btn.enable(has && post_list);
+    ui.comment_btn.enable(post);
     ui.profile_btn.enable(person && (people || comments));
     ui.posts_btn.enable(person && people);
     ui.message_btn.enable(person && (people || comments));
-    ui.delete_btn.enable(has && matches!(view, View::MyPosts));
+    ui.delete_btn.enable(post && matches!(view, View::MyPosts));
     ui.compose_box.set_editable(in_chat);
     ui.attach_btn.enable(in_chat);
     ui.attachments_btn.enable(in_chat);
@@ -5192,11 +5187,13 @@ fn apply_done(ui: &Ui, done: Done) {
         ),
         Tag::Silent => {}
         Tag::UnlockRetry {
+            account,
             view,
             request,
             args,
             append,
         } => {
+            if ui.state.borrow().account != account { return; }
             ui.state.borrow_mut().unlocking = false;
             // A dialog, not the status bar: a screen reader does not announce that one.
             if matches!(&done.result, Ok(text) if text.contains("nothing to unlock")) {
@@ -5243,11 +5240,13 @@ fn apply_done(ui: &Ui, done: Done) {
                 }
             }
         }
-        Tag::AlertNotifications => {
+        Tag::AlertNotifications(account) => {
+            if ui.state.borrow().account != account { return; }
             let items = done.result.and_then(|output| alerts::notifications(&output));
             alert_on_new(ui, items, |state| &mut state.alert_notifications);
         }
-        Tag::AlertChats => {
+        Tag::AlertChats(account) => {
+            if ui.state.borrow().account != account { return; }
             let items = done.result.map(|output| alerts::chats(&output));
             alert_on_new(ui, items, |state| &mut state.alert_chats);
         }
@@ -5365,21 +5364,25 @@ fn apply_done(ui: &Ui, done: Done) {
                 show_error(parent, &e, &t("Debug report"));
             }
         },
-        tag @ (Tag::Post | Tag::GroupPost(_)) => match done.result {
+        tag @ (Tag::Post | Tag::GroupPost { .. }) => match done.result {
             Ok(text) => {
                 let message = match &tag {
-                    Tag::GroupPost(group) => blindfb_core::fb::group_post_done_message(&text, group),
+                    Tag::GroupPost { name: group, .. } => blindfb_core::fb::group_post_done_message(&text, group),
                     _ => post_done_message(&text),
                 };
                 set_details(ui, &message, None);
                 ui.status(&message);
                 group_dialog::note(ui, &message);
                 alert_done(&message);
+                match tag {
+                    Tag::GroupPost { url, .. } => list_changed(ui, &View::GroupPosts(url)),
+                    _ => list_changed(ui, &View::MyPosts),
+                }
             }
             Err(e) => {
                 ui.status(&t("Error"));
                 let warning = match &tag {
-                    Tag::GroupPost(group) => blindfb_core::fb::group_post_unconfirmed_message(&e, group),
+                    Tag::GroupPost { name: group, .. } => blindfb_core::fb::group_post_unconfirmed_message(&e, group),
                     _ => post_unconfirmed_message(&e),
                 };
                 match warning {
@@ -5412,10 +5415,13 @@ fn apply_done(ui: &Ui, done: Done) {
                 }
             }
         }
-        Tag::Text => match done.result {
+        tag @ (Tag::Text | Tag::GroupApplied) => match done.result {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
                 ui.status(&t("Done"));
+                if matches!(tag, Tag::GroupApplied) {
+                    list_changed(ui, &View::Groups);
+                }
             }
             Err(e) => {
                 ui.status(&t("Error"));
@@ -5437,6 +5443,8 @@ fn apply_done(ui: &Ui, done: Done) {
             Ok(_) => {
                 // Drop the row here: Facebook's saved page keeps listing the item for a few
                 // seconds after Unsave, so reloading Saved brought it back (live 2026-12-07).
+                ui.latest_list.lock().unwrap().forget(&View::Saved);
+                label_more_row(ui, &View::Saved, false);
                 let gone = |rows: &mut Vec<Record>| {
                     rows.retain(|row| post_target(&View::Saved, row) != Some(post.as_str()))
                 };
@@ -5488,11 +5496,9 @@ fn apply_done(ui: &Ui, done: Done) {
         Tag::CursorDescribed { target, account } => {
             {
                 let mut state = ui.state.borrow_mut();
+                if state.account != account { return; }
                 state.cursor_describing = None;
                 state.cursor_tried.insert(target.clone());
-            }
-            if ui.state.borrow().account != account {
-                return;
             }
             // No photo, or it failed: the background pass still comes to it; go on to
             // the cursor's next row either way.
@@ -5501,7 +5507,8 @@ fn apply_done(ui: &Ui, done: Done) {
             }
             describe_under_cursor(ui);
         }
-        Tag::DescribePost { target, reader } => {
+        Tag::DescribePost { target, reader, account } => {
+            if ui.state.borrow().account != account { return; }
             // The user asked, so the answer is
             // spoken — the description in its dialog (and on the row),
             // a plain word when the post has no photo, the error when
@@ -5698,7 +5705,7 @@ fn apply_done(ui: &Ui, done: Done) {
                     {
                         // A reply picked after Send belongs to the next message.
                         let mut state = ui.state.borrow_mut();
-                        if state.reply_to == submitted.reply_to {
+                        if current && state.reply_to == submitted.reply_to {
                             state.reply_to = None;
                         }
                     }
@@ -5914,9 +5921,20 @@ fn needs_messenger_unlock(error: &str) -> bool {
         || error.contains("messenger is locked")
 }
 
+fn unlock_reload_args(view: &View, previous: &[String]) -> Option<Vec<String>> {
+    match view {
+        View::Chats | View::ArchivedChats | View::ActiveChats | View::ChatWith(..) => {
+            refresh_args(view, previous)
+        }
+        _ => None,
+    }
+}
+
 /// Ask for the Messenger PIN (stdin only, never stored). With `retry`, the
 /// failed list request runs once more after a successful unlock.
 fn unlock_messenger(ui: &Ui, retry: Option<RetryList>) {
+    // The dialog runs a nested event loop, including the automatic unlock timer.
+    ui.state.borrow_mut().unlocking = true;
     let modal = modal_dialog(ui);
     let parent: &dyn WxWidget = if let Some(dialog) = &modal {
         dialog
@@ -5936,13 +5954,13 @@ fn unlock_messenger(ui: &Ui, retry: Option<RetryList>) {
         return;
     };
     // The automatic path passes the load it was resuming. The manual menu item
-    // passes nothing, so reload the section the user is looking at; otherwise
+    // passes nothing, so reload the current Messenger section; otherwise
     // entering the PIN leaves the chat list as empty as it was, with the only
     // hint in a status bar a screen reader does not announce.
     let retry = retry.unwrap_or_else(|| {
         let view = ui.state.borrow().view.clone();
         let previous = ui.state.borrow().last_args.clone();
-        let args = refresh_args(&view, &previous).unwrap_or_default();
+        let args = unlock_reload_args(&view, &previous).unwrap_or_default();
         let request = if args.is_empty() {
             0
         } else {
@@ -5955,11 +5973,11 @@ fn unlock_messenger(ui: &Ui, retry: Option<RetryList>) {
             append: false,
         }
     });
-    ui.state.borrow_mut().unlocking = true;
     ui.status(&t("Unlocking Messenger…"));
     let _ = ui.jobs.send(Job {
         task: Task::Fb(vec!["unlock".into(), "-".into()], Some(format!("{pin}\n"))),
         tag: Tag::UnlockRetry {
+            account: ui.state.borrow().account,
             view: retry.view,
             request: retry.request,
             args: retry.args,
@@ -6158,7 +6176,7 @@ fn open_selected(ui: &Ui) {
             "actions" => show_item_menu(ui),
             "url" => {
                 let url = record.field(1).to_owned();
-                if url.is_empty() {
+                if url.is_empty() || url == "-" {
                     ui.status(&t("This profile row has no link to open."));
                 } else {
                     open_url(&web_url(&url));
@@ -6298,7 +6316,8 @@ fn person_of(ui: &Ui, record: &Record) -> Option<String> {
     let view = ui.state.borrow().view.clone();
     match view {
         View::ProfileOf(who) => Some(who.clone()),
-        View::Friends | View::FriendsOf(_) | View::Pages => Some(record.field(1).to_owned()),
+        View::Friends | View::FriendsOf(_) | View::Pages | View::Pokes | View::Birthdays
+        | View::SearchResults => Some(record.field(1).to_owned()),
         View::Chats | View::ArchivedChats | View::ActiveChats => Some(record.field(3).to_owned()),
         View::CommentsOf(_) => {
             let ref_ = record.field(1);
@@ -6337,8 +6356,7 @@ fn names_person(view: &View, record: &Record) -> bool {
         | View::Places
         | View::ChatWith(..) => false,
         View::SearchResults => {
-            matches!(record.field(3), "profile" | "page")
-                || record.author_ref.as_deref().is_some_and(|who| !who.is_empty())
+            matches!(record.field(3), "profile" | "page") && search_row_openable(record)
         }
         View::Friends | View::FriendsOf(_) | View::Pages | View::Pokes | View::Birthdays => {
             !matches!(record.field(1), "" | "-")
@@ -6473,7 +6491,9 @@ fn message_target(view: &View, record: &Record) -> (String, String) {
         | View::SearchResults
         | View::Pokes
         | View::Birthdays => (person_message_spec(record.field(1)), record.field(0).to_owned()),
-        View::Chats | View::ArchivedChats | View::ActiveChats => (record.field(0).to_owned(), record.field(3).to_owned()),
+        View::Chats | View::ArchivedChats | View::ActiveChats => chat_dialog::chat_target(record)
+            .map(|(id, name, _)| (id, name))
+            .unwrap_or_default(),
         View::CommentsOf(_) => {
             let id = record.field(1);
             let id = if id.is_empty() { record.field(2) } else { id };
@@ -6711,7 +6731,7 @@ fn open_post_web(ui: &Ui) {
 /// photos and videos but a daemon ref — not a link — for the other kinds.
 fn search_web_target(record: &Record) -> &str {
     let url = record.field(4).trim();
-    if !url.is_empty() {
+    if !url.is_empty() && url != "-" {
         return url;
     }
     record.field(1).trim()
@@ -6726,8 +6746,10 @@ fn open_person_web(ui: &Ui) {
     };
     if matches!(ui.state.borrow().view, View::Groups | View::Pages) {
         let url = record.field(1).to_owned();
-        if !url.is_empty() {
-            open_url(&url);
+        if let Some(link) = link_url(&url) {
+            open_url(&link);
+        } else {
+            ui.status(&t("This row has no link to open."));
         }
         return;
     }
@@ -6805,6 +6827,10 @@ fn open_chat_web(ui: &Ui) {
             return;
         }
     };
+    if target.is_empty() {
+        ui.status(&t("This chat row has no name or link, so its window cannot open."));
+        return;
+    }
     if let Some(url) = messenger_thread_url(&target) {
         open_url(&url);
         return;
@@ -6822,7 +6848,7 @@ fn archive_selected(ui: &Ui) {
     if !matches!(ui.state.borrow().view, View::Chats | View::ActiveChats) {
         return;
     }
-    let Some((_, record)) = selected(ui) else {
+    let Some((_, record)) = selected(ui).filter(|(_, row)| row.refr().is_some()) else {
         show_warning(&ui.frame, t("Select a chat first."), &t("Archive chat"));
         return;
     };
@@ -6840,7 +6866,7 @@ fn delete_chat_selected(ui: &Ui) {
     if !matches!(ui.state.borrow().view, View::Chats | View::ActiveChats) {
         return;
     }
-    let Some((_, record)) = selected(ui) else {
+    let Some((_, record)) = selected(ui).filter(|(_, row)| row.refr().is_some()) else {
         show_warning(&ui.frame, t("Select a chat first."), &t("Delete chat"));
         return;
     };
@@ -7058,6 +7084,11 @@ fn manage_files_dialog(parent: &dyn WxWidget, files: &mut Vec<String>) {
 }
 
 fn manage_attachments(ui: &Ui) {
+    // A send can finish inside the modal loop and remove files from this draft.
+    if ui.state.borrow().sending.is_some() {
+        ui.status(&t("Wait for your message to finish sending."));
+        return;
+    }
     let mut files = ui.state.borrow().attachments.clone();
     if files.is_empty() {
         ui.status(&t("No files are attached."));
@@ -7081,6 +7112,9 @@ fn refresh_attachment_count(ui: &Ui) {
 /// The message text a chat line is matched by: `fb read` lines are
 /// "HH:MM Sender: text {reactions}"; the backend matches the bare text.
 fn message_match_text(line: &str) -> String {
+    if line.trim_start().starts_with('#') {
+        return String::new();
+    }
     let after_time = line.split_once(' ').map(|(_, rest)| rest).unwrap_or(line);
     let text = after_time
         .split_once(": ")
@@ -7775,22 +7809,29 @@ fn show_item_menu(ui: &Ui) {
         }
         View::ChatWith(..) => {
             let replying = ui.state.borrow().reply_to.is_some();
-            add(
-                &menu,
-                &[(
-                    ID_MSG_REPLY,
-                    if replying { t("Cancel &reply") } else { t("&Reply") },
-                )],
-            );
-            let react = Menu::builder().build();
-            for (i, reaction) in REACTIONS.iter().enumerate() {
-                if *reaction == "none" {
-                    continue;
-                }
-                let label = reaction_label(reaction);
-                react.append(ID_MSG_REACT_BASE + i as i32, &label, "", ItemKind::Normal);
+            let (_, row) = selected(ui).unwrap();
+            let (can_reply, can_react) =
+                chat_dialog::row_actions(row.field(0), !row.field(1).is_empty(), false);
+            if replying || can_reply {
+                add(
+                    &menu,
+                    &[(
+                        ID_MSG_REPLY,
+                        if replying { t("Cancel &reply") } else { t("&Reply") },
+                    )],
+                );
             }
-            menu.append_submenu(react, &t("Re&act"), &t("React to this message"));
+            if can_react {
+                let react = Menu::builder().build();
+                for (i, reaction) in REACTIONS.iter().enumerate() {
+                    if *reaction == "none" {
+                        continue;
+                    }
+                    let label = reaction_label(reaction);
+                    react.append(ID_MSG_REACT_BASE + i as i32, &label, "", ItemKind::Normal);
+                }
+                menu.append_submenu(react, &t("Re&act"), &t("React to this message"));
+            }
             add(
                 &menu,
                 &[
@@ -7914,7 +7955,7 @@ fn invite_selected(ui: &Ui) {
         return;
     };
     let group = record.field(1).to_owned();
-    if group.is_empty() {
+    if group.is_empty() || group == "-" {
         ui.status(&t("This group row has no link, so nobody can be invited."));
         return;
     }
@@ -7984,7 +8025,7 @@ fn new_post(ui: &Ui, with_media: bool) {
             let args = blindfb_core::fb::group_post_args(&text, &url, &images, &videos, anonymous);
             ui.send(Job {
                 task: Task::Fb(blindfb_core::fb::with_image_alt_text(args, &alts), None),
-                tag: Tag::GroupPost(name),
+                tag: Tag::GroupPost { name, url },
             });
             return;
         }
@@ -8055,7 +8096,7 @@ fn group_join_selected(ui: &Ui) {
         return;
     };
     let group = record.field(1).to_owned();
-    if group.is_empty() {
+    if group.is_empty() || group == "-" {
         ui.status(&t("This group row has no link, so it cannot be joined."));
         return;
     }
@@ -8090,12 +8131,10 @@ fn answer_group_questions(ui: &Ui, parent: &dyn WxWidget, group: &str, output: &
         };
         answers.push(answer);
     }
-    // Answering can make them a member at once.
-    ui.state.borrow_mut().cache.remove(&View::Groups);
     ui.status(&t("Submitting your answers…"));
     let _ = ui.jobs.send(Job {
         task: Task::Fb(group_apply_args(group, &answers), None),
-        tag: Tag::Text,
+        tag: Tag::GroupApplied,
     });
 }
 
@@ -8131,7 +8170,7 @@ fn group_leave_selected(ui: &Ui) {
         return;
     };
     let group = record.field(1).to_owned();
-    if group.is_empty() {
+    if group.is_empty() || group == "-" {
         ui.status(&t("This group row has no link, so it cannot be left."));
         return;
     }
@@ -8158,7 +8197,7 @@ fn listing_message_selected(ui: &Ui) {
         return;
     };
     let listing = record.field(1).to_owned();
-    if listing.is_empty() {
+    if listing.is_empty() || listing == "-" {
         ui.status(&t("This listing row has no link, so its seller cannot be messaged."));
         return;
     }
@@ -8272,7 +8311,7 @@ fn sell_dialog(ui: &Ui) {
 /// one or two digits marks the cents ("12,50" in French); any other separates thousands
 /// ("1,250"). `None` when it is not clearly a price.
 fn listing_price(typed: &str) -> Option<String> {
-    let typed: String = typed.chars().filter(|c| !c.is_whitespace()).collect();
+    let typed = typed.trim().replace(['\u{a0}', '\u{202f}'], " ");
     let is_separator = |c: char| matches!(c, ',' | '.');
     let (whole, cents) = match typed.rfind(is_separator) {
         Some(at) if matches!(typed.len() - at - 1, 1 | 2) => {
@@ -8285,7 +8324,9 @@ fn listing_price(typed: &str) -> Option<String> {
         _ => (typed.as_str(), None),
     };
     let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-    let groups: Vec<&str> = whole.split(is_separator).collect();
+    // Grouping can use spaces, commas or periods, but never a mixture.
+    let separator = whole.chars().find(|c| is_separator(*c) || *c == ' ');
+    let groups: Vec<&str> = whole.split(|c| Some(c) == separator).collect();
     let grouped = groups.len() == 1
         || (groups[0].len() <= 3 && groups[1..].iter().all(|group| group.len() == 3));
     if !grouped || !groups.iter().all(|group| digits(group)) || !cents.is_none_or(digits) {
@@ -8410,8 +8451,12 @@ fn search_dialog(ui: &Ui) {
         state.selection_memory.remove(&View::SearchResults);
         if state.records_view == View::SearchResults {
             state.records.clear();
+            state.pending_details = None;
+            state.pending_links = None;
             drop(state);
             ui.items.clear();
+            set_details(ui, "", None);
+            refresh_controls(ui);
         }
     }
     load_args(ui, View::SearchResults, search_args(&text, kind, PAGE));
@@ -8524,8 +8569,13 @@ fn ocr_dialog(ui: &Ui) {
     });
 }
 
+/// Decode a picture by its contents: Facebook also sends formats its file name does not tell.
+fn open_picture(path: &str) -> image::ImageResult<image::DynamicImage> {
+    image::ImageReader::open(path)?.with_guessed_format()?.decode()
+}
+
 fn ocr_file(path: &str) -> Result<String, String> {
-    let img = image::open(PathBuf::from(path))
+    let img = open_picture(path)
         .map_err(|e| tf!("could not open image: {error}", error = e))?;
     let rgba = img.to_rgba8();
     let (width, height) = rgba.dimensions();
@@ -8559,6 +8609,19 @@ fn open_url(url: &str) {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn every_offered_picture_format_opens_whatever_its_name() {
+        use image::ImageFormat::{Bmp, Gif, Jpeg, Png, Tiff, WebP};
+        let path = std::env::temp_dir().join(format!("blindfb-picture-{}.jpg", std::process::id()));
+        for format in [Png, Jpeg, Bmp, Gif, WebP, Tiff] {
+            image::DynamicImage::new_rgb8(3, 2).save_with_format(&path, format).unwrap();
+            let opened = super::open_picture(path.to_str().unwrap())
+                .unwrap_or_else(|error| panic!("{format:?}: {error}"));
+            assert_eq!((opened.width(), opened.height()), (3, 2), "{format:?}");
+        }
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
     fn background_list_reads_do_not_write_completion_status() {
         let src = include_str!("main.rs");
         let start = src.find("// Captured before finish() clears it").unwrap();
@@ -8574,6 +8637,13 @@ mod tests {
         assert!(message.contains("Your PIN was not checked."));
         assert!(!message.contains("fb page"));
         assert!(super::messenger_restore_error("Incorrect PIN").contains("Incorrect PIN"));
+    }
+
+    #[test]
+    fn unknown_reactions_are_safe_to_display() {
+        for kind in ["", "\u{e9}tonn\u{e9}", "\u{1f44d}"] {
+            assert_eq!(reaction_label(kind), kind);
+        }
     }
 
     #[test]
@@ -8745,6 +8815,13 @@ mod tests {
         assert_eq!(record_key(&view, &rows[0]), "m_old");
         assert_eq!(record_key(&view, &rows[1]), "m_new");
         assert_eq!(rows[2].field(1), "");
+    }
+
+    #[test]
+    fn date_headers_never_target_or_offset_a_reaction() {
+        let texts = ["10:00 You: Today", "# Today"].map(message_match_text);
+        assert_eq!(match_nth(&texts, 0), Some(("Today".into(), 0)));
+        assert_eq!(match_nth(&texts, 1), None);
     }
 
     #[test]
@@ -9416,10 +9493,11 @@ mod tests {
             ("1.250,50", "1250.50"),
             ("1\u{202f}250,50", "1250.50"),
             ("1,250,000", "1250000"),
+            ("1 250 000.50", "1250000.50"),
         ] {
             assert_eq!(listing_price(typed).as_deref(), Some(price), "{typed}");
         }
-        for typed in ["", ".", "40.", ".5", "1,25,50", "1.2.3", "12,3456", "$40", "-4"] {
+        for typed in ["", ".", "40.", ".5", "1,25,50", "1.2.3", "12,3456", "$40", "-4", "1,234.567", "1 2", "1.2 5", "1 234,567"] {
             assert_eq!(listing_price(typed), None, "{typed}");
         }
     }
@@ -9531,6 +9609,14 @@ mod tests {
     }
 
     #[test]
+    fn manual_unlock_never_replaces_an_unrelated_read() {
+        assert_eq!(unlock_reload_args(&View::Feed, &[]), None);
+        assert_eq!(unlock_reload_args(&View::SearchResults, &search_args("x", None, PAGE)), None);
+        let unread = chats_args(PAGE, true);
+        assert_eq!(unlock_reload_args(&View::Chats, &unread), Some(unread));
+    }
+
+    #[test]
     fn refreshing_unread_chats_keeps_the_unread_filter() {
         // As loaded by Load more: refresh re-asks for the first page and
         // must keep --unread; the unfiltered list stays unfiltered.
@@ -9550,6 +9636,9 @@ mod tests {
         let args = search_args("a specific query", Some("posts"), PAGE * 2);
         assert_eq!(refresh_args(&View::SearchResults, &args), Some(args));
         assert_eq!(refresh_args(&View::SearchResults, &[]), None);
+        assert_eq!(refresh_args(&View::SearchResults, &chats_args(PAGE, false)), None);
+        assert!(cacheable(&View::SearchResults, &search_args("--unread", None, PAGE)));
+        assert!(!cacheable(&View::Chats, &chats_args(PAGE, true)));
         assert_eq!(refresh_args(&View::Chats, &[]), default_args(&View::Chats));
     }
 
@@ -9618,6 +9707,8 @@ mod tests {
         assert!(!names_person(&View::Friends, &row(&["Ann", "-"])));
         assert!(names_person(&View::Friends, &row(&["Ann", "u1abc"])));
         assert!(!names_person(&View::SearchResults, &row(&["Cooks", "u2", "", "group"])));
+        assert!(!names_person(&View::SearchResults, &row(&["Sam", "-", "", "profile"])));
+        assert_eq!(search_web_target(&row(&["Sam", "/sam", "", "profile", "-"])), "/sam");
         let page = row(&["Bakery", "/bakery", "", "page"]);
         assert!(names_person(&View::SearchResults, &page));
         // The backend refuses a bare profile path as a chat.
@@ -9810,6 +9901,19 @@ mod tests {
         assert_eq!(record_key(&comments, &old[1]), record_key(&comments, &rows("c\tBob\t2h\tHello")[0]));
         let listings = parse_records("Bike\tl1\t$5\tlisting\nBike\tl2\t$9\tlisting");
         assert_eq!(record_key(&View::Marketplace, &listings[1]), "l2");
+    }
+
+    #[test]
+    fn cursor_and_paging_use_the_same_row_identity() {
+        let notifications = parse_records("1h\t!\tAnn liked\tp1234\n1h\t!\tBob replied\tp1234");
+        let key = |i: usize| record_key(&View::Notifications, &notifications[i]);
+        assert_ne!(key(0), key(1));
+        for view in [View::Pokes, View::Birthdays, View::Marketplace] {
+            let old = parse_records("Sam\tu1\told\nSam\tu2\told\nAlex\t-\tinfo");
+            let new = parse_records("Sam\tu1\tnew\nJo\t-\tinfo");
+            assert_ne!(record_key(&view, &old[0]), record_key(&view, &old[1]));
+            assert_eq!(merge_records(&view, old, new).len(), 4);
+        }
     }
 
     #[test]

@@ -16,7 +16,7 @@ wxdragon = { version = "0.9.24", default-features = false, features = ["media-ct
 wx-utils = "0.5"
 ship-shape = "0.6"
 native-ocr = "0.2.1"
-image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "gif", "webp", "tiff"] }
 serde_json = "1"
 patois = { version = "0.3", features = ["wx"] }
 

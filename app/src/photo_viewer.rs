@@ -75,18 +75,18 @@ fn step(ui: &Ui, step: i32) {
 /// A photo the arrows asked for replaces the one showing.
 pub(super) fn show(ui: &Ui, modal: Option<Dialog>, step: i32, result: Result<String, String>) {
     // Only a step reuses the walk: a photo opened afresh starts its own.
-    let previous = OPEN.with(|open| open.borrow_mut().take());
-    if step != 0 && previous.is_none() {
-        // The viewer was closed while the next photo loaded.
+    // The viewer was closed while the next photo loaded, or shows another photo by now.
+    if step != 0 && !OPEN.with(|open| open.borrow().as_ref().is_some_and(|open| open.loading)) {
         return;
     }
+    let previous = OPEN.with(|open| open.borrow_mut().take());
     let opened = result.and_then(|raw| {
         let value: serde_json::Value =
             serde_json::from_str(&raw).map_err(|error| error.to_string())?;
         let path = value["path"].as_str().unwrap_or_default().to_owned();
         let url = value["url"].as_str().unwrap_or_default().to_owned();
         let alt = value["alt"].as_str().unwrap_or_default().trim().to_owned();
-        let picture = image::open(&path)
+        let picture = super::open_picture(&path)
             .map_err(|e| tf!("The photo could not be opened: {error}", error = e))?
             .to_rgba8();
         let bitmap = Bitmap::from_rgba(picture.as_raw(), picture.width(), picture.height())

@@ -55,11 +55,12 @@ fn now_unix() -> u64 {
 }
 
 /// An automatic check is due when none has run yet, or the last one is at
-/// least a day old. A stamp in the future (the clock moved back) is not due.
+/// least a day old. A stamp in the future (the clock moved back) is due too:
+/// waiting for its date could put checks off for years.
 fn auto_check_due(last: Option<u64>, now: u64) -> bool {
     match last {
         None => true,
-        Some(last) => now >= last.saturating_add(AUTO_CHECK_INTERVAL),
+        Some(last) => now < last || now >= last.saturating_add(AUTO_CHECK_INTERVAL),
     }
 }
 
@@ -153,7 +154,7 @@ mod tests {
     }
 
     #[test]
-    fn a_stamp_in_the_future_is_not_due() {
-        assert!(!auto_check_due(Some(2_000_000), 1_000_000));
+    fn a_stamp_in_the_future_is_due() {
+        assert!(auto_check_due(Some(2_000_000), 1_000_000));
     }
 }

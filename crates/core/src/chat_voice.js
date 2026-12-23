@@ -4,8 +4,14 @@
         pending = new Set();
 
         update(rows) {
-            const current = rows.filter(row => row.id);
-            const ids = new Set(current.map(row => row.id));
+            const ids = new Set();
+            const current = rows.filter(row => {
+                if (!row.id || ids.has(row.id)) return false;
+                ids.add(row.id);
+                return true;
+            });
+            // A temporarily unmounted log must not make old clips look newly received.
+            if (!ids.size && this.ids?.size) return {added: [], play: []};
             const anchor = this.ids && current.findLastIndex(row => this.ids.has(row.id));
             const added = this.ids && (anchor >= 0 || this.ids.size === 0)
                 ? current.slice(anchor + 1) : [];

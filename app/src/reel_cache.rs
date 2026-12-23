@@ -41,7 +41,6 @@ impl ReelCache {
                 continue;
             }
             self.pending.insert(target.clone());
-            self.attempted.insert(target.clone(), now);
             jobs.push(target.clone());
         }
         jobs
@@ -53,6 +52,8 @@ impl ReelCache {
         }
         if let Ok(stream) = result {
             self.ready.insert(target.to_owned(), (stream.clone(), now));
+        } else {
+            self.attempted.insert(target.to_owned(), now);
         }
     }
 }
@@ -75,6 +76,18 @@ mod tests {
             Some("https://video.example/first")
         );
         assert_eq!(cache.plan(&targets, now), ["later"]);
+    }
+
+    #[test]
+    fn slow_failures_wait_before_retrying() {
+        let start = Instant::now();
+        let mut cache = ReelCache::default();
+        let targets = vec!["slow".into()];
+        cache.plan(&targets, start);
+        let end = start + Duration::from_secs(60);
+        cache.finish("slow", &Err("timeout".into()), end);
+        assert!(cache.plan(&targets, end).is_empty());
+        assert_eq!(cache.plan(&targets, end + super::RETRY_DELAY), ["slow"]);
     }
 
     #[test]

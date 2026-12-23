@@ -4,6 +4,26 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.187 - 2026-12-23
+
+A second full audit of the app for bugs. Fixed:
+
+- OCR an image now reads BMP, GIF, WebP and TIFF files. The file window offered them, but only PNG and JPEG worked. A Facebook photo in one of these formats also opens full screen.
+- Full screen photo: when you close a photo and open another while the next one is still loading, the late photo no longer replaces the one you opened.
+- Signing in with another account no longer shows picture descriptions, alerts or answers that belong to the account before it.
+- Alerts: a chat is no longer announced again only because the person's activity changed, such as from "Active now" to "Active 5m ago". Two chats with the same name are told apart. A sound alert without speech plays sooner.
+- Chats: date lines no longer offer Reply or React, and no longer make a reaction land on the wrong message. A voice message is no longer played again as new when Messenger redraws the chat.
+- Unlocking encrypted chats from a section that is not about chats no longer reloads that section, and the PIN window can no longer open twice.
+- Rows without a link say so, instead of opening a wrong page or sending a command that fails. React, Comment and Delete are unavailable on posts without a link.
+- Going Back quickly, before the other list has loaded, keeps your place. Buttons match the new list at once when you change views.
+- Lists: rows no longer repeat after Load more when only their details changed, such as a group member's activity, and reels no longer repeat under a different address. Different people without a link are no longer merged in Pokes and Birthdays.
+- A new post in a group, or your answers to a group's membership questions, now refresh the lists they change.
+- Selling on Marketplace: prices with spaces between thousands, such as 1 250,50, are understood. Unclear prices such as "1 2" are refused instead of being read as 12.
+- A reel that took long to fail is no longer tried again at once.
+- Downloaded videos always go to your own Downloads folder on Windows, also when another program has set a different home folder.
+- The daily update check works again after the computer's clock was wrong.
+- Backend v0.1.5-blindfb.133.
+
 ## v0.7.186 - 2026-12-22
 
 A full audit of the app for bugs. Fixed:

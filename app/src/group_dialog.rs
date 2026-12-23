@@ -120,7 +120,7 @@ enum Pending {
 /// missing the field that action needs (so the window stays open and says why).
 fn member_view_action(id: i32, name: &str, url: &str) -> Option<Pending> {
     match id {
-        ID_MEMBER_PROFILE if !url.is_empty() => {
+        ID_MEMBER_PROFILE if !url.is_empty() && url != "-" => {
             Some(Pending::View(View::ProfileOf(url.to_owned())))
         }
         ID_MEMBER_MESSAGE if !name.is_empty() => Some(Pending::View(View::ChatWith(
@@ -180,7 +180,7 @@ impl GroupWindow {
                 }
             }
             ID_MEMBER_FRIEND => {
-                if url.is_empty() {
+                if url.is_empty() || url == "-" {
                     self.note(&t(
                         "This member row has no profile link, so a friend request cannot be sent."
                     ));
@@ -193,7 +193,7 @@ impl GroupWindow {
                 }
             }
             ID_MEMBER_WEB => {
-                if url.is_empty() {
+                if url.is_empty() || url == "-" {
                     self.note(&t("This member row has no link to open."));
                 } else {
                     open_url(&url);
@@ -233,7 +233,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
     }
     let name = record.field(0).to_owned();
     let url = record.field(1).to_owned();
-    if url.is_empty() {
+    if url.is_empty() || url == "-" {
         ui.status(&t("This group row has no link, so its window cannot open."));
         return;
     }
@@ -388,11 +388,11 @@ pub(super) fn open(ui: &Ui, record: &Record) {
                 }
                 if w.members.has_focus() {
                     event.skip(false);
-                    w.state.lock().unwrap().pending = w.selected_member().and_then(|m| {
-                        let url = m.field(1).to_owned();
-                        (!url.is_empty()).then_some(Pending::View(View::ProfileOf(url)))
+                    let pending = w.selected_member().and_then(|m| {
+                        member_view_action(ID_MEMBER_PROFILE, m.field(0), m.field(1))
                     });
-                    if w.state.lock().unwrap().pending.is_some() {
+                    if pending.is_some() {
+                        w.state.lock().unwrap().pending = pending;
                         d.end_modal(ID_OK);
                     } else if w.selected_member().is_some() {
                         w.note(&t("This member row has no profile link."));
@@ -518,7 +518,7 @@ pub(super) fn open(ui: &Ui, record: &Record) {
         let Some(anonymous) = super::choose_group_post_identity(&dialog, &name) else { return };
         u.send(Job {
             task: Task::Fb(blindfb_core::fb::group_post_args(&text, &url, &[], &[], anonymous), None),
-            tag: Tag::GroupPost(name),
+            tag: Tag::GroupPost { name, url },
         });
     });
     let (w, u) = (window.clone(), ui.clone());
@@ -678,7 +678,7 @@ impl GroupWindow {
             return;
         };
         let url = record.field(1).trim().to_owned();
-        if url.is_empty() {
+        if url.is_empty() || url == "-" {
             self.note(&t("This photo row has no link, so it cannot be opened."));
             return;
         }
@@ -891,6 +891,11 @@ fn photo_label(record: &Record) -> String {
     }
 }
 
+/// A row by its name and link: its details, such as a member's activity, change between reads.
+pub(super) fn row_key(record: &Record) -> String {
+    format!("{}\t{}", record.field(0), record.field(1))
+}
+
 fn fill_photos(window: &GroupWindow, raw: &str) {
     let records = parse_records(raw);
     let first = window.state.lock().unwrap().photos.is_empty();
@@ -912,11 +917,11 @@ fn fill_photos(window: &GroupWindow, raw: &str) {
             .unwrap()
             .photos
             .iter()
-            .map(|r| r.raw.clone())
+            .map(row_key)
             .collect();
         let mut fresh = Vec::new();
         for record in records {
-            if !known.contains(&record.raw) {
+            if !known.contains(&row_key(&record)) {
                 window.photos.append(&photo_label(&record));
                 fresh.push(record);
             }
@@ -1028,11 +1033,11 @@ fn fill_members(window: &GroupWindow, raw: &str) {
             .unwrap()
             .members
             .iter()
-            .map(|r| r.raw.clone())
+            .map(row_key)
             .collect();
         let mut fresh = Vec::new();
         for record in records {
-            if !known.contains(&record.raw) {
+            if !known.contains(&row_key(&record)) {
                 window.members.append(&member_label(&record));
                 fresh.push(record);
             }
@@ -1113,6 +1118,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_row_keeps_its_key_when_its_details_change() {
+        let key = |raw: &str| row_key(&parse_records(raw)[0]);
+        assert_eq!(key("Ann\t/ann\tActive now"), key("Ann\t/ann\tJoined last year"));
+        assert_ne!(key("Ann\t-\t"), key("Bob\t-\t"));
+    }
+
+    #[test]
     fn load_more_steps_stop_at_the_caps() {
         assert_eq!(next_posts_want(POSTS_FIRST), 15);
         assert_eq!(next_posts_want(POSTS_CAP - 2), POSTS_CAP);
@@ -1129,6 +1141,7 @@ mod tests {
     fn a_member_action_with_no_source_field_queues_nothing() {
         // A member row whose url column is absent must not close the window.
         assert!(member_view_action(ID_MEMBER_PROFILE, "Alice", "").is_none());
+        assert!(member_view_action(ID_MEMBER_PROFILE, "Alice", "-").is_none());
         assert!(member_view_action(ID_MEMBER_MESSAGE, "", "https://facebook.com/x").is_none());
         // With the needed field, the matching view is queued.
         assert!(matches!(

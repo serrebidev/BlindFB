@@ -67,19 +67,7 @@ fn like_menu_label(reaction: Option<&str>) -> String {
 }
 
 /// The display label of a reaction keyword; the keyword itself stays English.
-fn reaction_label(reaction: &str) -> String {
-    match reaction {
-        "like" => t("Like"),
-        "love" => t("Love"),
-        "care" => t("Care"),
-        "haha" => t("Haha"),
-        "wow" => t("Wow"),
-        "sad" => t("Sad"),
-        "angry" => t("Angry"),
-        "none" => t("Remove reaction"),
-        other => other[..1].to_uppercase() + &other[1..],
-    }
-}
+use super::reaction_label;
 static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Clone)]

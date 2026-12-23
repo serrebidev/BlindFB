@@ -51,15 +51,14 @@ pub fn notification_source(record: &Record) -> Option<ReelSource> {
     })
 }
 
+fn reel_id(target: &str) -> Option<&str> {
+    let path = target.split(['?', '#']).next()?;
+    let id = path.split_once("/reel/")?.1.trim_end_matches('/');
+    (!id.is_empty() && id.bytes().all(|byte| byte.is_ascii_digit())).then_some(id)
+}
+
 fn is_reel(target: &str) -> bool {
-    let url = crate::fb::web_url(target);
-    posts::validate_target(&url).is_ok()
-        && url.split(['?', '#']).next().is_some_and(|path| {
-            path.split_once("/reel/").is_some_and(|(_, id)| {
-                let id = id.trim_end_matches('/');
-                !id.is_empty() && id.bytes().all(|byte| byte.is_ascii_digit())
-            })
-        })
+    reel_id(target).is_some() && posts::validate_target(&crate::fb::web_url(target)).is_ok()
 }
 
 pub fn parse(output: &str) -> Result<(Vec<Record>, Option<String>), String> {
@@ -75,11 +74,11 @@ pub fn parse(output: &str) -> Result<(Vec<Record>, Option<String>), String> {
             .as_str()
             .filter(|url| is_reel(url))
             .ok_or_else(|| t("Facebook returned an invalid reel link"))?;
-        if !seen.insert(url.to_owned()) {
+        if !seen.insert(reel_id(url)) {
             continue;
         }
         let fields = vec![
-            url.to_owned(),
+            crate::fb::web_url(url),
             row["author"].as_str().unwrap_or("").to_owned(),
             String::new(),
             String::new(),
@@ -160,10 +159,12 @@ fn owner_reels(url: &str) -> Option<String> {
         "https://www.facebook.com/",
         "https://facebook.com/",
         "https://m.facebook.com/",
+        "https://web.facebook.com/",
     ]
     .iter()
     .find_map(|prefix| url.strip_prefix(prefix))?;
-    let path = rest.split(['?', '#']).next()?.trim_end_matches('/');
+    let rest = rest.split('#').next()?;
+    let path = rest.split('?').next()?.trim_end_matches('/');
     if path == "profile.php" {
         let id = rest
             .split_once('?')?
@@ -252,24 +253,17 @@ pub fn load(fb: &Fb, source: &ReelSource, append: bool) -> Result<String, String
                 )?)
                 .map_err(|_| t("Could not read the notification's reels"))?
             };
+            let mut seen = std::collections::HashSet::new();
             let urls: Vec<_> = metadata["urls"]
                 .as_array()
                 .into_iter()
                 .flatten()
                 .filter_map(Value::as_str)
-                .filter(|url| is_reel(url))
+                .filter(|url| is_reel(url) && seen.insert(reel_id(url)))
+                .map(crate::fb::web_url)
                 .take(20)
                 .collect();
-            if urls.len() > 1
-                && urls.iter().any(|url| {
-                    url.trim_end_matches('/')
-                        == target
-                            .split('?')
-                            .next()
-                            .unwrap_or(target)
-                            .trim_end_matches('/')
-                })
-            {
+            if urls.len() > 1 && seen.contains(&reel_id(target)) {
                 eval(
                     fb,
                     &page,
@@ -400,7 +394,19 @@ mod tests {
         assert!(parse(r#"{"rows":[{"url":"file:///secret"}]}"#).is_err());
     }
     #[test]
+    fn reel_links_with_different_tracking_keep_one_playable_row() {
+        let raw = r#"{"rows":[{"url":"/reel/123/?ref=home"},{"url":"https://m.facebook.com/reel/123#top"}]}"#;
+        let (rows, _) = parse(raw).unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].field(0), "https://www.facebook.com/reel/123/?ref=home");
+    }
+
+    #[test]
     fn account_fallback_uses_the_owner_profile() {
+        assert_eq!(
+            owner_reels("https://web.facebook.com/profile.php?id=123#about").as_deref(),
+            Some("https://www.facebook.com/profile.php?id=123&sk=reels_tab")
+        );
         assert_eq!(
             owner_reels("https://www.facebook.com/verge?tracking=1").as_deref(),
             Some("https://www.facebook.com/verge/reels/")

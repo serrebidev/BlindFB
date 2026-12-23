@@ -147,6 +147,11 @@ impl ChatState {
         }
     }
 
+    // A call requested on open belongs only to that first read, never to a later refresh.
+    fn opening_call(&mut self, connected: bool) -> Option<bool> {
+        self.start_call.take().filter(|_| connected && self.call == Call::Idle)
+    }
+
     fn set_reply(&mut self, reply: Option<String>) {
         self.reply_to = reply;
         if let Some(sent) = &mut self.sending {
@@ -207,18 +212,7 @@ fn restored_selection(
 }
 
 /// The menu text of a reaction keyword; the keyword itself goes to the backend.
-fn reaction_label(reaction: &str) -> String {
-    match reaction {
-        "like" => t("Like"),
-        "love" => t("Love"),
-        "care" => t("Care"),
-        "haha" => t("Haha"),
-        "wow" => t("Wow"),
-        "sad" => t("Sad"),
-        "angry" => t("Angry"),
-        other => other[..1].to_uppercase() + &other[1..],
-    }
-}
+use super::reaction_label;
 
 /// A full-history read ends with a marker line from the backend: `# all`
 /// when the start of the conversation was reached, `# more` when it had
@@ -239,7 +233,7 @@ fn split_history_marker(lines: Vec<String>) -> (Vec<String>, Option<bool>) {
 /// cannot be replied to (a reply quotes by id). A voice-only row can
 /// be replied to but has no text a reaction could match against.
 /// Returns (can_reply, can_react).
-fn row_actions(line: &str, has_id: bool, voice: bool) -> (bool, bool) {
+pub(super) fn row_actions(line: &str, has_id: bool, voice: bool) -> (bool, bool) {
     if line.trim_start().starts_with('#') {
         return (false, false);
     }
@@ -256,8 +250,8 @@ fn message_count(lines: &[String]) -> usize {
 /// identity — names repeat and a name slot can hold a presence label — with
 /// the display name in field 3 and the group flag in field 1. A row with
 /// only a name opens by that name, as before.
-fn chat_target(record: &Record) -> Option<(String, String, bool)> {
-    let id = record.field(0);
+pub(super) fn chat_target(record: &Record) -> Option<(String, String, bool)> {
+    let id = record.refr().unwrap_or_default();
     let name = record.field(3);
     let (id, name) = if !id.is_empty() {
         (id.to_owned(), if name.is_empty() { id.to_owned() } else { name.to_owned() })
@@ -403,7 +397,7 @@ impl ChatWindow {
         let mut texts = Vec::new();
         let mut i = 0;
         while let Some(line) = self.messages.get_string(i) {
-            texts.push(if state.clips.get(i as usize) == Some(&true) {
+            texts.push(if line.trim_start().starts_with('#') || state.clips.get(i as usize) == Some(&true) {
                 String::new()
             } else if let Some(text) = state.texts.get(i as usize) {
                 text.clone()
@@ -426,7 +420,8 @@ impl ChatWindow {
             return text.clone();
         }
         drop(state);
-        message_match_text(&self.messages.get_string(index as u32).unwrap_or_default())
+        let line = self.messages.get_string(index as u32).unwrap_or_default();
+        if line.trim_start().starts_with('#') { line } else { message_match_text(&line) }
     }
 
     /// The (can_reply, can_react) eligibility of the selected row; see
@@ -893,8 +888,11 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
             let changed = {
                 let mut state = window.state.lock().unwrap();
                 let before = (state.voice_ready, state.recorder);
-                if reading && data["rows"].is_array() {
-                    state.voice_ready = true;
+                if reading {
+                    state.voice_ready = data["rows"].is_array() && !data["error"].is_string();
+                    if !state.voice_ready {
+                        state.recorder = Recorder::Idle;
+                    }
                 }
                 state.recorder = match data["recorder"].as_str() {
                     Some("recording") => Recorder::Recording,
@@ -919,9 +917,12 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
         }
         _ => Err(t("Messenger returned an unreadable response. Refresh the chat to reconnect.")),
     });
-    let start = {
+    let start = if reading {
         let mut state = window.state.lock().unwrap();
-        if state.voice_ready && state.call == Call::Idle { state.start_call.take() } else { None }
+        let connected = result.is_ok() && state.voice_ready;
+        state.opening_call(connected)
+    } else {
+        None
     };
     if let Some(video) = start {
         // Focus on the call button lets the answer move it to Hang up.
@@ -1341,6 +1342,17 @@ mod tests {
     }
 
     #[test]
+    fn a_failed_open_never_places_a_call_on_refresh() {
+        let mut state = chat_state();
+        state.start_call = Some(true);
+        assert_eq!(state.opening_call(false), None);
+        assert_eq!(state.opening_call(true), None);
+        state.start_call = Some(false);
+        assert_eq!(state.opening_call(true), Some(false));
+        assert_eq!(state.opening_call(true), None);
+    }
+
+    #[test]
     fn a_call_is_followed_from_start_to_end() {
         let mut state = chat_state();
         assert!(
@@ -1488,6 +1500,8 @@ mod tests {
     fn a_chat_row_with_nothing_opens_nothing() {
         assert!(chat_target(&record(&["", "", "", ""])).is_none());
         assert!(chat_target(&record(&[])).is_none());
+        assert!(chat_target(&record(&["-", "", "", ""])).is_none());
+        assert_eq!(chat_target(&record(&["-", "", "", "Bob"])).unwrap().0, "Bob");
     }
 
     fn lines(rows: &[&str]) -> Vec<String> {

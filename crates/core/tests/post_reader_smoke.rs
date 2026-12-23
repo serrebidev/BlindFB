@@ -5,13 +5,14 @@ use blindfb_core::fb::{
 use blindfb_core::posts;
 use blindfb_core::Fb;
 
+const POST: &str = "https://www.facebook.com/bigfeastbistro/posts/pfbid02kX5hnWH5wAPktbdUEfh96Z8pmTaZ55M5AK7xC9UeumWjEm7ztzZ1JtBYp95EbLjfl";
+
 #[test]
 #[ignore = "opens a signed-in post and adds a local-only form fixture; never submits to Facebook"]
 fn participation_reads_real_native_dom_controls() {
     let fb = Fb::discover().expect("install the backend first");
     let page = "blindfb-questions-smoke";
-    let url = "https://www.facebook.com/groups/271579756259079/posts/29077339271923077";
-    posts::load(&fb, page, url).expect("read the post");
+    posts::load(&fb, page, POST).expect("read the post");
     let script = r#"(() => {
       const d = document.createElement('div');
       d.setAttribute('role', 'dialog');
@@ -39,19 +40,18 @@ fn participation_reads_real_native_dom_controls() {
 }
 
 #[test]
-#[ignore = "reads a signed-in group post; closes only its own test tab"]
+#[ignore = "reads a public post; closes only its own test tab"]
 fn reader_recovers_a_lost_page_without_restarting_the_daemon() {
     let fb = Fb::discover().expect("install the backend first");
     let page = "blindfb-recovery-smoke";
-    let url = "https://www.facebook.com/groups/271579756259079/posts/29077339271923077";
-    posts::load(&fb, page, url).expect("read the post");
+    posts::load(&fb, page, POST).expect("read the post");
     // Lose just the named test page, preserving the app's browser and all other readers.
     fb.run(&["page", page, "close"]).expect("close the test page");
     let result = posts::refresh(&fb, page).and_then(|json| posts::parse_detail(&json));
     let _ = posts::close(&fb, page);
     let detail = result.expect("recover the lost page");
     assert!(!detail.text.is_empty());
-    assert!(detail.url.contains("/groups/271579756259079/posts/29077339271923077"));
+    assert_eq!(detail.url.split('?').next().unwrap().trim_end_matches('/'), POST);
 }
 
 #[test]

@@ -84,6 +84,8 @@ def main():
     release = next((r for r in call("GET", f"/repos/{repo}/releases?limit=50") if r["tag_name"] == tag), None)
     if release is None:
         sys.exit(f"no release for {tag}")
+    if not (release["draft"] or release["prerelease"]):
+        sys.exit(f"refusing to republish stable release {tag}")
     present = {asset["name"] for asset in release["assets"]}
     print("\n".join(sorted(present)))
     missing = [name for name in WANTED if name not in present]

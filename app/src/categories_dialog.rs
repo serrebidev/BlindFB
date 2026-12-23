@@ -7,6 +7,7 @@
 //! Post rows (Featured, Videos, Files) carry the group window's post
 //! actions — open, react, comment, share — on their context menu
 //! (issue #37: reactions were unreachable from a category).
+use super::group_dialog::row_key;
 use super::post_dialog::Over;
 use super::{load_view, open_url, Job, Tag, Task, Ui, View, REACTIONS};
 use blindfb_core::fb::{
@@ -189,7 +190,7 @@ impl CategoriesWindow {
             Kind::Info => {}
             Kind::Browser => {
                 let url = record.field(1).trim().to_owned();
-                if url.is_empty() {
+                if url.is_empty() || url == "-" {
                     self.note(&t("This row has no link to open."));
                 } else {
                     open_url(&url);
@@ -211,7 +212,7 @@ impl CategoriesWindow {
         match kind {
             Kind::Read => {
                 let url = record.field(1).trim().to_owned();
-                if url.is_empty() {
+                if url.is_empty() || url == "-" {
                     self.note(&t("This row has no link to open."));
                 } else if super::post_dialog::open_over(ui, &url, what) {
                     self.lists[section].set_focus();
@@ -556,7 +557,7 @@ fn fill_category(window: &CategoriesWindow, section: usize, raw: &str) {
         // A post by itself, not by its whole row: its age and counts change between reads.
         let key = |record: &Record| match kind {
             Kind::Posts => feed_record_key(record),
-            _ => record.raw.clone(),
+            _ => row_key(record),
         };
         let known: std::collections::HashSet<String> =
             window.state.lock().unwrap().data[section].records.iter().map(key).collect();
@@ -738,7 +739,7 @@ impl ProfileCategoriesWindow {
             return;
         };
         let url = record.field(1).trim().to_owned();
-        if url.is_empty() {
+        if url.is_empty() || url == "-" {
             self.note(&t("This row has no link to open."));
         } else if super::post_dialog::open_over(ui, &url, Over::Read) {
             self.results.set_focus();
@@ -907,11 +908,11 @@ pub(super) fn deliver_profile_category(ui: &Ui, session: u64, result: Result<Str
                     .unwrap()
                     .records
                     .iter()
-                    .map(|r| r.raw.clone())
+                    .map(row_key)
                     .collect();
                 let mut fresh = Vec::new();
                 for record in records {
-                    if !known.contains(&record.raw) {
+                    if !known.contains(&row_key(&record)) {
                         window.results.append(&record_label(&record));
                         fresh.push(record);
                     }

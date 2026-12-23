@@ -125,7 +125,8 @@ impl Session {
         let spec = if thread_path(&self.chat).is_some() {
             &self.chat
         } else {
-            resolved = fb.run(&["resolve", &self.chat])?;
+            let args = crate::fb::resolve_args(&self.chat);
+            resolved = fb.run(&args.iter().map(String::as_str).collect::<Vec<_>>())?;
             resolved.trim()
         };
         let path = thread_path(spec)

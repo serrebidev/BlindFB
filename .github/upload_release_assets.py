@@ -46,6 +46,8 @@ def ensure_draft(tag):
     for _ in range(10):
         release = find_release(tag)
         if release is not None:
+            if not release["draft"]:
+                sys.exit(f"refusing to replace published assets for {tag}")
             return release
         try:
             return call("POST", f"/repos/{REPO}/releases", {"tag_name": tag, "draft": True})

@@ -140,6 +140,20 @@ pub fn parse_records(output: &str) -> Vec<Record> {
         .collect()
 }
 
+/// A chat record's preview and activity status. Backend .97 appends the
+/// status (Facebook's own text: "Active now", "Active 5m ago") as a sixth
+/// field; older backends end at the preview and the status reads empty.
+pub fn chat_preview_status(record: &Record) -> (String, &str) {
+    if record.fields.len() >= 6 {
+        (
+            record.fields[4..record.fields.len() - 1].join(" "),
+            record.field(record.fields.len() - 1),
+        )
+    } else {
+        (record.field(4).to_owned(), "")
+    }
+}
+
 /// Messenger rows keep the stable message ID in field 1 and the readable line in field 0.
 pub fn parse_chat_records(output: &str) -> Vec<Record> {
     output
@@ -349,6 +363,19 @@ pub fn parse_notifications(output: &str) -> Result<Vec<Record>, String> {
 }
 
 
+fn notification_path(target: &str) -> &str {
+    let target = target.trim().split(['?', '#']).next().unwrap_or_default();
+    let Some((scheme, rest)) = target.split_once("://") else { return target };
+    let Some((host, _)) = rest.split_once('/') else { return target };
+    if matches!(scheme, "https" | "http")
+        && matches!(host, "facebook.com" | "www.facebook.com" | "m.facebook.com" | "web.facebook.com")
+    {
+        &rest[host.len()..]
+    } else {
+        target
+    }
+}
+
 /// True for the notifications list's own "See all notifications" end row.
 /// Its target is the notifications page itself, not a post, so opening it
 /// must grow the list in place (issue #90) instead of routing to the web
@@ -364,12 +391,7 @@ pub fn is_see_all_notifications(text: &str, target: &str) -> bool {
     if target.contains('?') {
         return false;
     }
-    let path = target.trim();
-    let path = ["https://www.facebook.com", "http://www.facebook.com", "https://m.facebook.com", "http://m.facebook.com"]
-        .iter()
-        .find_map(|host| path.strip_prefix(host))
-        .unwrap_or(path);
-    let path = path.split(['?', '#']).next().unwrap_or(path);
+    let path = notification_path(target);
     path == "/notifications" || path == "/notifications/"
 }
 
@@ -380,12 +402,7 @@ pub fn is_see_all_notifications(text: &str, target: &str) -> bool {
 /// compared. The body text is not consulted: it arrives in the
 /// account's language, the path does not change.
 pub fn is_birthday_notification(target: &str) -> bool {
-    let path = target.trim();
-    let path = ["https://www.facebook.com", "http://www.facebook.com", "https://m.facebook.com", "http://m.facebook.com"]
-        .iter()
-        .find_map(|host| path.strip_prefix(host))
-        .unwrap_or(path);
-    let path = path.split(['?', '#']).next().unwrap_or(path);
+    let path = notification_path(target);
     path == "/events/birthdays" || path == "/events/birthdays/"
 }
 
@@ -881,7 +898,7 @@ pub fn pokes_args(count: u32) -> Vec<String> {
 /// `fb poke <who>`: poke a person back (or poke a suggested friend).
 /// The app passes the profile URL when the row has one, else the name.
 pub fn poke_args(who: &str) -> Vec<String> {
-    vec!["poke".to_owned(), who.to_owned()]
+    vec!["poke".to_owned(), "--".to_owned(), who.to_owned()]
 }
 
 /// `fb birthdays -n N`: today's and upcoming birthdays.
@@ -909,17 +926,18 @@ pub fn archived_chats_args(count: u32) -> Vec<String> {
 pub fn read_args(chat: &str, count: u32) -> Vec<String> {
     vec![
         "read".to_owned(),
-        chat.to_owned(),
         "-n".to_owned(),
         count.to_string(),
         "--ids".to_owned(),
+        "--".to_owned(),
+        chat.to_owned(),
     ]
 }
 
 /// The whole history of a chat, oldest first: the backend scrolls to the
 /// start of the conversation and ends with a `# all` / `# more` marker.
 pub fn read_all_args(chat: &str) -> Vec<String> {
-    vec!["read".to_owned(), chat.to_owned(), "--all".to_owned(), "--ids".to_owned()]
+    vec!["read".to_owned(), "--all".to_owned(), "--ids".to_owned(), "--".to_owned(), chat.to_owned()]
 }
 
 pub fn send_args(chat: &str, text: &str, files: &[String]) -> Vec<String> {
@@ -1290,6 +1308,11 @@ const NOT_A_PERSON: &[&str] = &[
     "stories", "story.php", "video.php", "videos", "watch",
 ];
 
+fn profile_id(query: &str) -> Option<&str> {
+    let id = query.split('&').find_map(|pair| pair.strip_prefix("id="))?;
+    (!id.is_empty() && id.bytes().all(|b| b.is_ascii_digit())).then_some(id)
+}
+
 /// The profile URL of a post's author, derived from the post URL that
 /// `feed --urls` / `posts --urls` print. Group posts return None (their
 /// first path segment is the group, not the author).
@@ -1297,26 +1320,11 @@ pub fn profile_url_from_post_url(post_url: &str) -> Option<String> {
     let url = web_url(post_url);
     let rest = url.strip_prefix("https://www.facebook.com/")?;
     let rest = rest.split('#').next()?;
-    if let Some(query) =
-        rest.strip_prefix("permalink.php?").or_else(|| rest.strip_prefix("story.php?"))
-    {
-        for pair in query.split('&') {
-            if let Some(id) = pair.strip_prefix("id=") {
-                return Some(format!("https://www.facebook.com/profile.php?id={id}"));
-            }
-        }
-        return None;
-    }
-    if let Some(query) = rest.strip_prefix("profile.php?") {
-        for pair in query.split('&') {
-            if let Some(id) = pair.strip_prefix("id=") {
-                return Some(format!("https://www.facebook.com/profile.php?id={id}"));
-            }
-        }
-        return None;
+    if let Some(("permalink.php" | "story.php" | "profile.php", query)) = rest.split_once('?') {
+        return profile_id(query).map(|id| format!("https://www.facebook.com/profile.php?id={id}"));
     }
     let vanity = rest.split(['/', '?']).next()?;
-    if vanity.is_empty() || NOT_A_PERSON.contains(&vanity) {
+    if vanity.is_empty() || vanity == "-" || NOT_A_PERSON.contains(&vanity) {
         return None;
     }
     Some(format!("https://www.facebook.com/{vanity}"))
@@ -1332,15 +1340,10 @@ pub fn profile_url_from_post_url(post_url: &str) -> Option<String> {
 /// person. Anything else (group and post paths, the inbox itself) is not
 /// a person and returns None.
 pub fn thread_path_from_profile_url(profile_url: &str) -> Option<String> {
-    let url = web_url(profile_url);
-    let rest = url.strip_prefix("https://www.facebook.com/")?;
+    let url = web_url(profile_url.trim());
+    let rest = url.strip_prefix("https://www.facebook.com/")?.split('#').next()?;
     if let Some(query) = rest.strip_prefix("profile.php?") {
-        for pair in query.split('&') {
-            if let Some(id) = pair.strip_prefix("id=") {
-                return Some(format!("/messages/t/{id}"));
-            }
-        }
-        return None;
+        return profile_id(query).map(|id| format!("/messages/t/{id}"));
     }
     let path = rest.split(['?', '#']).next()?;
     let mut segments = path.split('/').filter(|segment| !segment.is_empty());
@@ -1364,7 +1367,7 @@ pub fn thread_path_from_profile_url(profile_url: &str) -> Option<String> {
                 .all(|b| b.is_ascii_digit())
                 .then(|| format!("/messages/t/{id}"))
         }
-        other if NOT_A_PERSON.contains(&other) => None,
+        other if other == "-" || NOT_A_PERSON.contains(&other) => None,
         vanity => Some(format!("/messages/t/{vanity}")),
     }
 }
@@ -1378,6 +1381,7 @@ pub fn thread_url_from_profile_url(profile_url: &str) -> Option<String> {
 /// `fb resolve <chat>`: ask the backend which thread a chat spec — a
 /// daemon ref, or a name when the row has no ref — actually is. It prints
 /// the thread's path. The same resolution the voice controls use.
+/// Unlike the other commands, `resolve` takes exactly one word and refuses a `--` before it.
 pub fn resolve_args(chat: &str) -> Vec<String> {
     vec!["resolve".to_owned(), chat.to_owned()]
 }
@@ -1389,7 +1393,7 @@ pub fn resolve_args(chat: &str) -> Vec<String> {
 /// URL) is not a thread address and returns None; resolve it instead.
 pub fn messenger_thread_url(spec: &str) -> Option<String> {
     let url = web_url(spec.trim());
-    let path = url.strip_prefix("https://www.facebook.com")?;
+    let path = url.strip_prefix("https://www.facebook.com")?.split(['?', '#']).next()?;
     let path = path.trim_end_matches('/');
     let id = path
         .strip_prefix("/messages/t/")
@@ -1474,9 +1478,9 @@ mod tests {
         assert_eq!(pokes_args(50), ["pokes", "-n", "50"]);
         assert_eq!(
             poke_args("https://www.facebook.com/danielle.foulds/"),
-            ["poke", "https://www.facebook.com/danielle.foulds/"]
+            ["poke", "--", "https://www.facebook.com/danielle.foulds/"]
         );
-        assert_eq!(poke_args("Wendy Bracey"), ["poke", "Wendy Bracey"]);
+        assert_eq!(poke_args("Wendy Bracey"), ["poke", "--", "Wendy Bracey"]);
     }
 
     #[test]
@@ -1536,7 +1540,7 @@ mod tests {
     fn read_all_args_ask_for_the_whole_history() {
         assert_eq!(
             read_all_args("/messages/t/42"),
-            ["read", "/messages/t/42", "--all", "--ids"]
+            ["read", "--all", "--ids", "--", "/messages/t/42"]
         );
     }
 
@@ -1687,6 +1691,9 @@ mod tests {
         ));
         assert!(is_birthday_notification("https://www.facebook.com/events/birthdays/"));
         assert!(is_birthday_notification("/events/birthdays"));
+        assert!(is_birthday_notification("https://facebook.com/events/birthdays?notif_id=1"));
+        assert!(is_see_all_notifications("Tout afficher", "https://web.facebook.com/notifications/"));
+        assert!(!is_birthday_notification("https://facebook.com.example/events/birthdays"));
         assert!(is_birthday_notification("https://m.facebook.com/events/birthdays/?notif_id=1"));
         // Other targets are not birthdays: a single event, the events
         // hub, a profile, a post.
@@ -1892,7 +1899,7 @@ mod tests {
         );
         for not_a_person in [
             "/groups/777/posts/1", "/photo/?fbid=1&set=a.9", "/reel/12", "/watch/?v=1", "/watch?v=1",
-            "/permalink.php",
+            "/permalink.php", "-", "/profile.php?id=", "/profile.php?id=bad",
         ] {
             assert_eq!(profile_url_from_post_url(not_a_person), None, "{not_a_person}");
             assert_eq!(thread_path_from_profile_url(not_a_person), None, "{not_a_person}");
@@ -1939,6 +1946,9 @@ mod tests {
 
     #[test]
     fn messenger_thread_urls_keep_the_thread_the_spec_names() {
+        assert_eq!(thread_path_from_profile_url("/profile.php?id=42#about").as_deref(), Some("/messages/t/42"));
+        assert_eq!(messenger_thread_url("/messages/t/42/?ref=chat#last").as_deref(),
+            Some("https://www.facebook.com/messages/t/42"));
         assert_eq!(
             messenger_thread_url("/messages/t/123").as_deref(),
             Some("https://www.facebook.com/messages/t/123")
@@ -1959,6 +1969,7 @@ mod tests {
         assert_eq!(messenger_thread_url("/messages/t/"), None);
         assert_eq!(messenger_thread_url("/messages/t/12a3"), None);
         assert_eq!(resolve_args("c123"), ["resolve", "c123"]);
+        assert_eq!(read_args("-n", 50), ["read", "-n", "50", "--ids", "--", "-n"]);
     }
 
     #[test]

@@ -4,6 +4,13 @@ const {Tail, VOICE_CALL, VIDEO_CALL, ACCEPT, DECLINE, decorate} = require('./cha
 const row = (id, voice = false, mine = false) => ({id, voice, mine});
 const tail = new Tail();
 assert.deepEqual(tail.update([row('old', true), row('anchor')]), {added: [], play: []});
+assert.deepEqual(tail.update([]), {added: [], play: []});
+assert.deepEqual(tail.update([row('old', true), row('anchor')]), {added: [], play: []});
+const empty = new Tail();
+empty.update([]);
+assert.deepEqual(empty.update([row('first', true), row('first', true)]), {
+    added: [row('first', true)], play: ['first'],
+});
 assert.deepEqual(tail.update([row('history', true), row('old', true), row('anchor')]), {added: [], play: []});
 assert.deepEqual(tail.update([row('anchor'), row('new'), row('own', true, true), row('newer', true)]), {
     added: [row('new'), row('own', true, true), row('newer', true)], play: ['newer'],

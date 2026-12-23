@@ -9,7 +9,7 @@ use std::sync::Mutex;
 use patois::t;
 
 use crate::backend::data_dir;
-use crate::fb::{parse_notifications, parse_records};
+use crate::fb::{chat_preview_status, parse_notifications, parse_records};
 use crate::{ntf, speech, tf};
 
 /// Speech and sound are one at a time, so two alerts never talk over each other.
@@ -177,8 +177,9 @@ pub fn chats(output: &str) -> Vec<(String, String)> {
         .iter()
         .filter(|record| record.fields.len() >= 5 && record.field(1).contains('!'))
         .map(|record| {
-            let text = record.fields[4..].join(" ");
-            (format!("{}\t{text}", record.field(3)), format!("{}: {text}", record.field(3)))
+            let (text, _) = chat_preview_status(record);
+            let chat = record.refr().unwrap_or_else(|| record.field(3));
+            (format!("{chat}\t{text}"), format!("{}: {text}", record.field(3)))
         })
         .collect()
 }
@@ -216,7 +217,11 @@ fn run(sound: bool, voice: Option<&str>) {
     let hosts = speech::sapi_hosts();
     // Speak through the host whose SAPI view holds the configured voice,
     // so a 32-bit voice is spoken by the 32-bit host (issue #93).
-    let host = speech::sapi_host_for_voice(&settings.voice);
+    // Finding it starts PowerShell, so a sound on its own does not wait for that.
+    let host = match voice {
+        Some(_) => speech::sapi_host_for_voice(&settings.voice),
+        None => hosts[0].clone(),
+    };
     // The script's exit code: the missing-voice code, another code, or
     // None when the host could not be run at all.
     let speak = |host: &PathBuf, sound: bool| -> Option<i32> {
@@ -339,6 +344,14 @@ mod tests {
         assert_eq!(chats(old)[0].1, "Bob: hi there");
         assert!(watch.check(chats(old)).is_empty());
         assert_eq!(watch.check(chats(new)), ["Bob: are you there"]);
+    }
+
+    #[test]
+    fn activity_changes_are_silent_and_same_named_chats_are_distinct() {
+        let mut watch = Watch::default();
+        watch.check(chats("c1\t!\t1m\tSam\thi\tActive now"));
+        assert!(watch.check(chats("c1\t!\t2m\tSam\thi\tActive 1m ago")).is_empty());
+        assert_eq!(watch.check(chats("c2\t!\t2m\tSam\thi\tActive now")), ["Sam: hi"]);
     }
 
     #[test]
