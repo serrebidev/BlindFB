@@ -5802,9 +5802,10 @@ fn apply_done(ui: &Ui, done: Done) {
                 load_view(ui, View::Feed);
             }
             Ok(out) => {
-                set_details(ui, out.trim(), None);
+                let message = blindfb_core::page_errors::page_error(out.trim());
+                set_details(ui, &message, None);
                 ui.status(&t("Sign-in did not finish — see the details, or try Backend → Sign in."));
-                show_warning(parent, out.trim(), &t("Sign-in did not finish"));
+                show_warning(parent, &message, &t("Sign-in did not finish"));
             }
             Err(error) => {
                 show_error(parent, error, &t("Sign in"));

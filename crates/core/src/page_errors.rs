@@ -12,7 +12,17 @@ pub fn page_error(raw: &str) -> String {
     let raw = raw.strip_prefix("error: ").unwrap_or(raw);
     // Translate only the CLI's sign-in diagnostic at display time. Backend
     // status checks still need the original English response.
-    if raw.starts_with("not logged in to Facebook: run `fb login`") {
+    let diagnostic = raw.strip_prefix("fb: ").unwrap_or(raw).trim_end();
+    if diagnostic == "timed out waiting for the Allow click in Chrome"
+        || (diagnostic.starts_with("Chrome is asking to allow remote debugging:")
+            && diagnostic.ends_with("error: timed out waiting for the Allow click in Chrome"))
+    {
+        return t("Chrome did not receive permission in time to import your Facebook session. Close the Chrome window opened by BlindFB. To retry, choose Backend → Sign in. You can sign in directly in a new browser window.").to_string();
+    }
+    if diagnostic.starts_with("the Facebook session expired: run `fb login`") {
+        return t("Your Facebook session has expired. Use Backend → Sign in to sign in again.").to_string();
+    }
+    if diagnostic.starts_with("not logged in to Facebook: run `fb login`") {
         return t("Signed out. Use Backend → Sign in when ready.").to_string();
     }
     let Some(rest) = raw.strip_prefix("js: ") else {
@@ -161,6 +171,16 @@ mod tests {
             script_message("Facebook no longer shows \"Remove\" here. Open it again."),
             "Facebook no longer shows \"Remove\" here. Open it again."
         );
+    }
+
+    #[test]
+    fn sign_in_diagnostics_do_not_replace_unrelated_errors() {
+        let timeout = "fb: Chrome is asking to allow remote debugging: click \"Allow\" (needed once, to copy your Facebook login) fb: I started Chrome to read the session and it is still open; close it normally error: timed out waiting for the Allow click in Chrome";
+        assert_eq!(page_error(timeout), "Chrome did not receive permission in time to import your Facebook session. Close the Chrome window opened by BlindFB. To retry, choose Backend → Sign in. You can sign in directly in a new browser window.");
+        assert_eq!(page_error("error: timed out waiting for the Allow click in Chrome"), page_error(timeout));
+        assert_eq!(page_error("fb: the Facebook session expired: run `fb login` to renew it"), "Your Facebook session has expired. Use Backend → Sign in to sign in again.");
+        assert_eq!(page_error("fb: not logged in to Facebook: run `fb login`"), "Signed out. Use Backend → Sign in when ready.");
+        assert_eq!(page_error("fb: other error"), "fb: other error");
     }
 
     #[test]

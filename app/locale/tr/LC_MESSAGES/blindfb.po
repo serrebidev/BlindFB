@@ -353,11 +353,11 @@ msgstr "Sesli arama başlatılıyor…"
 
 #: app/src\chat_dialog.rs:337
 msgid "Stop recordin&g"
-msgstr "Kaydı dur&dur"
+msgstr "Kaydı durdu&r"
 
 #: app/src\chat_dialog.rs:339 app/src\chat_dialog.rs:581
 msgid "Record voice messa&ge"
-msgstr "Sesli mesaj ka&ydet"
+msgstr "Sesli mesaj &kaydet"
 
 #: app/src\chat_dialog.rs:357
 msgid "Select a voice message in the message list first."
@@ -446,7 +446,7 @@ msgstr "Sohbet mesajları eskiden yeniye doğru sıralanır."
 
 #: app/src\chat_dialog.rs:565
 msgid "Load &more"
-msgstr "Daha fazla yü&kle"
+msgstr "Daha &fazla yükle"
 
 #: app/src\chat_dialog.rs:566
 msgid "Load &all messages"
@@ -507,7 +507,7 @@ msgstr "Kaydı s&il"
 
 #: app/src\chat_dialog.rs:584
 msgid "Voice &call"
-msgstr "Sesli ara&ma"
+msgstr "Sesli &arama"
 
 #: app/src\chat_dialog.rs:585
 msgid "V&ideo call"
@@ -519,11 +519,11 @@ msgstr "Aramayı &bitir"
 
 #: app/src\chat_dialog.rs:587
 msgid "Ans&wer call"
-msgstr "Aramayı yan&ıtla"
+msgstr "Gelen aramayı &cevapla"
 
 #: app/src\chat_dialog.rs:588
 msgid "Decli&ne call"
-msgstr "Aramayı &reddet"
+msgstr "Aramayı r&eddet"
 
 #: app/src\chat_dialog.rs:589 app/src\chat_dialog.rs:591
 msgid "Chat status"
@@ -539,7 +539,7 @@ msgstr "&Yanıtla"
 
 #: app/src\chat_dialog.rs:712 app/src\main.rs:7782
 msgid "Cancel &reply"
-msgstr "Yanıtı i&ptal et"
+msgstr "Yanıtı ipt&al et"
 
 #: app/src\chat_dialog.rs:713
 msgid "Quote this message in your next send"
@@ -563,7 +563,7 @@ msgstr "Bu sohbette gönderdiğiniz son mesajı herkesten siler."
 
 #: app/src\chat_dialog.rs:733 app/src\main.rs:7793
 msgid "Re&act"
-msgstr "Te&pki ver"
+msgstr "T&epki ver"
 
 #: app/src\chat_dialog.rs:733 app/src\main.rs:7793
 msgid "React to this message"
@@ -667,7 +667,7 @@ msgstr "Gelen arama. {text}"
 
 #: app/src\chat_dialog.rs:1182
 msgid "Activate Answer call or Decline call."
-msgstr "“Aramayı yanıtla” veya “Aramayı reddet” düğmesine basın."
+msgstr "“Gelen aramayı cevapla” veya “Aramayı reddet” düğmesine basın."
 
 #: app/src\chat_dialog.rs:1186
 msgid "The call stopped ringing."
@@ -1540,7 +1540,7 @@ msgstr "önce tarayıcıyı kurun"
 
 #: app/src\main.rs:2021 app/src\main.rs:2022
 msgid "Hide to system &tray"
-msgstr "Sis&tem tepsisinde gizle"
+msgstr "Sistem &tepsisinde gizle"
 
 #: app/src\main.rs:2035 app/src\main.rs:2059
 msgid "Show/hide hotkey"
@@ -3194,7 +3194,7 @@ msgstr ""
 "Öğeler listesinden “Seçili öğedeki bağlantılar” bölümüne geçmek için Tab tuşuna basın. Enter seçili bağlantıyı açar. Dış bağlantılar listenin başında, “Gönderinin tamamı Facebook'ta” bağlantısı en sonda yer alır.\n"
 "Gönderi penceresi “Gönderi bağlantıları” bölümüyle açılır. Bir gönderide Uygulamalar tuşuna ya da Shift+F10'a basarak Bağlantılar alt menüsüne ulaşabilirsiniz. Tab tuşuyla gönderi metnine, video denetimlerine, yorumlara ve yazma alanına geçebilirsiniz.\n"
 "Seçili bağlantıyı tarayıcıda açmak için Enter tuşuna basın veya “Bağlantıyı aç” seçeneğini kullanın.\n"
-"Fotoğraf bağlantısında “Fotoğrafı tam ekran görüntüle” komutunu (Alt+W) veya aynı adlı alt menüyü kullanın. Fotoğraf tam boyutuyla tek başına gösterilir. Böylece Be My Eyes, ekran okuyucunun görsel betimleme özelliği veya OCR kullanılabilir. Sağ ve sol ok tuşlarıyla gönderideki veya albümdeki fotoğraflar arasında gezinin. Escape fotoğrafı kapatır, Ctrl+C kopyalar, Ctrl+S kaydeder.\n"
+"Fotoğraf bağlantısında “Fotoğrafı tam ekran görüntüle” komutunu (Alt+N) veya aynı adlı alt menüyü kullanın. Fotoğraf tam boyutuyla tek başına gösterilir. Böylece Be My Eyes, ekran okuyucunun görsel betimleme özelliği veya OCR kullanılabilir. Sağ ve sol ok tuşlarıyla gönderideki veya albümdeki fotoğraflar arasında gezinin. Escape fotoğrafı kapatır, Ctrl+C kopyalar, Ctrl+S kaydeder.\n"
 "Tab tuşuyla oynatma, duraklatma, durdurma, 10 saniye geri veya ileri alma düğmesine gidip Boşluk tuşuna basın.\n"
 "Video ses düzeyini ok tuşlarıyla yüzde olarak ayarlayın. Oynatma hızını “Oynatma hızı” listesinden seçin.\n"
 "Gönderi metninde Uygulamalar tuşuna ya da Shift+F10'a basarak yorum yapabilir, tepki verebilir veya gönderiyi paylaşabilirsiniz. Aynı tuşlarla bir yorumu yanıtlayabilir veya beğenebilirsiniz.\n"
@@ -3831,7 +3831,7 @@ msgstr "Video oynatıcının bağlantısı kesildi. Bu gönderiyi kapatıp tekra
 
 #: app/src\post_dialog.rs:51
 msgid "&Write a comment (Ctrl+Enter to send)"
-msgstr "&Bir yorum yazın (göndermek için Ctrl+Enter)"
+msgstr "Bir yor&um yazın (göndermek için Ctrl+Enter)"
 
 #: app/src\post_dialog.rs:62
 msgid "&Like / unlike"
@@ -4041,7 +4041,7 @@ msgstr "&Bağlantıyı aç"
 
 #: app/src\post_dialog.rs:1038
 msgid "Vie&w photo full screen"
-msgstr "Fotoğrafı tam ekran gö&rüntüle"
+msgstr "Fotoğrafı tam ekra&n görüntüle"
 
 #: app/src\post_dialog.rs:1039
 msgid "View photo full screen"
@@ -4049,7 +4049,7 @@ msgstr "Fotoğrafı tam ekran görüntüle"
 
 #: app/src\post_dialog.rs:1041
 msgid "&Full post"
-msgstr "&Gönderinin tamamı"
+msgstr "Gönderinin &tamamı"
 
 #: app/src\post_dialog.rs:1047
 msgid "Full post. Applications or Shift+F10 for links, comment, react, share and copy"
@@ -4069,11 +4069,11 @@ msgstr "&Videoyu indir"
 
 #: app/src\post_dialog.rs:1058
 msgid "Download &audio only"
-msgstr "Yalnızca &sesi indir"
+msgstr "Yalnızca ses&i indir"
 
 #: app/src\post_dialog.rs:1059
 msgid "S&top video"
-msgstr "Videoyu dur&dur"
+msgstr "Videoyu durdu&r"
 
 #: app/src\post_dialog.rs:1061
 msgid "Back 10 seconds"
@@ -4126,7 +4126,7 @@ msgstr "&Gönder (Ctrl+Enter)"
 
 #: app/src\post_dialog.rs:1128
 msgid "Load &more comments"
-msgstr "&Daha fazla yorum yükle"
+msgstr "Daha fazla yorum yü&kle"
 
 #: app/src\post_dialog.rs:1129
 msgid "Copy lin&k"
@@ -4138,7 +4138,7 @@ msgstr "Ç&evir"
 
 #: app/src\post_dialog.rs:1132
 msgid "Ca&ncel reply"
-msgstr "Yanıtı i&ptal et"
+msgstr "Yanıtı ipt&al et"
 
 #: app/src\post_dialog.rs:1327
 msgid "Could not set video volume."
@@ -5268,7 +5268,7 @@ msgstr "Facebook gönderinizi yayımlamış olabilir, ancak BlindFB bunu doğrul
 #. TRANSLATORS: "My posts" is a view name in BlindFB.
 #: crates/core/src\fb.rs:1059
 msgid "Facebook accepted your post and is still publishing it. It should appear in My posts soon. You do not need to post it again."
-msgstr "Facebook gönderinizi kabul etti. Yayımlama işlemi sürüyor. Gönderiniz yakında Gönderilerim bölümünde görünmesi bekleniyor. Yeniden paylaşmanız gerekmez."
+msgstr "Facebook gönderinizi kabul etti. Yayımlama işlemi sürüyor. Gönderinizin kısa süre içinde Gönderilerim bölümünde görünmesi bekleniyor. Yeniden paylaşmanız gerekmez."
 
 #: crates/core/src\fb.rs:1062
 msgid "Your post is published."
@@ -6027,6 +6027,14 @@ msgstr "Facebook istenen videoların tamamını göstermedi. Bunun yerine {autho
 #: crates/core/src\tray_hotkey.rs:82
 msgid "Off (no hotkey)"
 msgstr "Kapalı (kısayol yok)"
+
+#: crates/core/src/page_errors.rs:20
+msgid "Chrome did not receive permission in time to import your Facebook session. Close the Chrome window opened by BlindFB. To retry, choose Backend → Sign in. You can sign in directly in a new browser window."
+msgstr "Chrome için gereken izin zamanında verilmediğinden Facebook oturumunuz aktarılamadı. BlindFB'nin açtığı Chrome penceresini kapatın. Yeniden denemek için Yardımcı bileşen menüsünden “Oturum aç” seçeneğini seçin. Yeni bir tarayıcı penceresinde doğrudan oturum da açabilirsiniz."
+
+#: crates/core/src/page_errors.rs:23
+msgid "Your Facebook session has expired. Use Backend → Sign in to sign in again."
+msgstr "Facebook oturumunuzun süresi doldu. Yeniden giriş yapmak için Yardımcı bileşen menüsünden “Oturum aç” seçeneğini seçin."
 
 #, rust-format
 #~ msgid "{count} members."
