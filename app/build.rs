@@ -16,6 +16,7 @@ fn main() {
         public.lines().nth(1).unwrap_or_default().trim()
     );
     compile_catalogs();
+    stage_windows_catalogs();
     shipfitter::windows::embed_manifest("BlindFB").expect("embed manifest");
     shipfitter::windows::VersionInfo {
         product_name: "BlindFB",
@@ -173,4 +174,49 @@ fn write_mo(mut entries: Vec<(String, String)>) -> Vec<u8> {
         head.extend(word.to_le_bytes());
     }
     [head, ids, strs, data].concat()
+}
+
+// wxdragon's Windows build can leave wxstd translations in wxWidgets/locale
+// instead of installing them under share/locale. Stage only shipped languages
+// for patois in this crate's private output, leaving dependency files intact.
+fn stage_windows_catalogs() {
+    use std::{env, fs, path::PathBuf};
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
+        return;
+    }
+    for name in ["WXDRAGON_SYS_BUILD_DIR", "WXWIDGETS_DIR"] {
+        println!("cargo:rerun-if-env-changed={name}");
+    }
+    let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    let Some(profile) = out.ancestors().find(|p| p.ends_with("build")).and_then(|p| p.parent()) else { return };
+    let installed = env::var_os("WXDRAGON_SYS_BUILD_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| profile.join("wxdragon_sys_cmake_build"));
+    if installed.join("share/locale").is_dir() {
+        return;
+    }
+    let wx = env::var_os("WXWIDGETS_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| profile.join("wxWidgets"));
+    let root = out.join("wx-catalogs");
+    let mut staged = false;
+    for entry in fs::read_dir("locale").expect("read app locales").flatten() {
+        if !entry.path().is_dir() {
+            continue;
+        }
+        let lang = entry.file_name();
+        let source = wx.join("locale").join(&lang).with_extension("mo");
+        if !source.is_file() {
+            continue;
+        }
+        println!("cargo:rerun-if-changed={}", source.display());
+        let dir = root.join("share/locale").join(lang).join("LC_MESSAGES");
+        fs::create_dir_all(&dir).expect("create wxstd catalog directory");
+        fs::copy(source, dir.join("wxstd.mo")).expect("stage wxstd catalog");
+        staged = true;
+    }
+    if staged {
+        println!("cargo:rustc-env=WXDRAGON_SYS_BUILD_DIR={}", root.display());
+        println!("cargo:rustc-env=PROFILE={}", env::var("PROFILE").unwrap());
+    }
 }
