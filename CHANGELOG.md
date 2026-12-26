@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.188 - 2026-12-26
+
+- Turkish localization improved throughout (thanks to Mustafa Elcicek, PR #102), and translated Windows dialog buttons work again: the translated button labels are staged with the app so Windows dialogs show them in your language instead of falling back.
+- A sign-in problem is now reported with the specific diagnostic Facebook gives, instead of a generic failure; unrelated errors still pass through unchanged.
+
 ## v0.7.187 - 2026-12-23
 
 A second full audit of the app for bugs. Fixed:
