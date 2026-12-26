@@ -2793,7 +2793,7 @@ msgstr "Yardımcı bileşen kurulu. Facebook hesabınızda henüz oturum açmad�
 
 #: app/src\main.rs:5751 app/src\main.rs:5772 app/src\main.rs:5811
 msgid "Signed out. Use Backend → Sign in when ready."
-msgstr "Oturum kapatıldı. Yeniden oturum açmak için Yardımcı bileşen menüsünden “Oturum aç” seçeneğini seçin."
+msgstr "Facebook hesabınızda oturum açılmamış. Oturum açmak için Yardımcı bileşen menüsünden “Oturum aç” seçeneğini seçin."
 
 #: app/src\main.rs:5756
 msgid "Installing the Facebook backend…"

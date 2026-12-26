@@ -10,6 +10,11 @@ use patois::t;
 pub fn page_error(raw: &str) -> String {
     // The fb command line prints its errors as "error: <message>".
     let raw = raw.strip_prefix("error: ").unwrap_or(raw);
+    // Translate only the CLI's sign-in diagnostic at display time. Backend
+    // status checks still need the original English response.
+    if raw.starts_with("not logged in to Facebook: run `fb login`") {
+        return t("Signed out. Use Backend → Sign in when ready.").to_string();
+    }
     let Some(rest) = raw.strip_prefix("js: ") else {
         return raw.to_owned();
     };
@@ -165,6 +170,10 @@ mod tests {
             "The reel could not be read."
         );
         assert_eq!(page_error("js: TypeError: x is null\n    at y"), "TypeError: x is null");
+        assert_eq!(
+            page_error("error: not logged in to Facebook: run `fb login` (it reuses the session of your normal Chrome; one Allow click)"),
+            "Signed out. Use Backend → Sign in when ready."
+        );
         assert_eq!(page_error("not logged in"), "not logged in");
         assert_eq!(
             page_error("error: js: Error: The post could not be read.\n    at x"),
