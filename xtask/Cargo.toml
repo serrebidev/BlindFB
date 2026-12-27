@@ -12,6 +12,6 @@ update-check = ["dep:ship-shape"]
 [dependencies]
 shipfitter = { version = "0.2.5", features = ["package"] }
 ship-shape = { version = "0.6", optional = true }
-minisign = "0.10.0"
+minisign = "0.11.0"
 # The check the updater itself makes on a download.
 minisign-verify = "0.3"

@@ -225,7 +225,9 @@ fn minisign_key() -> Result<(), Box<dyn Error>> {
     let dir = env::args()
         .nth(2)
         .ok_or("minisign-key needs a folder, such as ~/.minisign/blindfb")?;
-    let pair = minisign::KeyPair::generate_unencrypted_keypair()?;
+    // Ed25519 explicitly: minisign 0.11 defaults to SLH-DSA, whose signatures the
+    // updater's minisign-verify cannot check.
+    let pair = minisign::KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519)?;
     fs::create_dir_all(&dir)?;
     fs::write(
         Path::new(&dir).join("minisign.key"),
@@ -367,7 +369,9 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         let file = dir.join("BlindFB.zip");
         fs::write(&file, b"release contents").unwrap();
-        let pair = minisign::KeyPair::generate_unencrypted_keypair().unwrap();
+        let pair =
+            minisign::KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519)
+                .unwrap();
         // An unset MINISIGN_PASSWORD in CI reaches us as Some("").
         sign_with(
             &file,
