@@ -555,7 +555,7 @@ enum Task {
     /// `cursor`: the automatic description of the row under the cursor, which must not
     /// queue a Ctrl+D behind it.
     DescribePost { target: String, cursor: bool },
-    PostLinks(String),
+    PostLinks(String, bool),
     DescribeReaderPhotos(Vec<String>),
     PostReelReact {
         page: String,
@@ -667,7 +667,7 @@ struct State {
     cursor_describing: Option<String>,
     /// The posts `describe_under_cursor` finished, described or not.
     cursor_tried: HashSet<String>,
-    post_links: HashMap<String, Vec<Link>>,
+    post_links: HashMap<String, blindfb_core::posts::PostLinks>,
     reading_post_links: Option<String>,
     /// Last parsed backend output and request per section, so switching back is instant.
     cache: HashMap<View, (Vec<Record>, Instant, Vec<String>)>,
@@ -1554,6 +1554,7 @@ fn spawn_worker(
 ) {
     thread::spawn(move || {
         let mut fb = fb;
+        let mut chat_language = Arc::new(blindfb_core::fb::ChatLanguage::default());
         let read_gate = std::sync::Arc::new(ReadGate::new(2));
         let describe_gate = std::sync::Arc::new(ReadGate::new(2));
         // Before the first backend command, so an old daemon never serves this session.
@@ -1566,6 +1567,12 @@ fn spawn_worker(
             fb = Fb::discover();
         }
         while let Ok(mut job) = jobs.recv() {
+            if matches!(&job.task, Task::LoginFlow(_) | Task::InstallBackend | Task::InstallBrowser(_))
+                || matches!(&job.task, Task::Fb(args, _) if matches!(args.first().map(String::as_str), Some("stop" | "quit" | "login" | "logout")))
+            {
+                // Outstanding reads can finish without populating the new session.
+                chat_language = Arc::new(blindfb_core::fb::ChatLanguage::default());
+            }
             // Arrowing through Views queues a load per section; run only the one still wanted for that section.
             let list = match &job.tag {
                 Tag::List { view, request, .. } => Some((view, *request)),
@@ -1601,6 +1608,7 @@ fn spawn_worker(
                     (args.clone(), job.tag, done.clone(), read_gate.clone());
                 let requests = latest_list.clone();
                 let descriptions = describe_gate.clone();
+                let chat_language = chat_language.clone();
                 thread::spawn(move || {
                     let result = {
                         let _permit = gate.acquire(|| match &tag {
@@ -1616,7 +1624,17 @@ fn spawn_worker(
                                 return;
                             }
                         }
-                        fb.run(&refs(&args))
+                        let result = fb.run(&refs(&args));
+                        if let Tag::List { view, request, .. } = &tag {
+                            if !requests.lock().unwrap().current(view, *request) {
+                                return;
+                            }
+                        }
+                        if matches!(&tag, Tag::List { view: View::Chats | View::ActiveChats | View::ArchivedChats, .. }) {
+                            result.map(|rows| chat_language.localize(&fb, rows))
+                        } else {
+                            result
+                        }
                     };
                     let tag = prepare_post_list(&fb, &descriptions, &requests, &done, tag, &result);
                     let _ = done.send(Done { tag, result });
@@ -1690,11 +1708,11 @@ fn spawn_worker(
                 }
                 continue;
             }
-            if let Task::PostLinks(target) = job.task {
+            if let Task::PostLinks(target, preview) = job.task {
                 let (fb, tag, done) = (fb.clone(), job.tag, done.clone());
                 thread::spawn(move || {
                     let result = match fb {
-                        Some(fb) => blindfb_core::posts::read_links(&fb, &target),
+                        Some(fb) => blindfb_core::posts::read_links_with_preview(&fb, &target, preview),
                         None => Err(t("The Facebook backend is unavailable.")),
                     };
                     let _ = done.send(Done { tag, result });
@@ -1801,7 +1819,7 @@ fn spawn_worker(
                 Task::PostVideo { .. } => unreachable!("video preparation runs independently"),
                 Task::Photo { .. } => unreachable!("photo downloads run independently"),
                 Task::DescribePost { .. } => unreachable!("descriptions run independently"),
-                Task::PostLinks(_) => unreachable!("links are read independently"),
+                Task::PostLinks(..) => unreachable!("links are read independently"),
                 Task::DescribeReaderPhotos(_) => unreachable!("descriptions run independently"),
                 Task::PostReelReact { page, reaction } => match &fb {
                     Some(fb) => blindfb_core::posts::reel_react(fb, &page, &reaction),
@@ -3464,9 +3482,51 @@ fn with_description(label: String, record: &Record) -> String {
     }
     tf!(
         "{label}. Image description: {description}",
-        label = label,
+        label = label.trim_end_matches('.'),
         description = description
     )
+}
+
+// Only shorten the known Facebook placeholder in the spoken preview.
+// The full explanation and original post text remain available in Details.
+fn post_preview(text: String, openable: bool) -> String {
+    const UNAVAILABLE: &str = "Bu içeriğe şu anda ulaşılamıyor";
+    const EXPLANATION: &str = "Bunun olmasının nedeni genellikle sahibinin bu içeriği sadece küçük bir kişi grubuyla paylaşması, kimlerin görebileceğini değiştirmesi veya içeriğin silinmesidir.";
+    if text.strip_prefix(UNAVAILABLE).is_some_and(|rest| rest.trim_start_matches('.').trim() == EXPLANATION) {
+        return format!("{UNAVAILABLE}.");
+    }
+    post_excerpt(text, openable)
+}
+
+fn post_excerpt(text: String, openable: bool) -> String {
+    let stem = blindfb_core::labels::without_see_more(text.trim_end());
+    if stem.len() == text.trim_end().len() {
+        return text;
+    }
+    // Avoid speaking a single cut-off letter. Never guess the missing word.
+    let stem = match stem.rsplit_once(' ') {
+        Some((prefix, tail)) if tail.chars().count() == 1 && tail.starts_with(char::is_lowercase) => prefix,
+        _ => stem,
+    };
+    let stem = stem.trim_end().trim_end_matches(['.', '…']);
+    if openable {
+        return format!("{}… {}", stem, t("There is more to this post. Press Enter to read the full post."));
+    }
+    format!("{}…", stem.trim_end())
+}
+
+fn spoken_parts<'a>(parts: impl IntoIterator<Item = &'a str>) -> String {
+    let mut label = String::new();
+    for part in parts.into_iter().map(str::trim).filter(|p| !p.is_empty()) {
+        if !label.is_empty() {
+            if !label.ends_with(['.', '!', '?', '…', ':']) {
+                label.push('.');
+            }
+            label.push(' ');
+        }
+        label.push_str(part);
+    }
+    label
 }
 
 fn display_for(view: &View, record: &Record) -> String {
@@ -3496,20 +3556,20 @@ fn display_for(view: &View, record: &Record) -> String {
         | View::SearchResults => {
             if record.fields.len() >= 5 {
                 // A post without text or time must not read as ". ." to a screen reader.
-                let text = one_line(&record.fields[4..].join(" "));
-                // In Most Recent the time is the point of the view: say it
-                // right after the author, before the (possibly long) text
-                // buries it at the end of the row.
-                let parts: [&str; 3] = if matches!(view, View::RecentFeed) {
-                    [record.field(1), record.field(2), text.as_str()]
+                let body = if record.fields.len() == 5 {
+                    one_line(record.field(4))
                 } else {
-                    [record.field(1), text.as_str(), record.field(2)]
+                    one_line(&record.fields[4..].join(" "))
                 };
-                let label = parts
-                    .into_iter()
-                    .filter(|part| !part.is_empty())
-                    .collect::<Vec<_>>()
-                    .join(". ");
+                let text = post_preview(body, post_target(view, record).is_some());
+                // Preserve the slash-delimited author data for profile actions.
+                let author = spoken_parts(record.field(1).split(" / "));
+                let time = record.field(2);
+                let label = if matches!(view, View::RecentFeed) || time.ends_with(" önce") || blindfb_core::labels::turkish_date(time) {
+                    spoken_parts([author.as_str(), time, text.as_str()])
+                } else {
+                    spoken_parts([author.as_str(), text.as_str(), time])
+                };
                 with_description(label, record)
             } else {
                 record.raw.clone()
@@ -3600,6 +3660,25 @@ fn display_for(view: &View, record: &Record) -> String {
     }
 }
 
+// Keep the wire flags intact. The Turkish catalog omits the English
+// letter legend, so announce only the states that actually apply.
+fn chat_flags(flags: &str, locale: &str) -> String {
+    if locale.split(['-', '_']).next() != Some("tr") {
+        return flags.to_owned();
+    }
+    let mut labels = Vec::new();
+    for flag in flags.chars() {
+        match flag {
+            '!' => labels.push("okunmadı"),
+            'g' => labels.push("grup sohbeti"),
+            'e' => labels.push("şifreli"),
+            '-' | ' ' => (),
+            _ => return flags.to_owned(),
+        }
+    }
+    if labels.is_empty() { "yok".to_owned() } else { labels.join(", ") }
+}
+
 fn details_for(view: &View, record: &Record) -> String {
     if *view == View::SearchResults && record.fields.len() >= 3 {
         let info = record.field(2);
@@ -3623,7 +3702,7 @@ fn details_for(view: &View, record: &Record) -> String {
                     author = record.field(1),
                     time = record.field(2),
                     counts = counts_label(record.field(3)),
-                    text = record.fields[4..].join("\t")
+                    text = post_excerpt(record.fields[4..].join("\t"), post_target(view, record).is_some())
                 )
             } else {
                 record.raw.clone()
@@ -3648,7 +3727,7 @@ fn details_for(view: &View, record: &Record) -> String {
                         "Chat: {name}\nTime: {time}\nFlags: {flags} (! unread, g group, e encrypted)\n\n{text}",
                         name = record.field(3),
                         time = record.field(2),
-                        flags = record.field(1),
+                        flags = chat_flags(record.field(1), &patois::locale()),
                         text = preview
                     )
                 } else {
@@ -3656,7 +3735,7 @@ fn details_for(view: &View, record: &Record) -> String {
                         "Chat: {name}\nTime: {time}\nFlags: {flags} (! unread, g group, e encrypted)\nStatus: {status}\n\n{text}",
                         name = record.field(3),
                         time = record.field(2),
-                        flags = record.field(1),
+                        flags = chat_flags(record.field(1), &patois::locale()),
                         status = status,
                         text = preview
                     )
@@ -3849,7 +3928,7 @@ fn extra_links(state: &State, record: &Record) -> (Vec<Link>, Option<String>) {
         .filter(|_| state.view == state.records_view)
         .and_then(blindfb_core::posts::reader_url);
     if let Some(links) = reader_target.as_ref().and_then(|url| state.post_links.get(url)) {
-        extra.extend(links.iter().cloned());
+        extra.extend(links.links.iter().cloned());
     }
     if state.view == View::Notifications {
         if let Some(target) = describe_key(&state.view, record) {
@@ -4459,6 +4538,74 @@ fn apply_description(ui: &Ui, target: &str, text: &str) {
     }
 }
 
+// Only consider a real Facebook truncation marker, never an author's ellipsis.
+fn short_post(view: &View, record: &Record) -> Option<String> {
+    if !matches!(view, View::Feed | View::RecentFeed | View::MyPosts
+        | View::PostsOf(_) | View::GroupPosts(_) | View::Saved) || record.fields.len() != 5 {
+        return None;
+    }
+    let raw = record.field(4).trim_end();
+    let stem = blindfb_core::labels::without_see_more(raw);
+    if stem == raw || stem.chars().take(100).count() >= 100 {
+        return None;
+    }
+    let prefix = one_line(stem);
+    (!prefix.is_empty()).then_some(prefix)
+}
+
+fn longer_post(view: &View, record: &Record, preview: &str) -> Option<String> {
+    let prefix = short_post(view, record)?;
+    let body = blindfb_core::labels::without_see_more(preview);
+    if !body.starts_with(&prefix) || body.len() <= prefix.len() {
+        return None;
+    }
+    let Some((end, next)) = body.char_indices().nth(250) else {
+        return Some(preview.to_owned());
+    };
+    let mut excerpt = &body[..end];
+    if !next.is_whitespace() && !excerpt.ends_with(char::is_whitespace) {
+        if let Some((words, _)) = excerpt.rsplit_once(' ').filter(|(words, _)| words.len() > prefix.len()) {
+            excerpt = words;
+        }
+    }
+    let raw = record.field(4).trim_end();
+    let marker = &raw[blindfb_core::labels::without_see_more(raw).len()..];
+    Some(format!("{}{marker}", excerpt.trim_end()))
+}
+
+// A display copy leaves the original author, text and action targets intact.
+fn enriched_post(view: &View, record: &Record, entry: &blindfb_core::posts::PostLinks) -> Option<Record> {
+    if !matches!(view, View::Feed | View::RecentFeed | View::MyPosts
+        | View::PostsOf(_) | View::GroupPosts(_) | View::Saved) || record.fields.len() < 5 {
+        return None;
+    }
+    let extended = entry.preview.as_deref().and_then(|body| longer_post(view, record, body));
+    if extended.is_none() && entry.heading.is_none() {
+        return None;
+    }
+    let mut spoken = record.clone();
+    if let Some(heading) = &entry.heading {
+        spoken.fields[1] = heading.clone();
+    }
+    if let Some(body) = extended {
+        spoken.fields[4] = body;
+    }
+    Some(spoken)
+}
+
+fn cached_label(state: &State, view: &View, record: &Record) -> String {
+    if !state.post_links.is_empty() && record.fields.len() >= 5 {
+        if let Some(spoken) = post_target(view, record)
+            .and_then(blindfb_core::posts::reader_url)
+            .and_then(|url| state.post_links.get(&url))
+            .and_then(|entry| enriched_post(view, record, entry))
+        {
+            return list_label(view, &spoken);
+        }
+    }
+    list_label(view, record)
+}
+
 fn show_details(ui: &Ui, index: usize) {
     let state = ui.state.borrow();
     if is_more_row(&state.records_view, state.records.len(), index) {
@@ -4470,13 +4617,30 @@ fn show_details(ui: &Ui, index: usize) {
         return;
     }
     if let Some(record) = state.records.get(index) {
-        let text = details_for(&state.view, record);
         let post = post_target(&state.view, record)
             .filter(|target| target.starts_with("https://") || target.starts_with('/'))
             .map(web_url);
         let (extra, reader_target) = extra_links(&state, record);
+        // Only change the presentation. Keep the original wire author for
+        // profile, messaging, reaction and comment actions.
+        let entry = reader_target.as_ref().and_then(|target| state.post_links.get(target));
+        let spoken = entry.and_then(|info| enriched_post(&state.view, record, info));
+        let row = spoken.as_ref().unwrap_or(record);
+        let text = if spoken.is_some() && entry.is_some_and(|info| info.heading.is_some()) {
+            format!("{}\n{}\n{}\n\n{}", row.field(1), row.field(2),
+                counts_label(row.field(3)), post_excerpt(row.fields[4..].join("\t"), true))
+        } else {
+            details_for(&state.view, row)
+        };
+        let label = spoken.as_ref().map(|r| list_label(&state.view, r));
         let description = record.description.clone();
         drop(state);
+        if let Some(label) = label {
+            let row = index as u32;
+            if row < ui.items.get_count() && ui.items.get_string(row).as_deref() != Some(&label) {
+                ui.items.set_string(row, &label);
+            }
+        }
         set_details_linked(ui, &text, post.as_deref(), &extra, description.as_deref());
         if let Some(target) = reader_target {
             let mut state = ui.state.borrow_mut();
@@ -4494,9 +4658,16 @@ fn read_rested_links(ui: &Ui) {
     if state.view != state.records_view || state.reading_post_links.is_some() {
         return;
     }
+    let Some(record) = ui.items.get_selection().and_then(|i| state.records.get(i as usize)) else {
+        return;
+    };
+    if post_target(&state.view, record).and_then(blindfb_core::posts::reader_url).as_deref() != Some(target.as_str()) {
+        return;
+    }
+    let preview = short_post(&state.view, record).is_some();
     state.reading_post_links = Some(target.clone());
     let _ = ui.jobs.send(Job {
-        task: Task::PostLinks(target.clone()),
+        task: Task::PostLinks(target.clone(), preview),
         tag: Tag::PostLinks { target, account: state.account },
     });
 }
@@ -4646,7 +4817,7 @@ fn show_records(ui: &Ui, view: &View, mut records: Vec<Record>, body: Option<Str
         let labels: Vec<_> = state
             .records
             .iter()
-            .map(|r| list_label(&state.records_view, r))
+            .map(|r| cached_label(&state, &state.records_view, r))
             .collect();
         let key = selection_key(&state.records_view, &state.records, old_index);
         // Leaving a list: remember where the cursor was, so returning to
@@ -4679,7 +4850,10 @@ fn show_records(ui: &Ui, view: &View, mut records: Vec<Record>, body: Option<Str
         old_labels.push(label);
     }
     let count = records.len();
-    let mut labels: Vec<_> = records.iter().map(|r| list_label(view, r)).collect();
+    let mut labels: Vec<_> = {
+        let state = ui.state.borrow();
+        records.iter().map(|r| cached_label(&state, view, r)).collect()
+    };
     if let Some(label) = more_row_label(view, count) {
         labels.push(label);
     }
@@ -4766,6 +4940,15 @@ fn refresh_controls(ui: &Ui) {
     let person = row.as_ref().is_some_and(|(_, record)| names_person(&view, record));
     let post = post_list && row.as_ref().is_some_and(|(_, record)| post_target(&view, record).is_some());
     ui.open_btn.enable(has && openable);
+    let open_label = if post && !matches!(view, View::Reels(_) | View::SearchResults) {
+        t("Open / read full post and links")
+    } else {
+        t("Open")
+    };
+    if ui.open_btn.get_label() != open_label {
+        ui.open_btn.set_label(&open_label);
+        ui.open_btn.set_name(&open_label);
+    }
     ui.react_btn.enable(post);
     let reaction = row.and_then(|(_, record)| record.reaction);
     let label = blindfb_core::fb::reaction_button_label(reaction.as_deref());
@@ -5746,7 +5929,7 @@ fn apply_done(ui: &Ui, done: Done) {
             }
         }
         Tag::SetupStatus => match done.result {
-            Ok(out) if out.contains("logged in") && !out.contains("not logged in") => {
+            Ok(out) if browsers::signed_in(&out) => {
                 startup_log("setup: backend present and signed in");
                 load_view(ui, View::Feed);
             }
@@ -5791,15 +5974,18 @@ fn apply_done(ui: &Ui, done: Done) {
             }
         },
         Tag::SetupLogin => match done.result {
-            Ok(out) if out.contains("logged in") && !out.contains("not logged in") => {
+            Ok(out) if browsers::signed_in(&out) => {
                 {
                     // What waits in this account is a backlog, not news.
                     let mut state = ui.state.borrow_mut();
                     state.alert_notifications = Default::default();
                     state.alert_chats = Default::default();
                 }
-                ui.status(&t("Signed in."));
                 load_view(ui, View::Feed);
+                let message = t("Signed in.");
+                ui.status(&message);
+                // This branch follows an explicit login, never a startup status check.
+                show_info(parent, &message, &t("Sign in"));
             }
             Ok(out) => {
                 let message = blindfb_core::page_errors::page_error(out.trim());
@@ -8966,6 +9152,109 @@ mod tests {
     }
 
     #[test]
+    fn selected_post_preview_is_bounded_and_keeps_the_source() {
+        let rows = parse_feed("/a/posts/1\tAda\t2 saat önce\t0/0/0\tBaşlık… Daha fazlasını gör");
+        let original = &rows[0];
+        let view = View::Feed;
+        let text = format!("Başlık {}", "örnek ".repeat(55));
+        let data = serde_json::json!({"preview":text,"links":[]});
+        let entry = blindfb_core::posts::parse_post_links(&data.to_string()).unwrap();
+        let row = enriched_post(&view, original, &entry).unwrap();
+        let label = list_label(&view, &row);
+        assert!(label.starts_with("Ada. 2 saat önce. Başlık örnek"));
+        assert_eq!(label.matches("Press Enter").count(), 1);
+        assert!(blindfb_core::labels::without_see_more(row.field(4)).chars().count() <= 250);
+        assert!(details_for(&view, &row).contains("Başlık örnek"));
+        assert_eq!(original.field(4), "Başlık… Daha fazlasını gör");
+        assert!(longer_post(&view, original, "Başka metin").is_none());
+        assert!(longer_post(&view, original, "Başlık").is_none());
+        assert_eq!(longer_post(&view, original, "Başlık devamı").unwrap(), "Başlık devamı");
+        assert!(short_post(&View::Chats, original).is_none());
+        let mut other = original.clone();
+        for (body, eligible) in [("a".repeat(99), true), ("a".repeat(100), false)] {
+            other.fields[4] = format!("{body}… See more");
+            assert_eq!(short_post(&view, &other).is_some(), eligible);
+        }
+        other.fields[4] = "Başlık…".into();
+        assert!(short_post(&view, &other).is_none());
+    }
+
+    #[test]
+    fn feed_clock_does_not_duplicate_header_dates_or_read_video_ids() {
+        let stamp = "26 Aralık 2026 Cumartesi, 18:38";
+        for clock in ["Dün, 18:38", "1g", "", "bir gün önce"] {
+            let rows = parse_feed(&format!("/a/posts/1\tAda / 1g, / bir gün önce / {stamp}\t{clock}\t0/0/0\tMetin"));
+            assert_eq!(display_for(&View::Feed, &rows[0]), format!("Ada. {stamp}. Metin"));
+        }
+        for token in ["watchExampleQaB7cHwKqLsTn0rPmXYZ", "LrExample.comExampleFıstık"] {
+            let rows = parse_feed(&format!("/a/posts/2\tAda\t{token}\t0/0/0\t{token}"));
+            assert_eq!(rows[0].field(2), "");
+            assert_eq!(rows[0].field(4), token);
+            assert_eq!(display_for(&View::Feed, &rows[0]), format!("Ada. {token}"));
+        }
+        for valid in ["Dün, 18:38", "watch", "watch the 2026 game", "https://site.com/Example", "example.com"] {
+            assert!(!blindfb_core::labels::scrambled_feed_time(valid));
+        }
+    }
+
+    #[test]
+    fn scrambled_time_does_not_leak_into_a_feed_row() {
+        let bad = "qTrdN.comExampleArbitraryToken12345678";
+        assert!(blindfb_core::labels::scrambled_feed_time("q7Trd.comExampleArbitraryToken"));
+        let stamp = "27 Aralık 2026 Pazar, 23:26";
+        for (short, words) in [("1d", "yaklaşık bir dakika önce"), ("3d", "3 dakika önce")] {
+            let rows = parse_feed(&format!("/a/posts/1\tAda / {short}, / {words} / {stamp}\t{bad}\t0/0/0\tDuyuru.… Daha fazlasını gör"));
+            assert_eq!(rows[0].field(1), "Ada");
+            assert_eq!(rows[0].field(2), stamp);
+            assert_eq!(display_for(&View::Feed, &rows[0]), format!("Ada. {stamp}. Duyuru… There is more to this post. Press Enter to read the full post."));
+            assert!(!details_for(&View::Feed, &rows[0]).contains(bad));
+        }
+        let rows = parse_feed(&format!("/a/posts/2\tAda / 1d, / yaklaşık bir dakika önce\t{bad}\t0/0/0\t{bad}\n/a/posts/3\tAda\t{bad}\t0/0/0\texample.com"));
+        assert_eq!(rows[0].field(2), "yaklaşık bir dakika önce");
+        assert_eq!(rows[0].field(4), bad);
+        assert_eq!(rows[1].field(2), "");
+        assert_eq!(rows[1].field(4), "example.com");
+        assert!(!blindfb_core::labels::scrambled_feed_time("https://example12.com/ExampleArticle"));
+    }
+
+    #[test]
+    fn turkish_singular_day_uses_one_timestamp() {
+        let stamp = "26 Aralık 2026 Cumartesi, 21:55";
+        for (brief, relative) in [("1g", "bir gün önce"), ("1g", "Bir gün önce"),
+            ("1g", "1 gün önce"), ("2g", "2 gün önce")] {
+            let rows = parse_feed(&format!("/a/posts/1\tAda / {brief}, / {relative} / {stamp}\t\t2/0/0\tMetin"));
+            assert_eq!(display_for(&View::Feed, &rows[0]), format!("Ada. {stamp}. Metin"));
+            assert_eq!(rows[0].field(1), "Ada");
+            assert_eq!(rows[0].field(2), stamp);
+        }
+        for (brief, relative) in [("1g", "bir gün önce"), ("1s", "bir saat önce"), ("1d", "bir dakika önce")] {
+            let rows = parse_feed(&format!("/a/posts/1\tAda / {brief}, / {relative}\t\t2/0/0\tMetin"));
+            assert_eq!(display_for(&View::Feed, &rows[0]), format!("Ada. {relative}. Metin"));
+        }
+        assert!(blindfb_core::labels::turkish_time("Ada / bir gün önce", "2g").is_none());
+    }
+
+    #[test]
+    fn turkish_feed_reads_one_date_and_keeps_the_original_text() {
+        let explanation = "Bu içeriğe şu anda ulaşılamıyor Bunun olmasının nedeni genellikle sahibinin bu içeriği sadece küçük bir kişi grubuyla paylaşması, kimlerin görebileceğini değiştirmesi veya içeriğin silinmesidir.";
+        let rows = parse_feed(&format!("/a/posts/1\t30 Kasım, 20:49, / gönderiyi gör / 30 Kasım 2026 Pazartesi, 20:49 / Ada durumunu güncelledi.\t1 Aralık, 07:49\t0/0/0\t{explanation}"));
+        assert_eq!(display_for(&View::MyPosts, &rows[0]), "Ada durumunu güncelledi. 30 Kasım 2026 Pazartesi, 20:49. Bu içeriğe şu anda ulaşılamıyor.");
+        assert!(details_for(&View::MyPosts, &rows[0]).contains(explanation));
+        let rows = parse_feed("/a/posts/2\tAda / 31 Ekim, / Gönderiyi gör / 31 Ekim 2026 Cumartesi, 09:09 / Örnek Dernek\t\t0/0/0\tBir başlık! Örnek ağır y… Daha fazlasını gör");
+        assert_eq!(rows[0].field(1), "Ada / Örnek Dernek");
+        assert_eq!(display_for(&View::Feed, &rows[0]), "Ada. Örnek Dernek. 31 Ekim 2026 Cumartesi, 09:09. Bir başlık! Örnek ağır… There is more to this post. Press Enter to read the full post.");
+        assert!(details_for(&View::Feed, &rows[0]).ends_with("Press Enter to read the full post."));
+        assert_eq!(one_line("  örnek⏎  metin\t satır\n"), "örnek metin satır");
+        assert!(rows[0].field(4).ends_with("y… Daha fazlasını gör"));
+        assert_eq!(post_preview("Daha fazlasını gör".to_owned(), true), "Daha fazlasını gör");
+        assert_eq!(post_preview("Bekle…".to_owned(), true), "Bekle…");
+        assert_eq!(post_preview("Deneme… Daha fazlasını gör".to_owned(), false), "Deneme…");
+        assert!(post_preview("Deneme… See more".to_owned(), true).contains("Press Enter"));
+        assert_eq!(spoken_parts(["Yazar.", "Metin!", "Bugün"]), "Yazar. Metin! Bugün");
+        assert!(blindfb_core::labels::turkish_header_date("1 Ocak / 31 Ekim 2026 Cumartesi, 09:09 / Ada").is_none());
+    }
+
+    #[test]
     fn prepared_post_rows_have_their_description_in_the_first_label() {
         let mut rows = parse_feed(concat!(
             "/photo/?fbid=123\tAuthor\tNow\t0/0/0\tFirst post\n",
@@ -9122,6 +9411,15 @@ mod tests {
         let details = details_for(&View::Chats, &full);
         assert!(details.contains("Alice"));
         assert!(details.contains("hi"));
+    }
+
+    #[test]
+    fn chat_flags_only_announce_present_states() {
+        assert_eq!(chat_flags("!ge", "tr"), "okunmadı, grup sohbeti, şifreli");
+        assert_eq!(chat_flags("e", "tr-TR"), "şifreli");
+        assert_eq!(chat_flags("-", "tr"), "yok");
+        assert_eq!(chat_flags("!ge", "en"), "!ge");
+        assert_eq!(chat_flags("x", "tr"), "x");
     }
 
     #[test]

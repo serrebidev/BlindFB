@@ -70,7 +70,7 @@ function fixture(mode = false) {
     getAttribute: () => revealed ? '/bistro/posts/2' : '?__cft__[0]=tracking', closest: () => null,
     focus() {revealed = true;}, blur() {}};
   const headerLink = (href, comment = false) => ({href, getAttribute: () => href, closest: () => comment ? {} : null});
-  profile.parentElement.parentElement.parentElement.querySelectorAll = () => [headerLink('https://www.facebook.com/a/posts/1')];
+  profile.parentElement.parentElement.parentElement.querySelectorAll = () => [headerLink('https://www.facebook.com/a/posts/1'), headerLink('https://www.facebook.com/alice')];
   const profiles = [profile, {innerText: 'Big Feast Bistro + Retail', closest: () => null,
     parentElement: {parentElement: {parentElement: {querySelectorAll: () => [sourceLink,
       headerLink('https://www.facebook.com/bistro'),
@@ -95,7 +95,7 @@ function fixture(mode = false) {
         const line = lines[at];
         // A line is plain text, or {text|alt, block} when it shares a text block with its neighbours.
         if (line.alt) return {nodeType: 1, tagName: 'IMG', alt: line.alt, closest: selector => selector === '[dir=auto]' ? line.block : article.closest(selector), getAttribute: () => ''};
-        if (line.text !== undefined) return {nodeValue: line.text, parentElement: {closest: selector => selector === '[dir=auto]' ? line.block || null : line.hidden && selector.includes('[aria-hidden=true]') ? {} : article.closest(selector)}};
+        if (line.text !== undefined) return {nodeValue: line.text, parentElement: {closest: selector => selector === '[dir=auto]' ? line.block || null : line.button && selector === '[role=button],button' ? {innerText: line.text} : line.hidden && selector.includes('[aria-hidden=true]') ? {} : article.closest(selector)}};
         return {nodeValue: line, parentElement: article === reelCard && at >= 2 ? {closest: () => true} : article};
       }};
     },
@@ -402,8 +402,33 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   assert.equal(JSON.parse(await shared.api.initialize('https://www.facebook.com/a/posts/1')).text, 'Poster text\nShared original');
   const sourced = JSON.parse(await fixture('shared-source').api.initialize('https://www.facebook.com/a/posts/1'));
   // The source's name link also rides along, marked as a profile for the app to open.
-  assert.deepEqual(sourced.links, [{label: 'Shared post by Big Feast Bistro + Retail', url: 'https://www.facebook.com/bistro/posts/2'},
+  assert.equal(sourced.share.source, 'Big Feast Bistro + Retail');
+  assert.equal(sourced.share.same, false);
+  assert.equal(sourced.share.kind, 'post');
+  assert.deepEqual(sourced.links, [{label: 'Post author', url: 'https://www.facebook.com/alice', profile: '/alice'}, {label: 'Big Feast Bistro + Retail', originalAuthor: 'Big Feast Bistro + Retail', url: 'https://www.facebook.com/bistro/posts/2'},
     {label: 'Big Feast Bistro + Retail', url: 'https://www.facebook.com/bistro', profile: '/bistro'}]);
+  // Same name alone, a group link, a tag and a second URL for the
+  // current post do not establish a reshare.
+  const sharingCase = async (paths, owner = 'bistro') => {
+    const f = fixture('shared-source');
+    const [, source] = f.scope.querySelectorAll('[data-ad-rendering-role=profile_name]');
+    const link = path => ({href: 'https://www.facebook.com/' + path,
+      getAttribute: () => '/' + path, closest: () => null});
+    f.F.canon = href => new URL(href).pathname + new URL(href).search;
+    const profilePath = f.F.profilePath;
+    f.F.profilePath = href => new URL(href).pathname === '/photo/' ? null : profilePath(href);
+    source.parentElement.parentElement.parentElement.querySelectorAll = () =>
+      [link(owner), ...paths.map(link)];
+    return JSON.parse(await f.api.initialize('https://www.facebook.com/a/posts/1')).share;
+  };
+  for (const paths of [[], ['a/posts/1'], ['bistro/posts/1'], ['groups/123/posts/2'],
+      ['other/posts/2'], ['bistro/posts/2', 'bistro/posts/3']]) {
+    assert.deepEqual(await sharingCase(paths), {});
+  }
+  assert.equal((await sharingCase(['alice/posts/2'], 'alice')).same, true);
+  assert.equal((await sharingCase(['bistro/videos/2'])).kind, 'video');
+  assert.equal((await sharingCase(['reel/2'])).kind, 'reel');
+  assert.equal((await sharingCase(['photo/?fbid=2'])).kind, 'photo');
   const orderedShare = fixture('shared-source');
   const shareQuery = orderedShare.scope.querySelectorAll;
   const profileSelector = '[data-ad-rendering-role=profile_name]';
@@ -418,6 +443,8 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   orderedShare.scope.querySelectorAll = selector => selector === profileSelector ? [sharer, source] : shareQuery(selector);
   const ordered = JSON.parse(await orderedShare.api.initialize('https://www.facebook.com/a/posts/1'));
   assert.equal(ordered.author, 'Post author');
+  assert.equal(ordered.share.caption, 'Poster text');
+  assert.equal(ordered.share.original, 'Shared original');
   assert.equal(ordered.text, 'Poster text\nBig Feast Bistro + Retail\nShared original');
   // A comment's own links ride along with it: the redirect unwraps, the
   // author link and the comment permalink stay out.
@@ -566,7 +593,7 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   // Michal's Czech/Slovak Facebook labels the Reply button Odpovědět / Odpovedať:
   // prepare() must find it as the comment's unique Reply action (it previously
   // matched nothing and threw "no unique Reply action").
-  for (const word of ['Odpovědět', 'Odpovedať']) {
+  for (const word of ['Odpovědět', 'Odpovedať', 'Yanıtla']) {
     f = fixture(); parent = f.article('1');
     const czBox = f.makeEditor(parent);
     parent.actions = [f.replyAction(parent, czBox, '', word)];
@@ -689,8 +716,11 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   // A picture that is not an emoji stays out.
   const pictured = f.article('8'); pictured.lines = [{text: 'Comment author'}, {text: '1h'}, {text: 'Look', block}, {alt: 'May be an image of a dog', block}];
   // Facebook's hidden full-date tooltip stays out of the text.
+  const tr = f.article('11');
+  tr.lines = ['Author', '1h', {text: 'Yanıtla', block}, {text: 'Yanıtla', button: true}];
   const dated = f.article('10'); dated.lines = [{text: 'Comment author'}, {text: 'Thursday, November 12, 2026 at 3:48 PM', hidden: true}, {text: '1h'}, {text: 'Body', block}];
   const read = JSON.parse(await f.api.read()).comments;
+  assert.equal(read.find(c => c.id === '11').text, 'Yanıtla');
   assert.equal(read.find(c => c.id === '10').text, 'Body');
   assert.equal(read.find(c => c.id === '10').time, '1h');
   assert.equal(read.find(c => c.id === '7').text, '\u{1F44D}');
@@ -814,7 +844,7 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   for (const text of ['Skrýt odpovědi', 'Skryť odpovede', 'Zobrazit komentáře', 'Odpovědět', 'Odpovedať']) assert.ok(!W.viewReplies.test(text), text);
   // Those two words are the Reply action itself: the reply patterns must match
   // them exactly, and must not match the reply-count nouns.
-  for (const text of ['Odpovědět', 'Odpovedať']) assert.ok(W.reply.test(text), text);
+  for (const text of ['Odpovědět', 'Odpovedať', 'Yanıtla']) assert.ok(W.reply.test(text), text);
   for (const text of ['Zobrazit odpovědi', 'Odpovědi', 'Odpovedať sa']) assert.ok(!W.reply.test(text), text);
   for (const text of ['View more comments', 'View previous comments', 'View 10 comments', 'View 5 more comments', 'Voir plus de commentaires', 'Afficher plus de commentaires', 'Xem thêm bình luận', 'Zobrazit další komentáře', 'Zobrazit 7 komentářů', 'Zobrazit 1 komentář', 'Zobraziť ďalšie komentáre', 'Zobraziť 7 komentárov']) assert.ok(W.viewMoreComments.test(text), text);
   for (const text of ['Hide comments', 'Most relevant', 'Newest comments', 'View replies', 'Zobrazit odpovědi']) assert.ok(!W.viewMoreComments.test(text), text);
@@ -829,6 +859,15 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   // offers no button, so a button-only loader stopped at the first batch and
   // called it complete. Scrolling must load the rest, with no incomplete flag.
   const photos = fixture('post-photo');
+  const shortPost = fixture('card');
+  assert.equal(JSON.parse(await shortPost.api.readLinks()).preview, undefined);
+  const [body] = shortPost.scope.querySelectorAll(messageSelector);
+  body.text = 'Başlık\n  ' + '🌿'.repeat(300);
+  const expanded = JSON.parse(await shortPost.api.readLinks(true)).preview;
+  assert.equal(expanded, 'Başlık ' + '🌿'.repeat(244));
+  body.closest = () => true;
+  assert.equal(JSON.parse(await shortPost.api.readLinks(true)).preview, undefined);
+  assert.equal(JSON.parse(await fixture('shared').api.readLinks(true)).preview, undefined);
   const preview = JSON.parse(await fixture('card').api.readLinks());
   assert.deepEqual(preview.links, [{
     label: 'LOFT – Free Vintage Reverb Plugin', url: 'https://13x.audio/products/loft'

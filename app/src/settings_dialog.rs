@@ -43,6 +43,31 @@ fn set_models(model: Choice, choices: &[describe::ModelChoice], selected: &str) 
     model.thaw();
 }
 
+#[derive(Clone, Copy)]
+struct SpeechNumber {
+    input: TextCtrl,
+    min: i32,
+    max: i32,
+}
+
+impl SpeechNumber {
+    fn value(self) -> Option<i32> {
+        self.input.get_value().trim().parse::<i32>().ok()
+            .filter(|v| (self.min..=self.max).contains(v))
+    }
+
+    fn step(self, delta: i32) {
+        if let Some(v) = self.value() {
+            let next = (v + delta).clamp(self.min, self.max);
+            self.input.change_value(&next.to_string());
+        }
+        self.input.set_focus();
+        self.input.select_all();
+    }
+}
+
+// Native up/down arrows can be announced as "All" and "Less" on Windows.
+// Keep numeric entry and arrow keys, with explicit names for both buttons.
 fn speech_number(
     dialog: &Dialog,
     row: &BoxSizer,
@@ -50,16 +75,25 @@ fn speech_number(
     min: i32,
     max: i32,
     value: i32,
-) -> SpinCtrl {
+) -> SpeechNumber {
     let column = BoxSizer::builder(Orientation::Vertical).build();
     let label = StaticText::builder(dialog).with_label(name).build();
-    let number = SpinCtrl::builder(dialog).with_range(min, max).build();
-    number.set_value(value);
+    let number = TextCtrl::builder(dialog).build();
+    number.change_value(&value.to_string());
     number.set_name(&name.replace('&', ""));
     column.add(&label, 0, SizerFlag::All, 6);
     column.add(&number, 0, SizerFlag::Expand | SizerFlag::All, 6);
+    let field = SpeechNumber { input: number, min, max };
+    let buttons = BoxSizer::builder(Orientation::Horizontal).build();
+    for (label, delta) in [(t("Decrease"), -1), (t("Increase"), 1)] {
+        let button = Button::builder(dialog).with_label(&label).build();
+        button.set_name(&format!("{}: {label}", name.replace('&', "")));
+        button.on_click(move |_| field.step(delta));
+        buttons.add(&button, 1, SizerFlag::All, 2);
+    }
+    column.add_sizer(&buttons, 0, SizerFlag::Expand, 0);
     row.add_sizer(&column, 1, SizerFlag::Expand, 0);
-    number
+    field
 }
 
 fn load_voices() -> mpsc::Receiver<Vec<String>> {
@@ -212,20 +246,62 @@ pub(super) fn show(ui: &super::Ui) {
     root.add_sizer(&buttons, 0, SizerFlag::AlignRight | SizerFlag::All, 6);
     dialog.set_sizer_and_fit(root, true);
     dialog.centre();
-    key.set_focus();
+    // A hidden dialog cannot receive native keyboard focus yet.
+    let initial_focus = Timer::new(&dialog);
+    let focus_tick = initial_focus.on_tick(move |_| {
+        if !key.has_focus() && !model.has_focus() && !voice.has_focus()
+            && !auto.has_focus() && !remove_key.has_focus() && !status.has_focus()
+            && !save.has_focus() && !cancel.has_focus()
+            && ![rate, volume, pitch].iter().any(|f| f.input.has_focus()) {
+            key.set_focus();
+        }
+    });
+    dialog.on_char_hook(move |event| {
+        if let WindowEventData::Keyboard(key) = &event {
+            if !key.control_down() && !key.alt_down() && !key.shift_down() {
+                let delta = match key.get_key_code() {
+                    Some(wxdragon::keycode::WXK_UP) => 1,
+                    Some(wxdragon::keycode::WXK_DOWN) => -1,
+                    _ => 0,
+                };
+                if delta != 0 {
+                    if let Some(field) = [rate, volume, pitch].iter().find(|f| f.input.has_focus()) {
+                        event.skip(false);
+                        field.step(delta);
+                        return;
+                    }
+                }
+            }
+        }
+        event.skip(true);
+    });
 
     remove_key.on_toggled(move |_| key.enable(!remove_key.get_value()));
     let save_choices = choices.clone();
     save.on_click(move |_| {
         let picked = save_choices.borrow()[model.get_selection().unwrap_or(0) as usize].id.clone();
+        let mut values = [0; 3];
+        for (slot, field) in values.iter_mut().zip([rate, volume, pitch]) {
+            if let Some(value) = field.value() {
+                *slot = value;
+            } else {
+                let message = blindfb_core::tf!("Enter a whole number from {min} to {max}.",
+                    min = field.min, max = field.max);
+                show_error(&dialog, &message, &t("Settings"));
+                field.input.set_focus();
+                field.input.select_all();
+                return;
+            }
+        }
+        let [rate, volume, pitch] = values;
         let speech_settings = speech::SpeechSettings {
             voice: match voice.get_selection() {
                 None | Some(0) => String::new(),
                 Some(_) => voice.get_string_selection().unwrap_or_default(),
             },
-            rate: rate.value(),
-            volume: volume.value(),
-            pitch: pitch.value(),
+            rate,
+            volume,
+            pitch,
         };
         let input = key.get_value();
         let saved = describe::save_api_key((!remove_key.get_value()).then_some(input.as_str()))
@@ -289,7 +365,11 @@ pub(super) fn show(ui: &super::Ui) {
         }
     });
     voice_timer.start(120, false);
+    initial_focus.start(1, true);
     let result = dialog.show_modal();
+    initial_focus.stop();
+    dialog.unbind(focus_tick);
+    drop(initial_focus);
     voice_timer.stop();
     dialog.unbind(voice_tick);
     drop(voice_timer);

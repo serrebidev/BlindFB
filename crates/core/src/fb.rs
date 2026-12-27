@@ -235,8 +235,43 @@ pub fn parse_feed(output: &str) -> Vec<Record> {
             // ("Yury. Ai / and / Grok by SpaceXAI / Yury. Ai and Grok by
             // SpaceXAI"). The assembled name repeats the parts, so a part
             // contained in a longer one is that same author, not a second one.
+            let header = record.field(1);
+            let has_status = header.split(" / ").any(|part| part == "Çevrimiçi durum göstergesi");
+            let invalid_time = crate::labels::scrambled_feed_time(record.field(2));
+            // The backend clock can be a separate localized label (e.g. "Dün, 18:38").
+            // Match the header's abbreviation and relative phrase independently.
+            let (short, long_time) = if let Some(full) = crate::labels::turkish_time(header, record.field(2)) {
+                (record.field(2), Some(full))
+            } else {
+                let mut pairs = header.split(" / ").filter_map(|part| {
+                    crate::labels::turkish_time(header, part).map(|full| (part, Some(full)))
+                });
+                match (pairs.next(), pairs.next()) {
+                    (Some(pair), None) => pair,
+                    _ => ("", None),
+                }
+            };
+            // Recover an unambiguous date even if the backend time is corrupted.
+            // For healthy short timestamps keep relative minute/hour precision.
+            let prefer_date = invalid_time
+                || long_time.is_some_and(|time| time.trim_end_matches(',').ends_with(" gün önce"));
+            let stamp = if !prefer_date {
+                None
+            } else if crate::labels::turkish_date(record.field(2)) {
+                Some(record.field(2))
+            } else {
+                let mut dates = header.split(" / ").filter(|part| crate::labels::turkish_date(part));
+                dates.next().filter(|_| dates.next().is_none())
+            };
+            let date_pair = crate::labels::turkish_header_date(header);
             let candidates: Vec<&str> = record.fields[1]
                 .split(" / ")
+                .filter(|part| Some(*part) != stamp)
+                .filter(|part| !date_pair.is_some_and(|(brief, full)| *part == brief || *part == full))
+                .map(crate::labels::without_verified_tip)
+                .filter(|part| long_time.is_none() || (Some(*part) != long_time
+                    && part.trim_end_matches(',') != short.trim_end_matches(',')
+                    && !crate::labels::turkish_date(part)))
                 .map(crate::labels::without_follow)
                 .filter(|part| !part.is_empty())
                 .collect();
@@ -245,6 +280,7 @@ pub fn parse_feed(output: &str) -> Vec<Record> {
                     .iter()
                     .any(|other| other.len() > part.len() && contains_words(other, part));
                 let noise = part.is_empty()
+                    || (has_status && part == "Aktif")
                     || crate::labels::feed_noise(part)
                     || part.bytes().all(|b| b.is_ascii_digit())
                     || (part.len() > 30 && text.contains(part))
@@ -270,10 +306,18 @@ pub fn parse_feed(output: &str) -> Vec<Record> {
                     joined = false;
                 }
             }
+            if author.contains("ve ile birlikte") {
+                author = turkish_companions(author);
+            }
             if sponsored {
                 // After the name, so the poster stays the first " / " part.
                 author.push_str(" / ");
                 author.push_str(&t("Sponsored"));
+            }
+            if let Some(time) = stamp.or(long_time).or_else(|| date_pair.map(|(_, date)| date)) {
+                record.fields[2] = time.trim_end_matches(',').to_owned();
+            } else if invalid_time {
+                record.fields[2].clear();
             }
             record.fields.truncate(4);
             record.fields[1] = author;
@@ -286,6 +330,28 @@ pub fn parse_feed(output: &str) -> Vec<Record> {
         }
     }
     rows
+}
+
+// Facebook exposes the linked count separately from the sentence containing it.
+// Only repair one unambiguous pair. Never infer a count from the post body.
+fn turkish_companions(author: String) -> String {
+    let mut parts: Vec<_> = author.split(" / ").collect();
+    let mut counts = parts.iter().enumerate().filter_map(|(i, part)| {
+        let n = part.strip_suffix(" diğer kişi")?;
+        (n.bytes().all(|b| b.is_ascii_digit()) && n.parse::<u32>().is_ok_and(|v| v > 0))
+            .then_some((i, n))
+    });
+    let Some((index, n)) = counts.next() else { return author };
+    if counts.next().is_some() || author.matches(" ve ile birlikte").count() != 1 {
+        return author;
+    }
+    let Some(at) = parts.iter().position(|part| {
+        part.trim_end_matches('.').ends_with(" ve ile birlikte")
+    }) else { return author };
+    let joined = parts[at].replace(" ve ile birlikte", &format!(" ve {n} kişiyle birlikte"));
+    parts[at] = &joined;
+    parts.remove(index);
+    parts.join(" / ")
 }
 
 /// Whether `text` holds `part` as whole words: "Andrew" does not hold "and".
@@ -853,6 +919,114 @@ pub fn notifs_args(count: u32) -> Vec<String> {
         "https://www.facebook.com/notifications/".to_owned(),
         format!("{};window.__fb.notifs({count}).then(out=>JSON.stringify({{...out,rows:out.rows.map(row=>{{if(!window.__blindfbLabels.manyReels.test(row[2]))return row;const metadata=window.__blindfbReels.notificationNow(new URL(row[3].v,window.location.origin).href);return metadata?[...row,metadata]:row}})}}))", concat!(include_str!("post_scripts/labels.js"), include_str!("reels.js"))),
     ]
+}
+
+/// Shared by list workers for one backend session. Only a language code
+/// and expiry are retained, never a chat row or the backend response.
+#[derive(Default)]
+pub struct ChatLanguage(std::sync::Mutex<Option<(std::time::Instant, &'static str)>>);
+
+impl ChatLanguage {
+    pub fn localize(&self, fb: &Fb, rows: String) -> String {
+        self.localize_with(rows, &patois::locale(), std::time::Instant::now, || {
+            fb.run(&["eval", "https://www.facebook.com/", "document.documentElement.lang"]).ok()
+        })
+    }
+
+    fn localize_with(
+        &self,
+        rows: String,
+        ui: &str,
+        now: impl Fn() -> std::time::Instant,
+        fetch: impl FnOnce() -> Option<String>,
+    ) -> String {
+        // Do not load a page for dates, absolute times or an empty inbox.
+        if ui.split(['-', '_']).next() != Some("tr") || !rows.lines().any(|line| {
+            let mut parts = line.splitn(4, '\t');
+            let Some(time) = parts.nth(2) else { return false };
+            parts.next().is_some() && ["tr", "en"].iter().any(|page| {
+                crate::posts::display_time(time.to_owned(), page, ui) != time
+            })
+        }) {
+            return rows;
+        }
+
+        // Serialize only language discovery so simultaneous views issue one probe.
+        let mut cache = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let page = match *cache {
+            Some((until, code)) if now() < until => code,
+            _ => {
+                let lang = fetch().unwrap_or_default();
+                let code = match lang.trim().trim_matches('"').split(['-', '_']).next() {
+                    Some("tr") => "tr",
+                    Some("en") => "en",
+                    _ => "",
+                };
+                let seconds = if code.is_empty() { 15 } else { 300 };
+                *cache = Some((now() + std::time::Duration::from_secs(seconds), code));
+                code
+            }
+        };
+        drop(cache);
+        if page.is_empty() { rows } else { chat_times(&rows, page, ui) }
+    }
+}
+
+#[test]
+fn chat_language_reuses_only_the_current_session_and_expires() {
+    let cache = ChatLanguage::default();
+    let start = std::time::Instant::now();
+    let row = "c1\te\t17h\tAda\t17h";
+    let calls = std::cell::Cell::new(0);
+    let run = |cache: &ChatLanguage, seconds, code: &str| {
+        cache.localize_with(row.into(), "tr", || start + std::time::Duration::from_secs(seconds), || {
+            calls.set(calls.get() + 1);
+            Some(code.into())
+        })
+    };
+    for i in 0..10 {
+        assert!(run(&cache, i, "\"tr-TR\"\n").contains("17 hafta önce"));
+    }
+    assert_eq!(calls.get(), 1);
+    assert!(run(&cache, 300, "en_US").contains("17 saat önce"));
+    assert_eq!(calls.get(), 2);
+    assert_eq!(run(&ChatLanguage::default(), 301, ""), row);
+    assert_eq!(calls.get(), 3);
+}
+
+#[test]
+fn chat_language_skips_unneeded_queries_and_retries_failures() {
+    let cache = ChatLanguage::default();
+    let start = std::time::Instant::now();
+    for (row, ui) in [("c\te\t12:34\tAda\t17h", "tr"), ("", "tr"), ("c\te\t1h\tAda", "en")] {
+        assert_eq!(cache.localize_with(row.into(), ui, || start, || panic!()), row);
+    }
+    let row = "c\te\t1h\tAda";
+    assert_eq!(cache.localize_with(row.into(), "tr", || start, || None), row);
+    assert_eq!(cache.localize_with(row.into(), "tr", || start, || panic!()), row);
+    let later = || start + std::time::Duration::from_secs(15);
+    assert!(cache.localize_with(row.into(), "tr", later, || Some("tr".into())).contains("1 hafta önce"));
+}
+
+fn chat_times(rows: &str, page: &str, ui: &str) -> String {
+    rows.split_inclusive('\n').map(|line| {
+        let mut fields = line.splitn(4, '\t');
+        let (Some(id), Some(flags), Some(time), Some(rest)) =
+            (fields.next(), fields.next(), fields.next(), fields.next()) else {
+            return line.to_owned();
+        };
+        let time = crate::posts::display_time(time.to_owned(), page, ui);
+        format!("{id}\t{flags}\t{time}\t{rest}")
+    }).collect()
+}
+
+#[test]
+fn chat_times_preserve_messages_and_unknown_languages() {
+    let row = "c1\te\t17h\tAda\t17h\t\r\nshort\n";
+    assert_eq!(chat_times(row, "tr-TR", "tr"), "c1\te\t17 hafta önce\tAda\t17h\t\r\nshort\n");
+    assert_eq!(chat_times(row, "en", "tr"), "c1\te\t17 saat önce\tAda\t17h\t\r\nshort\n");
+    assert_eq!(chat_times(row, "", "tr"), row);
+    assert_eq!(chat_times(row, "tr", "en"), row);
 }
 
 pub fn chats_args(count: u32, unread_only: bool) -> Vec<String> {
@@ -1741,6 +1915,37 @@ mod tests {
             .any(|script| script.contains("window.__fb.notifs(20)")
                 && script.contains("notificationNow")));
     }
+    #[test]
+    fn turkish_tagged_people_belong_with_the_name() {
+        assert_eq!(parse_feed("-\tAktif\t\t0/0/0\tMetin")[0].field(1), "Aktif");
+        let body = "Aktif / 2 diğer kişi / Çevrimiçi durum göstergesi";
+        let raw = format!("au\t/example\n/p/posts/1\tÇevrimiçi durum göstergesi / Aktif / 2 diğer kişi / Dernek, Ada ve ile birlikte.\t\t1/0/0\t{body}");
+        let rows = parse_feed(&raw);
+        assert_eq!(rows[0].field(1), "Dernek, Ada ve 2 kişiyle birlikte.");
+        assert_eq!(rows[0].field(4), body);
+        assert_eq!(rows[0].author_ref.as_deref(), Some("/example"));
+        assert_eq!(turkish_companions("Ada, Can ve ile birlikte / 1 diğer kişi".into()),
+            "Ada, Can ve 1 kişiyle birlikte");
+        for name in ["Ada, Can ve ile birlikte", "Aktif Yaşam / 2 diğer kişi",
+            "1 diğer kişi / 3 diğer kişi / Ada, Can ve ile birlikte"] {
+            assert_eq!(turkish_companions(name.into()), name);
+        }
+    }
+
+    #[test]
+    fn turkish_header_keeps_the_name_and_expands_only_matching_times() {
+        let rows = parse_feed("-\tDoğrulanmış Hesap / 2s, / 2 saat önce / gönderiyi gör / 27 Aralık 2026 Pazar, 10:07 / Örnek Doğrulanmış rozetine sahip hesapların kimliği doğrulanmıştır. Bilgi.\t2s\t0/1/2\tYanıtla\n-\tDeniz\t2d\t0/0/0\tMetin");
+        assert_eq!(rows[0].field(1), "Örnek");
+        assert_eq!(rows[0].field(2), "2 saat önce");
+        assert_eq!(rows[0].field(4), "Yanıtla");
+        assert_eq!(rows[1].field(2), "2d");
+        let empty = parse_feed("-\tAda / 49d, / 49 dakika önce / 27 Aralık 2026 Pazar, 12:12\t\t0/0/0\tMetin");
+        assert_eq!(empty[0].field(1), "Ada");
+        assert_eq!(empty[0].field(2), "49 dakika önce");
+        let separate = parse_feed("-\tAda / Doğrulanmış rozetine sahip hesapların kimliği doğrulanmıştır. Bilgi.\t1s\t0/0/0\tYazı");
+        assert_eq!(separate[0].field(1), "Ada");
+    }
+
     #[test]
     fn french_feed_rows_drop_french_badges() {
         // Rows as the backend printed them on a French Facebook account.

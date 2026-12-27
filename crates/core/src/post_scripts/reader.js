@@ -24,7 +24,8 @@
   const W = window.__blindfbLabels;
   const action = W.commentAction;
   // The backend's times, plus the languages only labels.js knows (Russian "8 ч.").
-  const time = {test: text => !!(F.TIME && F.TIME.test(text)) || W.time.test(text)};
+  const pageLanguage = document.documentElement?.lang || '';
+  const time = {test: text => (/^tr(?:[-_]|$)/i.test(pageLanguage) && /^\d+\s*(?:sn|dk|sa|g|hf|ay|yıl)$/u.test(text)) || !!(F.TIME && F.TIME.test(text)) || W.time.test(text)};
   let commentLimit = Infinity;
   let root, address, target, serial = 0, records = new Map(), pending;
   // A reel has no post dialog: its card holds the caption and actions, a side panel the comments.
@@ -189,14 +190,17 @@
     return profile ? [...scope.querySelectorAll('h2,h3,h4,h5,h6')].filter(h => h.querySelector('a[href]') && F.visible(h) && !h.closest(ARTICLE + ',[data-ad-rendering-role=profile_name],[data-ad-rendering-role=story_message],[data-ad-rendering-role=title],[data-ad-rendering-role=description]') && !h.querySelector('[data-ad-rendering-role=profile_name]') && profile.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING && (!like || h.compareDocumentPosition(like) & Node.DOCUMENT_POSITION_FOLLOWING)) : [];
   }
 
-  async function sharedLinks(scope) {
-    const found = new Map();
+  async function sharedLinks(scope, share) {
+    const found = new Map(), headers = [];
+    const currentPath = F.canon(target);
     // Its header, like the sharer's, holds the original's profile and post links.
     for (const profile of [...scope.querySelectorAll('[data-ad-rendering-role=profile_name]'), ...sharedAuthors(scope)]) {
       if (!F.visible(profile) || profile.closest(ARTICLE)) continue;
-      const name = F.clean(profile.innerText || '').replace(/\s+/g, ' ');
+      const name = F.clean((F.profileName && F.profileName(profile)) || profile.innerText || '').replace(/\s+/g, ' ');
       const header = profile.parentElement?.parentElement?.parentElement;
       if (!name || !header) continue;
+      const info = {name, element: profile, people: new Set(), posts: new Set()};
+      headers.push(info);
       for (const a of header.querySelectorAll('a[href]')) {
         if (!F.visible(a) || a.closest(ARTICLE)) continue;
         // Facebook reveals the original post's timestamp URL only after focus.
@@ -211,17 +215,44 @@
         // The name links to its profile (a group's link is no profile); the app opens it itself.
         const profile = F.profilePath && F.profilePath(url.href);
         if (profile) {
+          info.people.add(profile);
           const address = 'https://www.facebook.com' + profile;
           if (!found.has(address)) found.set(address, {label: F.clean(a.innerText || '').replace(/\s+/g, ' ') || name, url: address, profile});
           continue;
         }
         const path = F.canon(url.href);
-        if (!/(?:\/posts\/|\/permalink\/|^\/(?:permalink|story)\.php\?|\/reel\/|\/videos\/|^\/watch\/?\?v=)/.test(path) || path === F.canon(target)) continue;
+        const photo = /^\/photo(?:\.php)?\/?\?/.test(path) && /[?&]fbid=/.test(path);
+        if (photo && a.querySelector?.('img')) continue; // avatar
+        if (!photo && !/(?:\/posts\/|\/permalink\/|^\/(?:permalink|story)\.php\?|\/reel\/|\/videos\/|^\/watch\/?\?v=)/.test(path)) continue;
+        info.posts.add(path);
+        if (path === currentPath) continue;
         const address = 'https://www.facebook.com' + path;
-        if (!found.has(address)) found.set(address, {label: 'Shared post by ' + name, url: address});
+        if (!found.has(address)) found.set(address, {label: name, url: address});
       }
     }
-    return [...found.values()];
+    // A second name alone may be a group, a tag or a coauthor. Require
+    // two independent headers, each with its own post permalink.
+    if (headers.length === 2) {
+      const [outer, source] = headers;
+      const [path] = source.posts;
+      const [owner] = source.people;
+      const [poster] = outer.people;
+      const ownerPath = path?.match(/^\/([^/]+)\/(?:posts|videos)\//)?.[1];
+      const sameId = (p, q) => p.match(/\/posts\/([^/?]+)/)?.[1] &&
+        p.match(/\/posts\/([^/?]+)/)[1] === q.match(/\/posts\/([^/?]+)/)?.[1];
+      if (outer.posts.size === 1 && outer.posts.has(currentPath) && source.posts.size === 1 &&
+          path !== currentPath && !sameId(path, currentPath) && !/^\/groups\//.test(path) &&
+          outer.people.size === 1 && source.people.size === 1 &&
+          (!ownerPath || '/' + ownerPath === owner) &&
+          !outer.element.contains?.(source.element) && !source.element.contains?.(outer.element)) {
+        const kind = /^\/reel\//.test(path) ? 'reel' : /^\/photo/.test(path) ? 'photo' :
+          /\/videos\/|^\/watch/.test(path) ? 'video' : 'post';
+        Object.assign(share, {sharer: outer.name, source: source.name, same: poster === owner, kind});
+        found.get('https://www.facebook.com' + path).originalAuthor = source.name;
+        return {links: [...found.values()], source: source.element};
+      }
+    }
+    return {links: [...found.values()]};
   }
 
   // The card under a post's photos: a sale's price, place and title, or a shared link's
@@ -287,7 +318,9 @@
     // Read only this article's text, excluding nested replies and editable drafts.
     // aria-hidden skips Facebook's 1x1 screen-reader tooltip with the full date
     // ("Thursday, November 12, 2026 at 3:48 PM"), which led every comment's text.
-    const lines = W.textLines(article, element => own(element, article) && !element.closest(EDITOR + ',script,style,[aria-hidden=true]') && F.visible(element)).map(F.clean).filter(Boolean);
+    const lines = W.textLines(article, element => own(element, article) &&
+      !/^(?:Yanıtla|Beğen|Çeviriyi gör|Orijinalini gör)$/u.test(element.closest('[role=button],button')?.innerText?.trim()) &&
+      !element.closest(EDITOR + ',script,style,[aria-hidden=true]') && F.visible(element)).map(F.clean).filter(Boolean);
     const author = lines[0] || article.getAttribute('aria-label') || '';
     // Identity comes from the author header only: a profile link counts when
     // its text is the author's name. A mention in the body names someone else
@@ -457,7 +490,7 @@
     const text = [...new Set(lines.filter(line => line !== author && line !== when))].join('\n')
       || (image && !video ? F.clean(image.alt || '') : '');
     return JSON.stringify({
-      url: target, author, time: when, text, comments: [],
+      url: target, pageLanguage, author, time: when, text, comments: [],
       links: links(root, []), video: video ? target : null,
       comment_identity: null, reaction_label: '', reaction_pressed: null
     });
@@ -494,7 +527,7 @@
     const rows = collect().slice(0, commentLimit);
     records = new Map(rows.map(row => [row.value.id, {...row, key: fingerprint(row.value)}]));
     if (card) {
-      return JSON.stringify({url: target, ...reel, ...ownReaction(card, true), time: '', comments: rows.map(row => row.value), ...incomplete, video: target});
+      return JSON.stringify({url: target, pageLanguage, ...reel, ...ownReaction(card, true), time: '', comments: rows.map(row => row.value), ...incomplete, video: target});
     }
     await reveal(root);
     const profile = root.querySelector('[data-ad-rendering-role=profile_name]');
@@ -545,8 +578,16 @@
       const position = a.compareDocumentPosition?.(b);
       return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : position & Node.DOCUMENT_POSITION_PRECEDING ? 1 : 0;
     });
-    const text = [...new Set([...ordered.map(([, text]) => text), ...attachments(root, messages)].filter(Boolean))].join('\n');
-    return JSON.stringify({url: target, author, ...ownReaction(root), comment_identity: commentIdentities.state(), time: head.find(text => time.test(text)) || (headRoot ? [...headRoot.querySelectorAll('a[href]')].map(scrambled).find(text => time.test(text)) : '') || '', text, comments: rows.map(row => row.value), ...incomplete, links: [...await sharedLinks(root), ...links(root, messages)], video: videoTarget(root)});
+    const share = {};
+    const verified = await sharedLinks(root, share);
+    const mediaText = attachments(root, messages);
+    const boundary = ordered.findIndex(([element]) => element === verified.source);
+    if (boundary > 0 && boundary + 1 < ordered.length) {
+      share.caption = ordered.slice(0, boundary).map(([, body]) => body).filter(Boolean).join('\n');
+      share.original = [...new Set([...ordered.slice(boundary + 1).map(([, body]) => body), ...mediaText].filter(Boolean))].join('\n');
+    }
+    const text = [...new Set([...ordered.map(([, text]) => text), ...mediaText].filter(Boolean))].join('\n');
+    return JSON.stringify({url: target, pageLanguage, author, ...ownReaction(root), comment_identity: commentIdentities.state(), time: head.find(text => time.test(text)) || (headRoot ? [...headRoot.querySelectorAll('a[href]')].map(scrambled).find(text => time.test(text)) : '') || '', text, comments: rows.map(row => row.value), ...incomplete, share, links: [...verified.links, ...links(root, messages)], video: videoTarget(root)});
   }
 
   function selected(id) {
@@ -894,7 +935,7 @@
   }
 
   window.__blindfbPost = {
-    async readLinks() {
+    async readLinks(withPreview = false) {
       const scope = await F.waitFor(() => F.postRoot?.()
         || (/^\/photo(\.php)?\/?$/.test(location.pathname) && [...document.querySelectorAll('[role=complementary]')].find(element => F.visible(element)))
         || (/^\/reel\//.test(location.pathname) && window.__fbFeed?.reelRoot()), 5000);
@@ -902,7 +943,19 @@
       await reveal(scope);
       const messages = [...scope.querySelectorAll('[data-ad-rendering-role=story_message]')].filter(F.visible);
       target = location.href;
-      return JSON.stringify({links: [...links(scope, messages), ...await sharedLinks(scope)]});
+      const share = {};
+      const verified = await sharedLinks(scope, share);
+      // Reuse the visible post only. Never expand comments or click See more here.
+      let preview;
+      if (withPreview) {
+        const bodies = messages.filter(e => !e.closest(ARTICLE));
+        if (bodies.length === 1) {
+          const text = F.postText(bodies[0]).replace(/\s+/g, ' ').trim();
+          // One extra character tells the caller whether to keep the Enter hint.
+          preview = Array.from(text.slice(0, 502)).slice(0, 251).join('');
+        }
+      }
+      return JSON.stringify({share, preview, links: [...links(scope, messages), ...verified.links]});
     },
     setTitle(title) { current(); if (card && !reel.text) reel.text = title; return read(); },
     translate,

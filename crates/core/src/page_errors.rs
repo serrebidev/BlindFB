@@ -19,6 +19,13 @@ pub fn page_error(raw: &str) -> String {
     {
         return t("Chrome did not receive permission in time to import your Facebook session. Close the Chrome window opened by BlindFB. To retry, choose Backend → Sign in. You can sign in directly in a new browser window.").to_string();
     }
+    // Chrome may print an import prompt before the final CLI error.
+    // Match only known sign-in failures below, keeping other output intact.
+    let diagnostic = if diagnostic.starts_with("Chrome is asking to allow remote debugging:") {
+        diagnostic.rsplit_once("error: ").map_or(diagnostic, |(_, cause)| cause)
+    } else {
+        diagnostic
+    };
     if diagnostic.starts_with("the Facebook session expired: run `fb login`") {
         return t("Your Facebook session has expired. Use Backend → Sign in to sign in again.").to_string();
     }
@@ -171,6 +178,21 @@ mod tests {
             script_message("Facebook no longer shows \"Remove\" here. Open it again."),
             "Facebook no longer shows \"Remove\" here. Open it again."
         );
+    }
+
+    #[test]
+    fn chrome_prompt_before_sign_in_error() {
+        let prompt = r#"fb: Chrome is asking to allow remote debugging: click "Allow" (needed once, to copy your Facebook login)"#;
+        let cause = "error: not logged in to Facebook: run `fb login` (it reuses the session of your normal Chrome; one Allow click)";
+        for separator in ["\n", "\r\n", " "] {
+            let raw = format!("{prompt}{separator}{cause}");
+            assert_eq!(page_error(&raw), "Signed out. Use Backend → Sign in when ready.");
+        }
+        let expired = "error: the Facebook session expired: run `fb login` to renew it";
+        assert_eq!(page_error(&format!("{prompt}\n{expired}")), page_error(expired));
+        let other = format!("{prompt}\nerror: unrelated failure");
+        assert_eq!(page_error(&other), other);
+        assert_eq!(page_error(prompt), prompt);
     }
 
     #[test]

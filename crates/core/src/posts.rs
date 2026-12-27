@@ -136,6 +136,8 @@ fn parse_links(value: &Value) -> Vec<Link> {
                     Some(Link {
                         label: match profile {
                             Some(_) => tf!("Profile of {who}", who = label),
+                            None if row["originalAuthor"].as_str() == Some(label.as_str()) =>
+                                tf!("Original post by {author}", author = label),
                             None => label,
                         },
                         url: string(row, "url").ok()?,
@@ -154,6 +156,31 @@ fn parse_links(value: &Value) -> Vec<Link> {
         .unwrap_or_default()
 }
 
+// Facebook and BlindFB can use different languages. In particular, "h"
+// means hours on English pages but weeks on Turkish ones.
+pub(crate) fn display_time(raw: String, page: &str, ui: &str) -> String {
+    if ui.split(['-', '_']).next() != Some("tr") {
+        return raw;
+    }
+    let value = raw.trim();
+    let Some(end) = value.find(|c: char| !c.is_ascii_digit()) else { return raw };
+    let (count, suffix) = value.split_at(end);
+    if count.is_empty() || count.len() > 4 {
+        return raw;
+    }
+    let unit = match (page.split(['-', '_']).next(), suffix.trim()) {
+        (Some("tr"), "sn") | (Some("en"), "s") => "saniye",
+        (Some("tr"), "d" | "dk") | (Some("en"), "m" | "min") => "dakika",
+        (Some("tr"), "s" | "sa") | (Some("en"), "h" | "hr") => "saat",
+        (Some("tr"), "g") | (Some("en"), "d") => "gün",
+        (Some("tr"), "h" | "hf") | (Some("en"), "w") => "hafta",
+        (Some("tr"), "ay") | (Some("en"), "mo") => "ay",
+        (Some("tr"), "y" | "yıl") | (Some("en"), "y") => "yıl",
+        _ => return raw,
+    };
+    format!("{count} {unit} önce")
+}
+
 pub fn parse_detail(output: &str) -> Result<PostDetail, String> {
     let value: Value = serde_json::from_str(output)
         .map_err(|_| t("The post reader returned invalid JSON"))?;
@@ -162,6 +189,8 @@ pub fn parse_detail(output: &str) -> Result<PostDetail, String> {
     let rows = value["comments"]
         .as_array()
         .ok_or_else(|| t("Invalid post detail: comments must be a list"))?;
+    let page = value["pageLanguage"].as_str().unwrap_or_default();
+    let ui = patois::locale();
     let mut comments = Vec::with_capacity(rows.len());
     let mut ids = HashSet::new();
     for row in rows {
@@ -176,7 +205,7 @@ pub fn parse_detail(output: &str) -> Result<PostDetail, String> {
             id,
             author: string(row, "author")?,
             author_ref: optional_string(row, "author_ref")?,
-            time: string(row, "time")?,
+            time: display_time(string(row, "time")?, page, &ui),
             text: string(row, "text")?,
             parent_id: optional_string(row, "parent_id")?,
             reply_to: optional_string(row, "reply_to")?,
@@ -212,11 +241,23 @@ pub fn parse_detail(output: &str) -> Result<PostDetail, String> {
     let video = optional_string(&value, "video")?
         .filter(|video| crate::media::is_playable_video_url(video));
     let links = ordered_links(links, &url);
+    let mut author = crate::labels::without_verified_tip(&string(&value, "author")?).to_owned();
+    let mut text = string(&value, "text")?;
+    if let Some(heading) = share_heading(&value) {
+        author = heading;
+        if let (Some(caption), Some(original)) = (
+            value["share"]["caption"].as_str(), value["share"]["original"].as_str(),
+        ) {
+            if !caption.trim().is_empty() && !original.trim().is_empty() {
+                text = tf!("Share caption: {caption}\n\nOriginal post: {original}", caption = caption, original = original);
+            }
+        }
+    }
     Ok(PostDetail {
         url,
-        author: string(&value, "author")?,
-        time: string(&value, "time")?,
-        text: string(&value, "text")?,
+        author,
+        time: display_time(string(&value, "time")?, page, &ui),
+        text,
         comments,
         comments_incomplete: value["comments_incomplete"].as_bool().unwrap_or(false),
         links,
@@ -479,7 +520,8 @@ pub fn is_story_url(url: &str) -> bool {
         if owner.bytes().all(|b| b.is_ascii_digit()))
 }
 
-const PHOTO_PARENT_SCRIPT: &str = r#"(async()=>{const links=await window.__fb.waitFor(()=>{const found=[...new Set([...document.querySelectorAll('a[href]')].filter(a=>!a.closest('[role=article][aria-label],[aria-hidden=true],[inert]')&&window.__fb.visible(a)&&/^(View post|Voir la publication|Xem bài viết)$/i.test(window.__fb.clean(a.innerText||''))).map(a=>a.href))];return found.length===1?found[0]:null;},3000);return JSON.stringify(links);})()"#;
+const PHOTO_PARENT_SCRIPT: &str = include_str!("post_scripts/photo_parent.js");
+
 
 fn parse_photo_parent(raw: &str) -> Option<String> {
     let parent = serde_json::from_str::<Option<String>>(raw).ok()??;
@@ -604,22 +646,75 @@ fn initialize_script(target: &str) -> String {
 
 /// Read visible post links in a standalone read-only tab without opening the comments.
 pub fn read_links(fb: &Fb, url: &str) -> Result<String, String> {
+    read_links_with_preview(fb, url, false)
+}
+
+pub fn read_links_with_preview(fb: &Fb, url: &str, preview: bool) -> Result<String, String> {
     validate_target(url)?;
     static NEXT_PAGE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let id = NEXT_PAGE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let page = format!("blindfb-links-{}-{id}", std::process::id());
     let result = fb.run(&["page", &page, "open", url]).and_then(|_| {
-        eval(fb, &page, &format!("{READER_SCRIPT};window.__blindfbPost.readLinks()"))
+        eval(fb, &page, &format!("{READER_SCRIPT};window.__blindfbPost.readLinks({preview})"))
     });
     // Also after a failed open: the name still holds one of the backend's few page slots.
     let _ = fb.run(&["page", &page, "close"]);
     result
 }
 
-pub fn parse_post_links(output: &str) -> Option<Vec<Link>> {
+// Inflect only for the Turkish catalog. Matching profiles, never matching
+// display names, determine whether someone shared their own post.
+fn turkish_owner(name: &str) -> String {
+    let lower = name.replace('İ', "i").replace('I', "ı").to_lowercase();
+    let vowel = lower.chars().rev().find(|c| "aeıioöuü".contains(*c));
+    let suffix = match vowel {
+        Some('a' | 'ı') => "ın",
+        Some('o' | 'u') => "un",
+        Some('ö' | 'ü') => "ün",
+        _ => "in",
+    };
+    let buffer = if lower.ends_with(|c: char| "aeıioöuü".contains(c)) { "n" } else { "" };
+    format!("{name}’{buffer}{suffix}")
+}
+
+fn share_heading(value: &Value) -> Option<String> {
+    let share = &value["share"];
+    let sharer = crate::labels::without_verified_tip(share["sharer"].as_str()?).trim();
+    let source = crate::labels::without_verified_tip(share["source"].as_str()?).trim();
+    if sharer.is_empty() || source.is_empty() { return None; }
+    let same = share["same"].as_bool()?;
+    let source = if !same && patois::locale().split(['-', '_']).next() == Some("tr") {
+        turkish_owner(source)
+    } else {
+        source.to_owned()
+    };
+    Some(match (share["kind"].as_str()?, same) {
+        ("post", false) => tf!("{sharer} shared a post by {source}.", sharer = sharer, source = source),
+        ("post", true) => tf!("{sharer} shared their own post.", sharer = sharer),
+        ("photo", false) => tf!("{sharer} shared a photo by {source}.", sharer = sharer, source = source),
+        ("photo", true) => tf!("{sharer} shared their own photo.", sharer = sharer),
+        ("video", false) => tf!("{sharer} shared a video by {source}.", sharer = sharer, source = source),
+        ("video", true) => tf!("{sharer} shared their own video.", sharer = sharer),
+        ("reel", false) => tf!("{sharer} shared a reel by {source}.", sharer = sharer, source = source),
+        ("reel", true) => tf!("{sharer} shared their own reel.", sharer = sharer),
+        _ => return None,
+    })
+}
+
+pub struct PostLinks {
+    pub preview: Option<String>,
+    pub links: Vec<Link>,
+    pub heading: Option<String>,
+}
+
+pub fn parse_post_links(output: &str) -> Option<PostLinks> {
     let value: Value = serde_json::from_str(output).ok()?;
     value["links"].as_array()?;
-    Some(parse_links(&value))
+    Some(PostLinks {
+        preview: value["preview"].as_str().map(str::to_owned),
+        links: parse_links(&value),
+        heading: share_heading(&value),
+    })
 }
 
 /// One page script, without retrying actions that may already have changed Facebook.
@@ -1010,6 +1105,43 @@ fn closed_page(result: Result<String, String>) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn verified_share_headings_and_captions() {
+        assert_eq!(super::turkish_owner("Örnek Derneği"), "Örnek Derneği’nin");
+        assert_eq!(super::turkish_owner("Oğuz"), "Oğuz’un");
+        assert_eq!(super::turkish_owner("Işık"), "Işık’ın");
+        assert_eq!(super::turkish_owner("Gül"), "Gül’ün");
+        let mut record = serde_json::json!({"url":"https://www.facebook.com/ada/posts/1",
+            "author":"Ada / Deniz","time":"now","text":"Original","comments":[],"links":[]});
+        assert!(super::share_heading(&record).is_none());
+        let plain = super::parse_detail(&record.to_string()).unwrap();
+        assert_eq!(plain.author, "Ada / Deniz");
+        for kind in ["post", "photo", "video", "reel"] {
+            record["share"] = serde_json::json!({"kind":kind,"same":false,"sharer":"Ada",
+                "source":"Deniz","caption":"Note","original":"Original"});
+            let detail = super::parse_detail(&record.to_string()).unwrap();
+            assert_eq!(detail.author, format!("Ada shared a {kind} by Deniz."));
+            assert_eq!(detail.text, "Share caption: Note\n\nOriginal post: Original");
+            assert_eq!(super::parse_post_links(&record.to_string()).unwrap().heading, Some(detail.author));
+            record["share"]["same"] = true.into();
+            assert_eq!(super::share_heading(&record).unwrap(), format!("Ada shared their own {kind}."));
+        }
+    }
+
+    #[test]
+    fn times_follow_the_page_language_only_in_turkish_ui() {
+        for (raw, page, expected) in [
+            ("17h", "tr-TR", "17 hafta önce"), ("17h", "en", "17 saat önce"),
+            ("49d", "tr", "49 dakika önce"), ("2d", "en-US", "2 gün önce"),
+            ("2s", "tr", "2 saat önce"), ("2s", "en", "2 saniye önce"),
+            ("17h", "", "17h"), ("1y", "tr", "1 yıl önce"), ("3:15", "tr", "3:15"),
+            ("17h", "fr", "17h"), ("2 saat önce", "tr", "2 saat önce"),
+        ] {
+            assert_eq!(super::display_time(raw.into(), page, "tr_TR"), expected);
+            assert_eq!(super::display_time(raw.into(), page, "en"), raw);
+        }
+    }
+
     #[test]
     fn links_open_in_the_viewer_reader_or_browser() {
         assert_eq!(
