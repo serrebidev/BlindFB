@@ -4,6 +4,14 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.189 - 2026-12-27
+
+- Exiting BlindFB from the Windows system tray works again while an error dialog is open (thanks to Mustafa Elcicek, PR #103).
+- Turkish screen reader output is improved, shared posts read better, and more controls are accessible (thanks to Mustafa Elcicek, PR #104).
+- Showing cached lists and refreshing chats does less redundant work, and long text is normalized faster (thanks to Mustafa Elcicek, PR #105).
+- Dependency updates: zip 9.10.0, sha2 0.11.3, ureq 3.6.0 (PRs #98, #100, #101).
+- Not tested live on Windows by the release crew; the tray-exit and Turkish changes were tested by their author.
+
 ## v0.7.188 - 2026-12-26
 
 - Turkish localization improved throughout (thanks to Mustafa Elcicek, PR #102), and translated Windows dialog buttons work again: the translated button labels are staged with the app so Windows dialogs show them in your language instead of falling back.
