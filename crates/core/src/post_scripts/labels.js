@@ -28,7 +28,7 @@
     comment: exact('Comment(?:, .+ comments?)?|Commenter(?:, .+ commentaires?)?|Kommenteeri(?:, .+ kommentaari?)?|Комментировать(?:, .+ коммент\\S*)?'),
     // Opens the comments of a Watch video ("Leave a comment" in English).
     leaveComment: exact('Leave a comment|Laissez un commentaire|Laisser un commentaire', ''),
-    seeMore: exact('See more|Xem thêm|Voir plus|En voir plus|Afficher la suite|Kuva rohkem|Vaata rohkem|Показать больше'),
+    seeMore: exact('See more|Daha fazlasını gör|Xem thêm|Voir plus|En voir plus|Afficher la suite|Kuva rohkem|Vaata rohkem|Показать больше'),
     // Words in a comment that are its actions, not its text.
     // "See original (Russian)": the language in brackets is optional.
     commentAction: exact(`Like|Reply|Edited|Нравится|Ответить|Отредактировано|See translation|See original(?: [(][^)]+[)])?|Hide translation|Rate this translation|Translation unavailable|Thích|Trả lời|Xem bản dịch|Xem bản gốc|J${A}aime|Répondre|Modifié|Voir la traduction|Voir l${A}original(?: [(][^)]+[)])?|Masquer la traduction|Odpovědět|Odpovedať|Meeldib|Vasta|Muudetud|Kuva tõlge|Kuva algses keeles(?: [(][^)]+[)])?|Показать перевод|Скрыть перевод|Показать оригинал(?: [(][^)]+[)])?`),
@@ -47,8 +47,8 @@
     // and viewMoreComments but never to the Reply action itself, so on his Czech
     // Facebook prepare() found no Reply button and refused to send ("The selected
     // comment has no unique Reply action") — reported via blindDL issue #4.
-    reply: exact('Reply|Trả lời|Répondre|Ответить|Odpovědět|Odpovedať|Vasta'),
-    replyStart: /^(?:Reply|Trả lời|Répondre|Ответить|Odpovědět|Odpovedať|Vasta)(?!\p{L})/iu,
+    reply: exact('Reply|Yanıtla|Trả lời|Répondre|Ответить|Odpovědět|Odpovedať|Vasta'),
+    replyStart: /^(?:Reply|Yanıtla|Trả lời|Répondre|Ответить|Odpovědět|Odpovedať|Vasta)(?!\p{L})/iu,
     // Buttons that load a comment's hidden replies: "View replies", "View 3 replies",
     // "View more replies". Never "Hide replies" — that would collapse them again.
     // Czech and Slovak (issue #30, Michal's languages, already taught to the audience
@@ -60,14 +60,14 @@
     // comments". read() never pressed these, so a post's list stopped at Facebook's
     // first batch while its count (which includes replies) kept counting (issue #30).
     // Never a sort label ("Most relevant") and never "Hide comments".
-    viewMoreComments: exact(`View(?: more| previous)?(?: ${COUNT})? comments|View ${COUNT} more comments|Voir(?: plus de| les)?(?: ${COUNT})? commentaires|Afficher(?: plus de| les)?(?: ${COUNT})? commentaires|Xem(?: thêm)?(?: ${COUNT})? bình luận|Xem các bình luận trước(?: đó)?|Zobrazit(?: další| více| předchozí)?(?: ${COUNT})? komentář(?:e|ů)?|Zobraziť(?: ďalšie| viac| predchádzajúce)?(?: ${COUNT})? komentár(?:e|ov)?|Посмотреть(?: ещё| предыдущие| все)?(?: ${COUNT})? комментари(?:и|ев|я|й)|Смотреть скрытые комментарии|Kuva(?: veel| rohkem| eelmised)(?: ${COUNT})? kommentaar(?:e|id)`),
+    viewMoreComments: exact(`Daha fazla yorum gör|Önceki yorumları gör|View(?: more| previous)?(?: ${COUNT})? comments|View ${COUNT} more comments|Voir(?: plus de| les)?(?: ${COUNT})? commentaires|Afficher(?: plus de| les)?(?: ${COUNT})? commentaires|Xem(?: thêm)?(?: ${COUNT})? bình luận|Xem các bình luận trước(?: đó)?|Zobrazit(?: další| více| předchozí)?(?: ${COUNT})? komentář(?:e|ů)?|Zobraziť(?: ďalšie| viac| predchádzajúce)?(?: ${COUNT})? komentár(?:e|ov)?|Посмотреть(?: ещё| предыдущие| все)?(?: ${COUNT})? комментари(?:и|ев|я|й)|Смотреть скрытые комментарии|Kuva(?: veel| rohkem| eelmised)(?: ${COUNT})? kommentaar(?:e|id)`),
     // The comment sort control: Facebook opens a post's comments under
     // "Most relevant", which silently hides comments it ranks low — the post
     // can say 18 comments while that view lists only 12, with no "View more
     // comments" button left to press. "All comments" is the only sort that
     // lists every comment, so read() switches to it when the control is there.
-    commentSort: exact(`Most relevant(?: comments)?|Les plus pertinents|Phù hợp nhất|Nejrelevantnější|Najrelevantnejšie|Сначала актуальные|Самые актуальные|Kõige asjakohasemad`),
-    allComments: exact(`All comments|Tous les commentaires|Tất cả bình luận|Všechny komentáře|Všetky komentáre|Все комментарии|Kõik kommentaarid`),
+    commentSort: exact(`En alakalı|En yeni|Tüm yorumlar|Most relevant(?: comments)?|Les plus pertinents|Phù hợp nhất|Nejrelevantnější|Najrelevantnejšie|Сначала актуальные|Самые актуальные|Kõige asjakohasemad`),
+    allComments: exact(`Tüm yorumlar|All comments|Tous les commentaires|Tất cả bình luận|Všechny komentáře|Všetky komentáre|Все комментарии|Kõik kommentaarid`),
     // "Share", "Share X's post, 18 shares", "Partager la publication de X", "Partager, 4 partages".
     share: /^(?:Share|Partager|Jaga|Поделиться)(?!\p{L})/iu,
     shareNow: exact('Share now|Partager maintenant|Partager|Jaga kohe|Jaga|Поделиться'),

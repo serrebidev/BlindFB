@@ -75,6 +75,7 @@ pub(super) struct PostReader {
     session: u64,
     page: String,
     url: String,
+    preview_time: Option<String>,
     /// The reader dialog itself, so popups from the results timer can be
     /// parented to it while it is up (an otherwise parentless modal can
     /// freeze the app behind this one).
@@ -996,7 +997,7 @@ fn open_requested(
                 .as_deref()
                 == Some(target)
         })
-        .map(|_| ui.details.get_value());
+        .map(|(_, record)| (ui.details.get_value(), record.field(2).to_owned()));
     let initial_links = blindfb_core::posts::ordered_links(
         if preview.is_some() {
             ui.link_targets.borrow().clone()
@@ -1035,7 +1036,7 @@ fn open_requested(
         "Full post. Applications or Shift+F10 for links, comment, react, share and copy"
     ));
     let loading = t("Loading post and comments…");
-    post.change_value(preview.as_deref().unwrap_or(&loading));
+    post.change_value(preview.as_ref().map(|(text, _)| text.as_str()).unwrap_or(&loading));
     let media_label = StaticText::builder(&dialog)
         .with_label(&t("Video player"))
         .build();
@@ -1162,6 +1163,7 @@ fn open_requested(
         session,
         page: format!("blindfb-post-{}-{session}", std::process::id()),
         url: target.to_owned(),
+        preview_time: preview.map(|(_, time)| time),
         dialog,
         post,
         comments,
@@ -1934,7 +1936,16 @@ pub(super) fn apply(ui: &Ui, session: u64, result: Result<String, String>, done:
                     .get(index as usize)
                     .map(|c| c.id.clone())
             });
-            let text = format!("{}\n\n{}\n\n{}", detail.author, detail.text, detail.time);
+            let time = reader.preview_time.as_deref()
+                .and_then(|long| {
+                    if blindfb_core::labels::turkish_date(long) {
+                        Some(long)
+                    } else {
+                        blindfb_core::labels::turkish_time(long, &detail.time)
+                    }
+                })
+                .unwrap_or(&detail.time);
+            let text = format!("{}\n\n{}\n\n{}", detail.author, detail.text, time);
             let auto_photos = if alert && blindfb_core::describe::auto_describe_lists() {
                 reader_photo_targets(&reader.url, &detail.links)
                     .into_iter()

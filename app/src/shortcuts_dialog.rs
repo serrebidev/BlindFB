@@ -30,6 +30,22 @@ struct Command {
     label: String,
 }
 
+// wx drops the implicit Shift on layouts where "/" is Shift+7.
+// Spell out that chord so Ctrl+7 still opens Most Recent.
+fn search_default() -> &'static str {
+    #[cfg(windows)]
+    {
+        #[link(name = "user32")]
+        unsafe extern "system" {
+            fn VkKeyScanW(ch: u16) -> i16;
+        }
+        if unsafe { VkKeyScanW('/' as u16) } == 0x137 {
+            return "Ctrl+Shift+7";
+        }
+    }
+    "Ctrl+/"
+}
+
 /// Every menu command a shortcut can run: (section, menu id, settings key, default).
 /// The tray toggle is left out: File > Show/hide hotkey sets that one system-wide.
 fn menu_table() -> Vec<(&'static str, i32, String, &'static str)> {
@@ -39,7 +55,7 @@ fn menu_table() -> Vec<(&'static str, i32, String, &'static str)> {
         ("file", ID_NEW_POST_IMAGES, "new_post_media", ""),
         ("file", ID_NEW_GROUP, "new_group", ""),
         ("file", ID_SELL, "sell", ""),
-        ("file", ID_SEARCH, "search", "Ctrl+/"),
+        ("file", ID_SEARCH, "search", search_default()),
         ("file", ID_OCR, "ocr", ""),
         ("file", ID_UPDATE, "check_updates", ""),
         ("file", ID_TRAY_HOTKEY, "tray_hotkey_settings", ""),

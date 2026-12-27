@@ -442,7 +442,7 @@ msgstr "&Mesajlar"
 
 #: app/src\chat_dialog.rs:564
 msgid "Messages in this chat, oldest first"
-msgstr "Sohbet mesajları eskiden yeniye doğru sıralanır."
+msgstr "Mesajlar, en eskiden en yeniye"
 
 #: app/src\chat_dialog.rs:565
 msgid "Load &more"
@@ -462,7 +462,7 @@ msgstr "&Üyeler…"
 
 #: app/src\chat_dialog.rs:569
 msgid "Members. Show who is in this group chat"
-msgstr "Grup sohbetine katılan kişileri gösterir."
+msgstr "Üyeler. Grup sohbetindeki kişileri gösterir."
 
 #: app/src\chat_dialog.rs:571
 msgid "Me&ssage"
@@ -483,7 +483,7 @@ msgstr "Ek&ler…"
 
 #: app/src\chat_dialog.rs:576
 msgid "Attachments. Review or remove attached files"
-msgstr "Ekli dosyaları inceleyebilir veya kaldırabilirsiniz."
+msgstr "Ekler. Ekli dosyaları incelemek veya kaldırmak için açın."
 
 #: app/src\chat_dialog.rs:577
 msgid "&Send"
@@ -681,7 +681,7 @@ msgstr "{name} (yönetici)"
 #: app/src\chat_dialog.rs:1210
 #, rust-format
 msgid "Members of {name}"
-msgstr "{name} üyeleri"
+msgstr "Grup üyeleri: {name}"
 
 #: app/src\chat_dialog.rs:1216 app/src\group_dialog.rs:250
 msgid "&Members"
@@ -738,7 +738,7 @@ msgstr "Tepkiniz kaydedilemedi: {error}"
 #: app/src\comment_identity_dialog.rs:26 app/src\comment_identity_dialog.rs:126
 #: app/src\post_dialog.rs:1108 app/src\post_dialog.rs:1110
 msgid "Comment identity"
-msgstr "Yorum yapacağınız profil"
+msgstr "Yorum profili"
 
 #: app/src\comment_identity_dialog.rs:32
 msgid "Identity &details"
@@ -859,7 +859,7 @@ msgstr "Üyenin profil bağlantısı olmadığı için arkadaşlık isteği gön
 #: app/src\group_dialog.rs:188 app/src\main.rs:6395
 #, rust-format
 msgid "Sending a friend request to {name}…"
-msgstr "{name} kişisine arkadaşlık isteği gönderiliyor…"
+msgstr "Arkadaşlık isteği gönderiliyor. Alıcı: {name}"
 
 #: app/src\group_dialog.rs:197
 msgid "This member row has no link to open."
@@ -2365,12 +2365,7 @@ msgid ""
 "{counts}\n"
 "\n"
 "{text}"
-msgstr ""
-"Gönderi sahibi: {author}\n"
-"Saat: {time}\n"
-"{counts}\n"
-"\n"
-"{text}"
+msgstr "Gönderi sahibi: {author}\nPaylaşım zamanı: {time}\n{counts}\n\n{text}"
 
 #: app/src\main.rs:3649
 #, rust-format
@@ -2400,12 +2395,7 @@ msgid ""
 "Flags: {flags} (! unread, g group, e encrypted)\n"
 "\n"
 "{text}"
-msgstr ""
-"Sohbet: {name}\n"
-"Saat: {time}\n"
-"İşaretler: {flags} (! okunmadı, g grup, e şifreli)\n"
-"\n"
-"{text}"
+msgstr "Sohbet: {name}\nZaman: {time}\nSohbet özellikleri: {flags}\n\n{text}"
 
 #: app/src\main.rs:3672
 #, rust-format
@@ -2416,13 +2406,7 @@ msgid ""
 "Status: {status}\n"
 "\n"
 "{text}"
-msgstr ""
-"Sohbet: {name}\n"
-"Saat: {time}\n"
-"İşaretler: {flags} (! okunmadı, g grup, e şifreli)\n"
-"Durum: {status}\n"
-"\n"
-"{text}"
+msgstr "Sohbet: {name}\nZaman: {time}\nSohbet özellikleri: {flags}\nDurum: {status}\n\n{text}"
 
 #: app/src\main.rs:3687
 #, rust-format
@@ -2822,7 +2806,7 @@ msgstr "Yardımcı bileşen kurulamadı"
 
 #: app/src\main.rs:5794
 msgid "Signed in."
-msgstr "Oturum açıldı."
+msgstr "Facebook hesabınızda oturum açıldı."
 
 #: app/src\main.rs:5799
 msgid "Sign-in did not finish — see the details, or try Backend → Sign in."
@@ -3024,7 +3008,7 @@ msgstr "Önce bir sohbet seçin."
 #: app/src\main.rs:6830
 #, rust-format
 msgid "Archiving {name}…"
-msgstr "{name} arşivleniyor…"
+msgstr "Sohbet arşivleniyor: {name}"
 
 #: app/src\main.rs:6844 app/src\main.rs:6853
 msgid "Delete chat"
@@ -3038,7 +3022,7 @@ msgstr "{name} ile olan sohbetiniz kalıcı olarak silinsin mi? Bu işlem geri a
 #: app/src\main.rs:6858
 #, rust-format
 msgid "Deleting {name}…"
-msgstr "{name} siliniyor…"
+msgstr "Sohbet siliniyor: {name}"
 
 #: app/src\main.rs:6874
 msgid "Poke"
@@ -3831,7 +3815,7 @@ msgstr "Video oynatıcının bağlantısı kesildi. Bu gönderiyi kapatıp tekra
 
 #: app/src\post_dialog.rs:51
 msgid "&Write a comment (Ctrl+Enter to send)"
-msgstr "Bir yor&um yazın (göndermek için Ctrl+Enter)"
+msgstr "Yor&um yazın (göndermek için Ctrl+Enter)"
 
 #: app/src\post_dialog.rs:62
 msgid "&Like / unlike"
@@ -3873,7 +3857,7 @@ msgstr "Bu yorumun açılacak bir bağlantısı yok."
 #: app/src\post_dialog.rs:463
 #, rust-format
 msgid "Links in {author}'s comment. Enter opens the selected link in your browser"
-msgstr "{author} adlı kişinin yorumundaki bağlantılar. Seçili bağlantıyı tarayıcıda açmak için Enter tuşuna basın."
+msgstr "Yorumdaki bağlantılar. Yorumu yazan: {author}. Seçili bağlantıyı tarayıcıda açmak için Enter tuşuna basın."
 
 #: app/src\post_dialog.rs:470 app/src\post_dialog.rs:1032
 msgid "Post links. Enter opens the selected link in your browser"
@@ -3998,12 +3982,12 @@ msgstr "Yorum yapabileceğiniz profiller yükleniyor…"
 #: app/src\post_dialog.rs:878
 #, rust-format
 msgid "Reply to {author} (Ctrl+Enter to send)"
-msgstr "{author} kişisine yanıt verin (göndermek için Ctrl+Enter)"
+msgstr "Yanıt yazın. Yorumu yazan: {author} (göndermek için Ctrl+Enter)"
 
 #: app/src\post_dialog.rs:883
 #, rust-format
 msgid "Replying to {author}."
-msgstr "Yanıt yazılıyor: {author}."
+msgstr "Yanıtladığınız yorumun yazarı: {author}."
 
 #: app/src\post_dialog.rs:887
 msgid "Comment copied."
@@ -4016,7 +4000,7 @@ msgstr "Yorum kopyalanamadı."
 #: app/src\post_dialog.rs:904
 #, rust-format
 msgid "Changing your Like on {author}'s comment…"
-msgstr "{author} adlı kişinin yorumundaki beğeni durumunuz değiştiriliyor…"
+msgstr "Yoruma bıraktığınız beğeni güncelleniyor. Yorumu yazan: {author}"
 
 #: app/src\post_dialog.rs:911
 msgid "Opening the commenter's profile…"
@@ -4025,7 +4009,7 @@ msgstr "Yorum yapanın profili açılıyor…"
 #: app/src\post_dialog.rs:935
 #, rust-format
 msgid "Sending a friend request to {author}…"
-msgstr "{author} kişisine arkadaşlık isteği gönderiliyor…"
+msgstr "Arkadaşlık isteği gönderiliyor. Alıcı: {author}"
 
 #: app/src\post_dialog.rs:938
 msgid "Could not verify the commenter's profile, so no friend request was sent."
@@ -4101,7 +4085,7 @@ msgstr "Oynatma hızı"
 
 #: app/src\post_dialog.rs:1092
 msgid "&Comments"
-msgstr "&Yorumlar"
+msgstr "Yoru&mlar"
 
 #: app/src\post_dialog.rs:1097
 #, rust-format
@@ -4110,15 +4094,15 @@ msgstr "Yorumlar. {copy} seçili yorumu kopyalar. {copy_all} gönderiyi ve tüm 
 
 #: app/src\post_dialog.rs:1112
 msgid "Change comment &identity…"
-msgstr "Yorum yapacağınız &profili değiştir…"
+msgstr "Yorum pro&filini değiştir…"
 
 #: app/src\post_dialog.rs:1113
 msgid "Change comment identity"
-msgstr "Yorum yapacağınız profili değiştir"
+msgstr "Yorum profilini değiştir"
 
 #: app/src\post_dialog.rs:1115 app/src\post_dialog.rs:1120
 msgid "Reader status"
-msgstr "Gönderi penceresinin durumu"
+msgstr "Gönderi durumu"
 
 #: app/src\post_dialog.rs:1124
 msgid "&Send (Ctrl+Enter)"
@@ -4130,7 +4114,7 @@ msgstr "Daha fazla yorum yü&kle"
 
 #: app/src\post_dialog.rs:1129
 msgid "Copy lin&k"
-msgstr "Bağlantıyı kop&yala"
+msgstr "Ba&ğlantıyı kopyala"
 
 #: app/src\post_dialog.rs:1131
 msgid "Tr&anslate"
@@ -4179,7 +4163,7 @@ msgstr "Yorumun tamamını kopyalar."
 
 #: app/src\post_dialog.rs:1448 app/src\post_dialog.rs:1535
 msgid "Copy &all comments"
-msgstr "&Tüm yorumları kopyala"
+msgstr "Gönderiyi ve &tüm yorumları kopyala"
 
 #: app/src\post_dialog.rs:1449
 msgid "Copy the post and every comment"
@@ -4235,7 +4219,7 @@ msgstr "Profil seçimi iptal ediliyor…"
 
 #: app/src\post_dialog.rs:1652
 msgid "Updating comment identity…"
-msgstr "Yorum yapacağınız profil güncelleniyor…"
+msgstr "Yorum profili güncelleniyor…"
 
 #: app/src\post_dialog.rs:1746
 #, rust-format
@@ -4247,7 +4231,7 @@ msgstr "{path} konumuna kaydedildi"
 #: app/src\post_dialog.rs:1789
 #, rust-format
 msgid "{author} to {parent}"
-msgstr "{author} adlı kişinin {parent} adlı kişiye yanıtı"
+msgstr "{author}, {parent} adlı kişiyi yanıtladı"
 
 #: app/src\post_dialog.rs:1904
 msgid "This group requires participation answers. Your comment draft has been kept."
@@ -4260,7 +4244,7 @@ msgstr "{error} Taslağınız korundu."
 
 #: app/src\post_dialog.rs:2005
 msgid "Facebook did not expose a comment identity for this post."
-msgstr "Facebook bu gönderide yorum yapmak için bir profil seçeneği sunmadı."
+msgstr "Facebook bu gönderi için seçilebilecek bir yorum profili göstermedi."
 
 #: app/src\post_dialog.rs:2026 crates/core/src\alerts.rs:94
 #, rust-format
@@ -4270,11 +4254,11 @@ msgstr[0] "{n} yorum yüklendi."
 
 #: app/src\post_dialog.rs:2028
 msgid "More comments may be available. Use Load more comments."
-msgstr "Başka yorumlar da olabilir. “Daha fazla yorum yükle” düğmesine basın."
+msgstr "Daha fazla yorum olabilir. “Daha fazla yorum yükle” düğmesine basın."
 
 #: app/src\post_dialog.rs:2054
 msgid "Answers submitted. Refresh to check whether your comment posted. Your draft has been kept."
-msgstr "Yanıtlar gönderildi. Yorumunuzun paylaşılıp paylaşılmadığını denetlemek için yenileyin. Taslağınız korundu."
+msgstr "Yanıtlar gönderildi. Yorumunuzun paylaşılıp paylaşılmadığını kontrol etmek için listeyi yenileyin."
 
 #: app/src\post_dialog.rs:2056
 msgid "Participation review cancelled. Your comment draft has been kept."
@@ -4346,15 +4330,15 @@ msgstr "OpenRouter betimlemeler için ücret alabilir. BlindFB, Facebook fotoğr
 
 #: app/src\settings_dialog.rs:156
 msgid "Speech"
-msgstr "Konuşma"
+msgstr "Seslendirme ayarları"
 
 #: app/src\settings_dialog.rs:160
 msgid "&Voice"
-msgstr "&Ses"
+msgstr "&Ses seçimi"
 
 #: app/src\settings_dialog.rs:163
 msgid "Voice (loading voices…)"
-msgstr "Ses (sesler yükleniyor…)"
+msgstr "Ses seçimi (sesler yükleniyor…)"
 
 #: app/src\settings_dialog.rs:165
 msgid "System default"
@@ -4386,11 +4370,11 @@ msgstr "OpenRouter modelleri yüklenemedi. Yerleşik seçenekler kullanılabilir
 
 #: app/src\settings_dialog.rs:277
 msgid "Voice (could not load voices)"
-msgstr "Ses (sesler yüklenemedi)"
+msgstr "Ses seçimi (sesler yüklenemedi)"
 
 #: app/src\settings_dialog.rs:285
 msgid "Voice"
-msgstr "Ses"
+msgstr "Ses seçimi"
 
 #: app/src\settings_dialog.rs:300
 msgid "Settings saved."
@@ -6035,6 +6019,72 @@ msgstr "Chrome için gereken izin zamanında verilmediğinden Facebook oturumunu
 #: crates/core/src/page_errors.rs:23
 msgid "Your Facebook session has expired. Use Backend → Sign in to sign in again."
 msgstr "Facebook oturumunuzun süresi doldu. Yeniden giriş yapmak için Yardımcı bileşen menüsünden “Oturum aç” seçeneğini seçin."
+
+#: app/src/settings_dialog.rs
+msgid "Decrease"
+msgstr "Azalt"
+
+#: app/src/settings_dialog.rs
+msgid "Increase"
+msgstr "Artır"
+
+#: app/src/settings_dialog.rs
+#, rust-format
+msgid "Enter a whole number from {min} to {max}."
+msgstr "{min} ile {max} arasında bir tam sayı girin."
+
+#: crates/core/src/posts.rs
+#, rust-format
+msgid "{sharer} shared a post by {source}."
+msgstr "{sharer}, {source} gönderisini paylaştı."
+
+#: crates/core/src/posts.rs
+#, rust-format
+msgid "{sharer} shared their own post."
+msgstr "{sharer} kendi gönderisini paylaştı."
+
+#: crates/core/src/posts.rs
+#, rust-format
+msgid "{sharer} shared a photo by {source}."
+msgstr "{sharer}, {source} fotoğrafını paylaştı."
+
+#: crates/core/src/posts.rs
+#, rust-format
+msgid "{sharer} shared their own photo."
+msgstr "{sharer} kendi fotoğrafını paylaştı."
+
+#: crates/core/src/posts.rs
+#, rust-format
+msgid "{sharer} shared a video by {source}."
+msgstr "{sharer}, {source} videosunu paylaştı."
+
+#: crates/core/src/posts.rs
+#, rust-format
+msgid "{sharer} shared their own video."
+msgstr "{sharer} kendi videosunu paylaştı."
+
+#: crates/core/src/posts.rs
+#, rust-format
+msgid "{sharer} shared a reel by {source}."
+msgstr "{sharer}, {source} Reels videosunu paylaştı."
+
+#: crates/core/src/posts.rs
+#, rust-format
+msgid "{sharer} shared their own reel."
+msgstr "{sharer} kendi Reels videosunu paylaştı."
+
+#: crates/core/src/posts.rs
+#, rust-format
+msgid "Original post by {author}"
+msgstr "Özgün gönderi: {author}"
+
+#: crates/core/src/posts.rs
+#, rust-format
+msgid "Share caption: {caption}\n\nOriginal post: {original}"
+msgstr "Paylaşım açıklaması: {caption}\n\nOrijinal gönderi: {original}"
+
+msgid "There is more to this post. Press Enter to read the full post."
+msgstr "Gönderinin devamı var. Tamamını okumak için Enter tuşuna basın."
 
 #, rust-format
 #~ msgid "{count} members."
