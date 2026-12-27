@@ -2760,27 +2760,29 @@ fn load_view(ui: &Ui, view: View) {
     remember_place(&mut ui.state.borrow_mut(), &view);
     let cached = ui.state.borrow().cache.get(&view).cloned();
     activate_view(ui, &view);
-    if let Some((records, _, args)) = &cached {
+    let cached = cached.map(|(records, at, args)| {
+        let count = records.len();
         ui.state.borrow_mut().last_args = args.clone();
-        show_records(ui, &view, records.clone(), None);
-    }
+        show_records(ui, &view, records, None);
+        (count, at, args)
+    });
     if ui.latest_list.lock().unwrap().pending.contains(&view) {
         // TRANSLATORS: {view} is a view title like "News feed" or "Chat with Ann".
         ui.status(&tf!("Loading {view}…", view = view.title()));
         return;
     }
-    if let Some((records, at, _)) = &cached {
+    if let Some((count, at, _)) = &cached {
         // The News feed pages forward on every load, so it waits for F5.
         if matches!(view, View::Feed | View::Reels(_)) || at.elapsed() < FRESH {
             // Chats shown straight from the cache will not load at all, so
             // landing on the view is the loaded moment to announce (#43).
             if matches!(view, View::Chats | View::ArchivedChats | View::ActiveChats) {
-                alert_chats_loaded(ui, &view, records.len(), records.len(), false);
+                alert_chats_loaded(ui, &view, *count, *count, false);
             }
             // Notifications shown straight from the cache will not load
             // at all, so landing on the view is the loaded moment (#46).
             if matches!(view, View::Notifications) {
-                alert_notifications_loaded(ui, &view, records.len(), records.len(), false);
+                alert_notifications_loaded(ui, &view, *count, *count, false);
             }
             return;
         }
@@ -3163,7 +3165,8 @@ fn install_browser_menu(ui: &Ui) {
 
 fn refresh(ui: &Ui) {
     let view = ui.state.borrow().view.clone();
-    if matches!(view, View::Feed | View::RecentFeed | View::Reels(_))
+    if matches!(view, View::Feed | View::RecentFeed | View::Reels(_)
+        | View::Chats | View::ArchivedChats | View::ActiveChats)
         && ui.latest_list.lock().unwrap().pending.contains(&view)
     {
         ui.status(&t("Wait for this section to finish loading before refreshing."));
@@ -3780,10 +3783,14 @@ fn details_for(view: &View, record: &Record) -> String {
 }
 
 fn one_line(text: &str) -> String {
-    text.replace('⏎', " ")
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
+    let mut line = String::with_capacity(text.len());
+    for word in text.split(|c: char| c == '⏎' || c.is_whitespace()).filter(|s| !s.is_empty()) {
+        if !line.is_empty() {
+            line.push(' ');
+        }
+        line.push_str(word);
+    }
+    line
 }
 
 fn post_target<'a>(view: &View, record: &'a Record) -> Option<&'a str> {
@@ -4661,8 +4668,10 @@ fn show_details(ui: &Ui, index: usize) {
 
 fn read_rested_links(ui: &Ui) {
     let mut state = ui.state.borrow_mut();
-    let Some(target) = rested_view(state.pending_links.clone(), LINKS_REST) else { return };
-    state.pending_links = None;
+    if !state.pending_links.as_ref().is_some_and(|(_, at)| at.elapsed() >= LINKS_REST) {
+        return;
+    }
+    let Some((target, _)) = state.pending_links.take() else { return };
     if state.view != state.records_view || state.reading_post_links.is_some() {
         return;
     }
