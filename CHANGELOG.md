@@ -4,6 +4,10 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.190 - 2026-12-27
+
+- Dependency update: minisign 0.11.0 (PR #99). Release signing stays Ed25519, so existing installs keep verifying updates exactly as before; no settings or behavior change.
+
 ## v0.7.189 - 2026-12-27
 
 - Exiting BlindFB from the Windows system tray works again while an error dialog is open (thanks to Mustafa Elcicek, PR #103).
