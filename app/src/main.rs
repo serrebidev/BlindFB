@@ -30,6 +30,8 @@ mod group_picker;
 mod invite_dialog;
 #[cfg(target_os = "linux")]
 mod linux_tray;
+#[cfg(windows)]
+mod tray_exit;
 mod media_post_dialog;
 mod photo_viewer;
 mod player;
@@ -75,6 +77,9 @@ use wx_utils::{confirm, prompt_text, show_info, show_warning};
 /// prefix is the command line's, not something to read out in a dialog.
 fn show_error(parent: &dyn WxWidget, message: impl std::fmt::Display, title: &str) {
     let message = blindfb_core::page_errors::page_error(&message.to_string());
+    #[cfg(windows)]
+    tray_exit::with_error(parent, || wx_utils::show_error(parent, message, title));
+    #[cfg(not(windows))]
     wx_utils::show_error(parent, message, title);
 }
 use wxdragon::prelude::*;
@@ -1051,6 +1056,9 @@ fn run() {
             let frame_tray = frame;
             tray.on_menu(move |event| match event.get_id() {
                 ID_TRAY_MENU_TOGGLE => toggle_tray_window(&frame_tray),
+                #[cfg(windows)]
+                ID_TRAY_MENU_EXIT => tray_exit::request(&frame_tray),
+                #[cfg(not(windows))]
                 ID_TRAY_MENU_EXIT => frame_tray.close(true),
                 _ => {}
             });
