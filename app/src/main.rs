@@ -268,8 +268,11 @@ fn reaction_label(reaction: &str) -> String {
 /// item it has to add, so asking for 50 costs several times what asking for
 /// 10 does; Load more grows the request from here.
 const PAGE: u32 = 10;
-/// Show the first few posts before scrolling far enough to fill a full page.
-const FEED_FIRST: u32 = 3;
+/// Show the first post as soon as it is ready, before scrolling far enough
+/// to fill a full page: the rest of the page loads in the background and is
+/// appended. (Issue #106: waiting for a first batch of three made the first
+/// readable post wait on the slowest of them.)
+const FEED_FIRST: u32 = 1;
 /// Keep later batches small so no row has to wait for ten posts to be fetched.
 const POSTS_MORE: u32 = 5;
 /// Rows from the end of the News feed list that start the next read-ahead.
@@ -9843,12 +9846,12 @@ mod tests {
 
     #[test]
     fn first_feed_batch_fills_to_a_normal_page_without_rescanning() {
-        assert_eq!(default_args(&View::Feed), Some(feed_args(3, false, true, true)));
-        assert_eq!(default_args(&View::RecentFeed), Some(recent_feed_args(3)));
-        assert_eq!(first_feed_remainder(&View::Feed, 3), Some(feed_args(7, false, true, true)));
+        assert_eq!(default_args(&View::Feed), Some(feed_args(1, false, true, true)));
+        assert_eq!(default_args(&View::RecentFeed), Some(recent_feed_args(1)));
+        assert_eq!(first_feed_remainder(&View::Feed, 1), Some(feed_args(9, false, true, true)));
         let mut recent = recent_feed_args(10);
         recent.push("--continue".to_owned());
-        assert_eq!(first_feed_remainder(&View::RecentFeed, 3), Some(recent.clone()));
+        assert_eq!(first_feed_remainder(&View::RecentFeed, 1), Some(recent.clone()));
         assert_eq!(more_args(&View::RecentFeed, &recent, 10, false), {
             let mut next = recent_feed_args(15);
             next.push("--continue".to_owned());
