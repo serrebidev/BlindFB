@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.191 - 2026-12-28
+
+- News feed stalls fixed (thanks to shami546, issue #106): the backend waited a flat 3 seconds before nudging a stalled feed page, which left silent gaps of about 4 seconds; the first nudge now comes after 1 second and later nudges back off. The backend also prints each post as it is ready instead of waiting for the whole batch, and BlindFB shows the first post as soon as it loads, with the rest of the page following in the background as before. Backend updated to 0.1.5-blindfb.135.
+- Not tested live against a real Facebook account by the release crew; the reporter's measurements and the new backend tests cover the stall and the streaming order.
+
 ## v0.7.190 - 2026-12-27
 
 - Dependency update: minisign 0.11.0 (PR #99). Release signing stays Ed25519, so existing installs keep verifying updates exactly as before; no settings or behavior change.
