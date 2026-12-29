@@ -32,9 +32,17 @@ assert.deepEqual(decorate({
 }, false), {
     id: 'm1', time: '9:12 PM', sender: 'Karen', mine: false,
     text: 'One rich content attachment attached', attachment: '',
-    rich: 'Shared link: Big Buck Bunny. YouTube', reactions: '', voice: false,
+    rich: 'Shared link: Big Buck Bunny. YouTube', link: '', reactions: '', voice: false,
 });
 assert.equal(decorate({text: 'hi'}, false).rich, '');
+
+// BlindFB #107: the backend's open target for an attachment rides into
+// the row, so Enter on the row can open it.
+assert.equal(
+    decorate({link: 'https://www.facebook.com/photo/?fbid=12345'}, false).link,
+    'https://www.facebook.com/photo/?fbid=12345',
+);
+assert.equal(decorate({text: 'hi'}, false).link, '');
 
 // Labels seen live on Facebook in English (2026-12-08): the thread header and the incoming-call dialog.
 assert.ok(VOICE_CALL.test('Start a voice call') && !VOICE_CALL.test('Start a video call'));

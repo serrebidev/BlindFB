@@ -3,7 +3,7 @@
 //! shape as the group window. Messages load newest-last; the composer sends
 //! with Enter or the Send button, files attach, and Load more walks back
 //! through the history.
-use super::{Job, REACTIONS, Tag, Task, Ui, message_match_text, needs_messenger_unlock};
+use super::{Job, REACTIONS, Tag, Task, Ui, message_match_text, needs_messenger_unlock, open_url};
 use blindfb_core::chat_voice::{self, Action, Session};
 use blindfb_core::fb::{
     Record, chatmembers_args, msg_react_args, parse_records, reply_args, send_args, unsend_args,
@@ -81,6 +81,11 @@ struct ChatState {
     /// text and Copy message copies it: the backend's text match does
     /// not recognize the rendered decorations.
     texts: Vec<String>,
+    /// Each row's open target for its attachment (issue #107): the
+    /// address the backend read for a shared link, story, post, reel,
+    /// video, photo or file. Empty when the row carries nothing Enter
+    /// can open.
+    links: Vec<String>,
 }
 
 struct PendingSend {
@@ -111,6 +116,7 @@ impl ChatState {
             message_ids: Vec::new(),
             clips: Vec::new(),
             texts: Vec::new(),
+            links: Vec::new(),
         }
     }
 
@@ -334,21 +340,29 @@ impl ChatWindow {
         });
     }
 
-    fn play_selected(&self, ui: &Ui, report_missing: bool) {
-        let clip = self.messages.get_selection().and_then(|index| {
+    /// Enter (or double-click, or the Play button) on the picked row: a
+    /// voice message plays; an attachment row with a target the backend
+    /// read opens that target in the browser (issue #107); a row with
+    /// neither has nothing to activate.
+    fn activate_selected(&self, ui: &Ui, report_missing: bool) {
+        let picked = self.messages.get_selection().map(|index| {
             let state = self.state.lock().unwrap();
             let index = index as usize;
-            state
-                .clips
-                .get(index)
-                .copied()
-                .unwrap_or(false)
-                .then(|| state.message_ids[index].clone())
+            let clip = state.clips.get(index).copied().unwrap_or(false);
+            let id = state.message_ids.get(index).map(String::as_str).unwrap_or("");
+            let link = state.links.get(index).map(String::as_str).unwrap_or("");
+            row_activation(clip, id, link)
         });
-        if let Some(clip) = clip {
-            self.voice_action(ui, Action::Play, clip);
-        } else if report_missing {
-            self.note(&t("Select a voice message in the message list first."));
+        match picked {
+            Some(Activation::Play(clip)) => self.voice_action(ui, Action::Play, clip),
+            Some(Activation::Open(link)) => {
+                open_url(&link);
+                self.note(&t("Opening the attachment in your browser."));
+            }
+            _ if report_missing => {
+                self.note(&t("Select a voice message in the message list first."));
+            }
+            _ => {}
         }
     }
 
@@ -646,9 +660,9 @@ pub(super) fn open_chat(ui: &Ui, id: String, name: String, group: bool, start_ca
     timer.on_tick(move |_| w.voice_action(&u, Action::Pulse, String::new()));
     timer.start(1200, false);
     let (w, u) = (window.clone(), ui.clone());
-    play_voice.on_click(move |_| w.play_selected(&u, true));
+    play_voice.on_click(move |_| w.activate_selected(&u, true));
     let (w, u) = (window.clone(), ui.clone());
-    messages.on_item_double_clicked(move |_| w.play_selected(&u, false));
+    messages.on_item_double_clicked(move |_| w.activate_selected(&u, false));
     let (w, u) = (window.clone(), ui.clone());
     dialog.on_char_hook(move |event| {
         if let WindowEventData::Keyboard(key) = &event {
@@ -659,7 +673,7 @@ pub(super) fn open_chat(ui: &Ui, id: String, name: String, group: bool, start_ca
                 )
             {
                 event.skip(false);
-                w.play_selected(&u, false);
+                w.activate_selected(&u, false);
                 return;
             }
         }
@@ -828,6 +842,27 @@ fn rich_placeholder(text: &str) -> bool {
     text.to_lowercase().contains("rich content attachment")
 }
 
+/// What activating a message row does. A voice message plays: its row
+/// can also carry an attachment label, and Enter has always played it.
+/// Any other row with an open target opens that target. A row with
+/// neither has nothing to activate.
+#[derive(Debug, PartialEq)]
+enum Activation {
+    Play(String),
+    Open(String),
+    Nothing,
+}
+
+fn row_activation(clip: bool, id: &str, link: &str) -> Activation {
+    if clip {
+        Activation::Play(id.to_owned())
+    } else if !link.is_empty() {
+        Activation::Open(link.to_owned())
+    } else {
+        Activation::Nothing
+    }
+}
+
 fn voice_line(row: &Value) -> String {
     let field = |key: &str| row[key].as_str().unwrap_or("");
     if let Some(date) = row["date"].as_str() {
@@ -937,17 +972,22 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
                 let id = row["id"].as_str().unwrap_or_default();
                 let clip = row["voice"].as_bool() == Some(true);
                 let text = row["text"].as_str().unwrap_or_default().to_owned();
+                let link = row["link"].as_str().unwrap_or_default().to_owned();
                 if let Some(index) = state.message_ids.iter().position(|existing| existing == id) {
                     window.messages.set_string(index as u32, &voice_line(row));
                     state.clips[index] = clip;
                     if let Some(slot) = state.texts.get_mut(index) {
                         *slot = text;
                     }
+                    if let Some(slot) = state.links.get_mut(index) {
+                        *slot = link;
+                    }
                 } else {
                     window.messages.append(&voice_line(row));
                     state.message_ids.push(id.to_owned());
                     state.clips.push(clip);
                     state.texts.push(text);
+                    state.links.push(link);
                 }
             }
         }
@@ -1038,6 +1078,10 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
                     .iter()
                     .map(|row| row["text"].as_str().unwrap_or_default().to_owned())
                     .collect();
+                state.links = rows
+                    .iter()
+                    .map(|row| row["link"].as_str().unwrap_or_default().to_owned())
+                    .collect();
                 (rows.iter().map(voice_line).collect(), data["complete"].as_bool())
             } else {
                 let mut state = window.state.lock().unwrap();
@@ -1047,6 +1091,7 @@ pub(super) fn deliver_voice(ui: &Ui, session: u64, action: Action, result: Resul
                 state.message_ids =
                     rows.iter().take(lines.len()).map(|row| row.field(1).to_owned()).collect();
                 state.clips = vec![false; lines.len()];
+                state.links = vec![String::new(); lines.len()];
                 state.texts = rows
                     .iter()
                     .take(lines.len())
@@ -1326,6 +1371,28 @@ mod tests {
             "rich": "Shared story: Karen Smith. Story",
         });
         assert_eq!(voice_line(&row), "9:12 PM Karen: Shared story: Karen Smith. Story");
+    }
+
+    #[test]
+    fn activating_an_attachment_row_opens_its_target() {
+        assert_eq!(
+            row_activation(false, "m1", "https://www.facebook.com/photo/?fbid=12345"),
+            Activation::Open("https://www.facebook.com/photo/?fbid=12345".to_owned())
+        );
+    }
+
+    #[test]
+    fn activating_a_voice_row_still_plays_it() {
+        // A voice row can also carry a target; Enter has always played it.
+        assert_eq!(
+            row_activation(true, "m2", "https://example.com/clip"),
+            Activation::Play("m2".to_owned())
+        );
+    }
+
+    #[test]
+    fn activating_a_plain_row_does_nothing() {
+        assert_eq!(row_activation(false, "m3", ""), Activation::Nothing);
     }
 
     #[test]

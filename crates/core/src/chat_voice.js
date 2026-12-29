@@ -43,6 +43,7 @@
         text: m.text || '',
         attachment: m.att || '',
         rich: m.xma || '',
+        link: m.link || '',
         reactions: m.re || '',
         voice,
     });
