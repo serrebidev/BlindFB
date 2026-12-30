@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.192 - 2026-12-29
+
+- Messenger attachments open from the chat window (thanks to joshknnd1982, issue #107): pressing Enter on a message carrying an attachment (a shared link, story, post, reel, video, photo or file) now opens it in your browser; before, Enter did nothing on those rows. Voice messages still play with Enter, exactly as before. Backend updated to 0.1.5-blindfb.136.
+- Not tested live against a real Facebook account by the release crew; the new backend and app tests cover the open targets the backend reads and the chat window's activation.
+
 ## v0.7.191 - 2026-12-28
 
 - News feed stalls fixed (thanks to shami546, issue #106): the backend waited a flat 3 seconds before nudging a stalled feed page, which left silent gaps of about 4 seconds; the first nudge now comes after 1 second and later nudges back off. The backend also prints each post as it is ready instead of waiting for the whole batch, and BlindFB shows the first post as soon as it loads, with the rest of the page following in the background as before. Backend updated to 0.1.5-blindfb.135.
