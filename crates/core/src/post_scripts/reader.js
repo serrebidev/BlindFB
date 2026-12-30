@@ -745,9 +745,11 @@
   const shareNowButton = dialog => shareControls(dialog, '[role=button],button')
     .filter(element => W.shareNow.test(shareName(element)));
 
+  const shareButtons = () => [...(card || root).querySelectorAll('[role=button],button')].filter(element => !element.closest(ARTICLE) && shareVisible(element) && W.share.test(label(element)));
+
   function shareButton() {
     current();
-    const buttons = [...(card || root).querySelectorAll('[role=button],button')].filter(element => !element.closest(ARTICLE) && shareVisible(element) && W.share.test(label(element)));
+    const buttons = shareButtons();
     if (buttons.length !== 1) throw Error('This post has no unique Share button. Nothing was shared.');
     return buttons[0];
   }
@@ -756,7 +758,10 @@
   // real (`page click`). This is the post's Share button as a page-snapshot reference, or null.
   // Buttons with the same name (the same post behind the dialog) are told apart by their order,
   // which is the snapshot's order.
-  function shareTarget() {
+  async function shareTarget() {
+    current();
+    // Facebook draws a post's action buttons 3 to 7 seconds after the post itself (live 2026-12-30).
+    await F.waitFor(() => shareButtons().length === 1, 15000);
     const button = shareButton();
     const layers = shareLayers();
     openingShare = { button, before: new Set([button, ...layers, ...layers.flatMap(layer => shareControls(layer, SHARE_ACTION))]) };
@@ -771,7 +776,7 @@
   // Open Facebook's own share dialog for this post and report its audience; nothing is shared yet.
   // `clicked`: the backend already clicked Share (see shareTarget); otherwise press it here.
   async function shareOpen(clicked = false) {
-    if (!openingShare && !clicked) shareTarget();
+    if (!openingShare && !clicked) await shareTarget();
     const opening = openingShare;
     openingShare = null;
     sharing = null;

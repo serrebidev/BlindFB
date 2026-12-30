@@ -212,7 +212,7 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
 }
 
 (async () => {
-  for (const layout of ['reused', 'replaced', 'menu', 'fallback', 'unchanged', 'rerendered']) {
+  for (const layout of ['reused', 'replaced', 'menu', 'fallback', 'unchanged', 'rerendered', 'late', 'none']) {
     const f = fixture();
     await f.api.initialize('https://www.facebook.com/a/posts/1');
     const post = f.scope;
@@ -249,7 +249,8 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
         showEditor();
       }
     });
-    controls.set(post, [trigger]);
+    // Facebook draws a post's action buttons seconds after the post itself (live 2026-12-30).
+    controls.set(post, layout === 'late' || layout === 'none' ? [] : [trigger]);
     for (const node of new Set([post, menu, editor])) {
       const query = node.querySelectorAll;
       node.querySelectorAll = selector => selector.includes('[role=button]')
@@ -259,8 +260,17 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
       ? layers.flatMap(node => controls.get(node) || []) : selector.includes('[role=dialog]')
         ? layers.filter(node => node !== menu || selector.includes('[role=menu]')) : [];
     f.F.pageSnapshot = name => `ref\tbutton\t${name}\t`;
-    f.F.waitFor = async find => find() || find();
-    assert.equal(JSON.parse(f.api.shareTarget()), 'ref');
+    f.F.waitFor = async find => {
+      const now = find();
+      if (now) return now;
+      if (layout === 'late' && !routeClicks && !controls.get(post).length && layers[0] === post) controls.set(post, [trigger]);
+      return find();
+    };
+    if (layout === 'none') {
+      await assert.rejects(f.api.shareTarget(), /no unique Share button/);
+      continue;
+    }
+    assert.equal(JSON.parse(await f.api.shareTarget()), 'ref');
     if (layout !== 'fallback') trigger.click(); // The trusted browser click has already happened.
     if (layout === 'unchanged' || layout === 'rerendered') {
       await assert.rejects(f.api.shareOpen(true), /did not open its share dialog/);
@@ -320,7 +330,7 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
         ? layers.filter(node => node !== menu || selector.includes('[role=menu]')) : [];
     f.F.pageSnapshot = name => `ref\tbutton\t${name}\t`;
     f.F.waitFor = async find => find() || find();
-    assert.equal(JSON.parse(f.api.shareTarget()), 'ref');
+    assert.equal(JSON.parse(await f.api.shareTarget()), 'ref');
     trigger.click(); // The trusted browser click has already happened.
     assert.equal(JSON.parse(await f.api.shareOpen(true)).audience, shareText.audience);
     assert.equal(routeClicks, 1, 'the first choice row opens the editor');
