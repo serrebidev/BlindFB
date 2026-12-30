@@ -62,11 +62,11 @@ impl ksni::Tray for Inner {
         }
     }
 
-    fn activate(&mut self, _x: i32, _y: i32) {
+    fn activate(&mut self, _x: i32, _y: i32, _xdg_token: Option<String>) {
         let _ = self.commands.send(TrayCommand::Toggle);
     }
 
-    fn secondary_activate(&mut self, _x: i32, _y: i32) {
+    fn secondary_activate(&mut self, _x: i32, _y: i32, _xdg_token: Option<String>) {
         let _ = self.commands.send(TrayCommand::Toggle);
     }
 
@@ -75,7 +75,7 @@ impl ksni::Tray for Inner {
         vec![
             StandardItem {
                 label: self.toggle_label.clone(),
-                activate: Box::new(|tray: &mut Self| {
+                activate: Box::new(|tray: &mut Self, _xdg_token| {
                     let _ = tray.commands.send(TrayCommand::Toggle);
                 }),
                 ..Default::default()
@@ -84,7 +84,7 @@ impl ksni::Tray for Inner {
             ksni::MenuItem::Separator,
             StandardItem {
                 label: self.exit_label.clone(),
-                activate: Box::new(|tray: &mut Self| {
+                activate: Box::new(|tray: &mut Self, _xdg_token| {
                     let _ = tray.commands.send(TrayCommand::Exit);
                 }),
                 ..Default::default()
