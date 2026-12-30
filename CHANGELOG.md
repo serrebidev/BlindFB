@@ -4,6 +4,11 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.193 - 2026-12-30
+
+- Linux tray updated for ksni 0.4 (PR #109, Dependabot): the tray activation and menu callbacks now take the XDG activation token ksni 0.4 passes and ignore it, so the Linux tray icon behaves exactly as before on the newer library. This also carries the dependency updates merged since v0.7.192 (zip 9.10.1, tar 0.4.47, ureq 3.6.1, minisign-verify 0.3.2, PRs #108, #110, #111, #112).
+- Not tested live on a Linux desktop by the release crew; the identical ksni 0.4 tray adaptation shipped and passed CI in Accessible IPTV Client Rust v0.4.76, and this release is built by the full release workflow on all platforms.
+
 ## v0.7.192 - 2026-12-29
 
 - Messenger attachments open from the chat window (thanks to joshknnd1982, issue #107): pressing Enter on a message carrying an attachment (a shared link, story, post, reel, video, photo or file) now opens it in your browser; before, Enter did nothing on those rows. Voice messages still play with Enter, exactly as before. Backend updated to 0.1.5-blindfb.136.
