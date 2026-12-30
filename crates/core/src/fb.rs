@@ -877,6 +877,11 @@ pub fn friend_add_args(who: &str) -> Vec<String> {
     vec!["friend-add".to_owned(), who.to_owned()]
 }
 
+/// Remove a friend; `who` is a ref or address, never a plain name.
+pub fn unfriend_args(who: &str) -> Vec<String> {
+    vec!["unfriend".to_owned(), who.to_owned()]
+}
+
 /// Follow a profile's public posts without a friend request; `undo` unfollows.
 pub fn follow_args(who: &str, undo: bool) -> Vec<String> {
     let mut args = vec!["follow".to_owned(), who.to_owned()];
@@ -2255,6 +2260,7 @@ mod tests {
 
     #[test]
     fn follow_args_preserve_profile_and_direction() {
+        assert_eq!(unfriend_args("u1abc"), ["unfriend", "u1abc"]);
         let profile = "https://www.facebook.com/profile.php?id=123";
         assert_eq!(follow_args(profile, false), ["follow", profile]);
         assert_eq!(follow_args(profile, true), ["follow", profile, "--undo"]);

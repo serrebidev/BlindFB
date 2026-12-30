@@ -65,7 +65,7 @@ use blindfb_core::fb::{
     post_done_message, post_unconfirmed_message,
     posts_args, profile_args,
     profile_url_from_post_url, react_args, read_args, recent_feed_args, reply_args, resolve_args,
-    search_args, saved_args, unsave_args, sell_args, send_args, thread_path_from_profile_url,
+    search_args, saved_args, unfriend_args, unsave_args, sell_args, send_args, thread_path_from_profile_url,
     unsend_args, view_args,
     web_url, Fb, Record,
 };
@@ -194,6 +194,7 @@ const ID_VOICE_CALL: i32 = 10141;
 const ID_VIDEO_CALL: i32 = 10142;
 const ID_CHAT_WINDOW: i32 = 10143;
 const ID_MANAGE: i32 = 10144;
+const ID_UNFRIEND: i32 = 10146;
 const ID_SHORTCUTS: i32 = 10122;
 const ID_SETTINGS: i32 = 10138;
 const ID_UNSAVE: i32 = 10139;
@@ -408,6 +409,8 @@ enum Tag {
     GroupApplied,
     /// The given post left the saved items: drop its row from Saved.
     Unsaved(String),
+    /// A friend was removed, or a Page unfollowed: `who` leaves the `view` list.
+    PersonRemoved { view: View, who: String, message: String },
     /// An image description finished for the given photo viewer.
     DescribeImage(u64),
     PreparingPostDescriptions { view: View, request: u64 },
@@ -3198,6 +3201,25 @@ fn list_changed(ui: &Ui, view: &View) {
     }
 }
 
+/// Take the rows `gone` names out of a list on screen, and forget its saved copies. Reloading
+/// would bring them back: Facebook keeps listing an item for a few seconds after it is removed
+/// (the saved page, live 2026-12-07).
+fn drop_rows(ui: &Ui, view: &View, gone: impl Fn(&Record) -> bool) {
+    ui.latest_list.lock().unwrap().forget(view);
+    label_more_row(ui, view, false);
+    let current = {
+        let mut state = ui.state.borrow_mut();
+        if let Some((rows, _, _)) = state.cache.get_mut(view) {
+            rows.retain(|row| !gone(row));
+        }
+        (state.view == *view && state.records_view == *view).then(|| state.records.clone())
+    };
+    if let Some(mut rows) = current {
+        rows.retain(|row| !gone(row));
+        show_records(ui, view, rows, None);
+    }
+}
+
 fn refresh_args(view: &View, previous: &[String]) -> Option<Vec<String>> {
     if *view == View::SearchResults {
         previous.first().is_some_and(|cmd| cmd == "search").then(|| previous.to_vec())
@@ -5644,26 +5666,26 @@ fn apply_done(ui: &Ui, done: Done) {
         },
         Tag::Unsaved(post) => match done.result {
             Ok(_) => {
-                // Drop the row here: Facebook's saved page keeps listing the item for a few
-                // seconds after Unsave, so reloading Saved brought it back (live 2026-12-07).
-                ui.latest_list.lock().unwrap().forget(&View::Saved);
-                label_more_row(ui, &View::Saved, false);
-                let gone = |rows: &mut Vec<Record>| {
-                    rows.retain(|row| post_target(&View::Saved, row) != Some(post.as_str()))
-                };
-                let current = {
-                    let mut state = ui.state.borrow_mut();
-                    if let Some((rows, _, _)) = state.cache.get_mut(&View::Saved) {
-                        gone(rows);
-                    }
-                    (state.view == View::Saved && state.records_view == View::Saved)
-                        .then(|| state.records.clone())
-                };
-                if let Some(mut rows) = current {
-                    gone(&mut rows);
-                    show_records(ui, &View::Saved, rows, None);
-                }
+                drop_rows(ui, &View::Saved, |row| {
+                    post_target(&View::Saved, row) == Some(post.as_str())
+                });
                 ui.status(&t("Removed from saved."));
+            }
+            Err(e) => {
+                ui.status(&t("Error"));
+                show_error(parent, &e, "BlindFB");
+            }
+        },
+        Tag::PersonRemoved { view, who, message } => match done.result {
+            Ok(_) => {
+                if ui.state.borrow().view == view {
+                    drop_rows(ui, &view, |row| row.field(1) == who);
+                } else {
+                    list_changed(ui, &view);
+                }
+                set_details(ui, &message, None);
+                ui.status(&message);
+                alert_done(&message);
             }
             Err(e) => {
                 ui.status(&t("Error"));
@@ -5752,6 +5774,7 @@ fn apply_done(ui: &Ui, done: Done) {
             Ok(text) => {
                 set_details(ui, text.trim(), None);
                 ui.status(&t("Comment sent."));
+                alert_done(&t("Comment sent."));
                 if matches!(&ui.state.borrow().view, View::CommentsOf(current) if current == &post)
                 {
                     refresh(ui);
@@ -6644,9 +6667,50 @@ fn follow_selected(ui: &Ui, undo: bool) {
     } else {
         tf!("Following {name}…", name = name)
     });
+    let tag = if undo && ui.state.borrow().view == View::Pages {
+        Tag::PersonRemoved {
+            view: View::Pages,
+            who: who.clone(),
+            message: tf!("You no longer follow {name}.", name = name),
+        }
+    } else {
+        Tag::Text
+    };
     let _ = ui.jobs.send(Job {
         task: Task::Fb(follow_args(&who, undo), None),
-        tag: Tag::Text,
+        tag,
+    });
+}
+
+/// Remove the selected friend, or the friend whose profile is open, after a confirmation.
+fn unfriend_selected(ui: &Ui) {
+    let Some((view, record)) = selected_person(ui) else {
+        return;
+    };
+    let Some(who) = person_of(ui, &record).filter(|who| !who.is_empty()) else {
+        return;
+    };
+    let name = match view {
+        View::Friends => record.field(0).to_owned(),
+        // An open profile is known by its ref; its own rows hold the person's name.
+        _ => ui.state.borrow().records.iter().find(|row| row.field(0) == "name")
+            .map_or_else(|| who.clone(), |row| row.field(1).to_owned()),
+    };
+    if !confirm(
+        &ui.frame,
+        tf!("Remove {name} from your friends? To be friends again, you would have to send a new friend request.", name = name),
+        &t("Unfriend"),
+    ) {
+        return;
+    }
+    ui.status(&tf!("Removing {name} from your friends…", name = name));
+    let _ = ui.jobs.send(Job {
+        task: Task::Fb(unfriend_args(&who), None),
+        tag: Tag::PersonRemoved {
+            view: View::Friends,
+            who,
+            message: tf!("{name} is no longer your friend.", name = name),
+        },
     });
 }
 
@@ -7498,6 +7562,7 @@ fn handle_menu(ui: &Ui, id: i32) {
         ID_COMMENT_FRIEND => friend_selected(ui),
         ID_FOLLOW => follow_selected(ui, false),
         ID_UNFOLLOW => follow_selected(ui, true),
+        ID_UNFRIEND => unfriend_selected(ui),
         ID_AUTHOR_POSTS => posts_selected(ui),
         ID_MESSAGE => message_selected(ui),
         ID_CHAT_WINDOW => chat_window_selected(ui, None),
@@ -7958,18 +8023,23 @@ fn show_item_menu(ui: &Ui) {
             items.push((ID_WEB_POST, t("Open on &Facebook (web)")));
             add(&menu, &items);
         }
-        View::Friends | View::FriendsOf(_) => add(
-            &menu,
-            &[
-                (ID_PROFILE, t("&Profile")),
-                (ID_AUTHOR_POSTS, t("P&osts")),
-                (ID_MESSAGE, t("&Message")),
-                (ID_CHAT_WINDOW, t("Chat wit&h this person")),
-                (ID_VOICE_CALL, t("&Voice call")),
-                (ID_VIDEO_CALL, t("Vid&eo call")),
-                (ID_WEB_PERSON, t("Open on &Facebook (web)")),
-            ],
-        ),
+        View::Friends | View::FriendsOf(_) => {
+            add(
+                &menu,
+                &[
+                    (ID_PROFILE, t("&Profile")),
+                    (ID_AUTHOR_POSTS, t("P&osts")),
+                    (ID_MESSAGE, t("&Message")),
+                    (ID_CHAT_WINDOW, t("Chat wit&h this person")),
+                    (ID_VOICE_CALL, t("&Voice call")),
+                    (ID_VIDEO_CALL, t("Vid&eo call")),
+                    (ID_WEB_PERSON, t("Open on &Facebook (web)")),
+                ],
+            );
+            if view == View::Friends {
+                add(&menu, &[(0, String::new()), (ID_UNFRIEND, t("&Unfriend…"))]);
+            }
+        }
         View::Chats | View::ActiveChats => add(
             &menu,
             &[
@@ -8088,6 +8158,7 @@ fn show_item_menu(ui: &Ui) {
                 (ID_COMMENT_FRIEND, t("Add &friend")),
                 (ID_FOLLOW, t("Follo&w")),
                 (ID_UNFOLLOW, t("U&nfollow")),
+                (ID_UNFRIEND, t("&Unfriend…")),
                 (ID_WEB_PERSON, t("Open on &Facebook (web)")),
                 (ID_COPY_TEXT, t("Cop&y text")),
             ],

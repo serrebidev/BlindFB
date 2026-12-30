@@ -4,6 +4,22 @@ Readable release history for BlindFB. When adjacent releases were part of the
 same fix stream, they are combined with a version range such as
 `v0.3.1-v0.3.2`.
 
+## v0.7.194 - 2026-12-30
+
+Thanks to Georgiana Brummell for reporting these. Fixed:
+
+- Comment works again from the post lists. It failed with "no comment box" after you wrote your comment and pressed OK, and nothing was sent. Facebook now draws the comment box several seconds after the post, and BlindFB looked for it only once, too early. It now waits for the box. Commenting from inside an open post was not affected.
+- BlindFB checks that your words are in the comment box before it sends them, and never puts them in a reply box or after text that is already there. Comments with emoji, links or a lot of text are now recognized as sent, instead of being reported as not confirmed. If a comment cannot be confirmed, the message says to check the post before you try again.
+- "Comment sent." is now also spoken or chimed when your voice or sound alerts are on.
+- The Pages list showed Facebook's suggestions, not your Pages. It now shows the Pages you manage, then the Pages you follow.
+- Unfollow works on Pages. Facebook opens a settings window there instead of a menu, and BlindFB did not know it. The Page then leaves your list.
+
+New:
+
+- Unfriend: in the context menu of the Friends list and of an open profile. BlindFB asks before it removes anyone.
+- Backend v0.1.5-blindfb.137.
+- Checked on live Facebook up to the last step. The release crew did not send a comment, remove a friend or unfollow a Page.
+
 ## v0.7.193 - 2026-12-30
 
 - Linux tray updated for ksni 0.4 (PR #109, Dependabot): the tray activation and menu callbacks now take the XDG activation token ksni 0.4 passes and ignore it, so the Linux tray icon behaves exactly as before on the newer library. This also carries the dependency updates merged since v0.7.192 (zip 9.10.1, tar 0.4.47, ureq 3.6.1, minisign-verify 0.3.2, PRs #108, #110, #111, #112).
