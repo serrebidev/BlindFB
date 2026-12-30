@@ -109,11 +109,22 @@ pub fn asset_name() -> Option<&'static str> {
 }
 
 pub(crate) fn get(url: &str) -> Result<Vec<u8>, String> {
-    let mut response = crate::http::agent()
-        .get(url)
-        .header("User-Agent", concat!("BlindFB/", env!("CARGO_PKG_VERSION")))
-        .call()
-        .map_err(|e| tf!("download failed: {error}", error = e))?;
+    let request = || {
+        crate::http::agent()
+            .get(url)
+            .header("User-Agent", concat!("BlindFB/", env!("CARGO_PKG_VERSION")))
+            .call()
+    };
+    let mut result = request();
+    // A 5xx is the server's own passing fault (GitHub answered 502 once): ask twice more.
+    for wait in [1, 3] {
+        if !matches!(result, Err(ureq::Error::StatusCode(500..=599))) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_secs(wait));
+        result = request();
+    }
+    let mut response = result.map_err(|e| tf!("download failed: {error}", error = e))?;
     crate::http::download_body(response.body_mut())
         .map_err(|e| tf!("download failed: {error}", error = e))
 }
@@ -284,6 +295,29 @@ fn replace_binary(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_download_retries_a_server_error_but_not_a_missing_file() {
+        use std::io::{Read, Write};
+        // Answers each connection with the next status, then stops listening.
+        let serve = |statuses: &'static [&'static str]| {
+            let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}/file", server.local_addr().unwrap());
+            std::thread::spawn(move || {
+                for status in statuses {
+                    let mut stream = server.accept().unwrap().0;
+                    let _ = stream.read(&mut [0; 4096]);
+                    let _ = write!(
+                        stream,
+                        "HTTP/1.1 {status}\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
+                    );
+                }
+            });
+            url
+        };
+        assert_eq!(get(&serve(&["502 Bad Gateway", "200 OK"])).unwrap(), b"ok");
+        assert!(get(&serve(&["404 Not Found", "200 OK"])).unwrap_err().contains("404"));
+    }
 
     #[test]
     #[cfg(windows)]

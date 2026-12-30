@@ -15,6 +15,7 @@ Thanks to Georgiana Brummell for reporting these. Fixed:
 - "Comment sent." is now also spoken or chimed when your voice or sound alerts are on.
 - The Pages list showed Facebook's suggestions, not your Pages. It now shows the Pages you manage, then the Pages you follow.
 - Unfollow works on Pages. Facebook opens a settings window there instead of a menu, and BlindFB did not know it. The Page then leaves your list.
+- Downloads of the backend and the video tools try again, up to two more times, when the server has a passing error such as "502".
 
 New:
 
