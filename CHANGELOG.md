@@ -8,6 +8,11 @@ same fix stream, they are combined with a version range such as
 
 Thanks to Georgiana Brummell for reporting these. Fixed:
 
+- Posts open with their comments again. When you opened a post, often from a notification that someone had answered you, BlindFB could say "0 comments loaded" although there were comments, including the one you were told about. Facebook now draws the comments a few seconds after the post, and BlindFB looked only once, too early. It now waits for them.
+- When Facebook sorts comments by "Most relevant", BlindFB switches to all comments. It now waits for that list to come back instead of reading it while it is empty. These posts can take 10 seconds or more to open, because Facebook is slow to refill the list.
+- BlindFB now compares the list with Facebook's own comment count. It no longer says "More comments may be available" when you already have them all.
+- Photo posts no longer fail to open with "Facebook has not expanded all text" because Facebook ignored the first press of See more. BlindFB presses it again.
+- A comment that contains a link to another Facebook comment no longer stops the whole post from opening.
 - Comment works again from the post lists. It failed with "no comment box" after you wrote your comment and pressed OK, and nothing was sent. Facebook now draws the comment box several seconds after the post, and BlindFB looked for it only once, too early. It now waits for the box. Commenting from inside an open post was not affected.
 - Share works again from the post lists. It failed with "This post has no unique Share button. Nothing was shared." for the same reason: Facebook draws the Share button several seconds after the post. BlindFB now waits for it.
 - A post's options menu (Save post, Turn on notifications, Report and the rest) no longer comes up empty when BlindFB reads it from the post's own page. Facebook shows an empty "Loading..." window for about 3 seconds first, and BlindFB now waits for the real menu.

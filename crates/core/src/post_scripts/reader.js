@@ -292,7 +292,7 @@
 
   function identity(article) {
     const links = [...article.querySelectorAll('a[href]')].filter(e => own(e, article));
-    const found = links.map(a => {
+    const all = links.map(a => {
       try {
         const u = new URL(a.href, location.href);
         if (!/^(www\.|m\.)?facebook\.com$/.test(u.hostname)) return null;
@@ -300,9 +300,11 @@
         const parent = raw && plain(raw);
         const reply = u.searchParams.get('reply_comment_id');
         // Numeric ids come from the timestamp permalink, which also names the parent of a reply.
-        return parent ? {id: reply || parent, parent: reply ? parent : null, url: u.href, exact: /^\d+$/.test(raw)} : null;
+        return parent ? {id: reply || parent, parent: reply ? parent : null, url: u.href, exact: /^\d+$/.test(raw), stamp: time.test(F.clean(a.innerText || ''))} : null;
       } catch { return null; }
     }).filter(Boolean);
+    // The text can link to another comment; the timestamp always links to this one.
+    const found = all.some(value => value.stamp) ? all.filter(value => value.stamp) : all;
     const unique = [...new Set(found.map(value => value.id))];
     if (unique.length > 1) throw Error('Ambiguous comment permalink; refresh the post.');
     if (found.length) {
@@ -366,14 +368,16 @@
   // load-more button remains (a post counting 18 comments listed only 12).
   // Switch the sort to "All comments" first when the control is there and
   // unambiguous; any doubt leaves the sort exactly as Facebook left it.
+  // False when the menu did not open, or the switch emptied the list and it did not come back.
   async function showAllComments(wait) {
     // Each sort menu item is its name over a description line ("All comments\nShow all
     // comments, including potential spam."): match the name line only.
     const text = element => F.clean((element.innerText || '').split('\n')[0]) || label(element);
     const controls = () => [...root.querySelectorAll('[role=button],button')].filter(element => F.visible(element));
-    if (controls().some(element => W.allComments.test(text(element)))) return;
+    if (controls().some(element => W.allComments.test(text(element)))) return true;
     const triggers = controls().filter(element => W.commentSort.test(text(element)));
-    if (triggers.length !== 1) return;
+    if (triggers.length !== 1) return true;
+    const had = commentShown();
     triggers[0].click();
     // The menu can be mounted in a portal. Refresh candidate names when the
     // page changes, and check candidate visibility at the normal poll rate.
@@ -397,13 +401,16 @@
       menu.disconnect();
     }
     if (!option) {
-      // Close the menu again so it does not stay over the comments.
-      if (triggers[0].isConnected) triggers[0].click();
-      return;
+      // Close the menu again so it does not stay over the comments; a click Facebook
+      // ignored opened none, and another would open it.
+      if (triggers[0].isConnected && triggers[0].getAttribute('aria-expanded') !== 'false') triggers[0].click();
+      return false;
     }
     option.click();
     // The list reloads under the new sort; wait until the menu is gone.
     await wait(() => !option.isConnected || !F.visible(option), 5000);
+    // Facebook empties it first and refills it seconds later (5 s live, 2026-12-30).
+    return !had || !!await F.waitFor(commentShown, 10000);
   }
 
   // A post dialog's comment pane loads the next batch on scroll, with no
@@ -496,12 +503,34 @@
     });
   }
 
+  const commentShown = () => [...root.querySelectorAll(ARTICLE)].some(F.visible);
+  const postButton = name => [...root.querySelectorAll('[data-ad-rendering-role=' + name + ']')].find(element => F.visible(element) && !element.closest(ARTICLE));
+  // Facebook's count of comments and replies, a bare number on the post's comment button (nothing
+  // when there are none); null when it is shortened ("1.2K") or there is no such button.
+  function counted() {
+    const button = postButton('comment_button');
+    // The number is on the button around the marked label, not in it.
+    const text = button ? F.clean((button.closest('[role=button]') || button).innerText || '') : null;
+    return text === '' ? 0 : /^\d+$/.test(text) ? Number(text) : null;
+  }
+  // Comments but no count: Facebook has not drawn the count yet.
+  const allShown = () => {
+    const count = counted(), shown = [...root.querySelectorAll(ARTICLE)].filter(F.visible).length;
+    return count === 0 ? !shown : count !== null && shown >= count;
+  };
+
   async function read(firstOpen = false) {
     current();
     if (story) return storyDetail();
+    // Facebook draws the comments seconds after the post, then the comment box. While the count
+    // or the copy of the post behind its dialog has comments and the pane none, they are coming.
+    const ready = () => commentShown() || (!counted() && !document.querySelectorAll(ARTICLE).length
+      && ([...root.querySelectorAll(EDITOR)].some(F.visible) || (postButton('like_button') && !postButton('comment_button'))));
+    const drawn = firstOpen ? await F.waitFor(ready, 10000) : ready();
+    current();
     // Let the post become readable while Facebook still has comments to fetch.
-    const deadline = firstOpen ? Date.now() + 2000 : Infinity;
-    let deferred = false;
+    let deadline = firstOpen ? Date.now() + 2000 : Infinity;
+    let deferred = !drawn;
     const waitForComments = async (predicate, timeout) => {
       const remaining = Math.min(timeout, deadline - Date.now());
       const result = remaining > 0 ? await F.waitFor(predicate, remaining) : predicate();
@@ -514,16 +543,22 @@
     // Comments and replies loaded by expandReplies() arrive collapsed too: expand again after it.
     const expandText = async () => {
       const expand = [...root.querySelectorAll('[role=button],button')].filter(element => F.visible(element) && seeMore(element) && (watch || photo || element.closest(ARTICLE + ',[data-ad-rendering-role=story_message]')));
-      for (const button of expand) {
-        if (button.isConnected) button.click();
+      // Facebook ignores clicks until the page has woken up: click again what is still cut.
+      const cut = () => expand.filter(button => button.isConnected && F.visible(button) && seeMore(button));
+      for (let tries = 0; cut().length; tries++) {
+        if (tries === 8) throw Error('Facebook has not expanded all text. Refresh the reader to retry.');
+        for (const button of cut()) button.click();
+        await F.waitFor(() => !cut().length, 1000);
       }
-      if (expand.length && !await F.waitFor(() => expand.every(button => !button.isConnected || !F.visible(button) || !seeMore(button)), 5000)) throw Error('Facebook has not expanded all text. Refresh the reader to retry.');
     };
-    await showAllComments(waitForComments);
+    const whole = drawn && allShown();
+    if (!whole && !await showAllComments(waitForComments)) deferred = true;
+    // The replies get their own time, however long the sort took.
+    if (firstOpen) deadline = Date.now() + 2000;
     await expandText();
-    const complete = Date.now() < deadline && await expandReplies(waitForComments);
+    const complete = whole || Date.now() < deadline && await expandReplies(waitForComments);
     await expandText();
-    const incomplete = complete && !deferred ? {} : {comments_incomplete: true};
+    const incomplete = complete && !deferred || drawn && allShown() ? {} : {comments_incomplete: true};
     const rows = collect().slice(0, commentLimit);
     records = new Map(rows.map(row => [row.value.id, {...row, key: fingerprint(row.value)}]));
     if (card) {

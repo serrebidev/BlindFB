@@ -562,6 +562,63 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   assert.equal(watched.text, 'Entire post text');
   assert.equal(watch.paused, true);
 
+  // Facebook draws a post's comments seconds after the post (live 2026-12-30): an empty pane
+  // is not a post without comments until its comment box is there too.
+  const late = fixture(), lateWait = late.F.waitFor;
+  late.F.waitFor = async (predicate, timeout) => {
+    if (!late.scope.querySelectorAll(ARTICLE).length) { late.article('1'); late.article('2', late.scope.querySelectorAll(ARTICLE)[0]); }
+    return lateWait(predicate, timeout);
+  };
+  late.makeEditor(null);
+  const behind = late.document.querySelectorAll;
+  late.document.querySelectorAll = selector => selector === ARTICLE ? [{}] : behind(selector);
+  const lateDetail = JSON.parse(await late.api.initialize('https://www.facebook.com/a/posts/1?comment_id=1&reply_comment_id=2'));
+  assert.deepEqual(lateDetail.comments.map(comment => comment.id), ['1', '2'], 'comments drawn after the post must be read');
+  const pane = fixture(), paneScan = pane.scope.querySelectorAll;
+  pane.scope.querySelectorAll = selector => selector === '[data-ad-rendering-role=comment_button]' ? [{closest: () => null}] : paneScan(selector);
+  const never = JSON.parse(await pane.api.initialize('https://www.facebook.com/a/posts/1'));
+  assert.equal(never.comments_incomplete, true, 'a pane that never drew is not a post without comments');
+  const off = JSON.parse(await fixture().api.initialize('https://www.facebook.com/a/posts/1'));
+  assert.equal(off.comments_incomplete, undefined, 'a post without a comment button has comments turned off');
+  const quiet = fixture();
+  quiet.makeEditor(null);
+  assert.equal(JSON.parse(await quiet.api.initialize('https://www.facebook.com/a/posts/1')).comments_incomplete, undefined, 'a comment box and no comments is a complete, empty list');
+
+  // Facebook's own count, a bare number on the comment button, says when every comment is here.
+  const counting = (mode, count) => {
+    const f = fixture(mode), scan = f.scope.querySelectorAll;
+    f.scope.querySelectorAll = selector => selector === '[data-ad-rendering-role=comment_button]' ? [{innerText: '', closest: selector => selector === '[role=button]' ? {innerText: count} : null}] : scan(selector);
+    return f;
+  };
+  const counted2 = counting('sorted', '1');
+  counted2.article('1');
+  const countedDetail = JSON.parse(await counted2.api.initialize('https://www.facebook.com/a/posts/1'));
+  assert.deepEqual([countedDetail.comments.length, countedDetail.comments_incomplete], [1, undefined], 'all comments shown: complete, and the sort is left alone');
+  const short = counting('sorted', '2');
+  short.article('1');
+  assert.equal(JSON.parse(await short.api.initialize('https://www.facebook.com/a/posts/1')).comments.length, 2, 'fewer than counted: show all comments');
+  const uncounted = counting('sorted', '');
+  uncounted.article('1');
+  assert.equal(JSON.parse(await uncounted.api.initialize('https://www.facebook.com/a/posts/1')).comments.length, 2, 'a count that is not drawn yet proves nothing');
+  const promised = counting(false, '3');
+  promised.makeEditor(null);
+  assert.equal(JSON.parse(await promised.api.initialize('https://www.facebook.com/a/posts/1')).comments_incomplete, true, 'counted comments that never drew are not an empty list');
+
+  // See more is ignored until the page has woken up.
+  const asleep = fixture('slow'), asleepScan = asleep.scope.querySelectorAll;
+  let clicks = 0;
+  const sleepy = {isConnected: true, innerText: 'See more', closest: () => ({}), getAttribute: () => null, click() { if (++clicks === 3) sleepy.innerText = 'See less'; }};
+  asleep.scope.querySelectorAll = selector => selector === '[role=button],button' ? [sleepy] : asleepScan(selector);
+  await asleep.api.initialize('https://www.facebook.com/a/posts/1');
+  assert.equal(clicks, 3, 'See more is clicked until it opens');
+
+  // A comment can hold a pasted link to another comment; its own timestamp link names it.
+  const pasted = fixture(), quoting = pasted.article('1'), ownLinks = quoting.querySelectorAll;
+  quoting.querySelectorAll = selector => selector !== 'a[href]' ? ownLinks(selector) : [
+    {closest: () => quoting, innerText: 'see this', href: 'https://www.facebook.com/b/posts/9?comment_id=99'},
+    {closest: () => quoting, innerText: '1h', href: 'https://www.facebook.com/a/posts/1?comment_id=1'}];
+  assert.equal(JSON.parse(await pasted.api.initialize('https://www.facebook.com/a/posts/1')).comments[0].id, '1');
+
   let f = fixture(), parent = f.article('1');
   await f.api.initialize('https://www.facebook.com/a/posts/1');
   await assert.rejects(f.api.prepare('missing', 'hello'), /changed or disappeared/);
@@ -928,6 +985,17 @@ function reactionFixture({watch = false, selected = 'none', focusOnly = false, d
   const sortedDetail = JSON.parse(await sorted.api.initialize('https://www.facebook.com/a/posts/1'));
   assert.equal(sortedDetail.comments.length, 2);
   assert.equal(sortedDetail.comments.find(c => c.id === '2').text, 'A filtered comment');
+  // Live 2026-12-30: the new sort empties the list, then refills it about 5 s later.
+  const refilled = fixture('sorted'), refillWait = refilled.F.waitFor;
+  const listed = [refilled.article('1')];
+  let emptied = false;
+  refilled.F.waitFor = async (predicate, timeout) => {
+    const all = refilled.scope.querySelectorAll(ARTICLE);
+    if (all.length > listed.length && !emptied) { emptied = true; all.forEach(element => { element.visible = false; }); }
+    if (emptied && timeout >= 10000) all.forEach(element => { element.visible = true; });
+    return refillWait(predicate, timeout);
+  };
+  assert.equal(JSON.parse(await refilled.api.initialize('https://www.facebook.com/a/posts/1')).comments.length, 2, 'the re-sorted list must be back before it is read');
   for (const mounted of [false, true]) {
     const delayedSort = fixture('sorted');
     delayedSort.article('1');
