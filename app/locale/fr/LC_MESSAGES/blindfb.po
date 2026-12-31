@@ -6152,6 +6152,9 @@ msgid "Off (no hotkey)"
 msgstr "Désactivé (aucun raccourci)"
 
 #, rust-format
+msgid "This copy is updated by your system's software manager, so it cannot update itself."
+msgstr "Cette copie est mise à jour par le gestionnaire de logiciels de votre système ; elle ne peut pas se mettre à jour elle-même."
+
 #~ msgid "{count} members."
 #~ msgstr "{count} membres."
 

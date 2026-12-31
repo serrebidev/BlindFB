@@ -6153,6 +6153,9 @@ msgid "Off (no hotkey)"
 msgstr "Uit (geen sneltoets)"
 
 #, rust-format
+msgid "This copy is updated by your system's software manager, so it cannot update itself."
+msgstr "Deze kopie wordt bijgewerkt door het softwarebeheer van uw systeem en kan zichzelf niet bijwerken."
+
 #~ msgid "{count} members."
 #~ msgstr "{count} leden."
 

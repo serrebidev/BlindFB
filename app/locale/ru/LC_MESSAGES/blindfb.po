@@ -6172,6 +6172,9 @@ msgid "Off (no hotkey)"
 msgstr "Выкл (без сочетания)"
 
 #, rust-format
+msgid "This copy is updated by your system's software manager, so it cannot update itself."
+msgstr "Эта копия обновляется менеджером программ вашей системы и не может обновить себя сама."
+
 #~ msgid "{count} members."
 #~ msgstr "Участников: {count}."
 

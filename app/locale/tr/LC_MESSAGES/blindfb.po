@@ -6138,5 +6138,8 @@ msgstr "Kapalı (kısayol yok)"
 #~ msgstr "{min} ile {max} arasında bir tam sayı girin."
 
 #, rust-format
+msgid "This copy is updated by your system's software manager, so it cannot update itself."
+msgstr "Bu kopya sisteminizin yazılım yöneticisi tarafından güncellenir, bu yüzden kendini güncelleyemez."
+
 #~ msgid "{count} members."
 #~ msgstr "{count} üye."

@@ -11,12 +11,31 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use ship_shape::ui::{self, CheckTrigger};
 use ship_shape::{InstallKind, UpdateChannel, UpdaterConfig};
-use wxdragon::prelude::WxWidget;
+use wxdragon::prelude::{MessageDialog, MessageDialogStyle, WxWidget};
 
 /// The second line of `assets/minisign.pub`, read in by build.rs.
 const PUBLIC_KEY: &str = env!("BLINDFB_MINISIGN_PUBLIC_KEY");
 
+/// Whether Nix installed this copy (Sona Linux, NixOS). Its folder is read-only, so
+/// updates come from the system and never from here.
+fn installed_by_nix() -> bool {
+    std::env::current_exe().is_ok_and(|exe| exe.starts_with("/nix/store"))
+}
+
 pub fn check(parent: &dyn WxWidget, trigger: CheckTrigger) {
+    if installed_by_nix() {
+        if matches!(trigger, CheckTrigger::Manual) {
+            MessageDialog::builder(
+                parent,
+                &patois::t("This copy is updated by your system's software manager, so it cannot update itself."),
+                "BlindFB",
+            )
+            .with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
+            .build()
+            .show_modal();
+        }
+        return;
+    }
     let config = UpdaterConfig::new(
         "serrebi/BlindFB",
         "BlindFB",

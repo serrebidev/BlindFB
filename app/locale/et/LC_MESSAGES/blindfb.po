@@ -6153,6 +6153,9 @@ msgid "Off (no hotkey)"
 msgstr "Väljas (ilma klahvita)"
 
 #, rust-format
+msgid "This copy is updated by your system's software manager, so it cannot update itself."
+msgstr "Seda koopiat uuendab teie süsteemi tarkvarahaldur, seega ei saa see ennast ise uuendada."
+
 #~ msgid "{count} members."
 #~ msgstr "{count} liiget."
 
