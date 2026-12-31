@@ -13,6 +13,12 @@ Thanks to Georgiana Brummell for reporting these. Fixed:
 - BlindFB now compares the list with Facebook's own comment count. It no longer says "More comments may be available" when you already have them all.
 - Photo posts no longer fail to open with "Facebook has not expanded all text" because Facebook ignored the first press of See more. BlindFB presses it again.
 - A comment that contains a link to another Facebook comment no longer stops the whole post from opening.
+- Chats no longer stop loading with "no chat list" until you restart. BlindFB lets the Facebook pages it is not using sleep, and Messenger could wait for a sleeping page forever. They now stay awake while Messenger is in use.
+- Archived chats open again. Facebook left the address BlindFB used blank.
+- The Friends list now includes friends you share no mutual friends with. They were left out before.
+- Searches for All, Posts and Videos find posts and videos again. Facebook changed how it shows them, so Videos found nothing and the others almost nothing. Adverts are now left out of the results.
+- A search for photos now says at once that there are no results. Facebook no longer offers a photo search.
+- Longer lists, such as Notifications, no longer stop early when Facebook is slow to load the next part.
 - Comment works again from the post lists. It failed with "no comment box" after you wrote your comment and pressed OK, and nothing was sent. Facebook now draws the comment box several seconds after the post, and BlindFB looked for it only once, too early. It now waits for the box. Commenting from inside an open post was not affected.
 - Share works again from the post lists. It failed with "This post has no unique Share button. Nothing was shared." for the same reason: Facebook draws the Share button several seconds after the post. BlindFB now waits for it.
 - A post's options menu (Save post, Turn on notifications, Report and the rest) no longer comes up empty when BlindFB reads it from the post's own page. Facebook shows an empty "Loading..." window for about 3 seconds first, and BlindFB now waits for the real menu.
@@ -25,7 +31,7 @@ Thanks to Georgiana Brummell for reporting these. Fixed:
 New:
 
 - Unfriend: in the context menu of the Friends list and of an open profile. BlindFB asks before it removes anyone.
-- Backend v0.1.5-blindfb.137.
+- Backend v0.1.5-blindfb.138.
 - Checked on live Facebook up to the last step. The release crew did not send a comment, share a post, remove a friend or unfollow a Page.
 
 ## v0.7.193 - 2026-12-30
